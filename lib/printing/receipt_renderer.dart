@@ -762,7 +762,7 @@ class ReceiptRenderer {
     y += _row(
       c,
       [number, status].where((e) => e.isNotEmpty).join(' · '),
-      DateFormat('yyyy/MM/dd  HH:mm', 'en').format(doc.date),
+      formalDate(doc.date, withDay: width >= 500),
       y,
       size: base * 0.9,
       boldStart: true,
@@ -829,6 +829,13 @@ class ReceiptRenderer {
       }
     }
 
+    // سطر توقيع الكاشير (الورق الكبير له مربّعا الختم والتوقيع).
+    final sign = rollSignature(doc, t);
+    if (sign != null) {
+      y += base * 0.9;
+      y += _text(c, sign, y, size: base * 0.9, align: TextAlign.start);
+    }
+
     // QR.
     final qr = doc.qrData;
     if (t.showQr && qr != null && qr.isNotEmpty) {
@@ -867,6 +874,15 @@ class ReceiptRenderer {
     for (final f in [...footer, ...footerExtras]) {
       y += _text(c, f, y, size: base * 0.9, align: TextAlign.center);
     }
+    y += base * 0.15;
+    y += _text(
+      c,
+      closingLine,
+      y,
+      size: base * 0.75,
+      align: TextAlign.center,
+      color: _mutedInk,
+    );
     if (design.edges == ReceiptEdges.stub)
       y = _stub(c, doc, totals, highlights, y);
     y += pad * 2;
@@ -1079,6 +1095,57 @@ class ReceiptRenderer {
         );
   }
 
+  /// سطر ختامي يعطي الورقة طابع المستند الرسمي.
+  static const closingLine = 'مستند صادر إلكترونياً — يُرجى الاحتفاظ به';
+
+  static const _weekdays = [
+    'الاثنين',
+    'الثلاثاء',
+    'الأربعاء',
+    'الخميس',
+    'الجمعة',
+    'السبت',
+    'الأحد',
+  ];
+
+  /// «الأحد 2026/11/30  10:15 ص»: اليوم والتاريخ والوقت بنظام 12 ساعة.
+  /// [withDay] = false للورق الضيق (58 مم).
+  static String formalDate(DateTime d, {bool withDay = true}) {
+    final date = DateFormat('yyyy/MM/dd', 'en').format(d);
+    final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+    final time = '$h:${d.minute.toString().padLeft(2, '0')}';
+    final ampm = d.hour < 12 ? 'ص' : 'م';
+    final day = withDay ? '${_weekdays[d.weekday - 1]}  ' : '';
+    // التاريخ والوقت معزولان يساراً←يميناً حتى لا يقلبهما السطر العربي.
+    return '$day\u2066$date  $time\u2069 $ampm';
+  }
+
+  /// «الاثنين 2026/11/30» و«10:15 ص» منفصلين لعمود الفاتورة الرسمية.
+  static (String, String) formalDayAndTime(DateTime d) {
+    final day =
+        '${_weekdays[d.weekday - 1]}  ${DateFormat('yyyy/MM/dd', 'en').format(d)}';
+    final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+    final time =
+        '$h:${d.minute.toString().padLeft(2, '0')} ${d.hour < 12 ? 'ص' : 'م'}';
+    return (day, time);
+  }
+
+  /// «توقيع الكاشير: ......» في الإيصال الصغير، أو `null` إن كان للإيصال
+  /// سطر توقيع خاص (المصروف، الاسترجاع) أو أُخفي قسم التوقيع.
+  static String? rollSignature(ReceiptDocument doc, ReceiptTemplate t) {
+    if (!t.shows(ReceiptSection.signature)) return null;
+    if (doc.notes.any(_isSignatureNote)) return null;
+    final who = switch (doc.kind) {
+      ReceiptKind.oilChange ||
+      ReceiptKind.directSale ||
+      ReceiptKind.carWash ||
+      ReceiptKind.sale => 'توقيع الكاشير',
+      ReceiptKind.debtPayment => 'توقيع المستلم',
+      _ => null,
+    };
+    return who == null ? null : '$who: ........................';
+  }
+
   static bool _isSignatureNote(String n) =>
       n.contains('توقيع') && (n.contains('___') || n.contains('....'));
 
@@ -1214,7 +1281,8 @@ class ReceiptRenderer {
       ty += base * 0.35;
       final rows = [
         if (doc.number != null) ('الرقم', '${doc.number}'),
-        ('التاريخ', DateFormat('yyyy/MM/dd  HH:mm', 'en').format(doc.date)),
+        ('التاريخ', formalDayAndTime(doc.date).$1),
+        ('الوقت', formalDayAndTime(doc.date).$2),
         if ((doc.status ?? '').isNotEmpty) ('الحالة', doc.status!),
       ];
       for (final (l, v) in rows) {
@@ -1377,6 +1445,14 @@ class ReceiptRenderer {
       for (final f in [...footer, ...footerExtras]) {
         fy += _text(cc, f, fy, size: base * 0.9, align: TextAlign.center);
       }
+      fy += _text(
+        cc,
+        closingLine,
+        fy,
+        size: base * 0.7,
+        align: TextAlign.center,
+        color: _mutedInk,
+      );
       return fy;
     }
 

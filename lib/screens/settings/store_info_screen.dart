@@ -52,6 +52,7 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
   // معلومات إضافية تُطبع في الإيصال (للمتجر كله، لا للفرع).
   final _slogan = TextEditingController();
   final _taxNumber = TextEditingController();
+  final _ownerName = TextEditingController();
   final _hours = TextEditingController();
   final _instagram = TextEditingController();
   final _facebook = TextEditingController();
@@ -60,6 +61,7 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
   List<TextEditingController> get _extras => [
     _slogan,
     _taxNumber,
+    _ownerName,
     _hours,
     _instagram,
     _facebook,
@@ -152,6 +154,7 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
         if (!mounted) return;
         _slogan.text = p.storeSlogan;
         _taxNumber.text = p.storeTaxNumber;
+        _ownerName.text = p.storeOwnerName;
         _hours.text = p.storeHours;
         _instagram.text = p.storeInstagram;
         _facebook.text = p.storeFacebook;
@@ -464,6 +467,7 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
           storeLogoBase64: logoB64,
           storeSlogan: _slogan.text.trim(),
           storeTaxNumber: _taxNumber.text.trim(),
+          storeOwnerName: _ownerName.text.trim(),
           storeHours: _hours.text.trim(),
           storeInstagram: _instagram.text.trim(),
           storeFacebook: _facebook.text.trim(),
@@ -678,6 +682,13 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
       label: 'رقم التسجيل أو الرقم الضريبي',
       icon: Icons.badge_outlined,
       textDirection: TextDirection.ltr,
+    ),
+    const SizedBox(height: 12),
+    _StoreField(
+      key: const ValueKey('store-owner-name'),
+      controller: _ownerName,
+      label: 'اسمك على الإيصال (بدل اسم حساب Google)',
+      icon: Icons.person_outline_rounded,
     ),
     const SizedBox(height: 12),
     _StoreField(

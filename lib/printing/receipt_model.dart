@@ -137,7 +137,7 @@ enum ReceiptSection {
   storeExtras('معلومات المحل الإضافية'),
   loyalty('العروض والزيارات'),
   amountWords('المبلغ كتابةً (الورق الكبير)'),
-  signature('الختم والتوقيع (الورق الكبير)');
+  signature('الختم والتوقيع');
 
   const ReceiptSection(this.label);
   final String label;
@@ -425,6 +425,22 @@ class ReceiptDocument {
   final ReceiptLoyalty? loyalty;
 
   String get title => titleOverride ?? kind.title;
+
+  /// الإيصال نفسه بأسطر معلومات أخرى.
+  ReceiptDocument withFields(List<ReceiptField> f) => ReceiptDocument(
+    kind: kind,
+    date: date,
+    number: number,
+    status: status,
+    fields: f,
+    lines: lines,
+    totals: totals,
+    highlights: highlights,
+    notes: notes,
+    qrData: qrData,
+    titleOverride: titleOverride,
+    loyalty: loyalty,
+  );
 
   /// الإيصال نفسه برمز QR آخر (رابط صفحة الفاتورة على naboo.fun).
   ReceiptDocument withQr(String? qr) => ReceiptDocument(

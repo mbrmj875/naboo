@@ -161,20 +161,33 @@ void main() {
     }
   });
 
-  test('اللفافة لا تتغيّر بالقسمين الجديدين', () async {
+  test('اللفافة: المبلغ كتابةً لا يغيّرها، والتوقيع يضيف سطر توقيع الكاشير', () async {
     for (final p in ReceiptPaper.rolls) {
       final doc = ReceiptBuilders.sample(ReceiptKind.sale);
       final (a, _) = await _shot(doc, paper: p);
       final (b, _) = await _shot(
         doc,
         paper: p,
-        template: _hide(ReceiptKind.sale, {
-          ReceiptSection.amountWords,
-          ReceiptSection.signature,
-        }),
+        template: _hide(ReceiptKind.sale, {ReceiptSection.amountWords}),
       );
       expect(a, b, reason: p.name);
+      final (c, _) = await _shot(
+        doc,
+        paper: p,
+        template: _hide(ReceiptKind.sale, {ReceiptSection.signature}),
+      );
+      expect(c, isNot(a), reason: p.name);
     }
+    final t = ReceiptTemplate.defaultsFor(ReceiptKind.sale);
+    expect(
+      ReceiptRenderer.rollSignature(ReceiptBuilders.sample(ReceiptKind.sale), t),
+      startsWith('توقيع الكاشير'),
+    );
+    // المصروف له سطر توقيعه الخاص، فلا يتكرّر.
+    expect(
+      ReceiptRenderer.rollSignature(ReceiptBuilders.sample(ReceiptKind.expense), t),
+      isNull,
+    );
   });
 
   test('الفاتورة الرسمية صفحة واحدة بالضبط على A5 وA4 لكل الأنواع', () async {
@@ -205,13 +218,12 @@ void main() {
       );
       expect(e, isNot(f));
       expect(r.width, p.dots);
-      // المكبَّر لا يُرسم بالمبلغ كتابةً ولا بالختم (هما للرسمية).
+      // المكبَّر لا يُرسم بالمبلغ كتابةً ولا بمربّعي الختم (هما للرسمية)،
+      // بل بسطر توقيع الكاشير كاللفافة.
       final (e2, _) = await _shot(
         doc,
         paper: p,
-        template: big.copyWith(
-          hidden: {ReceiptSection.amountWords, ReceiptSection.signature},
-        ),
+        template: big.copyWith(hidden: {ReceiptSection.amountWords}),
       );
       expect(e2, e);
     }

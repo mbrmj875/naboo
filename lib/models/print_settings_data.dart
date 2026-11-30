@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:pdf/pdf.dart';
 
+import '../utils/iraqi_phone.dart';
+
 /// أحجام ورق شائعة في أنظمة البيع بالتجزئة.
 enum PrintPaperFormat {
   /// حراري ضيق (~58 مم)
@@ -36,6 +38,7 @@ class PrintSettingsData {
     this.receiptTemplates = const {},
     this.storeSlogan = '',
     this.storeTaxNumber = '',
+    this.storeOwnerName = '',
     this.storeHours = '',
     this.storeInstagram = '',
     this.storeFacebook = '',
@@ -99,6 +102,9 @@ class PrintSettingsData {
   /// رقم التسجيل أو الرقم الضريبي.
   final String storeTaxNumber;
 
+  /// اسم المالك كما يُطبع في سطر «الكاشير» بدل اسم حساب Google.
+  final String storeOwnerName;
+
   /// أوقات الدوام، نصاً حراً: «يومياً 8 ص – 10 م، الجمعة عطلة».
   final String storeHours;
 
@@ -158,7 +164,7 @@ class PrintSettingsData {
     final addr = storeAddress.trim();
     if (addr.isNotEmpty) out.add(addr);
     for (final p in storePhones) {
-      final t = p.trim();
+      final t = IraqiPhone.pretty(p);
       if (t.isNotEmpty) out.add(t);
     }
     return out;
@@ -197,6 +203,7 @@ class PrintSettingsData {
     for (final (k, v) in [
       ('storeSlogan', storeSlogan),
       ('storeTaxNumber', storeTaxNumber),
+      ('storeOwnerName', storeOwnerName),
       ('storeHours', storeHours),
       ('storeInstagram', storeInstagram),
       ('storeFacebook', storeFacebook),
@@ -244,6 +251,7 @@ class PrintSettingsData {
           : const {},
       storeSlogan: _str(m['storeSlogan']),
       storeTaxNumber: _str(m['storeTaxNumber']),
+      storeOwnerName: _str(m['storeOwnerName']),
       storeHours: _str(m['storeHours']),
       storeInstagram: _str(m['storeInstagram']),
       storeFacebook: _str(m['storeFacebook']),
@@ -346,6 +354,7 @@ class PrintSettingsData {
     Map<String, dynamic>? receiptTemplates,
     String? storeSlogan,
     String? storeTaxNumber,
+    String? storeOwnerName,
     String? storeHours,
     String? storeInstagram,
     String? storeFacebook,
@@ -375,6 +384,7 @@ class PrintSettingsData {
       receiptTemplates: receiptTemplates ?? this.receiptTemplates,
       storeSlogan: storeSlogan ?? this.storeSlogan,
       storeTaxNumber: storeTaxNumber ?? this.storeTaxNumber,
+      storeOwnerName: storeOwnerName ?? this.storeOwnerName,
       storeHours: storeHours ?? this.storeHours,
       storeInstagram: storeInstagram ?? this.storeInstagram,
       storeFacebook: storeFacebook ?? this.storeFacebook,

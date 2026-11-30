@@ -23,6 +23,7 @@ import '../services/database_helper.dart';
 import '../services/tenant_context_service.dart';
 import '../utils/app_logger.dart';
 import '../utils/invoice_deep_link.dart';
+import '../utils/iraqi_phone.dart';
 import 'receipt_design.dart';
 import 'receipt_model.dart';
 
@@ -115,7 +116,7 @@ abstract final class PublicReceiptSnapshot {
         'name': settings.storeTitleLine.trim(),
         if (settings.storeAddress.trim().isNotEmpty)
           'address': settings.storeAddress.trim(),
-        if (phones.isNotEmpty) 'phone': phones.first,
+        if (phones.isNotEmpty) 'phone': IraqiPhone.pretty(phones.first),
         'whatsapp': ?whatsappNumber(phones),
       },
       'colors': {

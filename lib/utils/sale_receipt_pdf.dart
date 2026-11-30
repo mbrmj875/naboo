@@ -19,6 +19,7 @@ import '../models/print_settings_data.dart';
 import '../printing/printer_connection.dart';
 import '../printing/receipt_builders.dart';
 import '../printing/receipt_model.dart';
+import '../printing/receipt_people.dart';
 import '../printing/receipt_printer.dart';
 import '../screens/debts/customer_debt_payment_receipt_screen.dart';
 import '../services/database_helper.dart';
@@ -182,7 +183,9 @@ String buildReceiptQrPlainText({
   final omitPay = ps != null && _omitReceiptPaymentLine(invoice, ps);
   String compose(List<String> itemLines) {
     final customerVal = _customerLineValue(invoice);
-    final staff = _receiptSafe(invoice.createdByUserName);
+    // بريد الدخول لا يُكتب في QR الزبون؛ الاسم الحقيقي يُطبع على الورقة.
+    final staffRaw = _receiptSafe(invoice.createdByUserName);
+    final staff = ReceiptPeople.looksLikeEmail(staffRaw) ? '' : staffRaw;
     final buf = StringBuffer()
       ..writeln('إيصال بيع')
       ..writeln('----------------')
@@ -698,6 +701,10 @@ class SaleReceiptPdf {
 
     final customerVal = _customerLineValue(invoice);
     final opId = _opIdText(invoice);
+    final staffName = await ReceiptPeople.nameFor(
+      _receiptSafe(invoice.createdByUserName),
+      ownerName: s.storeOwnerName,
+    );
 
     pdf.addPage(
       pw.Page(
@@ -849,9 +856,9 @@ class SaleReceiptPdf {
                     overflow: pw.TextOverflow.clip,
                   ),
                 ],
-                if (_receiptSafe(invoice.createdByUserName).isNotEmpty)
+                if (staffName.isNotEmpty)
                   pw.Text(
-                    'الموظف: ${_receiptSafe(invoice.createdByUserName)}',
+                    'الموظف: $staffName',
                     style: pw.TextStyle(font: font, fontSize: 11),
                     textAlign: pw.TextAlign.right,
                     textDirection: pw.TextDirection.rtl,

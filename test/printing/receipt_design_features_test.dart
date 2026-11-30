@@ -258,7 +258,9 @@ void main() {
             covered++;
           }
         }
-        expect(covered, greaterThanOrEqualTo(p == ReceiptWatermarkPattern.vertical ? 3 : 4), reason: p.name);
+        // العمود الواحد: الربع الأخير يشغله رمز QR بخلفيته النظيفة وسطر
+        // توقيع الكاشير، فقد لا يظهر فيه شعار.
+        expect(covered, greaterThanOrEqualTo(p == ReceiptWatermarkPattern.vertical ? 2 : 4), reason: p.name);
         plain.dispose();
         r.dispose();
       }

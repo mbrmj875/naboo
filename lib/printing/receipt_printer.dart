@@ -19,6 +19,7 @@ import 'public_receipt.dart';
 import 'receipt_builders.dart';
 import 'receipt_design.dart';
 import 'receipt_model.dart';
+import 'receipt_people.dart';
 import 'receipt_renderer.dart';
 import 'transports/bluetooth_transport.dart';
 
@@ -64,7 +65,31 @@ abstract final class ReceiptPrinter {
     required ReceiptTemplate template,
     ReceiptDesign? design,
   })
-  publicLink = PublicReceiptLinks.attach;
+  publicLink = _namesThenLink;
+
+  /// الأسماء الحقيقية بدل اسم الدخول (قابل للاستبدال في الاختبارات).
+  static Future<ReceiptDocument> Function(
+    ReceiptDocument doc, {
+    String ownerName,
+  })
+  resolveNames = ReceiptPeople.resolve;
+
+  /// يُترجم اسم الدخول (بريد Gmail للمالك) إلى الاسم الحقيقي قبل حفظ نسخة
+  /// الصفحة العامة وقبل الرسم، فلا يظهر البريد على ورقة ولا على naboo.fun.
+  static Future<ReceiptDocument> _namesThenLink(
+    ReceiptDocument doc, {
+    required PrintSettingsData settings,
+    required ReceiptTemplate template,
+    ReceiptDesign? design,
+  }) async {
+    doc = await resolveNames(doc, ownerName: settings.storeOwnerName);
+    return PublicReceiptLinks.attach(
+      doc,
+      settings: settings,
+      template: template,
+      design: design,
+    );
+  }
 
   /// يطبع إيصال الفاتورة بالقالب المناسب لنوع العمل.
   static Future<PrintResult> printInvoice(

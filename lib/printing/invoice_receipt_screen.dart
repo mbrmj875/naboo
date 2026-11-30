@@ -44,7 +44,7 @@ class _InvoiceReceiptScreenState extends State<InvoiceReceiptScreen> {
   Object? _loadError;
   bool _busy = false;
 
-  ReceiptDocument get _doc => widget.document;
+  late ReceiptDocument _doc = widget.document;
 
   @override
   void initState() {
@@ -55,8 +55,13 @@ class _InvoiceReceiptScreenState extends State<InvoiceReceiptScreen> {
   Future<void> _load() async {
     try {
       final (settings, conn) = await (widget.loadSetup ?? _defaultSetup)();
+      final doc = await ReceiptPrinter.resolveNames(
+        widget.document,
+        ownerName: settings.storeOwnerName,
+      );
       if (!mounted) return;
       setState(() {
+        _doc = doc;
         _settings = settings;
         _connection = conn;
       });

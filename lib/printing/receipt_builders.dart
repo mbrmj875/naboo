@@ -8,6 +8,7 @@ import '../models/invoice.dart';
 import '../services/database_helper.dart';
 import '../services/returns/return_meta.dart';
 import '../services/service_order_kinds.dart';
+import '../utils/iraqi_phone.dart';
 import '../utils/invoice_deep_link.dart';
 import '../utils/iqd_money.dart';
 import '../utils/app_logger.dart';
@@ -239,7 +240,7 @@ abstract final class ReceiptBuilders {
     String s(String k) => (o[k] ?? '').toString().trim();
 
     final customer = invoice.customerName.trim();
-    final phone = s('customerPhone');
+    final phone = IraqiPhone.pretty(s('customerPhone'));
     final isAnonymous =
         customer.isEmpty ||
         customer == 'بيع مباشر' ||
