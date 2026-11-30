@@ -6,29 +6,13 @@
  */
 
 import { sharedSenderConfig } from '../whatsapp-gateway/shared_sender.ts';
+import { opsAuthorized } from './auth.ts';
 
 const GRAPH = 'https://graph.facebook.com/v21.0';
 const TARGET_NAME = 'Naboo';
 
 function cloudToken(): string | null {
   return Deno.env.get('WHATSAPP_CLOUD_TOKEN')?.trim() || null;
-}
-
-function opsAuthorized(req: Request): boolean {
-  const got = req.headers.get('x-ops-token')?.trim() ||
-    req.headers.get('authorization')?.replace(/^Bearer\s+/i, '').trim() ||
-    new URL(req.url).searchParams.get('token')?.trim() ||
-    '';
-
-  const setup = Deno.env.get('DISPLAY_NAME_SETUP_TOKEN')?.trim();
-  if (setup && got && got === setup) return true;
-
-  const expected = Deno.env.get('OPS_MGMT_TOKEN')?.trim();
-  if (expected && got && got === expected) return true;
-
-  const serviceRole = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')?.trim();
-  if (serviceRole && got && got === serviceRole) return true;
-  return false;
 }
 
 async function graphGet(
