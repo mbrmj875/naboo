@@ -71,9 +71,18 @@ void main() {
   setUpEmployeeHomeEnvironment();
 
   test('كل مسار تطلبه الجولات معروف للغلاف', () {
-    final known = File(
-      'lib/verticals/oil_change/shell/oil_shell_guide_routes.dart',
-    ).readAsStringSync();
+    // الشاشات الإضافية في جدول الإرشاد، وشاشات القائمة نفسها في oil_shell_nav
+    // (سجل الغيارات صار عنصر قائمة، فلم يعد في الجدول الإضافي).
+    final known =
+        File(
+          'lib/verticals/oil_change/shell/oil_shell_guide_routes.dart',
+        ).readAsStringSync() +
+        File('lib/verticals/oil_change/shell/oil_shell_nav.dart')
+            .readAsStringSync()
+            .replaceAllMapped(
+              RegExp(r'routeId:\s*AppContentRoutes\.(\w+)'),
+              (m) => 'AppContentRoutes.${m.group(1)}:',
+            );
     final pattern = RegExp(r'ensureRouteId:\s*AppContentRoutes\.(\w+)');
     final tours = Directory('lib/guides/tours').listSync().whereType<File>();
     for (final tour in tours) {

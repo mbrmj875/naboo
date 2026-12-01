@@ -19,8 +19,11 @@ class SalePosSettingsProvider extends ChangeNotifier {
   SalePosSettingsData get data =>
       _data.copyWith(enableTaxOnSale: StoreTaxSettings.enabled.value);
 
+  bool _disposed = false;
+
   @override
   void dispose() {
+    _disposed = true;
     StoreTaxSettings.enabled.removeListener(notifyListeners);
     super.dispose();
   }
@@ -33,6 +36,8 @@ class SalePosSettingsProvider extends ChangeNotifier {
         await AppSettingsRepository.instance.get(SalePosSettingsKeys.jsonKey);
     _data = SalePosSettingsData.fromJsonString(raw);
     await StoreTaxSettings.load();
+    // الشاشة قد تُغلق قبل انتهاء القراءة.
+    if (_disposed) return;
     _loaded = true;
     notifyListeners();
   }
@@ -44,7 +49,7 @@ class SalePosSettingsProvider extends ChangeNotifier {
       await StoreTaxSettings.set(next.enableTaxOnSale);
     }
     _data = next;
-    notifyListeners();
+    if (!_disposed) notifyListeners();
     await AppSettingsRepository.instance
         .set(SalePosSettingsKeys.jsonKey, next.toJsonString());
   }

@@ -56,7 +56,9 @@ class ChangeCapture {
   /// جداول إعدادات بسطر واحد رقمه 1 على كل جهاز (`CHECK (id = 1)`)، فرقمه
   /// مفتاح مشترك. تُلتقط بـ `id`، والحذف الوارد لها لا يُطبَّق أبداً.
   /// الولاء والدين والتقسيط مثلها، وتُضاف بعد التحقق من هذا.
-  static const singletonTables = <String>{'print_settings'};
+  // إصدار 2.2.45: مُطفأ حتى تُكمل جلسة مزامنة print_settings قاعدة الدمج
+  // التي تبقي الطابعة وحجم الورق لكل جهاز. أعِد 'print_settings' معها.
+  static const singletonTables = <String>{};
 
   /// حد السجل في وضع الظل: الأقدم يُحذف، فلا يكبر بلا حد ما دام لا يُرسل.
   static const shadowLimit = 20000;
