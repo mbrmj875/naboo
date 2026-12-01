@@ -33,6 +33,22 @@ final String debtInvoiceTypesSql =
 /// هل هذا النوع دين على الزبون (آجل أو رصيد افتتاحي)؟
 bool isDebtInvoiceType(InvoiceType t) => debtInvoiceTypes.contains(t);
 
+/// أنواع البيع فقط (نقدي/دين/تقسيط/توصيل)، كما في لوحة «مبيعات» بالتقارير.
+/// السندات (تحصيل دين، تسديد قسط، دفع مورد) والرصيد الافتتاحي ليست مبيعات.
+const saleInvoiceTypes = <InvoiceType>[
+  InvoiceType.cash,
+  InvoiceType.credit,
+  InvoiceType.installment,
+  InvoiceType.delivery,
+];
+
+/// نفس [saleInvoiceTypes] جاهزة لـ `IFNULL(type, 0) IN (...)` في SQL.
+final String saleInvoiceTypesSql =
+    saleInvoiceTypes.map((t) => t.index).join(', ');
+
+/// هل هذا النوع بيع (لا سند ولا رصيد افتتاحي)؟
+bool isSaleInvoiceType(InvoiceType t) => saleInvoiceTypes.contains(t);
+
 /// أول نسخة تعرف [InvoiceType.openingDebt]. النسخ الأقدم تقرأ الرقم 7 «نقدي»،
 /// فاستيراد الديون لا يُفتح ما دام في الحساب جهاز أقدم منها.
 const openingDebtMinAppVersion = '2.2.45';

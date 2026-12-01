@@ -30,7 +30,7 @@ extension DbReports on DatabaseHelper {
         IFNULL(SUM(${MoneySql.invoiceTotalFils}) / 1000.0, 0) AS v
       FROM invoices
       WHERE tenantId = ?
-        AND IFNULL(isReturned, 0) = 0 AND IFNULL(type, 0) != ${InvoiceType.openingDebt.index}
+        AND IFNULL(isReturned, 0) = 0 AND IFNULL(type, 0) IN ($saleInvoiceTypesSql)
         AND datetime(date) >= datetime(?)
         AND datetime(date) <= datetime(?)
       GROUP BY substr(date, 1, 10)

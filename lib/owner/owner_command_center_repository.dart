@@ -334,6 +334,7 @@ class OwnerCommandCenterRepository {
         WHERE tenantId = ?
           AND deleted_at IS NULL
           AND IFNULL(isReturned, 0) = 0
+          AND IFNULL(type, 0) IN ($saleInvoiceTypesSql)
           AND date >= ?
           AND date < ?
       ''';
@@ -580,7 +581,7 @@ class OwnerCommandCenterRepository {
         FROM invoices
         WHERE tenantId = ?
           AND deleted_at IS NULL
-          AND IFNULL(isReturned, 0) = 0 AND IFNULL(type, 0) != ${InvoiceType.openingDebt.index}
+          AND IFNULL(isReturned, 0) = 0 AND IFNULL(type, 0) IN ($saleInvoiceTypesSql)
           AND date >= ?
           AND date < ?
         ''';

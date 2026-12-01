@@ -474,7 +474,7 @@ class OwnerOilDashboardRepository {
           : '0 AS wash, 0 AS oil, COUNT(*) AS direct';
       var sql = 'SELECT $select FROM invoices i '
           'WHERE i.tenantId = ? AND i.deleted_at IS NULL '
-          'AND IFNULL(i.isReturned, 0) = 0 AND IFNULL(i.type, 0) != ${InvoiceType.openingDebt.index} '
+          'AND IFNULL(i.isReturned, 0) = 0 AND IFNULL(i.type, 0) IN ($saleInvoiceTypesSql) '
           'AND i.date >= ? AND i.date < ?';
       final args = <Object?>[tenantId, startIso, endExclusiveIso];
       if (staffName != null && staffName.isNotEmpty) {
@@ -507,7 +507,7 @@ class OwnerOilDashboardRepository {
       FROM invoices
       WHERE tenantId = ?
         AND deleted_at IS NULL
-        AND IFNULL(isReturned, 0) = 0 AND IFNULL(type, 0) != ${InvoiceType.openingDebt.index}
+        AND IFNULL(isReturned, 0) = 0 AND IFNULL(type, 0) IN ($saleInvoiceTypesSql)
         AND date >= ?
         AND date < ?
     ''';
