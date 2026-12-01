@@ -1,74 +1,10 @@
 /**
- * أشيع 50 موديلاً في العراق بمحركاتها الشائعة (ش4، docs/specs/assistant_vin_fluids_plan_ar.md).
- * الأربعون الأولى من tool/assistant_seed_cars.ts، والبقية من قائمة عرض «مركز البصرة المتحد».
+ * قائمة ملء الدليل (ش4): كل جيل × محرك من أرشيف car_catalog.ts.
  * تُملأ عبر assistant-learn (op: seed_cars) بمفتاح CRON_SECRET، 4 سيارات لكل نداء.
  */
 import type { CarQuery } from './car_spec.ts';
+import { seedList } from './car_catalog.ts';
 
-export const SEED_CARS: CarQuery[] = [
-  { make: 'toyota', model: 'corolla', year: 2016, engine: '1.8' },
-  { make: 'toyota', model: 'camry', year: 2016, engine: '2.5' },
-  { make: 'toyota', model: 'camry', year: 2016, engine: '3.5' },
-  { make: 'toyota', model: 'land cruiser', year: 2016, engine: '4.6' },
-  { make: 'toyota', model: 'land cruiser', year: 2016, engine: '5.7' },
-  { make: 'toyota', model: 'prado', year: 2016, engine: '2.7' },
-  { make: 'toyota', model: 'prado', year: 2016, engine: '4.0' },
-  { make: 'toyota', model: 'hilux', year: 2016, engine: '2.7' },
-  { make: 'toyota', model: 'hilux', year: 2016, engine: '2.5', fuel: 'diesel' },
-  { make: 'toyota', model: 'yaris', year: 2016, engine: '1.5' },
-  { make: 'toyota', model: 'avalon', year: 2016, engine: '3.5' },
-  { make: 'toyota', model: 'fortuner', year: 2016, engine: '2.7' },
-  { make: 'toyota', model: 'rav4', year: 2016, engine: '2.5' },
-  { make: 'toyota', model: 'hiace', year: 2016, engine: '2.7' },
-  { make: 'lexus', model: 'lx570', year: 2016, engine: '5.7' },
-  { make: 'hyundai', model: 'elantra', year: 2016, engine: '2.0' },
-  { make: 'hyundai', model: 'elantra', year: 2016, engine: '1.8' },
-  { make: 'hyundai', model: 'sonata', year: 2016, engine: '2.4' },
-  { make: 'hyundai', model: 'accent', year: 2016, engine: '1.6' },
-  { make: 'hyundai', model: 'tucson', year: 2016, engine: '2.0' },
-  { make: 'hyundai', model: 'santa fe', year: 2016, engine: '2.4' },
-  { make: 'hyundai', model: 'azera', year: 2016, engine: '3.0' },
-  { make: 'hyundai', model: 'creta', year: 2018, engine: '1.6' },
-  { make: 'hyundai', model: 'h1', year: 2016, engine: '2.5', fuel: 'diesel' },
-  { make: 'kia', model: 'cerato', year: 2016, engine: '2.0' },
-  { make: 'kia', model: 'optima', year: 2016, engine: '2.4' },
-  { make: 'kia', model: 'rio', year: 2016, engine: '1.4' },
-  { make: 'kia', model: 'sportage', year: 2016, engine: '2.0' },
-  { make: 'kia', model: 'sportage', year: 2016, engine: '2.4' },
-  { make: 'kia', model: 'sorento', year: 2016, engine: '2.4' },
-  { make: 'kia', model: 'picanto', year: 2016, engine: '1.2' },
-  { make: 'kia', model: 'pride', year: 2010, engine: '1.3' },
-  { make: 'nissan', model: 'sunny', year: 2016, engine: '1.5' },
-  { make: 'nissan', model: 'altima', year: 2016, engine: '2.5' },
-  { make: 'nissan', model: 'patrol', year: 2016, engine: '5.6' },
-  { make: 'nissan', model: 'patrol', year: 2016, engine: '4.0' },
-  { make: 'nissan', model: 'navara', year: 2016, engine: '2.5', fuel: 'diesel' },
-  { make: 'nissan', model: 'x-trail', year: 2016, engine: '2.5' },
-  { make: 'chevrolet', model: 'cruze', year: 2015, engine: '1.8' },
-  { make: 'chevrolet', model: 'malibu', year: 2016, engine: '2.5' },
-  { make: 'chevrolet', model: 'malibu', year: 2016, engine: '1.5' },
-  { make: 'chevrolet', model: 'captiva', year: 2016, engine: '2.4' },
-  { make: 'chevrolet', model: 'tahoe', year: 2016, engine: '5.3' },
-  { make: 'chevrolet', model: 'silverado', year: 2016, engine: '5.3' },
-  { make: 'gmc', model: 'yukon', year: 2016, engine: '5.3' },
-  { make: 'gmc', model: 'sierra', year: 2016, engine: '5.3' },
-  { make: 'ford', model: 'taurus', year: 2015, engine: '3.5' },
-  { make: 'ford', model: 'explorer', year: 2016, engine: '3.5' },
-  { make: 'chrysler', model: '300', year: 2015, engine: '3.6' },
-  { make: 'chrysler', model: '300', year: 2015, engine: '5.7' },
-  { make: 'dodge', model: 'charger', year: 2015, engine: '3.6' },
-  { make: 'jeep', model: 'grand cherokee', year: 2015, engine: '3.6' },
-  { make: 'mitsubishi', model: 'pajero', year: 2015, engine: '3.5' },
-  { make: 'mitsubishi', model: 'lancer', year: 2014, engine: '1.6' },
-  { make: 'honda', model: 'accord', year: 2016, engine: '2.4' },
-  { make: 'honda', model: 'civic', year: 2016, engine: '2.0' },
-  { make: 'mazda', model: '6', year: 2016, engine: '2.5' },
-  { make: 'saipa', model: 'saba', year: 2015, engine: '1.3' },
-  { make: 'iran khodro', model: 'samand', year: 2014, engine: '1.7' },
-  { make: 'chery', model: 'tiggo 7', year: 2021, engine: '1.5' },
-  { make: 'geely', model: 'emgrand', year: 2018, engine: '1.5' },
-  { make: 'changan', model: 'cs35', year: 2020, engine: '1.6' },
-];
-
+export const SEED_CARS: CarQuery[] = seedList();
 export const SEED_PER_CALL = 4;
 export const SEED_PARTS = Math.ceil(SEED_CARS.length / SEED_PER_CALL);

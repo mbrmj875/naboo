@@ -8,7 +8,7 @@
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 import { chat, type ChatResult, type Usage, type WebSource, ZERO_USAGE } from '../_shared/llm.ts';
 
-export type CarQuery = { make: string; model: string; year?: number; engine?: string; fuel?: string };
+export type CarQuery = { make: string; model: string; year?: number; engine?: string; fuel?: string; nickname?: string };
 
 export type CarFacts = {
   capacity_l?: number;
@@ -32,7 +32,7 @@ export type Confidence = 'verified' | 'single_source' | 'unverified';
 
 /** الصانع → كلمات نطاقه الرسمي (دليل المالك على موقع الشركة يكفي وحده). */
 const MAKER_DOMAINS: Record<string, string[]> = {
-  toyota: ['toyota'], lexus: ['lexus', 'toyota'], hyundai: ['hyundai'], kia: ['kia'], nissan: ['nissan', 'infiniti'],
+  toyota: ['toyota'], lexus: ['lexus', 'toyota'], hyundai: ['hyundai', 'hyundaiusa'], kia: ['kia', 'kiausa'], nissan: ['nissan', 'nissanusa', 'infiniti'],
   honda: ['honda'], mitsubishi: ['mitsubishi'], chevrolet: ['chevrolet', 'gm.com'], gmc: ['gmc', 'gm.com'],
   ford: ['ford'], mazda: ['mazda'], suzuki: ['suzuki'], volkswagen: ['volkswagen', 'vw.com'], bmw: ['bmw'],
   mercedes: ['mercedes'], chery: ['chery'], geely: ['geely'], changan: ['changan'], peugeot: ['peugeot'],
@@ -93,7 +93,11 @@ function rootOf(host: string): string {
 
 export function isOfficial(url: string, make: string): boolean {
   const host = domainOf(url);
-  return (MAKER_DOMAINS[normMake(make)] ?? [normMake(make)]).some((k) => k.length >= 2 && host.includes(k));
+  // جزء كامل من النطاق (toyota.ca، assets.sia.toyota.com، ownersmanual.kia.com)، لا مقطع داخل اسم
+  // موقع آخر (toyotanation.com منتدى وليس الشركة).
+  const labels = host.split('.');
+  return (MAKER_DOMAINS[normMake(make)] ?? [normMake(make)]).some((k) =>
+    k.length >= 2 && (k.includes('.') ? host === k || host.endsWith(`.${k}`) : labels.includes(k)));
 }
 
 const VISC = /(\d{1,2})\s*w\s*-?\s*(\d{2})/i;
@@ -103,8 +107,8 @@ export function normViscosity(v?: string): string | undefined {
 }
 
 /**
- * درجة الثقة (4.9): مصدر رسمي واحد، أو نطاقان مختلفان يتفقان على السعة
- * (بفارق 0.2 لتر) واللزوجة = verified. مصدر واحد غير رسمي = single_source.
+ * درجة الثقة: verified فقط من مصدر الشركة المصنعة (دليل المالك الرسمي). اتفاق
+ * موقعين غير رسميين = single_source (طلب صاحب المشروع 2026-12-02: الموثّق من الكتالوج الرسمي فقط).
  * تعارض أو لا مصدر = unverified.
  */
 export function grade(f: CarFacts, sources: WebSource[], make: string): Confidence {
@@ -130,7 +134,6 @@ export function grade(f: CarFacts, sources: WebSource[], make: string): Confiden
     );
     return roots.size >= 2 && roots.size > against.size ? 'single_source' : 'unverified';
   }
-  if (roots.size >= 2) return 'verified';
   if (agree.length >= 1 || sources.length >= 1) return 'single_source';
   return 'unverified';
 }
@@ -238,9 +241,27 @@ function toRow(r: SpecRow, make: string, model: string): Record<string, unknown>
     interval_km: r.interval_km ?? undefined,
     engine: r.engine ?? undefined,
     ...fluidCols(r.fluids as Fluids | null | undefined),
+    ...officialNote(r.notes),
     confidence: r.confidence,
     sources: r.sources ?? [],
   };
+}
+
+/**
+ * مصدر الصف إن كان من دليل المالك الرسمي (tool/car_research/official_specs.py).
+ * official:ME = دليل الشرق الأوسط. official:US = دليل أمريكي/كندي: الكميات وأنواع السوائل
+ * مؤكدة، واللزوجة أمريكية وقد تختلف للخليجي (قرار صاحب المشروع 2026-12-02).
+ */
+export function officialNote(notes: unknown): Record<string, string> {
+  const n = String(notes ?? '');
+  if (n.startsWith('official:ME')) return { source: 'دليل المالك الرسمي (الشرق الأوسط)' };
+  if (n.startsWith('official:US')) {
+    return {
+      source: 'دليل المالك الرسمي الأمريكي',
+      oil_note: 'الكميات من الدليل الرسمي. اللزوجة حسب الدليل الأمريكي، وقد تختلف للسيارة الخليجية',
+    };
+  }
+  return {};
 }
 
 const FLUID_LABEL: Record<(typeof FLUID_KEYS)[number], string> = {
@@ -267,16 +288,22 @@ export async function carSpec(q: CarQuery, deps: LookupDeps): Promise<{ result: 
   if (!make || !model) return { result: { ok: false, tool: 'car_spec', error: 'bad_args:missing_model' }, usage: ZERO_USAGE, usedWeb: false };
 
   // الاسم الدارج («كامري الكبيرة»، «النترا الشبح») من جدول صاحب المشروع.
+  // اسم الجيل («شاص»، «سفاري») يحدد السنوات أيضاً، فيُجرَّب أولاً.
   let mk = make;
-  for (const key of [norm(`${q.make} ${q.model}`), model]) {
-    const alias = await deps.admin.from('assistant_car_aliases').select('make, model').eq('alias_norm', key).maybeSingle();
-    if (alias.data) {
+  let aliasYears: [number, number] | null = null;
+  const keys = [q.nickname ? norm(q.nickname) : '', norm(`${q.make} ${q.model}`), model].filter(Boolean);
+  for (const key of keys) {
+    const alias = await deps.admin.from('assistant_car_aliases').select('make, model, year_from, year_to, status')
+      .eq('alias_norm', key).maybeSingle();
+    if (alias.data && alias.data.status !== 'review') {
       mk = String(alias.data.make);
       model = String(alias.data.model);
+      if (alias.data.year_from && alias.data.year_to) aliasYears = [Number(alias.data.year_from), Number(alias.data.year_to)];
       break;
     }
   }
-  const year = q.year && q.year > 1970 && q.year < 2100 ? Math.round(q.year) : null;
+  let year = q.year && q.year > 1970 && q.year < 2100 ? Math.round(q.year) : null;
+  if (aliasYears && (!year || year < aliasYears[0] || year > aliasYears[1])) year = Math.round((aliasYears[0] + aliasYears[1]) / 2);
   const engine = normEngine(q.engine);
 
   // المحرك جزء من المفتاح: نفس الموديل بمحركين له سعتان (كرايسلر 300: 3.6 و5.7).
@@ -295,7 +322,16 @@ export async function carSpec(q: CarQuery, deps: LookupDeps): Promise<{ result: 
     return { result: ok([toRow(hit, mk, model)], extraGuide), usage: ZERO_USAGE, usedWeb: false };
   }
 
-  // غائب، أو بمصدر واحد فيُعاد فحصه وقد يرتقي.
+  // مصدر واحد حديث (أقل من 30 يوماً) بسوائله: لا يُعاد البحث مع كل سؤال، فلا تتكرر الكلفة.
+  // الموثّق صار من الكتالوج الرسمي فقط، فأغلب الصفوف ستبقى مصدراً واحداً.
+  const fresh = hit && hit.confidence === 'single_source' && hit.fluids &&
+    Date.now() - Date.parse(String(hit.updated_at ?? hit.created_at ?? 0)) < 30 * 86_400_000;
+  if (fresh) {
+    await deps.admin.from('assistant_car_specs').update({ hits: Number(hit.hits ?? 0) + 1 }).eq('id', hit.id);
+    return { result: ok([toRow(hit, mk, model)], extraGuide), usage: ZERO_USAGE, usedWeb: false };
+  }
+
+  // غائب، أو بمصدر واحد قديم فيُعاد فحصه وقد يرتقي.
   let r: ChatResult;
   try {
     r = deps.search ? await deps.search({ ...q, make: mk, model }) : await webSearch({ ...q, make: mk, model }, deps.timeoutMs);

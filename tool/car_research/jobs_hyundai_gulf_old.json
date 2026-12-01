@@ -1,0 +1,28 @@
+[
+ {
+  "make": "hyundai",
+  "model": "accent",
+  "year_from": 2018,
+  "year_to": 2022,
+  "engines": [
+   "1.4",
+   "1.6"
+  ],
+  "url": "https://www.hyundai.com/content/dam/hyundai/bh/en/data/marketing/manual/accent/2019/Accent-HCi-Gen-2018.pdf",
+  "doc": "Hyundai Accent (HCi) 2018 Owner's Manual, General market — Hyundai Bahrain",
+  "official": true
+ },
+ {
+  "make": "hyundai",
+  "model": "sonata",
+  "year_from": 2015,
+  "year_to": 2019,
+  "engines": [
+   "2.4",
+   "2.0"
+  ],
+  "url": "https://www.hyundai.com/content/dam/hyundai/bh/en/data/marketing/manual/sonata/2018/Sonata-LF-Gen-2015.pdf",
+  "doc": "Hyundai Sonata (LF) 2015 Owner's Manual, General market — Hyundai Bahrain",
+  "official": true
+ }
+]

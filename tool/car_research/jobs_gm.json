@@ -1,0 +1,31 @@
+[
+ {
+  "make": "chevrolet",
+  "model": "tahoe",
+  "year_from": 2015,
+  "year_to": 2020,
+  "engines": [
+   "5.3",
+   "6.2"
+  ],
+  "url": "https://contentdelivery.ext.gm.com/content/dam/cope/en_us/public/pdf_assets/active/owners_manuals_browse/2017/17_CHEV_Tahoe_Suburban_OM_en_US_23476164B_2016DEC07_2P.pdf",
+  "doc": "2017 Chevrolet Tahoe/Suburban Owner Manual (GM, US)",
+  "official": true,
+  "market": "US"
+ },
+ {
+  "make": "chevrolet",
+  "model": "silverado",
+  "year_from": 2014,
+  "year_to": 2018,
+  "engines": [
+   "5.3",
+   "4.3",
+   "6.2"
+  ],
+  "url": "https://contentdelivery.ext.gm.com/content/dam/cope/en_us/public/pdf_assets/active/owners_manuals_browse/2017/17_CHEV_Silverado_OM_en_US_23476161B_2016OCT04_LO_2P.pdf",
+  "doc": "2017 Chevrolet Silverado Owner Manual (GM, US)",
+  "official": true,
+  "market": "US"
+ }
+]

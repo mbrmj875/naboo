@@ -1,0 +1,69 @@
+[
+ {
+  "make": "nissan",
+  "model": "altima",
+  "year_from": 2013,
+  "year_to": 2018,
+  "engines": [
+   "2.5",
+   "3.5"
+  ],
+  "url": "https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/altima/2016/2016-nissan-altima-owner-manual.pdf",
+  "doc": "2016 Nissan Altima Owner's Manual (Nissan USA)",
+  "official": true,
+  "market": "US"
+ },
+ {
+  "make": "nissan",
+  "model": "altima",
+  "year_from": 2019,
+  "year_to": 2024,
+  "engines": [
+   "2.5",
+   "2.0"
+  ],
+  "url": "https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/altima/2022/2022-nissan-altima-owner-manual.pdf",
+  "doc": "2022 Nissan Altima Owner's Manual (Nissan USA)",
+  "official": true,
+  "market": "US"
+ },
+ {
+  "make": "nissan",
+  "model": "maxima",
+  "year_from": 2016,
+  "year_to": 2023,
+  "engines": [
+   "3.5"
+  ],
+  "url": "https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/maxima/2018/2018-Nissan-Maxima-owner-manual.pdf",
+  "doc": "2018 Nissan Maxima Owner's Manual (Nissan USA)",
+  "official": true,
+  "market": "US"
+ },
+ {
+  "make": "nissan",
+  "model": "x-trail",
+  "year_from": 2014,
+  "year_to": 2021,
+  "engines": [
+   "2.5"
+  ],
+  "url": "https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/rogue/2018/2018-Nissan-Rogue-owner-manual.pdf",
+  "doc": "2018 Nissan Rogue (X-Trail twin) Owner's Manual (Nissan USA)",
+  "official": true,
+  "market": "US"
+ },
+ {
+  "make": "nissan",
+  "model": "patrol",
+  "year_from": 2010,
+  "year_to": 2024,
+  "engines": [
+   "5.6"
+  ],
+  "url": "https://owners.nissanusa.com/content/techpub/ManualsAndGuides/Armada/2018/2018-Armada-owner-manual.pdf",
+  "doc": "2018 Nissan Armada (Patrol Y62 twin) Owner's Manual (Nissan USA)",
+  "official": true,
+  "market": "US"
+ }
+]

@@ -1,5 +1,5 @@
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { carSpec, grade, isOfficial, normMake, normViscosity, parseFacts } from './car_spec.ts';
+import { carSpec, grade, isOfficial, normMake, normViscosity, officialNote, parseFacts } from './car_spec.ts';
 import { parseWebSources } from '../_shared/llm.ts';
 
 const toyota = 'https://www.toyota.com/owners/manual';
@@ -20,13 +20,13 @@ Deno.test('grade: one official source is enough', () => {
   assertEquals(grade(f, [], 'toyota'), 'verified');
 });
 
-Deno.test('grade: two different domains agreeing within 0.2 L = verified', () => {
+Deno.test('grade: two unofficial domains agreeing = single_source only (verified needs the maker)', () => {
   const f = {
     capacity_l: 4.2,
     viscosity_primary: '0W-20',
     per_source: [{ url: a, capacity_l: 4.2, viscosity: '0W-20' }, { url: b, capacity_l: 4.1, viscosity: '0w20' }],
   };
-  assertEquals(grade(f, [], 'toyota'), 'verified');
+  assertEquals(grade(f, [], 'toyota'), 'single_source');
 });
 
 Deno.test('grade: same domain twice is still one source', () => {
@@ -62,10 +62,10 @@ Deno.test('web sources are read from server_tool_calls whatever the nesting', ()
 });
 
 /** قاعدة وهمية بقدر ما يستعمله carSpec. */
-function fakeAdmin(rows: Record<string, unknown>[]) {
+function fakeAdmin(rows: Record<string, unknown>[], aliases: Record<string, unknown>[] = []) {
   const writes: { op: string; row: Record<string, unknown> }[] = [];
   const q = (table: string) => {
-    let data: Record<string, unknown>[] = table === 'assistant_car_specs' ? rows : [];
+    let data: Record<string, unknown>[] = table === 'assistant_car_specs' ? rows : table === 'assistant_car_aliases' ? aliases : [];
     const api: Record<string, unknown> = {
       select: () => api,
       eq: (k: string, v: unknown) => ((data = data.filter((r) => r[k] === v)), api),
@@ -73,7 +73,7 @@ function fakeAdmin(rows: Record<string, unknown>[]) {
       gte: (k: string, v: number) => ((data = data.filter((r) => Number(r[k]) >= v)), api),
       order: () => api,
       limit: () => Promise.resolve({ data }),
-      maybeSingle: () => Promise.resolve({ data: null }),
+      maybeSingle: () => Promise.resolve({ data: data[0] ?? null }),
       update: (row: Record<string, unknown>) => (writes.push({ op: 'update', row }), { eq: () => Promise.resolve({}) }),
       insert: (row: Record<string, unknown>) => (writes.push({ op: 'insert', row }), Promise.resolve({})),
     };
@@ -198,4 +198,48 @@ Deno.test('car_spec: trusted oil kept and fluids saved even when the oil sources
   assertEquals(row.capacity_l, 6.1);
   assertEquals(row.brake_fluid, 'DOT 3');
   assertEquals(writes[0].row.fluids, { brake: { type: 'DOT 3' } });
+});
+
+Deno.test('car_spec: an approved generation nickname sets model and years', async () => {
+  const { admin } = fakeAdmin(
+    [{ id: 5, make: 'toyota', model: 'land cruiser 70', year_from: 2007, year_to: 2024, engine: '4.0', oil_capacity_l: 7.4, viscosity_primary: '5W-30', confidence: 'verified', hits: 0, sources: [], fluids: {} }],
+    [{ alias_norm: 'شاص', make: 'toyota', model: 'land cruiser 70', year_from: 2007, year_to: 2024, status: 'approved' }],
+  );
+  const r = await carSpec({ make: 'toyota', model: 'pickup', nickname: 'شاص' }, { admin, noRefresh: true });
+  assertEquals((r.result.rows as Record<string, unknown>[])[0].capacity_l, 7.4);
+});
+
+Deno.test('car_spec: a nickname still in review is ignored', async () => {
+  const { admin } = fakeAdmin(
+    [{ id: 5, make: 'toyota', model: 'land cruiser 70', year_from: 2007, year_to: 2024, engine: '4.0', oil_capacity_l: 7.4, viscosity_primary: '5W-30', confidence: 'verified', hits: 0, sources: [], fluids: {} }],
+    [{ alias_norm: 'شاص', make: 'toyota', model: 'land cruiser 70', year_from: 2007, year_to: 2024, status: 'review' }],
+  );
+  let searched = false;
+  await carSpec({ make: 'toyota', model: 'hilux', nickname: 'شاص' }, { admin, search: () => ((searched = true), searchResult('{}')()) });
+  assert(searched); // ذهب لموديل hilux لا للشاص
+});
+
+Deno.test('isOfficial: the maker must be a whole domain label, not part of a forum name', () => {
+  assert(isOfficial('https://assets.sia.toyota.com/publications/en/om-s/X.pdf', 'toyota'));
+  assert(isOfficial('https://www.toyota.ca/content/dam/x.pdf', 'toyota'));
+  assert(isOfficial('https://ownersmanual.kia.com/full_pdf/BD/2021/en_RG', 'kia'));
+  assert(isOfficial('https://www.nissanusa.com/content/dam/x.pdf', 'nissan'));
+  assert(!isOfficial('https://www.toyotanation.com/threads/oil', 'toyota'));
+  assert(!isOfficial('https://kiaforums.example/x', 'kia'));
+});
+
+Deno.test('officialNote: US manual rows warn that viscosity is American', () => {
+  assertEquals(officialNote('official:ME').source, 'دليل المالك الرسمي (الشرق الأوسط)');
+  assert(officialNote('official:US').oil_note.includes('الدليل الأمريكي'));
+  assertEquals(officialNote('from guide'), {});
+});
+
+Deno.test('car_spec: a recent single-source row with fluids answers without a new search', async () => {
+  const fake = fakeAdmin([
+    { id: 4, make: 'kia', model: 'rio', year_from: 2018, year_to: 2023, engine: '1.4', oil_capacity_l: 3.3, viscosity_primary: '5W-30', confidence: 'single_source', hits: 0, sources: [], fluids: { brake: { type: 'DOT 4' } }, updated_at: new Date().toISOString() },
+  ]);
+  let searched = false;
+  const r = await carSpec({ make: 'kia', model: 'rio', year: 2020, engine: '1.4' }, { admin: fake.admin, search: () => { searched = true; throw new Error('no'); } });
+  assertEquals(searched, false);
+  assertEquals((r.result.rows as Record<string, unknown>[])[0].confidence, 'single_source');
 });

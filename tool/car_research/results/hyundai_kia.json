@@ -1,0 +1,1190 @@
+[
+ {
+  "make": "hyundai",
+  "model": "elantra",
+  "year_from": 2021,
+  "year_to": 2025,
+  "engines": [
+   "2.0",
+   "1.6"
+  ],
+  "url": "https://ownersmanual.hyundai.com/full_webhelp/CN7/2025/en_GN/id8a19b15b80e.html",
+  "doc": "Hyundai Elantra (CN7) 2025 Owner's Manual, General market en_GN",
+  "official": true,
+  "status": "done",
+  "model_used": "gemini-flash-lite-latest",
+  "notes": "Values for the Middle East market were selected as requested for Iraq.",
+  "engines_found": [
+   {
+    "engine": "2.0",
+    "engine_name": "Smartstream G2.0",
+    "capacity_l": 4.3,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": "0W-30",
+    "oil_spec": "ACEA A5/B5 or API SN PLUS/SP or ILSAC GF-6",
+    "market_used": "Middle East",
+    "atf": null,
+    "cvt": null,
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT-4"
+    },
+    "coolant": {
+     "type": "Mixture of antifreeze and water (Phosphate-based Ethylene glycol coolant for aluminum radiator)",
+     "capacity_l": 7.4
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "4.3 ℓ (4.54 US qt.)",
+     "viscosity": "5W-30(ACEA A5/B5) or 0W-30(API SN PLUS/SP or ILSAC GF-6)"
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "1.6",
+    "engine_name": "Smartstream G1.6",
+    "capacity_l": 3.8,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": null,
+    "oil_spec": "ACEA A5/B5",
+    "market_used": "Middle East",
+    "atf": null,
+    "cvt": null,
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT-4"
+    },
+    "coolant": {
+     "type": "Mixture of antifreeze and water (Phosphate-based Ethylene glycol coolant for aluminum radiator)",
+     "capacity_l": 6.1
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "3.8 ℓ (4.02 US qt.)",
+     "viscosity": "SAE 5W-30, ACEA A5/B5"
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   }
+  ],
+  "chars": 4107
+ },
+ {
+  "make": "hyundai",
+  "model": "sonata",
+  "year_from": 2020,
+  "year_to": 2024,
+  "engines": [
+   "2.5",
+   "2.0",
+   "2.4"
+  ],
+  "url": "https://ownersmanual.hyundai.com/full_pdf/DN8/2022/en_GN",
+  "doc": "Hyundai Sonata (DN8) 2022 Owner's Manual, en_GN",
+  "official": true,
+  "status": "done",
+  "model_used": "gemini-3-flash-preview",
+  "notes": "Oil capacity for G2.5 GDi is shared with the general G2.5 entry in the volume table. Viscosity for Middle East is specifically 5W-30 for these engines, while other regions use 0W-20 or 5W-20. Iraq falls under the Middle East specification.",
+  "engines_found": [
+   {
+    "engine": "2.0",
+    "engine_name": "2.0 MPI",
+    "capacity_l": 4.0,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": "20W-50, 15W-40, 10W-30",
+    "oil_spec": "ACEA A5/B5",
+    "market_used": "Middle East",
+    "atf": {
+     "type": "MICHANG ATF SP-IV, SK ATF SP-IV, NOCA ATF SP-IV, HYUNDAI genuine ATF SP-IV, S-OIL ATF SP-IV",
+     "capacity_l": 6.7,
+     "atf_total_l": null
+    },
+    "cvt": null,
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT-4"
+    },
+    "coolant": {
+     "type": "Mixture of antifreeze and distilled water (Ethylene glycol base coolant for aluminum radiator)",
+     "capacity_l": 5.5
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "2.0 MPI 4.0 l (4.23 US qt.)",
+     "viscosity": "For Middle East SAE 5W-30 / ACEA A5/B5"
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "2.5",
+    "engine_name": "Smartstream G2.5",
+    "capacity_l": 5.8,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": "20W-50, 15W-40, 10W-30",
+    "oil_spec": "ACEA A5/B5",
+    "market_used": "Middle East",
+    "atf": {
+     "type": "MICHANG ATF SP-IV, SK ATF SP-IV, NOCA ATF SP-IV, HYUNDAI genuine ATF SP-IV, S-OIL ATF SP-IV",
+     "capacity_l": 6.5,
+     "atf_total_l": null
+    },
+    "cvt": null,
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT-4"
+    },
+    "coolant": {
+     "type": "Mixture of antifreeze and distilled water (Ethylene glycol base coolant for aluminum radiator)",
+     "capacity_l": 7.07
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "Smartstream G2.5 5.8 l (6.13 US qt.)",
+     "viscosity": "For Middle East SAE 5W-30 / ACEA A5/B5 *3"
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "2.5",
+    "engine_name": "Smartstream G2.5 GDi",
+    "capacity_l": 5.8,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": null,
+    "oil_spec": "ACEA A5/B5",
+    "market_used": "Middle East",
+    "atf": {
+     "type": "MICHANG ATF SP-IV, SK ATF SP-IV, NOCA ATF SP-IV, HYUNDAI genuine ATF SP-IV, S-OIL ATF SP-IV",
+     "capacity_l": 6.5,
+     "atf_total_l": null
+    },
+    "cvt": null,
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT-4"
+    },
+    "coolant": {
+     "type": "Mixture of antifreeze and distilled water (Ethylene glycol base coolant for aluminum radiator)",
+     "capacity_l": 8.42
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "Smartstream G2.5 GDi For Middle East SAE 5W-30/ ACEA A5/B5 *3",
+     "viscosity": "Smart stream G2.5 GDi For Middle East 5W-30"
+    },
+    "checks_failed": [
+     "quote[viscosity] not found verbatim"
+    ],
+    "dropped": [],
+    "ok": false
+   }
+  ],
+  "chars": 6587
+ },
+ {
+  "make": "hyundai",
+  "model": "tucson",
+  "year_from": 2022,
+  "year_to": 2025,
+  "engines": [
+   "2.0",
+   "2.5",
+   "1.6"
+  ],
+  "url": "https://ownersmanual.hyundai.com/full_pdf/NX4/2022/en_GN",
+  "doc": "Hyundai Tucson (NX4) 2022 Owner's Manual, en_GN",
+  "official": true,
+  "status": "done",
+  "model_used": "gemini-3-flash-preview",
+  "notes": "Oil capacities are for drain and refill including filter. ATF volumes are listed as total capacity as drain/refill values were not specified. Manual gear and differential capacities are averages of the provided ranges.",
+  "engines_found": [
+   {
+    "engine": "2.0",
+    "engine_name": "Smartstream G2.0",
+    "capacity_l": 4.3,
+    "viscosity_primary": "0W-20",
+    "viscosity_alt": null,
+    "oil_spec": "API SN PLUS/SP or ILSAC GF-6",
+    "market_used": "all",
+    "atf": {
+     "type": "MICHANG ATF SP-IV, SK ATF SP-IV, NOCA ATF SP-IV, HYUNDAI genuine ATF SP-IV",
+     "capacity_l": null,
+     "atf_total_l": 6.7
+    },
+    "cvt": null,
+    "manual_gear": {
+     "type": "API GL-4, SAE 70W - SK : HK SYN MTF 70W - H.K.SHELL : SPIRAX S6 GHME 70W MTF - GS CALTEX : GS MTF HD 70W",
+     "capacity_l": 1.55
+    },
+    "brake": {
+     "type": "SAE J1704 DOT-4 LV, FMVSS 116 DOT-4, ISO4925 CLASS-6"
+    },
+    "coolant": {
+     "type": "MIXTURE, Antifreeze with water (Ethylene glycol base coolant for aluminum radiator)",
+     "capacity_l": 6.76
+    },
+    "power_steering": null,
+    "differential": {
+     "type": "HYPOID GEAR OIL API GL-5, SAE 75W/85 (SK HCT-5 GEAR OIL 75W/85 or EQUIVALENT)",
+     "capacity_l": null
+    },
+    "quotes": {
+     "oil": "Smartstream G2.0 4.3 ℓ (4.54 US qt.)",
+     "viscosity": "SAE 0W-20, API SN PLUS/SP or ILSAC GF-6"
+    },
+    "checks_failed": [],
+    "dropped": [
+     "differential.capacity_l=0.58"
+    ],
+    "ok": true
+   },
+   {
+    "engine": "2.5",
+    "engine_name": "Smartstream G2.5 GDI",
+    "capacity_l": 5.8,
+    "viscosity_primary": "0W-20",
+    "viscosity_alt": null,
+    "oil_spec": "API SN PLUS/SP or ILSAC GF-6",
+    "market_used": "all",
+    "atf": {
+     "type": "MICHANG ATF SP-IV, SK ATF SP-IV, NOCA ATF SP-IV, HYUNDAI genuine ATF SP-IV",
+     "capacity_l": null,
+     "atf_total_l": 6.5
+    },
+    "cvt": null,
+    "manual_gear": null,
+    "brake": {
+     "type": "SAE J1704 DOT-4 LV, FMVSS 116 DOT-4, ISO4925 CLASS-6"
+    },
+    "coolant": {
+     "type": "MIXTURE, Antifreeze with water (Ethylene glycol base coolant for aluminum radiator)",
+     "capacity_l": 9.24
+    },
+    "power_steering": null,
+    "differential": {
+     "type": "HYPOID GEAR OIL API GL-5, SAE 75W/85 (SK HCT-5 GEAR OIL 75W/85 or EQUIVALENT)",
+     "capacity_l": null
+    },
+    "quotes": {
+     "oil": "Smartstream G2.5 GDi 5.8 ℓ (6.13 US qt.)",
+     "viscosity": "SAE 0W-20, API SN PLUS/SP or ILSAC GF-6"
+    },
+    "checks_failed": [],
+    "dropped": [
+     "differential.capacity_l=0.58"
+    ],
+    "ok": true
+   },
+   {
+    "engine": "1.6",
+    "engine_name": "Smartstream G1.6 T-GDi",
+    "capacity_l": 4.8,
+    "viscosity_primary": "0W-20",
+    "viscosity_alt": null,
+    "oil_spec": "API SN PLUS/SP or ILSAC GF-6",
+    "market_used": "all",
+    "atf": null,
+    "cvt": null,
+    "manual_gear": {
+     "type": "API GL-4, SAE 70W",
+     "capacity_l": 1.55
+    },
+    "brake": {
+     "type": "SAE J1704 DOT-4 LV, FMVSS 116 DOT-4, ISO4925 CLASS-6"
+    },
+    "coolant": {
+     "type": "MIXTURE, Antifreeze with water (Ethylene glycol base coolant for aluminum radiator)",
+     "capacity_l": 8.65
+    },
+    "power_steering": null,
+    "differential": {
+     "type": "HYPOID GEAR OIL API GL-5, SAE 75W/85 (SK HCT-5 GEAR OIL 75W/85 or EQUIVALENT)",
+     "capacity_l": null
+    },
+    "quotes": {
+     "oil": "Smartstream G1.6 T-GDi 4.8 ℓ (5.07 US qt.)",
+     "viscosity": "SAE 0W-20, API SN PLUS/SP or ILSAC GF-6"
+    },
+    "checks_failed": [],
+    "dropped": [
+     "differential.capacity_l=0.58"
+    ],
+    "ok": true
+   }
+  ],
+  "chars": 3551
+ },
+ {
+  "make": "hyundai",
+  "model": "santa fe",
+  "year_from": 2019,
+  "year_to": 2023,
+  "engines": [
+   "2.4",
+   "2.5",
+   "3.5"
+  ],
+  "url": "https://ownersmanual.hyundai.com/full_pdf/TM/2021/en_GN",
+  "doc": "Hyundai Santa Fe (TM) 2021 Owner's Manual, en_GN",
+  "official": true,
+  "status": "done",
+  "model_used": "gemini-3-flash-preview",
+  "notes": "Iraq is part of the General/Middle East market. For G3.5, coolant capacity specifically for Middle East is 8.12L compared to 7.73L for General. Oil viscosity for Middle East is 5W-30 (ACEA A5/B5) whereas other markets use 0W-20. The 2.4 engine is not listed in this specific manual text.",
+  "engines_found": [
+   {
+    "engine": "2.5",
+    "engine_name": "Smartstream G2.5",
+    "capacity_l": 5.8,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": null,
+    "oil_spec": "ACEA A5/B5",
+    "market_used": "Middle East",
+    "atf": {
+     "type": "MICHANG ATF SP-IV, SK ATF SP-IV, NOCA ATF SP-IV, HYUNDAI genuine ATF SP-IV",
+     "capacity_l": null,
+     "atf_total_l": 6.7
+    },
+    "cvt": null,
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT-4"
+    },
+    "coolant": {
+     "type": "Phosphate-based Ethylene glycol coolant",
+     "capacity_l": 7.1
+    },
+    "power_steering": null,
+    "differential": {
+     "type": "HYPOID GEAR OIL API GL-5, SAE 75W/85",
+     "capacity_l": 0.63
+    },
+    "quotes": {
+     "oil": "Smartstream G2.5 (For Middle East *3) 5.8 ℓ",
+     "viscosity": "5W-30, ACEA A5/B5 *5"
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "3.5",
+    "engine_name": "Smartstream G3.5",
+    "capacity_l": 6.1,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": null,
+    "oil_spec": "ACEA A5/B5",
+    "market_used": "Middle East",
+    "atf": {
+     "type": "MICHANG ATF SP-IV, SK ATF SP-IV, NOCA ATF SP-IV, HYUNDAI genuine ATF SP-IV",
+     "capacity_l": null,
+     "atf_total_l": 7.0
+    },
+    "cvt": null,
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT-4"
+    },
+    "coolant": {
+     "type": "Phosphate-based Ethylene glycol coolant",
+     "capacity_l": 8.12
+    },
+    "power_steering": null,
+    "differential": {
+     "type": "HYPOID GEAR OIL API GL-5, SAE 75W/85",
+     "capacity_l": 0.63
+    },
+    "quotes": {
+     "oil": "Smartstream G3.5 (For Middle East *3) 6.1 ℓ",
+     "viscosity": "5W-30, ACEA A5/B5 *5"
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "2.4",
+    "engine_name": "2.4",
+    "capacity_l": null,
+    "viscosity_primary": null,
+    "viscosity_alt": null,
+    "oil_spec": null,
+    "market_used": "Middle East",
+    "atf": null,
+    "cvt": null,
+    "manual_gear": null,
+    "brake": null,
+    "coolant": null,
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": null,
+     "viscosity": null
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": false
+   }
+  ],
+  "chars": 6784
+ },
+ {
+  "make": "hyundai",
+  "model": "creta",
+  "year_from": 2020,
+  "year_to": 2024,
+  "engines": [
+   "1.6",
+   "1.5"
+  ],
+  "url": "https://ownersmanual.hyundai.com/full_pdf/SU2i/2022/en_GN",
+  "doc": "Hyundai Creta (SU2) 2022 Owner's Manual, en_GN",
+  "official": true,
+  "status": "done",
+  "model_used": "gemini-3-flash-preview",
+  "notes": "For the 1.5 MPI engine in the Middle East market, ACEA A5/B5 is specified and SAE 5W-20 is explicitly prohibited. Coolant capacity for 1.5 MPI varies by transmission (M/T: 6.4L, IVT: 6.1L). No data provided for a 1.6 engine in this manual text.",
+  "engines_found": [
+   {
+    "engine": "1.5",
+    "engine_name": "1.5 MPI",
+    "capacity_l": 3.8,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": "0W-30, 5W-40, 10W-30, 15W-40, 20W-50",
+    "oil_spec": "ACEA A5/B5",
+    "market_used": "Middle East",
+    "atf": null,
+    "cvt": {
+     "type": "IVTF SP-CVT1",
+     "capacity_l": 6.7
+    },
+    "manual_gear": {
+     "type": "API Serviced GL-4, SAE 70W, TGO-9 (HYUNDAI genuine transmission fluid - HK SYN MTF 70W, SPIRAX S6 GHME 70W MTF, GS MTF HD 70W)",
+     "capacity_l": 1.5
+    },
+    "brake": {
+     "type": "SAE J1704 DOT-4LV, FMVSS 116 DOT-4, ISO4925 CLASS-6"
+    },
+    "coolant": {
+     "type": "MIXTURE, Antifreeze with water (Ethylene glycol base coolant for aluminum radiator)",
+     "capacity_l": 6.4
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "1.5 MPI 3.8 l (4.02 US qt.)",
+     "viscosity": "For Middle East, Iran, Libia, Algeria, Sudan, Morocco, Tunisia, Egypt *1 ... OW-30, 5W-30, 5W-40 ... *2 : For Middle East, Iran, Libia, Algeria, Sudan, Morocco, Tunisia, Egypt, do not use engine oil of viscosity grade SAE 5W-20."
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "1.6",
+    "engine_name": "1.6",
+    "capacity_l": null,
+    "viscosity_primary": null,
+    "viscosity_alt": null,
+    "oil_spec": null,
+    "market_used": "Middle East",
+    "atf": null,
+    "cvt": null,
+    "manual_gear": null,
+    "brake": null,
+    "coolant": null,
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": null,
+     "viscosity": null
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": false
+   }
+  ],
+  "chars": 7367
+ },
+ {
+  "make": "hyundai",
+  "model": "i10",
+  "year_from": 2020,
+  "year_to": 2024,
+  "engines": [
+   "1.2",
+   "1.0"
+  ],
+  "url": "https://ownersmanual.hyundai.com/full_pdf/AC3/2022/en_GN",
+  "doc": "Hyundai Grand i10 (AC3) 2022 Owner's Manual, en_GN",
+  "official": true,
+  "status": "done",
+  "model_used": "gemini-3.1-flash-lite",
+  "notes": "Manual transmission fluid capacity is listed as a range (1.3~1.4 l); the higher value was used for capacity_l. Coolant capacity for G1.0 is listed for MT (5.53 l).",
+  "engines_found": [
+   {
+    "engine": "1.0",
+    "engine_name": "Smartstream G1.0",
+    "capacity_l": 3.1,
+    "viscosity_primary": "0W-20",
+    "viscosity_alt": null,
+    "oil_spec": "API SN PLUS/SP or ILSAC GF-6",
+    "market_used": "all",
+    "atf": null,
+    "cvt": null,
+    "manual_gear": {
+     "type": "API GL-4, SAE 70W",
+     "capacity_l": 1.4
+    },
+    "brake": {
+     "type": "DOT-4"
+    },
+    "coolant": {
+     "type": "Ethylene glycol base coolant for aluminum radiator",
+     "capacity_l": 5.53
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "Smartstream G1.0 3.1 l (3.28 US qt.)",
+     "viscosity": "SAE 0W20, API SN PLUS/ SP or ILSAC GF-6"
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "1.2",
+    "engine_name": "Smartstream G1.2",
+    "capacity_l": 3.4,
+    "viscosity_primary": "0W-20",
+    "viscosity_alt": null,
+    "oil_spec": "API SN PLUS/SP or ILSAC GF-6",
+    "market_used": "all",
+    "atf": null,
+    "cvt": null,
+    "manual_gear": {
+     "type": "API GL-4, SAE 70W",
+     "capacity_l": 1.4
+    },
+    "brake": {
+     "type": "DOT-4"
+    },
+    "coolant": {
+     "type": "Ethylene glycol base coolant for aluminum radiator",
+     "capacity_l": 5.89
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "Smartstream G1.2 3.4 l (3.60 US qt.)",
+     "viscosity": "SAE 0W20, API SN PLUS/ SP or ILSAC GF-6"
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   }
+  ],
+  "chars": 3682
+ },
+ {
+  "make": "hyundai",
+  "model": "porter",
+  "year_from": 2020,
+  "year_to": 2023,
+  "engines": [
+   "2.5"
+  ],
+  "url": "https://ownersmanual.hyundai.com/full_pdf/HR/2022/en_GN",
+  "doc": "Hyundai H100/Porter (HR) 2022 Owner's Manual, en_GN",
+  "official": true,
+  "status": "done",
+  "model_used": "gemini-3.8-flash",
+  "notes": "Manual transmission capacity is 2.2~2.3 L for the 2.5L Engine. Transfer case (4WD) capacity is 1.2 L. Front differential oil (4WD) is 1.3~1.4 L, and rear axle oil is 1.6 L.",
+  "engines_found": [
+   {
+    "engine": "2.5",
+    "engine_name": "2.5L engine (D4CB)",
+    "capacity_l": 7.4,
+    "viscosity_primary": null,
+    "viscosity_alt": "15W-40, 10W-30/40, 5W-30/40, 0W-30/40",
+    "oil_spec": "DPF: ACEA C2; Non DPF: ACEA A3/B4",
+    "market_used": "General",
+    "atf": null,
+    "cvt": null,
+    "manual_gear": {
+     "type": "HK MTF(SK), HD MTF(SHEEL), HYUNDAI GENUINE PARTS MTF 75W/85 (API GL-4)",
+     "capacity_l": 2.2
+    },
+    "brake": {
+     "type": "SAE J1704 DOT-4LV, FMVSS 116 DOT-4, ISO 4925 CLASS-6"
+    },
+    "coolant": {
+     "type": "High quality ethylene glycol base for aluminum radiator",
+     "capacity_l": 8.0
+    },
+    "power_steering": {
+     "type": "PSF-3"
+    },
+    "differential": {
+     "type": "API GL-4 (SAE 90 (-30°C ~ 30°C), SAE 140 (ABOVE 30°C)), API GL-5 (SAE 80 (BELOW -30°C))",
+     "capacity_l": 1.6
+    },
+    "quotes": {
+     "oil": "Engine Oil : 7.4 at Oil Pan : 6.6 at Oil Filter : 0.8",
+     "viscosity": "-15°C ABOVE : SAE 15W-40 -20°C ABOVE : SAE 10W-30/40 -25°C ABOVE : SAE 5W-30/40 30°C BELOW : SAE 0W-30/40"
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": false
+   }
+  ],
+  "chars": 5234
+ },
+ {
+  "make": "hyundai",
+  "model": "azera",
+  "year_from": 2018,
+  "year_to": 2022,
+  "engines": [
+   "2.4",
+   "2.5",
+   "3.0",
+   "3.3"
+  ],
+  "url": "https://ownersmanual.hyundai.com/full_pdf/IG/2021/en_GN",
+  "doc": "Hyundai Azera/Grandeur (IG) 2021 Owner's Manual, en_GN",
+  "official": true,
+  "status": "done",
+  "model_used": "gemini-3.1-flash-lite",
+  "notes": "The manual only lists 3.5 MPI and Smartstream G2.5 GDI engines. 2.4, 3.0, and 3.3 engines are not mentioned in the provided text and are set to null.",
+  "engines_found": [
+   {
+    "engine": "2.5",
+    "engine_name": "Smartstream G2.5 GDI",
+    "capacity_l": 5.8,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": null,
+    "oil_spec": "ACEA A5/B5",
+    "market_used": "Middle East",
+    "atf": {
+     "type": "MICHANG ATF SP-IV, SK ATF SP-IV, NOCA ATF SP-IV, HYUNDAI genuine ATF SP-IV",
+     "capacity_l": 6.5,
+     "atf_total_l": null
+    },
+    "cvt": null,
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT-4"
+    },
+    "coolant": {
+     "type": "Mixture of antifreeze and distilled water (Ethylene glycol base coolant for aluminum radiator)",
+     "capacity_l": 8.8
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "Smartstream G2.5 GDI 5.8 l (6.13 US qt.)",
+     "viscosity": "For Middle East SAE 5W-30 / ACEA A5/B5"
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   }
+  ],
+  "chars": 5277
+ },
+ {
+  "make": "kia",
+  "model": "cerato",
+  "year_from": 2019,
+  "year_to": 2023,
+  "engines": [
+   "1.6",
+   "2.0"
+  ],
+  "url": "https://ownersmanual.kia.com/full_pdf/BD/2021/en_RG",
+  "doc": "Kia Cerato (BD) 2021 Owner's Manual, regional en_RG",
+  "official": true,
+  "status": "done",
+  "model_used": "gemini-3.8-flash",
+  "notes": "Coolant capacity is 5.5 L (1.6 MPI) and 5.6 L (2.0 MPI) for manual transmission, 5.3 L (1.6 MPI) and 5.4 L (2.0 MPI) for automatic transmission. Manual transmission fluid capacity is 1.5 ~ 1.6 L for 1.6 MPI and 1.7 ~ 1.8 L for 2.0 MPI.",
+  "engines_found": [
+   {
+    "engine": "1.6",
+    "engine_name": "1.6 MPI",
+    "capacity_l": 3.5,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": "5W-40, 10W-30, 15W-40, 20W-50",
+    "oil_spec": "ACEA A5/B5",
+    "market_used": "Middle East",
+    "atf": {
+     "type": "ATF SP-IV (Recommended SK, MICHANG, NOCA, Kia genuine)",
+     "capacity_l": null,
+     "atf_total_l": 6.7
+    },
+    "cvt": null,
+    "manual_gear": {
+     "type": "API Service GL-4 SAE 70W (HK SYN MTF 70W, SPIRAX S6 GHME 70W MTF, GS MTF HD 70W)",
+     "capacity_l": 1.55
+    },
+    "brake": {
+     "type": "SAE J1704 DOT-4 LV, ISO4925 CLASS-6, FMVSS116 DOT-4"
+    },
+    "coolant": {
+     "type": "Mixture of antifreeze and water (Ethylene-glycol with phosphate based coolant for aluminum radiator)",
+     "capacity_l": 5.3
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "1.6 MPI 3.5 l (3.7 US qt.)",
+     "viscosity": "For Fuel economy, it is recommended to use the engine oil of viscosity grade SAE 5W-30 (ACEA A5/B5)."
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "2.0",
+    "engine_name": "2.0 MPI",
+    "capacity_l": 4.0,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": "5W-40, 10W-30, 15W-40, 20W-50",
+    "oil_spec": "ACEA A5/B5",
+    "market_used": "Middle East",
+    "atf": {
+     "type": "ATF SP-IV (Recommended SK, MICHANG, NOCA, Kia genuine)",
+     "capacity_l": null,
+     "atf_total_l": 6.7
+    },
+    "cvt": null,
+    "manual_gear": {
+     "type": "API Service GL-4 SAE 70W (HK SYN MTF 70W, SPIRAX S6 GHME 70W MTF, GS MTF HD 70W)",
+     "capacity_l": 1.75
+    },
+    "brake": {
+     "type": "SAE J1704 DOT-4 LV, ISO4925 CLASS-6, FMVSS116 DOT-4"
+    },
+    "coolant": {
+     "type": "Mixture of antifreeze and water (Ethylene-glycol with phosphate based coolant for aluminum radiator)",
+     "capacity_l": 5.4
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "2.0 MPI 4.0 l (4.2 US qt.)",
+     "viscosity": "SAE 5W30 / ACEA A5/B5 *7"
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   }
+  ],
+  "chars": 9548
+ },
+ {
+  "make": "kia",
+  "model": "optima",
+  "year_from": 2016,
+  "year_to": 2020,
+  "engines": [
+   "2.4",
+   "2.0"
+  ],
+  "url": "https://ownersmanual.kia.com/full_pdf/JF/2020/en_RG",
+  "doc": "Kia Optima (JF) 2020 Owner's Manual, en_RG",
+  "official": true,
+  "status": "done",
+  "model_used": "gemini-3.1-flash-lite",
+  "notes": "The manual specifies 5W-30 for the Middle East market for the Nu 2.0 CVVL engine. Manual transaxle fluid capacity is listed as a range (1.7 ~ 1.8 l).",
+  "engines_found": [
+   {
+    "engine": "2.0",
+    "engine_name": "Nu 2.0 CVVL",
+    "capacity_l": 4.3,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": null,
+    "oil_spec": "ACEA A5 or above",
+    "market_used": "Middle East",
+    "atf": {
+     "type": "ATF SP-IV",
+     "capacity_l": null,
+     "atf_total_l": 6.7
+    },
+    "cvt": null,
+    "manual_gear": {
+     "type": "SAE 70W, API GL-4",
+     "capacity_l": 1.8
+    },
+    "brake": {
+     "type": "DOT 3 or DOT 4"
+    },
+    "coolant": {
+     "type": "Ethylene-glycol with phosphate based coolant for aluminum radiator",
+     "capacity_l": 5.8
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "Nu 2.0 CVVL 4.3 l (4.54 US qt.)",
+     "viscosity": "Middle east, India, Libia, Algeria, Mrocco, Tunisia, Sudan, Egypt, Iran : ACEA A5 or above / 5W-30"
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   }
+  ],
+  "chars": 17906
+ },
+ {
+  "make": "kia",
+  "model": "rio",
+  "year_from": 2018,
+  "year_to": 2023,
+  "engines": [
+   "1.4",
+   "1.6"
+  ],
+  "url": "https://ownersmanual.kia.com/full_pdf/YB/2021/en_RG",
+  "doc": "Kia Rio (YB) 2021 Owner's Manual, en_RG",
+  "official": true,
+  "status": "no_text",
+  "chars": 0
+ },
+ {
+  "make": "kia",
+  "model": "sportage",
+  "year_from": 2016,
+  "year_to": 2021,
+  "engines": [
+   "2.0",
+   "2.4",
+   "1.6"
+  ],
+  "url": "https://ownersmanual.kia.com/full_pdf/QL/2021/en_RG",
+  "doc": "Kia Sportage (QL) 2021 Owner's Manual, en_RG",
+  "official": true,
+  "status": "done",
+  "model_used": "gemini-3.8-flash",
+  "notes": "No 1.6 petrol engine is mentioned in the provided text. ATF volumes given (2.0 MPI 2WD: 7.3 L, AWD: 7.1 L; 2.4 GDI: 6.7 L) represent total volume/capacity, with no separate drain and refill capacity specified.",
+  "engines_found": [
+   {
+    "engine": "2.0",
+    "engine_name": "2.0 MPI",
+    "capacity_l": 4.0,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": "20W-50, 10W-30, 15W-40, 5W-40",
+    "oil_spec": "ACEA A5 or above",
+    "market_used": "Middle East",
+    "atf": {
+     "type": "ATF SP-IV (Recommended : SK, MICHANG)",
+     "capacity_l": null,
+     "atf_total_l": 7.3
+    },
+    "cvt": null,
+    "manual_gear": {
+     "type": "SAE 70W, API GL-4 (Recommended : SK HK MTF 70W, SHELL SPIRAX S6 GHME 70W MTF, GS CALTEX GS MTF HD 70W)",
+     "capacity_l": 1.7
+    },
+    "brake": {
+     "type": "DOT 3 or DOT 4"
+    },
+    "coolant": {
+     "type": "Mixture of antifreeze and distilled water (Ethylene glycol base coolant for aluminum radiator)",
+     "capacity_l": 6.9
+    },
+    "power_steering": null,
+    "differential": {
+     "type": "Hypoid gear oil API GL-5, SAE 75W/85 (SK HCT-5 gear oil 75W/85 or equivalent)",
+     "capacity_l": 0.58
+    },
+    "quotes": {
+     "oil": "2.0 MPI 4.0 L",
+     "viscosity": "Middle East, India, Libia, Algeria, Morocco, Tunisia, Sudan, Egypt, Iran ACEA A5 or above / 5W-30 (C) *1"
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "2.4",
+    "engine_name": "2.4 GDI",
+    "capacity_l": 4.8,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": "20W-50, 10W-30, 15W-40, 5W-40",
+    "oil_spec": "ACEA A5/B5 or API Latest",
+    "market_used": "General",
+    "atf": {
+     "type": "ATF SP-IV (Recommended : SK, MICHANG)",
+     "capacity_l": null,
+     "atf_total_l": 6.7
+    },
+    "cvt": null,
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT 3 or DOT 4"
+    },
+    "coolant": {
+     "type": "Mixture of antifreeze and distilled water (Ethylene glycol base coolant for aluminum radiator)",
+     "capacity_l": 7.1
+    },
+    "power_steering": null,
+    "differential": {
+     "type": "Hypoid gear oil API GL-5, SAE 75W/85 (SK HCT-5 gear oil 75W/85 or equivalent)",
+     "capacity_l": 0.58
+    },
+    "quotes": {
+     "oil": "2.4 GDI 4.8 L",
+     "viscosity": "ACEA A5/B5 or API Latest/ 5W30(C)"
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   }
+  ],
+  "chars": 13219
+ },
+ {
+  "make": "kia",
+  "model": "sorento",
+  "year_from": 2015,
+  "year_to": 2020,
+  "engines": [
+   "2.4",
+   "3.3",
+   "3.5"
+  ],
+  "url": "https://ownersmanual.kia.com/full_pdf/UM/2020/en_RG",
+  "doc": "Kia Sorento (UM) 2020 Owner's Manual, en_RG",
+  "official": true,
+  "status": "done",
+  "model_used": "gemini-3.8-flash",
+  "notes": "3.3L engine is not mentioned in the provided text. For 2.4 MPI and 3.5 MPI, SAE 5W-30 is recommended for Middle East markets, whereas 5W-20 is recommended for except Middle East.",
+  "engines_found": [
+   {
+    "engine": "2.4",
+    "engine_name": "Theta II 2.4 MPI",
+    "capacity_l": 4.8,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": "5W-40, 10W-30, 15W-40, 20W-50",
+    "oil_spec": "API Service SM or above/ILSAC GF-4 or above/ ACEA A5 or above",
+    "market_used": "Middle East",
+    "atf": {
+     "type": "ATF SP-IV (Recommended SK, MICHANG)",
+     "capacity_l": null,
+     "atf_total_l": 7.1
+    },
+    "cvt": null,
+    "manual_gear": {
+     "type": "HK SYN MTF 70W (SK), SPIRAX S6 GHME 70W (H.K.SHELL), GS MTF HD 70W(GS CALTEX) (API GL-4, SAE 70W)",
+     "capacity_l": 1.9
+    },
+    "brake": {
+     "type": "FMVSS135 DOT-3 or DOT-4"
+    },
+    "coolant": {
+     "type": "Mixture of antifreeze and distilled water (Ethylene glycol base coolant for aluminum radiator)",
+     "capacity_l": 7.7
+    },
+    "power_steering": null,
+    "differential": {
+     "type": "HYPOID GEAR OIL API GL-5, SAE 75W/90 (Recommended: SHELL HD AXLE OIL 75W90 or equivalent)",
+     "capacity_l": 0.63
+    },
+    "quotes": {
+     "oil": "Theta II 2.4 MPI 4.8 l (5.07 US qt.)",
+     "viscosity": "For Middle East, Libya, Brazil (Central and South America)*2 20W-50 10W-30 15W-40 5W-30, 5W-40 ... *2 : For better fuel economy, it is recommended to use the engine oil of a viscosity grade SAE 5W-30 (ACEA A5)."
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "2.4",
+    "engine_name": "Theta II 2.4 GDI",
+    "capacity_l": 4.8,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": "5W-20, 0W-30, 10W-30, 15W-40, 20W-50",
+    "oil_spec": "ACEA A5 or above",
+    "market_used": "General",
+    "atf": {
+     "type": "ATF SP-IV (Recommended SK, MICHANG)",
+     "capacity_l": null,
+     "atf_total_l": 7.1
+    },
+    "cvt": null,
+    "manual_gear": {
+     "type": "HK SYN MTF 70W (SK), SPIRAX S6 GHME 70W (H.K.SHELL), GS MTF HD 70W(GS CALTEX) (API GL-4, SAE 70W)",
+     "capacity_l": 1.9
+    },
+    "brake": {
+     "type": "FMVSS135 DOT-3 or DOT-4"
+    },
+    "coolant": {
+     "type": "Mixture of antifreeze and distilled water (Ethylene glycol base coolant for aluminum radiator)",
+     "capacity_l": 8.0
+    },
+    "power_steering": null,
+    "differential": {
+     "type": "HYPOID GEAR OIL API GL-5, SAE 75W/90 (Recommended: SHELL HD AXLE OIL 75W90 or equivalent)",
+     "capacity_l": 0.63
+    },
+    "quotes": {
+     "oil": "Theta II 2.4 GDI 4.8 l (5.07 US qt.)",
+     "viscosity": "Petrol Engine Oil (2.4 GDI) *2 20W-50 10W-30 15W-40 5W-20, 0/5W-30 ... *2 : For better fuel economy, it is recommended to use the engine oil of a viscosity grade SAE 5W-30 (ACEA A5)."
+    },
+    "checks_failed": [
+     "quote[viscosity] not found verbatim"
+    ],
+    "dropped": [],
+    "ok": false
+   },
+   {
+    "engine": "3.5",
+    "engine_name": "Lambda II 3.5 MPI",
+    "capacity_l": 5.7,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": "5W-40, 10W-30, 15W-40, 20W-50",
+    "oil_spec": "API Service SM or above/ILSAC GF-4 or above/ ACEA A5 or above",
+    "market_used": "Middle East",
+    "atf": {
+     "type": "ATF SP-IV (Recommended SK, MICHANG)",
+     "capacity_l": null,
+     "atf_total_l": 7.8
+    },
+    "cvt": null,
+    "manual_gear": null,
+    "brake": {
+     "type": "FMVSS135 DOT-3 or DOT-4"
+    },
+    "coolant": {
+     "type": "Mixture of antifreeze and distilled water (Ethylene glycol base coolant for aluminum radiator)",
+     "capacity_l": 9.5
+    },
+    "power_steering": null,
+    "differential": {
+     "type": "HYPOID GEAR OIL API GL-5, SAE 75W/90 (Recommended: SHELL HD AXLE OIL 75W90 or equivalent)",
+     "capacity_l": 0.63
+    },
+    "quotes": {
+     "oil": "Lambda II 3.5 MPI 5.7 l (6.02 US qt.)",
+     "viscosity": "For Middle East, India, Libya, Algeria, Morocco, Tunisia, Sudan, Egypt, Iran*2 20W-50 10W-30 15W-40 5W-30, 5W-40 ... *2 : For better fuel economy, it is recommended to use the engine oil of a viscosity grade SAE 5W-30 (ACEA A5)."
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   }
+  ],
+  "chars": 17237
+ },
+ {
+  "make": "kia",
+  "model": "picanto",
+  "year_from": 2018,
+  "year_to": 2024,
+  "engines": [
+   "1.2",
+   "1.0"
+  ],
+  "url": "https://ownersmanual.kia.com/full_pdf/JA/2021/en_RG",
+  "doc": "Kia Picanto (JA) 2021 Owner's Manual, en_RG",
+  "official": true,
+  "status": "no_text",
+  "chars": 0
+ },
+ {
+  "make": "kia",
+  "model": "carnival",
+  "year_from": 2015,
+  "year_to": 2020,
+  "engines": [
+   "3.3"
+  ],
+  "url": "https://ownersmanual.kia.com/full_pdf/YP/2020/en_RG",
+  "doc": "Kia Carnival (YP) 2020 Owner's Manual, en_RG",
+  "official": true,
+  "status": "done",
+  "model_used": "gemini-3.1-flash-lite",
+  "notes": "Oil capacity is for drain and refill. Brake fluid and power steering fluid volumes are provided as ranges in the manual.",
+  "engines_found": [
+   {
+    "engine": "3.3",
+    "engine_name": "Lambda II 3.3 MPI",
+    "capacity_l": 5.7,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": null,
+    "oil_spec": "ACEA A5 or above",
+    "market_used": "General",
+    "atf": {
+     "type": "ATF SP-IV",
+     "capacity_l": 7.0,
+     "atf_total_l": null
+    },
+    "cvt": null,
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT-3 or DOT-4"
+    },
+    "coolant": {
+     "type": "Ethylene glycol base coolant for aluminum radiator",
+     "capacity_l": 11.5
+    },
+    "power_steering": {
+     "type": "PSF-4"
+    },
+    "differential": null,
+    "quotes": {
+     "oil": "Lambda II 3.3 MPI 5.7 l (6.02 US qt.)",
+     "viscosity": "For better fuel economy, it is recommended to use the engine oil of a viscosity grade SAE 5W-30 (ACEA A5)."
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "3.3",
+    "engine_name": "Lambda II 3.3 GDI",
+    "capacity_l": 6.5,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": null,
+    "oil_spec": null,
+    "market_used": "General",
+    "atf": {
+     "type": "ATF SP-IV",
+     "capacity_l": 7.0,
+     "atf_total_l": null
+    },
+    "cvt": null,
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT-3 or DOT-4"
+    },
+    "coolant": {
+     "type": "Ethylene glycol base coolant for aluminum radiator",
+     "capacity_l": 11.5
+    },
+    "power_steering": {
+     "type": "PSF-4"
+    },
+    "differential": null,
+    "quotes": {
+     "oil": "Lambda II 3.3 GDI 6.5 l (6.87 US qt.)",
+     "viscosity": "For better fuel economy, it is recommended to use the engine oil of a viscosity grade SAE 5W-30 (ACEA A5)."
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   }
+  ],
+  "chars": 9146
+ }
+]
