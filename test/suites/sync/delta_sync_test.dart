@@ -386,6 +386,102 @@ void main() {
     expect(await f.plates(f['B']), {'GO'});
   }, timeout: slow);
 
+  group('shop name and logo (print_settings)', () {
+    Future<void> savePrint(FleetDevice d, Map<String, dynamic> payload) async {
+      final db = await f.activate(d);
+      await db.insert(
+        'print_settings',
+        {
+          'id': 1,
+          'payload': jsonEncode(payload),
+          'updatedAt': DateTime.now().toUtc().toIso8601String(),
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+
+    Future<Map<String, dynamic>> readPrint(FleetDevice d) async {
+      final db = await f.activate(d);
+      final r = await db.query('print_settings', where: 'id = 1');
+      return jsonDecode(r.single['payload'] as String) as Map<String, dynamic>;
+    }
+
+    test('a saved shop name reaches the other devices as one change',
+        () async {
+      await savePrint(f['A'], {
+        'paperFormat': 'a4',
+        'storeTitleLine': 'محل البصرة',
+        'storePhones': ['07701234567'],
+      });
+      await savePrint(f['A'], {
+        'paperFormat': 'a4',
+        'storeTitleLine': 'محل البصرة للزيوت',
+        'storePhones': ['07701234567'],
+      });
+      await cycle(f['A']);
+      final sent =
+          server.changes.where((c) => c['table'] == 'print_settings').toList();
+      expect(sent, hasLength(1));
+      expect(sent.single['row_key'], '1');
+      await settle();
+      for (final d in [f['B'], f['C']]) {
+        final p = await readPrint(d);
+        expect(p['storeTitleLine'], 'محل البصرة للزيوت', reason: d.name);
+        expect(p['storePhones'], ['07701234567'], reason: d.name);
+      }
+    }, timeout: slow);
+
+    test('paper size and printer stay with each device', () async {
+      await savePrint(f['B'], {
+        'paperFormat': 'thermal58',
+        'thermalLanHost': '192.168.1.50',
+        'storeTitleLine': '',
+      });
+      await cycle(f['B']);
+      await cycle(f['A']);
+      await savePrint(f['A'], {
+        'paperFormat': 'a4',
+        'thermalLanHost': '10.0.0.9',
+        'storeTitleLine': 'محل البصرة',
+      });
+      await cycle(f['A']);
+      await cycle(f['B']);
+      final b = await readPrint(f['B']);
+      expect(b['storeTitleLine'], 'محل البصرة');
+      expect(b['paperFormat'], 'thermal58');
+      expect(b['thermalLanHost'], '192.168.1.50');
+    }, timeout: slow);
+
+    test('a newer blank row does not wipe the name; the name fills it',
+        () async {
+      await savePrint(f['A'], {'storeTitleLine': 'محل البصرة'});
+      await cycle(f['A']);
+      // B صفه فارغ وأحدث زمناً (إعادة تثبيت).
+      await savePrint(f['B'], {'storeTitleLine': ''});
+      await cycle(f['B']);
+      await cycle(f['A']);
+      expect((await readPrint(f['A']))['storeTitleLine'], 'محل البصرة');
+      // C لم يستلم بعد، وصفه الفارغ أحدث من اسم A: يأخذ الاسم.
+      await savePrint(f['C'], {'storeTitleLine': ''});
+      await settle();
+      for (final d in f.devices) {
+        expect((await readPrint(d))['storeTitleLine'], 'محل البصرة',
+            reason: d.name);
+      }
+    }, timeout: slow);
+
+    test('a delete from another device never removes the settings row',
+        () async {
+      await savePrint(f['A'], {'storeTitleLine': 'محل البصرة'});
+      await CloudSyncService.instance.applyCapturedChanges([
+        const CapturedChange(
+            outboxId: 1, table: 'print_settings', key: '1', op: 'D'),
+      ]);
+      expect((await readPrint(f['A']))['storeTitleLine'], 'محل البصرة');
+    }, timeout: slow);
+  });
+
   group('phase 5: when the changes cover the full snapshot', () {
     test('not primary on the server: the snapshot stays', () async {
       await f.createCard(f['A'], 'P-0');

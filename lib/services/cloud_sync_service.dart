@@ -34,6 +34,7 @@ import 'cloud_sync_run_result.dart';
 import 'connectivity_resume_sync.dart';
 import 'auth/ensure_fresh_session.dart';
 import 'snapshot_push_guards.dart';
+import 'print_settings_sync.dart';
 import 'snapshot_race_guard.dart';
 import 'sync_entity_types.dart';
 
@@ -4841,9 +4842,19 @@ class CloudSyncService {
         );
         continue;
       }
-      if (table == 'print_settings' &&
-          _printSettingsLocalIdentityWins(current, incomingRaw)) {
-        // لا تستبدل اسم/شعار/هاتف المحل بصف فارغ أحدث زمنياً (إعادة تثبيت / جهاز جديد).
+      if (table == 'print_settings') {
+        // صف فارغ (إعادة تثبيت / جهاز جديد) لا يمسح اسم المحل وشعاره وهاتفه،
+        // وصف معبأ يملأ صفاً فارغاً مهما كان وقته. الطابعة وحجم الورق للجهاز.
+        final decision = PrintSettingsSync.decide(current, incomingRaw);
+        if (decision == PrintSettingsDecision.keepLocal) continue;
+        if (decision == PrintSettingsDecision.takeIncoming ||
+            _incomingWins(current, incomingRaw)) {
+          await txn.insert(
+            table,
+            PrintSettingsSync.keepDeviceFields(current, incoming),
+            conflictAlgorithm: ConflictAlgorithm.replace,
+          );
+        }
         continue;
       }
       final localSettingsDefault = singletonSettingsRowIsDefault(table, current);
@@ -4873,42 +4884,6 @@ class CloudSyncService {
         );
       }
     }
-  }
-
-  /// هل صف [print_settings] بدون هوية متجر مفيدة؟
-  bool _printSettingsPayloadIsBlank(Map<String, dynamic> row) {
-    final raw = (row['payload'] ?? '').toString();
-    if (raw.trim().isEmpty) return true;
-    try {
-      final m = jsonDecode(raw);
-      if (m is! Map) return true;
-      final title = (m['storeTitleLine'] ?? '').toString().trim();
-      final addr = (m['storeAddress'] ?? '').toString().trim();
-      final logo = (m['storeLogoBase64'] ?? '').toString().trim();
-      final phonesRaw = m['storePhones'];
-      var hasPhone = false;
-      if (phonesRaw is List) {
-        for (final p in phonesRaw) {
-          if (p.toString().trim().isNotEmpty) {
-            hasPhone = true;
-            break;
-          }
-        }
-      }
-      return title.isEmpty && addr.isEmpty && logo.isEmpty && !hasPhone;
-    } catch (_) {
-      return true;
-    }
-  }
-
-  /// احتفظ بالمحل المحلي المعبأ أمام لقطة بعيدة فارغة (حتى لو أحدث updatedAt).
-  bool _printSettingsLocalIdentityWins(
-    Map<String, dynamic> current,
-    Map<String, dynamic> incoming,
-  ) {
-    final localFilled = !_printSettingsPayloadIsBlank(current);
-    final remoteBlank = _printSettingsPayloadIsBlank(incoming);
-    return localFilled && remoteBlank;
   }
 
   /// جداول لا يُطبَّق عليها LWW عام عند وجود صف محلي (تعارض id بين أجهزة).

@@ -251,6 +251,34 @@ void main() {
     expect(change.row!['value'], '1');
   }, timeout: slow);
 
+  test('the single print settings row is captured by id 1, saves are not deletes',
+      () async {
+    final db = await f.activate(f['A']);
+    await db.delete(ChangeCapture.outbox);
+    for (final name in ['أ', 'ب']) {
+      await db.insert(
+        'print_settings',
+        {
+          'id': 1,
+          'payload': jsonEncode({'storeTitleLine': name}),
+          'updatedAt': DateTime.now().toUtc().toIso8601String(),
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    }
+    final rows =
+        (await outbox(db)).where((r) => r['tbl'] == 'print_settings').toList();
+    expect(rows, hasLength(1));
+    expect(rows.single['row_key'], '1');
+    expect(rows.single['op'], 'U');
+    expect(await ChangeCapture.localKeyedTables(db),
+        isNot(contains('print_settings')));
+    final change = (await ChangeCapture.pending(db, limit: 100))
+        .singleWhere((c) => c.table == 'print_settings');
+    final payload = jsonDecode(change.row!['payload'] as String) as Map;
+    expect(payload['storeTitleLine'], 'ب');
+  }, timeout: slow);
+
   test('turning capture on the first time does not record existing rows',
       () async {
     SyncSafety.changeCapture = false;
