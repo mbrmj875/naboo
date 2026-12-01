@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/services.dart';
@@ -8,8 +9,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../guides/guide_controller.dart';
+import '../../import/incoming/incoming_import_file.dart';
+import '../../import/ui/import_hub_screen.dart';
+import '../../providers/business_features_provider.dart';
+import '../../services/business_setup_settings.dart';
 import '../../guides/guide_narrator.dart';
-import '../../guides/widgets/guide_chat_sheet.dart';
 import '../../navigation/content_navigation.dart';
 import '../../widgets/raw_keyboard_inset.dart';
 import '../../providers/auth_provider.dart';
@@ -44,21 +48,18 @@ import 'assistant_view_models.dart';
 const double kAssistantPanelBreakpoint = 900;
 const double kAssistantPanelWidth = 420;
 
-/// يفتح مساعد نابو من أي أيقونة (م2-10).
+/// يفتح مساعد نابو من أي أيقونة (م2-10): الصفحة الجديدة دائماً، صفحة كاملة
+/// على الهاتف ولوحة بجانب المحتوى على الشاشات العريضة.
 ///
-/// المفتاح `assistant_v2` مطفأ: الشات القديم كما هو. مشغَّل: الصفحة الجديدة،
-/// صفحة كاملة على الهاتف، ولوحة بجانب المحتوى على الشاشات العريضة.
+/// كان يفتح الشات القديم (البساط السفلي) كلما لم يصل مفتاح المحل من الخادم بعد،
+/// فيظهر القديم أحياناً عند أول ضغطة أو مع شبكة ضعيفة. حُذف القديم كله.
 Future<void> openNabooAssistant(BuildContext context, {required String currentRouteId}) async {
-  final rollout = AssistantRollout.instance;
-  // يُحدَّث في الخلفية؛ الفتح لا ينتظر الشبكة.
+  // يُحدَّث في الخلفية؛ الفتح لا ينتظر الشبكة ولا يتغيّر شكله بها.
   unawaited(() async {
     try {
-      await rollout.refresh();
+      await AssistantRollout.instance.refresh();
     } catch (_) {}
   }());
-  if (!rollout.v2Enabled) {
-    return showGuideChatSheet(context: context, currentRouteId: currentRouteId);
-  }
   final s = AssistantSession.instance;
   s.currentRouteId = currentRouteId;
   s.currentRouteTitle = breadcrumbFallbackTitleForRouteId(currentRouteId);
@@ -83,6 +84,8 @@ abstract final class _AssistantPanel {
       _entry!.markNeedsBuild();
       return;
     }
+    AssistantReturnChip.hide();
+    AssistantReturnChip.chatVisible = () => _entry != null;
     final overlay = Overlay.of(context, rootOverlay: true);
     late final OverlayEntry entry;
     entry = OverlayEntry(
@@ -262,9 +265,14 @@ class _AssistantScreenState extends State<AssistantScreen> {
         canImage: canImage,
         canCarPhoto: canImage && _canCarPhoto,
         canScan: _canScan,
+        canImportFile: _canImportFile,
       ),
     );
     if (source == null || !mounted) return;
+    if (source == 'import_file') {
+      await _openImportFile();
+      return;
+    }
     if (source == 'barcode') {
       final code = await BarcodeInputLauncher.captureBarcode(context, title: 'امسح باركود المنتج');
       if (code != null && code.trim().isNotEmpty && mounted) await _c.askBarcode(code);
@@ -551,6 +559,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     'oil_card_find' || 'car_history' => 'أراجع البطاقات…',
     'sales_summary' => 'أحسب المبيعات…',
     'cash_summary' => 'أراجع الصندوق…',
+    'expenses_summary' => 'أراجع المصروفات…',
     'debts_summary' => 'أراجع الديون…',
     'staff_status' => 'أشوف الوردية…',
     'car_spec' => 'أدوّر مواصفة السيارة…',
@@ -844,6 +853,39 @@ class _AssistantScreenState extends State<AssistantScreen> {
   }
 
   /// الباركود يقرأ المخزون من الجهاز (م1-24).
+  /// خطة الاستيراد (المرحلة 6): من يرى شاشة الاستيراد.
+  bool get _canImportFile =>
+      AssistantSession.instance.canOpenRoute(AppContentRoutes.settingsRestore);
+
+  /// ملف الجدول لا يمر بالمساعد ولا بالخادم: يُقرأ هنا ويُفتح في الاستيراد.
+  Future<void> _openImportFile() async {
+    final picked = await FilePicker.pickFile(type: FileType.any);
+    if (picked == null || !mounted) return;
+    if (!IncomingImportFiles.isSupportedName(picked.name)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('أرسل ملف Excel أو CSV أو نسخة البرنامج القديم.')),
+      );
+      return;
+    }
+    Uint8List bytes;
+    try {
+      bytes = await picked.readAsBytes();
+    } catch (_) {
+      bytes = Uint8List(0);
+    }
+    if (!mounted) return;
+    final features = context.read<BusinessFeaturesProvider>().data;
+    final oil = features.enableOilChange || features.effectiveVertical == BusinessVertical.oilChange;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => ImportHubScreen(
+          showVehicles: oil,
+          initialFile: ImportIncomingFile(bytes, picked.name),
+        ),
+      ),
+    );
+  }
+
   bool get _canScan {
     final auth = context.read<AuthProvider>();
     return auth.isOwner || context.read<PermissionsProvider>().can(PermissionKeys.inventoryView);
@@ -897,7 +939,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
       listening: _listening,
       onSend: (v) => unawaited(_send(v)),
       onStop: _c.stop,
-      onPhoto: (_canAttachImage || _canScan) && !_c.busy ? () => unawaited(_pickImage()) : null,
+      onPhoto: (_canAttachImage || _canScan || _canImportFile) && !_c.busy ? () => unawaited(_pickImage()) : null,
       hold: _hold,
       onHoldFinish: _holdCtl.finish,
       onHoldCancel: _holdCtl.cancel,

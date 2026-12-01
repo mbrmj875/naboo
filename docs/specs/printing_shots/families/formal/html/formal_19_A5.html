@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فاتورة تبديل زيت A5 - نمط المجلة الأخضر والذهبي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #e5e7eb;
+      margin: 0;
+      padding: 30px 15px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .font-amiri {
+      font-family: 'Amiri', serif;
+    }
+    /* A5 sheet proportions: 148mm x 210mm (~ 560px x 794px in preview) */
+    .receipt-sheet {
+      width: 560px;
+      min-height: 792px;
+      background-color: #ffffff;
+      box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.15), 0 5px 15px -3px rgba(0, 0, 0, 0.08);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-sizing: border-box;
+    }
+    .gold-accent {
+      color: #c59b27;
+    }
+    .bg-forest {
+      background-color: #0b3826;
+    }
+    .text-forest {
+      color: #0b3826;
+    }
+    .border-gold {
+      border-color: #c59b27;
+    }
+    .border-forest {
+      border-color: #0b3826;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ورقة الفاتورة المطبوعة A5 -->
+  <div class="receipt-sheet p-8">
+    
+    <!-- الزاوية العلوية بتكتل لوني مميز (Editorial Corner Color Block) -->
+    <div class="absolute top-0 left-0 w-36 h-36 bg-forest flex flex-col items-center justify-center p-3 text-white rounded-br-[40px] shadow-sm">
+      <!-- شعار المتجر: قطرة زيت داخل دائرة -->
+      <div class="w-12 h-12 rounded-full border-2 border-[#d4af37] flex items-center justify-center bg-[#072619] mb-1">
+        <svg class="w-6 h-6 text-[#d4af37]" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+        </svg>
+      </div>
+      <span class="text-[10px] font-bold tracking-widest text-[#d4af37] mt-0.5">1024#</span>
+    </div>
+
+    <!-- الهيكل العلوي: عنوان غير متناظر كبير نحو اليمين ونمط تحريري رسمي -->
+    <div class="relative z-10">
+      <div class="flex justify-between items-start pt-1 pr-1">
+        <!-- الجهة اليمنى: اسم المركز والعنوان مع عنوان الفاتورة الضخم التحريري -->
+        <div class="text-right">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-2.5 h-2.5 bg-[#c59b27] inline-block"></span>
+            <span class="text-sm font-extrabold text-[#0b3826] tracking-wide">مركز البصرة لتبديل الزيوت</span>
+          </div>
+          <div class="text-xs text-gray-500 font-medium mb-3 flex items-center gap-3">
+            <span>البصرة — الجزائر</span>
+            <span class="text-gray-300">|</span>
+            <span dir="ltr" class="font-bold text-gray-700 tracking-wider">0780 000 0000</span>
+          </div>
+
+          <!-- العنوان الضخم بأسلوب المجلة بخط أميري الفاخر والمائل والمميز -->
+          <h1 class="font-amiri text-4xl font-bold text-[#0b3826] leading-none mb-1 tracking-tight">
+            فاتورة تبديل زيت
+          </h1>
+          <div class="h-1 w-28 bg-[#c59b27] mb-5"></div>
+        </div>
+      </div>
+
+      <!-- شبكة البيانات التعريفية (بيانات الزبون والمركبة والعداد) بنمط خطوط تحريرية رشيقة -->
+      <div class="grid grid-cols-3 gap-2 bg-[#fbfbf9] p-3.5 rounded-lg border-y-2 border-[#0b3826] mb-5 text-right">
+        <div class="space-y-1.5 border-l border-gray-200 pl-2">
+          <div class="text-[11px] text-gray-500">رقم الفاتورة: <span class="font-bold text-gray-900">1024</span></div>
+          <div class="text-[11px] text-gray-500">التاريخ: <span class="font-bold text-gray-900">27/11/2026</span></div>
+        </div>
+        <div class="space-y-1.5 border-l border-gray-200 pl-2">
+          <div class="text-[11px] text-gray-500">الزبون: <span class="font-bold text-[#0b3826]">علي حسن</span></div>
+          <div class="text-[11px] text-gray-500">السيارة: <span class="font-bold text-gray-900">كامري 2019</span></div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-[11px] text-gray-500">العداد: <span class="font-bold text-gray-900">84,200 كم</span></div>
+          <div class="text-[11px] text-gray-500">الزيارة القادمة: <span class="font-bold text-[#c59b27]">89,200 كم</span></div>
+        </div>
+      </div>
+
+      <!-- جدول الخدمات والمواد المنفذة بنمط رسمي خطي أنيق -->
+      <div class="mb-5">
+        <table class="w-full text-right border-collapse">
+          <thead>
+            <tr class="border-b-2 border-[#0b3826] text-[#0b3826] font-amiri text-base">
+              <th class="py-2 font-bold">الصنف / الخدمة</th>
+              <th class="py-2 text-left font-bold">المبلغ</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100 text-xs">
+            <tr class="hover:bg-gray-50 transition-colors">
+              <td class="py-2.5 font-bold text-gray-800 flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#c59b27]"></span>
+                زيت 5W-30 ×4
+              </td>
+              <td class="py-2.5 text-left font-bold text-gray-800">48,000</td>
+            </tr>
+            <tr class="hover:bg-gray-50 transition-colors">
+              <td class="py-2.5 font-bold text-gray-800 flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#c59b27]"></span>
+                فلتر زيت
+              </td>
+              <td class="py-2.5 text-left font-bold text-gray-800">7,000</td>
+            </tr>
+            <tr class="hover:bg-gray-50 transition-colors">
+              <td class="py-2.5 font-bold text-gray-800 flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#c59b27]"></span>
+                فلتر هواء
+              </td>
+              <td class="py-2.5 text-left font-bold text-gray-800">8,000</td>
+            </tr>
+            <tr class="hover:bg-gray-50 transition-colors">
+              <td class="py-2.5 font-bold text-gray-800 flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#c59b27]"></span>
+                غسيل خارجي
+              </td>
+              <td class="py-2.5 text-left font-bold text-gray-800">10,000</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- الحسابات والإجمالي: بطاقة عريضة بتدرج أخضر رسمي داكن مع تفاصيل ذهبية -->
+      <div class="bg-forest text-white p-4 rounded-xl shadow-md border-r-4 border-[#c59b27] mb-5">
+        <div class="flex justify-between items-center text-xs text-gray-200 border-b border-[#1b563e] pb-2 mb-2">
+          <span>المجموع: 73,000</span>
+          <span class="text-[#fca5a5]">الخصم: 3,000</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="font-amiri text-lg font-bold text-[#d4af37]">الإجمالي:</span>
+          <div class="text-left">
+            <span class="font-extrabold text-2xl tracking-tight text-white">70,000</span>
+            <span class="text-xs text-[#d4af37] font-bold mr-1">د.ع</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- قسم برنامج الولاء بمظهر رسمي منسق -->
+      <div class="border border-[#c59b27]/40 bg-[#fffdf5] p-3 rounded-lg flex items-center justify-between text-xs mb-3">
+        <div class="flex items-center gap-2 text-[#0b3826] font-bold">
+          <svg class="w-4 h-4 text-[#c59b27]" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+          </svg>
+          <span>الغسلة الخامسة مجاناً — باقي 2</span>
+        </div>
+        <!-- تمثيل مرئي مقتضب للغسلات الـ 5 بأسلوب رسمي -->
+        <div class="flex gap-1.5" dir="ltr">
+          <span class="w-3.5 h-3.5 rounded-full bg-[#0b3826] text-white flex items-center justify-center text-[8px]">✓</span>
+          <span class="w-3.5 h-3.5 rounded-full bg-[#0b3826] text-white flex items-center justify-center text-[8px]">✓</span>
+          <span class="w-3.5 h-3.5 rounded-full bg-[#0b3826] text-white flex items-center justify-center text-[8px]">✓</span>
+          <span class="w-3.5 h-3.5 rounded-full border border-[#c59b27] text-[#c59b27] flex items-center justify-center text-[8px] font-bold">4</span>
+          <span class="w-3.5 h-3.5 rounded-full border border-gray-300 text-gray-300 flex items-center justify-center text-[8px]">★</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- الجزء السفلي: رمز QR وعبارة الشكر والتذييل -->
+    <div class="pt-3 border-t border-gray-200 mt-auto flex items-center justify-between text-xs">
+      <!-- رمز QR مع التسمية المطلوبة -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-11 h-11 border border-gray-300 p-0.5 rounded bg-white flex items-center justify-center shadow-2xs">
+          <!-- نمط QR Vector أنيق بدرجات الأخضر والذهبي -->
+          <svg class="w-full h-full text-[#0b3826]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" stroke="#0b3826" stroke-width="2"/>
+            <rect x="5" y="5" width="3" height="3" fill="#c59b27"/>
+            <rect x="14" y="3" width="7" height="7" stroke="#0b3826" stroke-width="2"/>
+            <rect x="16" y="5" width="3" height="3" fill="#0b3826"/>
+            <rect x="3" y="14" width="7" height="7" stroke="#0b3826" stroke-width="2"/>
+            <rect x="5" y="16" width="3" height="3" fill="#0b3826"/>
+            <line x1="14" y1="14" x2="14" y2="17" stroke="#c59b27" stroke-width="2"/>
+            <line x1="17" y1="14" x2="20" y2="14" stroke="#0b3826" stroke-width="2"/>
+            <line x1="17" y1="17" x2="20" y2="20" stroke="#c59b27" stroke-width="2"/>
+            <line x1="14" y1="20" x2="16" y2="20" stroke="#0b3826" stroke-width="2"/>
+          </svg>
+        </div>
+        <span class="text-[11px] text-gray-600 font-medium">امسح لعرض فاتورتك</span>
+      </div>
+
+      <!-- رسالة الشكر الرسمية -->
+      <div class="text-left">
+        <span class="font-amiri text-lg font-bold text-[#0b3826]">شكراً لزيارتكم</span>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

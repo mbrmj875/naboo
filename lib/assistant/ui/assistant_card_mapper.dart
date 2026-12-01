@@ -328,6 +328,26 @@ abstract final class AssistantCardMapper {
           confirmLabel: 'انقل',
           doneText: 'انسجل سند التحويل.',
         );
+      case 'propose_purchase_cost':
+        final id = r.extra['action_id']?.toString();
+        if (id == null) return null;
+        final late = r.extra['list_status'] == 'received';
+        return AssistantConfirmCard(
+          title: '${_s(r.extra['type'])} على قائمة مشتريات',
+          actionId: id,
+          facts: [
+            ('القائمة', _s(r.extra['list'])),
+            ('المبلغ', money(r.extra['amount_fils'])),
+            ('الدفع', _s(r.extra['pay_label'])),
+            if (r.extra['note'] != null) ('ملاحظة', _s(r.extra['note'])),
+            if (!late) ('الأثر', 'يدخل في كلفة البضاعة عند «حفظ واستلام»'),
+            if (late) ('يُضاف لكلفة الباقي', money(r.extra['capitalized_fils'])),
+            if (late && ((r.extra['expensed_fils'] as num?) ?? 0) > 0)
+              ('مصروف عادي (حصة ما بيع)', money(r.extra['expensed_fils'])),
+          ],
+          confirmLabel: 'أضفه',
+          doneText: late ? 'انضاف المصروف وتعدّلت كلفة الباقي.' : 'انضاف المصروف على المسودة.',
+        );
       case 'propose_debt_payment':
         final id = r.extra['action_id']?.toString();
         if (id == null) return null;

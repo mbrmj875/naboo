@@ -74,7 +74,7 @@ export const SCREEN_IDS: ReadonlyArray<readonly [string, string]> = [
   ["app_subscription_plans", "خطط الاشتراك"],
   ["app_settings_market_pickup", "الاستلام من المتجر"],
   ["app_settings_sync_queue_health", "حالة المزامنة"],
-  ["app_settings_restore", "استيراد مواد وأسعار"],
+  ["app_settings_restore", "الانتقال إلى نابو"],
   ["app_settings_help", "المساعدة والدعم"],
   ["app_inventory_stock_voucher", "سند مخزني"],
   ["app_inventory_categories", "التصنيفات"],

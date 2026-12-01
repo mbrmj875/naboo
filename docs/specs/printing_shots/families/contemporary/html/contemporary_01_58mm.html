@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فاتورة تبديل زيت 58مم - تذكرة صعود ميرمية وسكري</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Arabic"', 'sans-serif'],
+          },
+          colors: {
+            sage: {
+              50: '#f4f7f5',
+              100: '#e5ede8',
+              200: '#cbdad0',
+              300: '#a3beb0',
+              500: '#739985',
+              700: '#4d6f5f',
+              800: '#3a5448',
+              900: '#283c33',
+            },
+            cream: {
+              50: '#fdfcf9',
+              100: '#faf7f2',
+              200: '#f3ede2',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      background-color: #e5e7eb;
+    }
+    .ticket-notch-left {
+      position: absolute;
+      left: -8px;
+      width: 16px;
+      height: 16px;
+      background-color: #e5e7eb;
+      border-radius: 9999px;
+      transform: translateY(-50%);
+    }
+    .ticket-notch-right {
+      position: absolute;
+      right: -8px;
+      width: 16px;
+      height: 16px;
+      background-color: #e5e7eb;
+      border-radius: 9999px;
+      transform: translateY(-50%);
+    }
+    .western-num {
+      font-feature-settings: "lnum" 1;
+      direction: ltr;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body class="min-h-screen py-10 flex items-center justify-center p-2 selection:bg-sage-200">
+
+  <!-- 58mm Receipt Container (~220px to 226px compact paper roll simulation) -->
+  <div class="w-[224px] bg-[#faf8f5] text-sage-900 rounded-sm shadow-xl overflow-hidden relative border border-[#e8e4dc]">
+    
+    <!-- Top Header -->
+    <div class="pt-4 pb-3 px-3 text-center bg-[#f2ede4] border-b border-[#e2dcd0]">
+      <!-- Oil Drop in Circle Logo -->
+      <div class="w-8 h-8 mx-auto mb-2 rounded-full border-2 border-sage-800 flex items-center justify-center bg-[#faf8f5]">
+        <svg class="w-4 h-4 text-sage-800" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+        </svg>
+      </div>
+      <h1 class="text-[13px] font-bold leading-tight text-sage-900">مركز البصرة لتبديل الزيوت</h1>
+      <p class="text-[9px] text-sage-700 mt-0.5 font-medium">البصرة — الجزائر</p>
+      <p class="text-[9px] text-sage-700 font-semibold mt-0.5 tracking-wider" dir="ltr">0780 000 0000</p>
+    </div>
+
+    <!-- Title Badge -->
+    <div class="px-3 pt-2.5 pb-1">
+      <div class="bg-sage-800 text-[#faf8f5] text-center py-1 rounded text-[10px] font-bold tracking-wide">
+        فاتورة تبديل زيت
+      </div>
+    </div>
+
+    <!-- Meta Info Box -->
+    <div class="px-3 py-1.5 text-[9px] leading-relaxed border-b border-dashed border-sage-300">
+      <div class="flex justify-between items-center py-0.5">
+        <span class="text-sage-700">رقم الفاتورة:</span>
+        <span class="font-bold text-sage-900 western-num">1024</span>
+      </div>
+      <div class="flex justify-between items-center py-0.5">
+        <span class="text-sage-700">التاريخ:</span>
+        <span class="font-medium text-sage-900 western-num">27/11/2026</span>
+      </div>
+      <div class="flex justify-between items-center py-0.5">
+        <span class="text-sage-700">الزبون:</span>
+        <span class="font-semibold text-sage-900">علي حسن</span>
+      </div>
+      <div class="flex justify-between items-center py-0.5">
+        <span class="text-sage-700">السيارة:</span>
+        <span class="font-semibold text-sage-900">كامري <span class="western-num">2019</span></span>
+      </div>
+      <div class="flex justify-between items-center py-0.5 bg-[#f0ebd1]/40 px-1 rounded mt-1">
+        <span class="text-sage-800 font-medium">العداد:</span>
+        <span class="font-bold text-sage-900"><span class="western-num">84,200</span> كم</span>
+      </div>
+      <div class="flex justify-between items-center py-0.5 bg-sage-100/70 px-1 rounded mt-0.5">
+        <span class="text-sage-800 font-medium">الزيارة القادمة:</span>
+        <span class="font-bold text-sage-900"><span class="western-num">89,200</span> كم</span>
+      </div>
+    </div>
+
+    <!-- Items Table -->
+    <div class="px-3 py-2 border-b border-dashed border-sage-300">
+      <div class="flex justify-between text-[8px] font-bold text-sage-700 pb-1 border-b border-sage-200">
+        <span>الصنف / الخدمة</span>
+        <span>المبلغ</span>
+      </div>
+      <div class="space-y-1 mt-1 text-[9px]">
+        <div class="flex justify-between items-center">
+          <span class="font-medium text-sage-900">زيت <span class="western-num">5W-30 ×4</span></span>
+          <span class="font-bold text-sage-900 western-num">48,000</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="font-medium text-sage-900">فلتر زيت</span>
+          <span class="font-bold text-sage-900 western-num">7,000</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="font-medium text-sage-900">فلتر هواء</span>
+          <span class="font-bold text-sage-900 western-num">8,000</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="font-medium text-sage-900">غسيل خارجي</span>
+          <span class="font-bold text-sage-900 western-num">10,000</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Totals Area -->
+    <div class="px-3 py-2 bg-[#f6f2ea] border-b border-dashed border-sage-300 text-[9px]">
+      <div class="flex justify-between items-center py-0.5 text-sage-700">
+        <span>المجموع:</span>
+        <span class="font-semibold text-sage-900 western-num">73,000</span>
+      </div>
+      <div class="flex justify-between items-center py-0.5 text-sage-700">
+        <span>الخصم:</span>
+        <span class="font-semibold text-amber-800 western-num">3,000</span>
+      </div>
+      <div class="mt-1 pt-1 border-t border-sage-300 flex justify-between items-center">
+        <span class="text-[10px] font-bold text-sage-900">الإجمالي:</span>
+        <div class="text-right">
+          <span class="text-[12px] font-bold text-sage-800 western-num">70,000</span>
+          <span class="text-[8px] font-bold text-sage-700 mr-0.5">د.ع</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loyalty Stamp Box -->
+    <div class="px-3 py-2 border-b border-dashed border-sage-300 bg-[#faf8f5]">
+      <div class="border border-sage-300 rounded p-1.5 bg-[#f4f7f5]/60 text-center">
+        <p class="text-[8px] font-bold text-sage-800 mb-1">الغسلة الخامسة مجاناً — باقي <span class="western-num">2</span></p>
+        <div class="flex justify-center items-center gap-1">
+          <!-- Stamp 1 Checked -->
+          <div class="w-4 h-4 rounded-full bg-sage-800 text-[#faf8f5] flex items-center justify-center text-[7px] font-bold">✓</div>
+          <!-- Stamp 2 Checked -->
+          <div class="w-4 h-4 rounded-full bg-sage-800 text-[#faf8f5] flex items-center justify-center text-[7px] font-bold">✓</div>
+          <!-- Stamp 3 Checked -->
+          <div class="w-4 h-4 rounded-full bg-sage-800 text-[#faf8f5] flex items-center justify-center text-[7px] font-bold">✓</div>
+          <!-- Stamp 4 Current -->
+          <div class="w-4 h-4 rounded-full border border-dashed border-sage-700 text-sage-700 flex items-center justify-center text-[7px] font-bold">4</div>
+          <!-- Stamp 5 Reward -->
+          <div class="w-4 h-4 rounded-full border border-dashed border-sage-400 text-sage-400 flex items-center justify-center text-[7px]">★</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR Code Section -->
+    <div class="px-3 py-2 text-center">
+      <div class="w-14 h-14 mx-auto bg-white p-1 border border-sage-200 rounded flex items-center justify-center shadow-sm">
+        <!-- SVG Vector QR Code -->
+        <svg class="w-full h-full text-sage-900" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M2 2h7v7H2V2zm2 2v3h3V4H4zm5 0h1v1H9V4zm1 1h1v1h-1V5zm-1 2h1v1H9V7zm2-5h2v1h-2V2zm0 2h1v2h-1V4zm2 0h1v1h-1V4zm1-2h2v1h-2V2zm2 2h1v2h-1V4zm-2 3h1v1h-1V7zm3-5h2v2h-2V2zm0 3h1v1h-1V5zm0 2h2v2h-2V7zm-7 2h1v1h-1V9zm3 0h1v1h-1V9zm2 0h2v1h-2V9zm-9 4h7v7H2v-7zm2 2v3h3v-3H4zm6-2h1v2h-1v-2zm1 3h2v1h-2v-1zm-1 2h1v2h-1v-2zm3-3h1v1h-1v-1zm1 1h2v1h-2v-1zm-1 2h2v1h-2v-1zm3-3h1v2h-1v-2zm1 3h1v2h-1v-2zm-3 2h2v1h-2v-1zm-3-8h1v1h-1V6zm0 2h1v1h-1V8zm7 4h1v1h-1v-1zm1-1h1v1h-1v-1zm1 2h1v1h-1v-1z"/>
+        </svg>
+      </div>
+      <p class="text-[8px] text-sage-700 mt-1 font-medium">امسح لعرض فاتورتك</p>
+    </div>
+
+    <!-- Footer Greetings -->
+    <div class="pb-3 text-center">
+      <p class="text-[9px] font-bold text-sage-800">شكراً لزيارتكم</p>
+    </div>
+
+    <!-- Perforated Tear-off Line with Ticket Notches -->
+    <div class="relative w-full my-1">
+      <div class="ticket-notch-left"></div>
+      <div class="ticket-notch-right"></div>
+      <div class="border-b-2 border-dashed border-sage-400 mx-2 flex items-center justify-center">
+        <span class="bg-[#faf8f5] px-1 text-[8px] text-sage-600 flex items-center gap-1 font-medium -mb-2">
+          <svg class="w-2.5 h-2.5 transform -rotate-90 inline-block text-sage-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="6" cy="6" r="3"/>
+            <circle cx="6" cy="18" r="3"/>
+            <line x1="20" y1="4" x2="8.12" y2="15.88"/>
+            <line x1="14.47" y1="14.48" x2="20" y2="20"/>
+            <line x1="8.12" y1="8.12" x2="12" y2="12"/>
+          </svg>
+          قص من هنا
+        </span>
+      </div>
+    </div>
+
+    <!-- Perforated Tear-Off Stub (Bottom Coupon/Ticket Stub) -->
+    <div class="bg-[#f2ede4] p-3 text-[9px] mt-1 border-t border-sage-200">
+      <div class="flex items-center justify-between pb-1 mb-1 border-b border-sage-300">
+        <span class="text-[8px] font-bold text-sage-800">قسيمة التذكير والمتابعة</span>
+        <span class="text-[8px] text-sage-600 font-medium">#<span class="western-num">1024</span></span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 my-1">
+        <div class="bg-[#faf8f5] p-1 rounded border border-sage-200 text-center">
+          <span class="text-[7.5px] text-sage-600 block">الإجمالي المسدد</span>
+          <span class="font-bold text-sage-900 text-[10px] western-num">70,000</span>
+          <span class="text-[7px] text-sage-700">د.ع</span>
+        </div>
+        <div class="bg-[#faf8f5] p-1 rounded border border-sage-200 text-center">
+          <span class="text-[7.5px] text-sage-600 block">الزيارة القادمة</span>
+          <span class="font-bold text-sage-800 text-[10px]"><span class="western-num">89,200</span></span>
+          <span class="text-[7px] text-sage-700">كم</span>
+        </div>
+      </div>
+
+      <div class="text-center mt-1.5 pt-1 border-t border-dashed border-sage-300">
+        <span class="text-[7.5px] text-sage-700 block">مركز البصرة لتبديل الزيوت</span>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

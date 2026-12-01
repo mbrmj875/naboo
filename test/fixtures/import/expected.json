@@ -1,0 +1,156 @@
+{
+ "p01_formal.csv": {
+  "entity": "product",
+  "map": {
+   "name": 0,
+   "barcode": 1,
+   "buyPrice": 2,
+   "sellPrice": 3,
+   "qty": 4,
+   "category": 5
+  }
+ },
+ "p02_dialect.csv": {
+  "entity": "product",
+  "map": {
+   "name": 0,
+   "barcode": 1,
+   "sellPrice": 3,
+   "qty": 4
+  }
+ },
+ "p03_english.csv": {
+  "entity": "product",
+  "map": {
+   "name": 0,
+   "barcode": 1,
+   "buyPrice": 2,
+   "sellPrice": 3,
+   "qty": 4,
+   "category": 5
+  }
+ },
+ "p04_pack.csv": {
+  "entity": "product",
+  "map": {
+   "name": 0,
+   "sellPrice": 1,
+   "pack": 2,
+   "packPrice": 3,
+   "qty": 4
+  }
+ },
+ "p05_supplier.csv": {
+  "entity": "product",
+  "map": {
+   "name": 0,
+   "sellPrice": 1,
+   "qty": 2,
+   "supplier": 3,
+   "minQty": 4
+  }
+ },
+ "p06_morabaa.csv": {
+  "entity": "product",
+  "map": {
+   "name": 0,
+   "barcode": 1,
+   "buyPrice": 2,
+   "sellPrice": 3,
+   "minQty": 4,
+   "category": 5
+  }
+ },
+ "p07_title_row.csv": {
+  "entity": "product",
+  "map": {
+   "name": 0,
+   "sellPrice": 1,
+   "qty": 2
+  }
+ },
+ "p08_unit.csv": {
+  "entity": "product",
+  "map": {
+   "name": 0,
+   "unit": 1,
+   "sellPrice": 2,
+   "qty": 3,
+   "category": 4
+  }
+ },
+ "c01_formal.csv": {
+  "entity": "customer",
+  "map": {
+   "name": 0,
+   "phone": 1,
+   "address": 2,
+   "balance": 3
+  }
+ },
+ "c02_dialect.csv": {
+  "entity": "customer",
+  "map": {
+   "name": 0,
+   "phone": 1,
+   "balance": 2,
+   "notes": 3
+  }
+ },
+ "c03_english.csv": {
+  "entity": "customer",
+  "map": {
+   "name": 0,
+   "phone": 1,
+   "address": 2,
+   "balance": 3
+  }
+ },
+ "c04_morabaa.csv": {
+  "entity": "customer",
+  "map": {
+   "name": 0,
+   "phone": 1,
+   "address": 2,
+   "notes": 3,
+   "balance": 4
+  }
+ },
+ "c05_two_phones.csv": {
+  "entity": "customer",
+  "map": {
+   "name": 0,
+   "phone": 1,
+   "phone2": 2,
+   "balance": 3,
+   "date": 4
+  }
+ },
+ "s01_formal.csv": {
+  "entity": "supplier",
+  "map": {
+   "name": 0,
+   "phone": 1,
+   "balance": 2
+  }
+ },
+ "s02_dialect.csv": {
+  "entity": "supplier",
+  "map": {
+   "name": 0,
+   "phone": 1,
+   "balance": 2,
+   "notes": 3
+  }
+ },
+ "v01_formal.csv": {
+  "entity": "vehicle",
+  "map": {
+   "plate": 0,
+   "name": 3,
+   "phone": 4,
+   "carName": 1,
+   "odometer": 2
+  }
+ }
+}

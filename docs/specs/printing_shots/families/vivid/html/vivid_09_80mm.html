@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فاتورة تبديل زيت 80مم - ختم الإجمالي Cobalt & Gold</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Changa', sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .ltr-val {
+      direction: ltr;
+      display: inline-block;
+      unicode-bidi: embed;
+    }
+    /* Zigzag thermal receipt edges */
+    .receipt-edge-top {
+      background: linear-gradient(135deg, #1d4ed8 4px, transparent 0), linear-gradient(-135deg, #1d4ed8 4px, #ffffff 0);
+      background-position: left bottom;
+      background-repeat: repeat-x;
+      background-size: 10px 6px;
+      height: 6px;
+    }
+    .receipt-edge-bottom {
+      background: radial-gradient(circle, transparent, transparent 50%, #ffffff 50%, #ffffff 100%);
+      background-size: 10px 10px;
+    }
+    /* Serrated stamp / seal outer edge using repeating radial cones or SVG */
+    .stamp-serrated {
+      box-shadow: 0 0 0 4px #1e40af, 0 0 0 7px #f59e0b, 0 4px 12px rgba(30, 64, 175, 0.25);
+    }
+  </style>
+</head>
+<body class="bg-neutral-200 min-h-screen py-10 px-4 flex items-center justify-center antialiased">
+
+  <!-- Thermal Paper Roll 80mm container (standard display width ~380px) -->
+  <div class="w-[380px] bg-white rounded-t-2xl rounded-b-md shadow-2xl overflow-hidden border border-neutral-300">
+    
+    <!-- Top Bold Cobalt Header -->
+    <div class="bg-blue-700 text-white pt-6 pb-5 px-5 text-center relative">
+      <!-- Store Logo: Oil drop in circle -->
+      <div class="w-14 h-14 mx-auto mb-2 rounded-full bg-white flex items-center justify-center border-2 border-amber-400 shadow-md">
+        <svg class="w-8 h-8 text-blue-700 fill-current" viewBox="0 0 24 24">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+        </svg>
+      </div>
+      
+      <h1 class="text-xl font-extrabold tracking-wide text-white drop-shadow-sm">مركز البصرة لتبديل الزيوت</h1>
+      <p class="text-xs text-blue-100 font-semibold mt-0.5">البصرة — الجزائر</p>
+      <div class="mt-1">
+        <span class="text-xs bg-blue-800 text-amber-300 px-3 py-0.5 rounded-full font-bold tracking-wider inline-block">
+          هاتف: <span class="ltr-val font-bold text-white">0780 000 0000</span>
+        </span>
+      </div>
+
+      <!-- Receipt Title Pill -->
+      <div class="mt-3.5 inline-block bg-amber-400 text-blue-950 font-black px-6 py-1 rounded-full text-sm shadow-sm border border-amber-300">
+        فاتورة تبديل زيت
+      </div>
+    </div>
+
+    <!-- Receipt Meta Information Cards -->
+    <div class="p-4 bg-slate-50 border-b border-dashed border-blue-200 space-y-2">
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <div class="bg-white p-2 rounded-lg border border-blue-100 flex justify-between items-center shadow-xs">
+          <span class="text-slate-500 font-medium">رقم الفاتورة:</span>
+          <span class="font-bold text-blue-800 text-sm ltr-val">1024</span>
+        </div>
+        <div class="bg-white p-2 rounded-lg border border-blue-100 flex justify-between items-center shadow-xs">
+          <span class="text-slate-500 font-medium">التاريخ:</span>
+          <span class="font-bold text-slate-800 text-xs ltr-val">27/11/2026</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <div class="bg-white p-2 rounded-lg border border-blue-100 flex justify-between items-center shadow-xs">
+          <span class="text-slate-500 font-medium">الزبون:</span>
+          <span class="font-extrabold text-blue-900">علي حسن</span>
+        </div>
+        <div class="bg-white p-2 rounded-lg border border-blue-100 flex justify-between items-center shadow-xs">
+          <span class="text-slate-500 font-medium">السيارة:</span>
+          <span class="font-bold text-slate-800">كامري 2019</span>
+        </div>
+      </div>
+
+      <!-- Mileage Tracker Dual Box -->
+      <div class="grid grid-cols-2 gap-2 text-xs pt-1">
+        <div class="bg-blue-50/80 p-2 rounded-lg border border-blue-200 text-center">
+          <span class="block text-[10px] text-blue-600 font-bold">العداد الحالي</span>
+          <span class="font-black text-blue-900 text-sm">84,200 كم</span>
+        </div>
+        <div class="bg-amber-50 p-2 rounded-lg border border-amber-300 text-center">
+          <span class="block text-[10px] text-amber-700 font-bold">الزيارة القادمة</span>
+          <span class="font-black text-amber-600 text-sm">89,200 كم</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Items Table -->
+    <div class="p-4">
+      <div class="border-b-2 border-blue-600 pb-1 mb-2 flex justify-between text-xs font-black text-blue-900">
+        <span>الصنف / الخدمة</span>
+        <span>المبلغ (د.ع)</span>
+      </div>
+
+      <div class="space-y-2 text-xs divide-y divide-slate-100">
+        <div class="flex justify-between items-center pt-1 font-semibold text-slate-800">
+          <span class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+            زيت 5W-30 ×4
+          </span>
+          <span class="font-bold text-blue-900 ltr-val">48,000</span>
+        </div>
+
+        <div class="flex justify-between items-center pt-1.5 font-semibold text-slate-800">
+          <span class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+            فلتر زيت
+          </span>
+          <span class="font-bold text-blue-900 ltr-val">7,000</span>
+        </div>
+
+        <div class="flex justify-between items-center pt-1.5 font-semibold text-slate-800">
+          <span class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+            فلتر هواء
+          </span>
+          <span class="font-bold text-blue-900 ltr-val">8,000</span>
+        </div>
+
+        <div class="flex justify-between items-center pt-1.5 font-semibold text-slate-800">
+          <span class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+            غسيل خارجي
+          </span>
+          <span class="font-bold text-blue-900 ltr-val">10,000</span>
+        </div>
+      </div>
+
+      <!-- Subtotal and Discount summary -->
+      <div class="mt-4 pt-3 border-t border-dashed border-slate-300 text-xs space-y-1">
+        <div class="flex justify-between text-slate-500 font-semibold px-2">
+          <span>المجموع:</span>
+          <span class="font-bold text-slate-700 ltr-val">73,000 د.ع</span>
+        </div>
+        <div class="flex justify-between text-rose-600 font-semibold px-2">
+          <span>الخصم:</span>
+          <span class="font-bold ltr-val">- 3,000 د.ع</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEAL TOTAL: Total inside a big circular stamp/seal with serrated edges -->
+    <div class="my-3 flex justify-center items-center py-2 relative">
+      <!-- Outer decorative circle / serrated seal SVG container -->
+      <div class="relative w-48 h-48 flex items-center justify-center">
+        <!-- SVG Serrated Stamp Ring -->
+        <svg class="absolute inset-0 w-full h-full text-blue-800 filter drop-shadow-md" viewBox="0 0 200 200">
+          <!-- Outer star / serrated teeth ring (24 points) -->
+          <path fill="#1e40af" d="
+            M 100,2 
+            L 109,14 L 124,6 L 130,20 L 145,16 L 147,31 L 163,31 L 160,46 L 175,51 L 169,65 L 183,74 L 173,86 L 185,98 L 173,110 L 183,122 L 169,131 L 175,145 L 160,150 L 163,165 L 147,165 L 145,180 L 130,176 L 124,190 L 109,182 L 100,194 L 91,182 L 76,190 L 70,176 L 55,180 L 53,165 L 37,165 L 40,150 L 25,145 L 31,131 L 17,122 L 27,110 L 15,98 L 27,86 L 17,74 L 31,65 L 25,51 L 40,46 L 37,31 L 53,31 L 55,16 L 70,20 L 76,6 L 91,14 Z
+          " />
+          <!-- Inner Gold Ring -->
+          <circle cx="100" cy="100" r="76" fill="#f59e0b" />
+          <!-- Inner Cream/White Circle -->
+          <circle cx="100" cy="100" r="70" fill="#ffffff" />
+          <!-- Dashed Inner Cobalt Accent Ring -->
+          <circle cx="100" cy="100" r="64" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="4,3" />
+        </svg>
+
+        <!-- Total Content inside Seal -->
+        <div class="relative z-10 text-center px-4">
+          <div class="text-[11px] font-black tracking-wider text-amber-600 uppercase mb-0.5">الإجمالي</div>
+          <div class="text-2xl font-black text-blue-900 leading-none">
+            70,000
+          </div>
+          <div class="text-xs font-extrabold text-blue-700 mt-0.5">د.ع</div>
+          <!-- Mini stars stamp decoration -->
+          <div class="flex justify-center gap-1 mt-1 text-amber-500 text-[10px]">
+            ★ ★ ★
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loyalty Stamp Section -->
+    <div class="mx-4 mb-4 bg-gradient-to-r from-blue-50 via-amber-50 to-blue-50 p-3 rounded-xl border border-amber-300 text-center">
+      <div class="text-xs font-bold text-blue-900 mb-2 flex items-center justify-center gap-1">
+        <svg class="w-3.5 h-3.5 text-amber-500 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        الغسلة الخامسة مجاناً — باقي 2
+      </div>
+      <!-- 5 Stamp Slots -->
+      <div class="flex justify-center items-center gap-2">
+        <!-- 1 Completed -->
+        <div class="w-7 h-7 rounded-full bg-blue-700 text-amber-300 flex items-center justify-center font-bold text-xs shadow-xs">
+          ✓
+        </div>
+        <!-- 2 Completed -->
+        <div class="w-7 h-7 rounded-full bg-blue-700 text-amber-300 flex items-center justify-center font-bold text-xs shadow-xs">
+          ✓
+        </div>
+        <!-- 3 Completed -->
+        <div class="w-7 h-7 rounded-full bg-blue-700 text-amber-300 flex items-center justify-center font-bold text-xs shadow-xs">
+          ✓
+        </div>
+        <!-- 4 Pending -->
+        <div class="w-7 h-7 rounded-full border-2 border-dashed border-blue-400 bg-white text-blue-500 flex items-center justify-center font-bold text-[10px]">
+          4
+        </div>
+        <!-- 5 Free Wash Reward -->
+        <div class="w-7 h-7 rounded-full border-2 border-amber-400 bg-amber-100 text-amber-600 flex items-center justify-center font-bold text-xs">
+          ★
+        </div>
+      </div>
+    </div>
+
+    <!-- QR Code & Verification -->
+    <div class="px-5 py-3 text-center border-t border-slate-100 bg-slate-50">
+      <div class="w-20 h-20 mx-auto bg-white p-1.5 rounded-lg border border-blue-200 shadow-sm flex items-center justify-center">
+        <!-- Crisp SVG QR placeholder -->
+        <svg class="w-full h-full text-blue-900" viewBox="0 0 100 100" fill="currentColor">
+          <!-- Standard QR markers -->
+          <rect x="5" y="5" width="28" height="28" rx="4" fill="#1e40af"/>
+          <rect x="11" y="11" width="16" height="16" rx="2" fill="#ffffff"/>
+          <rect x="15" y="15" width="8" height="8" rx="1" fill="#f59e0b"/>
+
+          <rect x="67" y="5" width="28" height="28" rx="4" fill="#1e40af"/>
+          <rect x="73" y="11" width="16" height="16" rx="2" fill="#ffffff"/>
+          <rect x="77" y="15" width="8" height="8" rx="1" fill="#f59e0b"/>
+
+          <rect x="5" y="67" width="28" height="28" rx="4" fill="#1e40af"/>
+          <rect x="11" y="73" width="16" height="16" rx="2" fill="#ffffff"/>
+          <rect x="15" y="77" width="8" height="8" rx="1" fill="#f59e0b"/>
+
+          <!-- Random matrix dots -->
+          <rect x="40" y="8" width="8" height="8" rx="1"/>
+          <rect x="52" y="16" width="8" height="8" rx="1"/>
+          <rect x="40" y="24" width="8" height="8" rx="1"/>
+          <rect x="48" y="38" width="8" height="8" rx="1"/>
+          <rect x="8" y="44" width="8" height="8" rx="1"/>
+          <rect x="22" y="48" width="8" height="8" rx="1"/>
+          <rect x="36" y="48" width="8" height="8" rx="1"/>
+          <rect x="62" y="46" width="8" height="8" rx="1"/>
+          <rect x="78" y="40" width="8" height="8" rx="1"/>
+          <rect x="88" y="52" width="8" height="8" rx="1"/>
+          <rect x="44" y="62" width="8" height="8" rx="1"/>
+          <rect x="58" y="68" width="8" height="8" rx="1"/>
+          <rect x="40" y="78" width="8" height="8" rx="1"/>
+          <rect x="52" y="86" width="8" height="8" rx="1"/>
+          <rect x="72" y="76" width="8" height="8" rx="1"/>
+          <rect x="84" y="70" width="8" height="8" rx="1"/>
+          <rect x="82" y="86" width="8" height="8" rx="1"/>
+        </svg>
+      </div>
+      <p class="text-[11px] text-slate-500 font-bold mt-2">امسح لعرض فاتورتك</p>
+    </div>
+
+    <!-- Receipt Footer & Tear Strip -->
+    <div class="bg-blue-800 text-center py-3 text-amber-300 font-bold text-sm tracking-wide">
+      شكراً لزيارتكم
+    </div>
+
+    <!-- Paper cut serration teeth simulation -->
+    <div class="h-3 bg-neutral-200 flex overflow-hidden">
+      <div class="w-full flex justify-between">
+        <span class="inline-block w-3 h-3 bg-white transform rotate-45 -translate-y-2"></span>
+        <span class="inline-block w-3 h-3 bg-white transform rotate-45 -translate-y-2"></span>
+        <span class="inline-block w-3 h-3 bg-white transform rotate-45 -translate-y-2"></span>
+        <span class="inline-block w-3 h-3 bg-white transform rotate-45 -translate-y-2"></span>
+        <span class="inline-block w-3 h-3 bg-white transform rotate-45 -translate-y-2"></span>
+        <span class="inline-block w-3 h-3 bg-white transform rotate-45 -translate-y-2"></span>
+        <span class="inline-block w-3 h-3 bg-white transform rotate-45 -translate-y-2"></span>
+        <span class="inline-block w-3 h-3 bg-white transform rotate-45 -translate-y-2"></span>
+        <span class="inline-block w-3 h-3 bg-white transform rotate-45 -translate-y-2"></span>
+        <span class="inline-block w-3 h-3 bg-white transform rotate-45 -translate-y-2"></span>
+        <span class="inline-block w-3 h-3 bg-white transform rotate-45 -translate-y-2"></span>
+        <span class="inline-block w-3 h-3 bg-white transform rotate-45 -translate-y-2"></span>
+        <span class="inline-block w-3 h-3 bg-white transform rotate-45 -translate-y-2"></span>
+        <span class="inline-block w-3 h-3 bg-white transform rotate-45 -translate-y-2"></span>
+        <span class="inline-block w-3 h-3 bg-white transform rotate-45 -translate-y-2"></span>
+        <span class="inline-block w-3 h-3 bg-white transform rotate-45 -translate-y-2"></span>
+        <span class="inline-block w-3 h-3 bg-white transform rotate-45 -translate-y-2"></span>
+        <span class="inline-block w-3 h-3 bg-white transform rotate-45 -translate-y-2"></span>
+        <span class="inline-block w-3 h-3 bg-white transform rotate-45 -translate-y-2"></span>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

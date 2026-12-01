@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../guides/guide_controller.dart';
+import '../../guides/guide_root_nav_observer.dart';
 import '../../navigation/content_navigation.dart';
 import 'assistant_mark.dart';
 import 'assistant_screen.dart';
@@ -16,7 +17,25 @@ abstract final class AssistantReturnChip {
 
   static bool get isShowing => _entry != null;
 
+  /// صحيح ما دامت المحادثة ظاهرة (اللوحة الجانبية مفتوحة) فلا معنى للزر.
+  static bool Function() chatVisible = () => false;
+
+  static bool _listening = false;
+
+  /// كلما رجعت صفحة المحادثة لأعلى الشاشة (بأي طريق) يختفي الزر.
+  static void _onRoute(String routeId) {
+    if (routeId == 'assistant') hide();
+  }
+
   static void show(OverlayState overlay, GuideController guide) {
+    if (chatVisible()) {
+      hide();
+      return;
+    }
+    if (!_listening) {
+      _listening = true;
+      GuideRootNavObserver.instance.addListener(_onRoute);
+    }
     if (_entry != null) {
       _entry!.markNeedsBuild();
       return;

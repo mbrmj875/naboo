@@ -357,6 +357,15 @@ extension DbStock on DatabaseHelper {
     final nowIso = DateTime.now().toIso8601String();
     try {
       final vid = await db.transaction<int>((txn) async {
+        // و1: الإذن الصادر لا يُخرج أكثر من الرصيد إن كان البيع بلا رصيد ممنوعاً.
+        final fromPlace = await StockEngine.placeOfWarehouse(
+          txn,
+          tenantId,
+          warehouseFromId,
+        );
+        await NegativeStockPolicy.enforce(txn, [
+          for (final l in lines) StockNeed(l.productId, l.qty, place: fromPlace),
+        ]);
         final vId = await txn.insert('stock_vouchers', {
           'tenantId': tenantId,
           'voucherNo': voucherNo.trim(),
@@ -401,7 +410,7 @@ extension DbStock on DatabaseHelper {
           );
           final bal = await StockEngine.balances(txn, L.productId);
           final before = place == StockPlace.shop ? bal.shop : bal.store;
-          // قاعدة واحدة للبيع والإخراج بلا رصيد: يمر وينبّه (ق-6).
+          // المنع فُحص أعلاه (و1)؛ عند «مسموح» يمر وينبّه.
           final after = before - L.qty;
           await txn.insert('stock_voucher_items', {
             'tenantId': tenantId,
@@ -462,7 +471,7 @@ extension DbStock on DatabaseHelper {
       ]);
       return (ok: true, message: '', voucherId: vid);
     } catch (e) {
-      return (ok: false, message: '$e', voucherId: null);
+      return (ok: false, message: e is FormatException ? e.message : '$e', voucherId: null);
     }
   }
 

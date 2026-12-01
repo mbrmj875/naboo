@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فاتورة تبديل زيت A4 - نمط شهادة رسمية Black & Sand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          arabic: ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        },
+        colors: {
+          sand: {
+            50: '#FAF8F5',
+            100: '#F4EFEA',
+            200: '#E7DC handle',
+            200: '#E8DED1',
+            300: '#D7C4B0',
+            400: '#C2A78D',
+            500: '#A8896C',
+            600: '#8A6D52',
+          },
+          ink: '#1A1A1A',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    background-color: #E5E7EB;
+    margin: 0;
+    padding: 30px 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .sheet-a4 {
+    width: 210mm;
+    min-height: 297mm;
+    height: 297mm;
+    background-color: #FAF8F5;
+    box-sizing: border-box;
+    padding: 12mm 14mm;
+    position: relative;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Certificate Outer and Inner Double Border */
+  .cert-border-outer {
+    border: 3px solid #1A1A1A;
+    height: 100%;
+    padding: 3.5mm;
+    box-sizing: border-box;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .cert-border-inner {
+    border: 1px solid #C2A78D;
+    height: 100%;
+    padding: 6mm 8mm;
+    box-sizing: border-box;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Corner Ornaments for Certificate */
+  .corner-ornament {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: #1A1A1A;
+  }
+  .corner-tl { top: -1px; right: -1px; border-top: 3px solid #1A1A1A; border-right: 3px solid #1A1A1A; }
+  .corner-tr { top: -1px; left: -1px; border-top: 3px solid #1A1A1A; border-left: 3px solid #1A1A1A; }
+  .corner-bl { bottom: -1px; right: -1px; border-bottom: 3px solid #1A1A1A; border-right: 3px solid #1A1A1A; }
+  .corner-br { bottom: -1px; left: -1px; border-bottom: 3px solid #1A1A1A; border-left: 3px solid #1A1A1A; }
+
+  @media print {
+    body {
+      background-color: transparent;
+      padding: 0;
+    }
+    .sheet-a4 {
+      box-shadow: none;
+      margin: 0;
+      width: 210mm;
+      height: 297mm;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet-a4">
+  <div class="cert-border-outer">
+    <!-- Corner Accents -->
+    <div class="corner-ornament corner-tl"></div>
+    <div class="corner-ornament corner-tr"></div>
+    <div class="corner-ornament corner-bl"></div>
+    <div class="corner-ornament corner-br"></div>
+
+    <div class="cert-border-inner">
+      
+      <!-- TOP HEADER / CERTIFICATE CREST -->
+      <div>
+        <div class="flex items-center justify-between pb-3 border-b border-[#E8DED1]">
+          <!-- Store Details & Phone -->
+          <div class="text-right">
+            <h1 class="text-2xl font-bold text-ink tracking-tight mb-1">مركز البصرة لتبديل الزيوت</h1>
+            <p class="text-sm text-neutral-600 font-medium">البصرة — الجزائر</p>
+            <p class="text-sm font-semibold text-neutral-800 mt-0.5" dir="ltr">0780 000 0000</p>
+          </div>
+
+          <!-- Store Logo: simple oil drop in a circle -->
+          <div class="flex flex-col items-center justify-center">
+            <div class="w-16 h-16 rounded-full border-2 border-ink flex items-center justify-center bg-white shadow-sm p-2">
+              <svg viewBox="0 0 24 24" fill="none" class="w-8 h-8 text-ink" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" fill="#1A1A1A"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Document Formal Title -->
+          <div class="text-left flex flex-col items-end">
+            <div class="px-5 py-1.5 bg-[#1A1A1A] text-[#FAF8F5] rounded-sm shadow-sm">
+              <span class="text-lg font-bold tracking-wide">فاتورة تبديل زيت</span>
+            </div>
+            <div class="mt-2 text-xs text-[#8A6D52] font-semibold tracking-wider">
+              سند خدمة صيانة دورية
+            </div>
+          </div>
+        </div>
+
+        <!-- DIVIDER DECORATION -->
+        <div class="flex items-center justify-center my-3 gap-2">
+          <div class="h-px bg-[#D7C4B0] flex-1"></div>
+          <div class="w-1.5 h-1.5 rotate-45 bg-[#1A1A1A]"></div>
+          <div class="w-2 h-2 rotate-45 border border-[#8A6D52] bg-[#FAF8F5]"></div>
+          <div class="w-1.5 h-1.5 rotate-45 bg-[#1A1A1A]"></div>
+          <div class="h-px bg-[#D7C4B0] flex-1"></div>
+        </div>
+
+        <!-- METADATA GRID (INVOICE & VEHICLE INFO) -->
+        <div class="bg-white border border-[#D7C4B0] rounded-sm p-3 mb-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+          <div class="grid grid-cols-4 gap-4 text-center divide-x divide-x-reverse divide-[#E8DED1]">
+            <div>
+              <span class="block text-xs font-semibold text-[#8A6D52] mb-1">رقم الفاتورة</span>
+              <span class="text-base font-bold text-ink">1024</span>
+            </div>
+            <div>
+              <span class="block text-xs font-semibold text-[#8A6D52] mb-1">التاريخ</span>
+              <span class="text-sm font-semibold text-ink">27/11/2026</span>
+            </div>
+            <div>
+              <span class="block text-xs font-semibold text-[#8A6D52] mb-1">الزبون</span>
+              <span class="text-sm font-bold text-ink">علي حسن</span>
+            </div>
+            <div>
+              <span class="block text-xs font-semibold text-[#8A6D52] mb-1">السيارة</span>
+              <span class="text-sm font-bold text-ink">كامري 2019</span>
+            </div>
+          </div>
+
+          <div class="mt-2.5 pt-2.5 border-t border-[#F4EFEA] grid grid-cols-2 gap-4 text-center divide-x divide-x-reverse divide-[#E8DED1]">
+            <div class="bg-[#FAF8F5] py-1.5 px-3 rounded border border-[#E8DED1]">
+              <span class="text-xs font-medium text-neutral-600 ml-2">العداد:</span>
+              <span class="text-sm font-bold text-ink">84,200 كم</span>
+            </div>
+            <div class="bg-[#F4EFEA] py-1.5 px-3 rounded border border-[#D7C4B0]">
+              <span class="text-xs font-medium text-[#8A6D52] ml-2">الزيارة القادمة:</span>
+              <span class="text-sm font-bold text-ink">89,200 كم</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ITEMS TABLE -->
+        <div class="border border-[#1A1A1A] bg-white rounded-sm overflow-hidden mb-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <table class="w-full text-right border-collapse">
+            <thead>
+              <tr class="bg-[#1A1A1A] text-[#FAF8F5] text-xs font-bold">
+                <th class="py-2.5 px-4 w-12 text-center border-l border-neutral-700">#</th>
+                <th class="py-2.5 px-4 border-l border-neutral-700">بيان الصنف والخدمة</th>
+                <th class="py-2.5 px-6 w-36 text-left">المبلغ (د.ع)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#E8DED1] text-xs font-medium text-neutral-800">
+              <tr class="hover:bg-[#FAF8F5] transition-colors">
+                <td class="py-2.5 px-4 text-center font-bold text-[#8A6D52] border-l border-[#E8DED1] bg-[#FAF8F5]/60">01</td>
+                <td class="py-2.5 px-4 border-l border-[#E8DED1] font-semibold text-ink">زيت 5W-30 ×4</td>
+                <td class="py-2.5 px-6 text-left font-bold text-ink font-mono text-sm">48,000</td>
+              </tr>
+              <tr class="hover:bg-[#FAF8F5] transition-colors">
+                <td class="py-2.5 px-4 text-center font-bold text-[#8A6D52] border-l border-[#E8DED1] bg-[#FAF8F5]/60">02</td>
+                <td class="py-2.5 px-4 border-l border-[#E8DED1] font-semibold text-ink">فلتر زيت</td>
+                <td class="py-2.5 px-6 text-left font-bold text-ink font-mono text-sm">7,000</td>
+              </tr>
+              <tr class="hover:bg-[#FAF8F5] transition-colors">
+                <td class="py-2.5 px-4 text-center font-bold text-[#8A6D52] border-l border-[#E8DED1] bg-[#FAF8F5]/60">03</td>
+                <td class="py-2.5 px-4 border-l border-[#E8DED1] font-semibold text-ink">فلتر هواء</td>
+                <td class="py-2.5 px-6 text-left font-bold text-ink font-mono text-sm">8,000</td>
+              </tr>
+              <tr class="hover:bg-[#FAF8F5] transition-colors">
+                <td class="py-2.5 px-4 text-center font-bold text-[#8A6D52] border-l border-[#E8DED1] bg-[#FAF8F5]/60">04</td>
+                <td class="py-2.5 px-4 border-l border-[#E8DED1] font-semibold text-ink">غسيل خارجي</td>
+                <td class="py-2.5 px-6 text-left font-bold text-ink font-mono text-sm">10,000</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TOTALS & LOYALTY SECTION -->
+        <div class="grid grid-cols-12 gap-4 mb-4">
+          <!-- Loyalty Card -->
+          <div class="col-span-7 bg-white border border-[#D7C4B0] p-3.5 rounded-sm flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute -top-6 -left-6 w-16 h-16 bg-[#F4EFEA] rounded-full pointer-events-none"></div>
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-[#1A1A1A] flex items-center gap-1.5">
+                  <span class="inline-block w-2 h-2 rounded-full bg-[#8A6D52]"></span>
+                  برنامج مكافآت الصيانة الدورية
+                </span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 bg-[#FAF8F5] border border-[#D7C4B0] text-[#8A6D52] rounded">سجل الزيارات</span>
+              </div>
+              <p class="text-sm font-bold text-[#8A6D52] mb-3">الغسلة الخامسة مجاناً — باقي 2</p>
+            </div>
+            
+            <!-- Loyalty stamps (5 circles: 3 filled check, 4 current, 5 gift star) -->
+            <div class="flex items-center justify-between pt-2 border-t border-[#F4EFEA] px-2">
+              <div class="flex flex-col items-center">
+                <div class="w-7 h-7 rounded-full bg-[#1A1A1A] text-white flex items-center justify-center text-xs font-bold shadow-sm">✓</div>
+                <span class="text-[10px] text-neutral-500 mt-1 font-medium">1</span>
+              </div>
+              <div class="h-0.5 w-6 bg-[#D7C4B0]"></div>
+              <div class="flex flex-col items-center">
+                <div class="w-7 h-7 rounded-full bg-[#1A1A1A] text-white flex items-center justify-center text-xs font-bold shadow-sm">✓</div>
+                <span class="text-[10px] text-neutral-500 mt-1 font-medium">2</span>
+              </div>
+              <div class="h-0.5 w-6 bg-[#D7C4B0]"></div>
+              <div class="flex flex-col items-center">
+                <div class="w-7 h-7 rounded-full bg-[#1A1A1A] text-white flex items-center justify-center text-xs font-bold shadow-sm">✓</div>
+                <span class="text-[10px] text-neutral-500 mt-1 font-medium">3</span>
+              </div>
+              <div class="h-0.5 w-6 bg-[#D7C4B0]"></div>
+              <div class="flex flex-col items-center">
+                <div class="w-7 h-7 rounded-full border-2 border-dashed border-[#8A6D52] bg-[#FAF8F5] text-[#8A6D52] flex items-center justify-center text-xs font-bold">4</div>
+                <span class="text-[10px] text-neutral-500 mt-1 font-medium">القادمة</span>
+              </div>
+              <div class="h-0.5 w-6 bg-[#D7C4B0]"></div>
+              <div class="flex flex-col items-center">
+                <div class="w-7 h-7 rounded-full border border-[#D7C4B0] bg-[#FAF8F5] text-[#8A6D52] flex items-center justify-center text-xs font-bold">★</div>
+                <span class="text-[10px] font-bold text-[#8A6D52] mt-1">مجاناً</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Financial Calculation Box -->
+          <div class="col-span-5 bg-white border border-[#1A1A1A] rounded-sm overflow-hidden flex flex-col justify-between">
+            <div class="p-3 space-y-1.5 text-xs font-medium">
+              <div class="flex justify-between items-center text-neutral-600">
+                <span>المجموع:</span>
+                <span class="font-bold text-ink font-mono text-sm">73,000 د.ع</span>
+              </div>
+              <div class="flex justify-between items-center text-neutral-600">
+                <span>الخصم:</span>
+                <span class="font-bold text-[#8A6D52] font-mono text-sm">- 3,000 د.ع</span>
+              </div>
+            </div>
+            
+            <!-- Highlighted Net Grand Total in Sand & Black -->
+            <div class="bg-[#1A1A1A] text-[#FAF8F5] p-3 flex justify-between items-center">
+              <div>
+                <span class="text-xs font-semibold block text-[#D7C4B0]">المبلغ الإجمالي المستحق:</span>
+                <span class="text-xs font-medium text-neutral-300">الإجمالي</span>
+              </div>
+              <div class="text-left font-mono">
+                <span class="text-xl font-bold tracking-tight text-white">70,000</span>
+                <span class="text-xs font-bold mr-1 text-[#D7C4B0]">د.ع</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM SECTION: OFFICIAL SEAL, VERIFICATION QR, AND SIGNATURE -->
+      <div class="pt-3 border-t-2 border-[#1A1A1A]">
+        <div class="grid grid-cols-12 gap-4 items-center">
+          
+          <!-- Official Seal (ختم الفاتورة الرسمي) -->
+          <div class="col-span-4 flex items-center gap-3">
+            <div class="relative w-20 h-20 rounded-full border-2 border-dashed border-[#8A6D52] p-1 flex items-center justify-center bg-white shadow-sm">
+              <div class="w-full h-full rounded-full border border-[#1A1A1A] flex flex-col items-center justify-center text-center p-1 bg-[#FAF8F5]">
+                <div class="w-2.5 h-2.5 rounded-full bg-[#1A1A1A] mb-0.5"></div>
+                <span class="text-[9px] font-bold text-ink leading-tight">مركز البصرة</span>
+                <span class="text-[8px] font-semibold text-[#8A6D52] leading-none">معتمد وموثق</span>
+                <span class="text-[7px] text-neutral-500 font-mono mt-0.5">27/11/2026</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="block text-xs font-bold text-ink">الختم والاعتماد</span>
+              <span class="text-[10px] text-neutral-500">سند صيانة نظامي</span>
+            </div>
+          </div>
+
+          <!-- QR Verification Block -->
+          <div class="col-span-4 flex items-center justify-center gap-2.5 border-x border-[#E8DED1] px-2">
+            <!-- Modern QR SVG representation -->
+            <div class="w-14 h-14 bg-white border border-[#D7C4B0] p-1 rounded-sm shadow-sm flex items-center justify-center">
+              <svg viewBox="0 0 24 24" class="w-full h-full text-ink" fill="currentColor">
+                <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm10-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm14-2h2v2h-2v-2zm-4 0h2v2h-2v-2zm2 2h2v2h-2v-2zm-2 2h2v2h-2v-2zm4 0h2v2h-2v-2zm-2 2h2v2h-2v-2zm4-4h2v4h-2v-4zm-8 2h2v2h-2v-2zM5 5h2v2H5V5zm12 0h2v2h-2V5zM5 17h2v2H5v-2z"/>
+              </svg>
+            </div>
+            <div class="text-right">
+              <span class="block text-xs font-bold text-ink">امسح لعرض فاتورتك</span>
+              <span class="text-[10px] text-neutral-500">التحقق والتوثيق المباشر</span>
+            </div>
+          </div>
+
+          <!-- Signatures Section -->
+          <div class="col-span-4 flex flex-col justify-end text-center pl-2">
+            <div class="w-full border-b border-dashed border-neutral-400 mb-1.5 h-6"></div>
+            <span class="text-[11px] font-semibold text-neutral-700">توقيع المستلم / الفني المعتمد</span>
+          </div>
+
+        </div>
+
+        <!-- FORMAL FOOTER -->
+        <div class="mt-4 pt-2.5 border-t border-[#E8DED1] flex items-center justify-between text-xs text-neutral-600">
+          <div class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 bg-[#8A6D52] rounded-full"></span>
+            <span class="font-medium">صفحة 1 من 1</span>
+          </div>
+          <div class="font-bold text-ink text-sm tracking-wide">
+            شكراً لزيارتكم
+          </div>
+          <div class="text-[11px] text-[#8A6D52] font-semibold">
+            شهادة فحص وصيانة دورية معتمدة
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

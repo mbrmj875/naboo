@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/widgets.dart';
@@ -29,6 +30,7 @@ import '../data/device_shop_data.dart';
 import '../exec/assistant_prefill.dart';
 import '../exec/assistant_reminders.dart';
 import '../exec/device_exec_port.dart';
+import '../tools/purchase_cost_tool.dart';
 import '../tools/exec_tools.dart';
 import '../tools/extra_tools.dart';
 import '../tools/read_tools.dart';
@@ -155,6 +157,7 @@ class AssistantSession {
       ...buildReadTools(shopData, canOpen: (r) => canOpenRoute(r)),
       ...buildExtraTools(shopData, canOpen: (r) => canOpenRoute(r)),
       ...buildExecTools(shopData, exec, canOpen: (r) => canOpenRoute(r)),
+      ProposePurchaseCostTool(canOpen: (r) => canOpenRoute(r)),
     ]) {
       if (!registry.has(t.name)) registry.register(t);
     }
@@ -180,9 +183,20 @@ class AssistantSession {
       ),
       isOnline: () async {
         try {
-          return connectivityResultsOnline(await Connectivity().checkConnectivity());
+          if (connectivityResultsOnline(await Connectivity().checkConnectivity())) return true;
         } catch (_) {
           return true;
+        }
+        // مكتبة الاتصال قد تقول «لا شبكة» والجهاز متصل (رأيناها على المحاكي
+        // والمزامنة تعمل)، فكان المساعد يرد «ماكو إنترنت» بلا محاولة.
+        // نسأل عنوان الخادم نفسه قبل أن نصدّقها.
+        try {
+          final host = Uri.parse(SupabaseConfig.url).host;
+          final r = await InternetAddress.lookup(host).timeout(const Duration(seconds: 3));
+          return r.isNotEmpty;
+        } catch (e) {
+          debugPrint('NABOO_QA assistant dns check failed: $e');
+          return false;
         }
       },
       v2Enabled: () => AssistantRollout.instance.v2Enabled,

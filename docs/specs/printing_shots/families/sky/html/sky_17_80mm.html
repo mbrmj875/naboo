@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<title>فاتورة تبديل زيت 80مم - أشرطة مسننة Sky</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&amp;display=swap" rel="stylesheet"/>
+<style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #e5e7eb;
+      margin: 0;
+      padding: 32px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 80mm thermal receipt roll representation (~380px standard display) */
+    .receipt-container {
+      width: 380px;
+      background-color: #ffffff;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+      color: #0f172a;
+    }
+
+    /* Paper tear zigzag at top and bottom */
+    .receipt-edge-top {
+      height: 8px;
+      background-image: radial-gradient(circle, transparent 4px, #ffffff 4px);
+      background-size: 12px 8px;
+      background-position: bottom;
+    }
+
+    .receipt-edge-bottom {
+      height: 8px;
+      background-image: radial-gradient(circle, transparent 4px, #ffffff 4px);
+      background-size: 12px 8px;
+      background-position: top;
+    }
+
+    /* Ribbon with notched ends (arrowhead/swallowtail) */
+    .ribbon-banner {
+      position: relative;
+      background: linear-gradient(135deg, #185FA5 0%, #2578c7 100%);
+      color: #ffffff;
+      text-align: center;
+      padding: 7px 24px;
+      margin: 12px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      box-shadow: 0 2px 4px rgba(24, 95, 165, 0.2);
+      clip-path: polygon(
+        12px 0%, 
+        100% 0%, 
+        calc(100% - 12px) 50%, 
+        100% 100%, 
+        12px 100%, 
+        0% 50%
+      );
+    }
+
+    .ribbon-banner-sky {
+      background: linear-gradient(135deg, #185FA5 0%, #85B7EB 100%);
+      color: #ffffff;
+      text-align: center;
+      padding: 6px 20px;
+      margin: 12px 14px;
+      font-weight: 700;
+      font-size: 13.5px;
+      clip-path: polygon(
+        10px 0%, 
+        100% 0%, 
+        calc(100% - 10px) 50%, 
+        100% 100%, 
+        10px 100%, 
+        0% 50%
+      );
+    }
+
+    .dashed-line {
+      border-bottom: 1.5px dashed #85B7EB;
+      margin: 8px 0;
+    }
+
+    .dotted-line {
+      border-bottom: 1.5px dotted #c5ddf7;
+      margin: 6px 0;
+    }
+  </style>
+</head>
+<body>
+<div class="receipt-container">
+<!-- Top paper tear effect -->
+<div class="receipt-edge-top bg-[#e5e7eb]"></div>
+<div class="p-4 pt-3"><!-- Header with Logo and Store Details -->
+<div class="text-center">
+<!-- Logo: Simple oil drop in a circle -->
+<div class="inline-flex items-center justify-center w-14 h-14 rounded-full border-2 border-[#0F6E56] bg-[#E1F5EE] mb-2 shadow-sm">
+<svg class="w-7 h-7 text-[#0F6E56]" fill="currentColor" viewbox="0 0 24 24">
+<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+</svg>
+</div>
+<h1 class="text-lg font-black text-[#0F6E56] tracking-tight mb-0.5">مركز البصرة لتبديل الزيوت</h1>
+<p class="text-xs text-slate-600 font-medium">البصرة — الجزائر</p>
+<p class="text-xs text-[#0F6E56] font-semibold mt-0.5" dir="ltr">0780 000 0000</p>
+</div>
+<!-- Main Title Ribbon -->
+<div class="ribbon-banner text-base py-2 my-3">
+        فاتورة تبديل زيت
+      </div>
+<!-- Bill Info Section -->
+<div class="bg-[#F2FAF7] border border-[#cbe7df] rounded-lg p-2.5 text-xs text-slate-700 space-y-1.5">
+<div class="flex justify-between items-center">
+<span class="text-slate-500 font-medium">رقم الفاتورة:</span>
+<span class="font-bold text-[#0F6E56] text-sm font-mono">1024</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-slate-500 font-medium">التاريخ:</span>
+<span class="font-semibold">27/11/2026</span>
+</div>
+<div class="dashed-line"></div>
+<div class="flex justify-between items-center">
+<span class="text-slate-500 font-medium">الزبون:</span>
+<span class="font-bold text-slate-900">علي حسن</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-slate-500 font-medium">السيارة:</span>
+<span class="font-bold text-slate-900">كامري 2019</span>
+</div>
+</div>
+<!-- Mileage / Counter Section Ribbon -->
+<div class="ribbon-banner-sky my-2.5">
+        بيانات العداد
+      </div>
+<div class="grid grid-cols-2 gap-2 text-center text-xs">
+<div class="bg-[#E1F5EE] border border-[#aed9cb] rounded-md p-2">
+<div class="text-[11px] text-slate-600 font-medium mb-0.5">العداد الحالي</div>
+<div class="font-extrabold text-[#0F6E56] text-sm">84,200 كم</div>
+</div>
+<div class="bg-[#0F6E56] text-white rounded-md p-2 shadow-sm">
+<div class="text-[11px] text-[#cbe7df] font-medium mb-0.5">الزيارة القادمة</div>
+<div class="font-black text-white text-sm">89,200 كم</div>
+</div>
+</div>
+<!-- Items Section Ribbon -->
+<div class="ribbon-banner-sky my-2.5">
+        الخدمات والمواد
+      </div>
+<!-- Items Table / List -->
+<div class="text-xs">
+<div class="flex justify-between font-bold text-[#0F6E56] border-b border-[#3ca487] pb-1 px-1">
+<span>الصنف / الخدمة</span>
+<span>المبلغ (د.ع)</span>
+</div>
+<div class="divide-y divide-slate-100">
+<div class="flex justify-between py-1.5 px-1 items-center">
+<span class="font-medium text-slate-800">زيت 5W-30 ×4</span>
+<span class="font-bold text-slate-900">48,000</span>
+</div>
+<div class="flex justify-between py-1.5 px-1 items-center">
+<span class="font-medium text-slate-800">فلتر زيت</span>
+<span class="font-bold text-slate-900">7,000</span>
+</div>
+<div class="flex justify-between py-1.5 px-1 items-center">
+<span class="font-medium text-slate-800">فلتر هواء</span>
+<span class="font-bold text-slate-900">8,000</span>
+</div>
+<div class="flex justify-between py-1.5 px-1 items-center">
+<span class="font-medium text-slate-800">غسيل خارجي</span>
+<span class="font-bold text-slate-900">10,000</span>
+</div>
+</div>
+</div>
+<!-- Totals Section Ribbon -->
+<div class="ribbon-banner-sky my-2.5">
+        الحساب الإجمالي
+      </div>
+<div class="bg-[#F7FCFA] border border-[#cbe7df] rounded-lg p-2.5 space-y-1.5 text-xs">
+<div class="flex justify-between items-center text-slate-600">
+<span>المجموع:</span>
+<span class="font-bold text-slate-800">73,000</span>
+</div>
+<div class="flex justify-between items-center text-rose-600 font-medium">
+<span>الخصم:</span>
+<span class="font-bold">- 3,000</span>
+</div>
+<div class="dashed-line"></div>
+<div class="flex justify-between items-center bg-[#E1F5EE] p-2 rounded border border-[#9bd1c2]">
+<span class="font-black text-[#0F6E56] text-sm">الإجمالي:</span>
+<span class="font-black text-[#0F6E56] text-base">70,000 د.ع</span>
+</div>
+</div>
+<!-- Loyalty Ribbon -->
+<div class="ribbon-banner-sky my-2.5">
+        برنامج المكافآت
+      </div>
+<!-- Loyalty Box -->
+<div class="bg-gradient-to-r from-[#E1F5EE] to-[#F0FAF6] border border-[#9bd1c2] rounded-lg p-2.5 text-center">
+<div class="text-xs font-bold text-[#0F6E56] mb-1.5">
+          الغسلة الخامسة مجاناً — باقي 2
+        </div>
+<!-- Progress Stamps Visual -->
+<div class="flex justify-center items-center gap-1.5">
+<span class="w-6 h-6 rounded-full bg-[#0F6E56] text-white flex items-center justify-center text-[10px] font-bold">✓</span>
+<span class="w-6 h-6 rounded-full bg-[#0F6E56] text-white flex items-center justify-center text-[10px] font-bold">✓</span>
+<span class="w-6 h-6 rounded-full bg-[#0F6E56] text-white flex items-center justify-center text-[10px] font-bold">✓</span>
+<span class="w-6 h-6 rounded-full border-2 border-dashed border-[#9bd1c2] bg-white text-[#0F6E56] flex items-center justify-center text-[10px] font-bold">4</span>
+<span class="w-6 h-6 rounded-full border-2 border-[#9bd1c2] bg-white text-[#0F6E56] flex items-center justify-center text-[10px] font-bold">★</span>
+</div>
+</div>
+<!-- QR Code Section -->
+<div class="text-center mt-3 pt-2 border-t border-dashed border-slate-200">
+<div class="inline-block p-2 bg-white border border-[#aed9cb] rounded-lg shadow-sm">
+<svg class="w-20 h-20 mx-auto text-[#0F6E56]" fill="currentColor" viewbox="0 0 100 100">
+<!-- QR Pattern Simulation -->
+<rect fill="none" height="28" rx="4" stroke="currentColor" stroke-width="6" width="28" x="5" y="5"></rect>
+<rect fill="currentColor" height="12" width="12" x="13" y="13"></rect>
+<rect fill="none" height="28" rx="4" stroke="currentColor" stroke-width="6" width="28" x="67" y="5"></rect>
+<rect fill="currentColor" height="12" width="12" x="75" y="13"></rect>
+<rect fill="none" height="28" rx="4" stroke="currentColor" stroke-width="6" width="28" x="5" y="67"></rect>
+<rect fill="currentColor" height="12" width="12" x="13" y="75"></rect>
+<!-- Inner pattern data dots -->
+<rect fill="currentColor" height="8" rx="1.5" width="8" x="42" y="10"></rect>
+<rect fill="currentColor" height="8" rx="1.5" width="8" x="52" y="20"></rect>
+<rect fill="currentColor" height="8" rx="1.5" width="8" x="42" y="30"></rect>
+<rect fill="currentColor" height="8" rx="1.5" width="8" x="10" y="45"></rect>
+<rect fill="currentColor" height="8" rx="1.5" width="8" x="25" y="45"></rect>
+<rect fill="currentColor" height="8" rx="1.5" width="16" x="42" y="45"></rect>
+<rect fill="currentColor" height="8" rx="1.5" width="8" x="65" y="45"></rect>
+<rect fill="currentColor" height="8" rx="1.5" width="10" x="80" y="45"></rect>
+<rect fill="currentColor" height="8" rx="1.5" width="8" x="42" y="60"></rect>
+<rect fill="currentColor" height="8" rx="1.5" width="12" x="55" y="60"></rect>
+<rect fill="currentColor" height="8" rx="1.5" width="15" x="75" y="60"></rect>
+<rect fill="currentColor" height="15" rx="1.5" width="10" x="45" y="75"></rect>
+<rect fill="currentColor" height="8" rx="1.5" width="14" x="62" y="75"></rect>
+<rect fill="currentColor" height="10" rx="1.5" width="10" x="80" y="80"></rect>
+</svg>
+</div>
+<p class="text-[11px] text-slate-500 font-medium mt-1">امسح لعرض فاتورتك</p>
+</div>
+<!-- Footer -->
+<div class="text-center mt-3 pt-2 border-t border-slate-200">
+<p class="text-xs font-bold text-[#0F6E56] tracking-wide">شكراً لزيارتكم</p>
+</div></div>
+<!-- Bottom paper tear effect -->
+<div class="receipt-edge-bottom bg-[#e5e7eb]"></div>
+</div>
+</body>
+</html>

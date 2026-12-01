@@ -1907,6 +1907,7 @@ Color _invoiceTypeAccentColor(InvoiceType t, ColorScheme cs) {
     case InvoiceType.debtCollection:
     case InvoiceType.installmentCollection:
     case InvoiceType.supplierPayment:
+    case InvoiceType.openingDebt:
       return cs.secondary;
   }
 }
@@ -2477,8 +2478,7 @@ class _PanelDebts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final totalFils = data.debtors.fold<int>(0, (s, e) => s + e.balanceFils);
-    final total = totalFils / 1000.0;
+    final total = data.debtTotalFils / 1000.0;
     return SingleChildScrollView(
       padding: _reportPanelOuterPadding(context),
       child: Column(
@@ -2494,7 +2494,7 @@ class _PanelDebts extends StatelessWidget {
               ),
               _KpiCard(
                 title: 'عدد العملاء المدينين',
-                value: '${data.debtors.length}',
+                value: '${data.debtorCount}',
                 icon: Icons.people_outline_rounded,
                 color: Theme.of(context).colorScheme.primary,
               ),
@@ -2503,13 +2503,13 @@ class _PanelDebts extends StatelessWidget {
           const SizedBox(height: 18),
           _AnalyticsCard(
             title: 'قائمة العملاء (رصيد دائن على المحل)',
-            subtitle: 'جدول — أرصدة مسجّلة في سجل العملاء',
+            subtitle: 'جدول — المتبقي من فواتير الآجل والديون الافتتاحية',
             child: _SimpleTable(
               headers: const ['#', 'العميل', 'الرصيد'],
               rows: data.debtors
                   .map(
                     (e) => [
-                      '${e.customerId}',
+                      e.customerId > 0 ? '${e.customerId}' : '—',
                       e.name,
                       '${_numFmt.format(e.balance)} د.ع',
                     ],
@@ -4125,5 +4125,7 @@ String _invoiceTypeLabel(InvoiceType t) {
       return 'تسديد قسط';
     case InvoiceType.supplierPayment:
       return 'دفع مورد';
+    case InvoiceType.openingDebt:
+      return 'رصيد افتتاحي';
   }
 }

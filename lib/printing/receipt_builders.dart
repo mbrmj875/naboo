@@ -233,6 +233,8 @@ abstract final class ReceiptBuilders {
   }) {
     final kind = kindOf(invoice, order: order);
     if (kind == ReceiptKind.saleReturn) return saleReturn(invoice);
+    final voucherDoc = voucher(invoice);
+    if (voucherDoc != null) return voucherDoc;
 
     final fields = <ReceiptField>[];
     final highlights = <ReceiptHighlight>[];
@@ -514,6 +516,13 @@ abstract final class ReceiptBuilders {
 
   /// إيصال استرجاع: الأصل، المواد، المبلغ المسترد بخط كبير، والتوقيع.
   /// رمزه للعرض فقط (مسحه لا يفتح استرجاعاً).
+  static bool _isPartialUnit(InvoiceItem it) {
+    final e = it.enteredQtyResolved;
+    return it.unitFactor > 1 + 1e-9 &&
+        (it.unitLabel ?? '').trim().isNotEmpty &&
+        (e - e.roundToDouble()).abs() > 1e-6;
+  }
+
   static ReceiptDocument saleReturn(Invoice ret) {
     final meta = ReturnMeta.parse(ret.returnMeta);
     final df = DateFormat('yyyy/MM/dd');
@@ -551,13 +560,24 @@ abstract final class ReceiptBuilders {
     ];
     final lines = [
       for (final it in ret.items)
-        ReceiptLine(
-          name: it.productName,
-          quantity: it.enteredQtyResolved,
-          unit: it.unitLabel,
-          unitPriceFils: IqdMoney.toFils(it.price),
-          totalFils: IqdMoney.toFils(it.total),
-        ),
+        if (_isPartialUnit(it))
+          // و7: جزء من كرتون يُطبع بقطعه وسعرها، لا «0.21 كرتون».
+          ReceiptLine(
+            name: '${it.productName} (من ${it.unitLabel})',
+            quantity: it.baseQtyResolved,
+            unitPriceFils: it.baseQtyResolved > 0
+                ? (IqdMoney.toFils(it.total) / it.baseQtyResolved).round()
+                : null,
+            totalFils: IqdMoney.toFils(it.total),
+          )
+        else
+          ReceiptLine(
+            name: it.productName,
+            quantity: it.enteredQtyResolved,
+            unit: it.unitLabel,
+            unitPriceFils: IqdMoney.toFils(it.price),
+            totalFils: IqdMoney.toFils(it.total),
+          ),
     ];
     final refund = IqdMoney.toFils(ret.total);
     return ReceiptDocument(
@@ -627,6 +647,113 @@ abstract final class ReceiptBuilders {
               globalId: receiptInvoiceGlobalId,
             ),
     );
+  }
+
+  /// هل الفاتورة سند (دفع مورد، تحصيل دين، تسديد قسط) لا بيع.
+  static bool isVoucher(Invoice invoice) =>
+      !invoice.isReturned &&
+      (invoice.type == InvoiceType.supplierPayment ||
+          invoice.type == InvoiceType.debtCollection ||
+          invoice.type == InvoiceType.installmentCollection);
+
+  /// إيصال السند المحفوظ كفاتورة، بعنوانه الصحيح وبلا جدول مواد:
+  /// «سند دفع مورد» بقالب سند الصرف، و«سند تحصيل دين» و«سند تسديد قسط»
+  /// بقالب تسديد الدين. `null` إن لم تكن الفاتورة سنداً.
+  static ReceiptDocument? voucher(Invoice invoice) {
+    if (!isVoucher(invoice)) return null;
+    final meta = (invoice.deliveryAddress ?? '').trim();
+    final name = invoice.customerName.trim();
+    final by = invoice.createdByUserName?.trim() ?? '';
+    final amount = IqdMoney.toFils(invoice.total);
+    final note = _metaPart(meta, 'ملاحظة');
+    final qr = invoice.id == null
+        ? null
+        : InvoiceDeepLink.uriForInvoiceId(
+            invoice.id!,
+            globalId: invoice.globalId,
+          );
+    final number = invoice.id == null ? null : '${invoice.id}';
+    switch (invoice.type) {
+      case InvoiceType.supplierPayment:
+        return ReceiptDocument(
+          kind: ReceiptKind.expense,
+          titleOverride: 'سند دفع مورد',
+          date: invoice.date,
+          number: number,
+          fields: [
+            ReceiptField('المورد', name.isEmpty ? 'مورد' : name, bold: true),
+            if (note != null) ReceiptField('البيان', note),
+            if (by.isNotEmpty)
+              ReceiptField('المنفّذ', by, section: ReceiptSection.cashier),
+          ],
+          totals: [ReceiptTotal('المبلغ المدفوع', amount, emphasis: true)],
+          notes: const ['توقيع المستلم: ....................'],
+          qrData: qr,
+        );
+      case InvoiceType.debtCollection:
+        final before = _metaAmountFils(meta, 'دين قبل التسديد');
+        final after = _metaAmountFils(meta, 'متبقي بعد');
+        return ReceiptDocument(
+          kind: ReceiptKind.debtPayment,
+          titleOverride: 'سند تحصيل دين',
+          date: invoice.date,
+          number: number,
+          fields: [
+            ReceiptField('العميل', name.isEmpty ? 'عميل' : name, bold: true),
+            if (note != null) ReceiptField('ملاحظة', note),
+            if (by.isNotEmpty)
+              ReceiptField('المستلم', by, section: ReceiptSection.cashier),
+          ],
+          totals: [
+            if (before != null) ReceiptTotal('الدين قبل التسديد', before),
+            ReceiptTotal('المبلغ المسدَّد', amount, emphasis: true),
+            if (after != null) ReceiptTotal('الدين المتبقي', after),
+          ],
+          highlights: [
+            if (after != null && after <= 500)
+              const ReceiptHighlight('الحالة', 'تم تسديد الدين بالكامل'),
+          ],
+          qrData: qr,
+        );
+      default:
+        final plan = RegExp(r'خطة تقسيط #(\d+)').firstMatch(meta)?.group(1);
+        final origin = RegExp(r'فاتورة أصلية #(\d+)').firstMatch(meta)?.group(1);
+        return ReceiptDocument(
+          kind: ReceiptKind.debtPayment,
+          titleOverride: 'سند تسديد قسط',
+          date: invoice.date,
+          number: number,
+          fields: [
+            ReceiptField('العميل', name.isEmpty ? 'عميل' : name, bold: true),
+            if (plan != null) ReceiptField('خطة التقسيط', '#$plan'),
+            if (origin != null) ReceiptField('الفاتورة الأصلية', '#$origin'),
+            if (by.isNotEmpty)
+              ReceiptField('المستلم', by, section: ReceiptSection.cashier),
+          ],
+          totals: [ReceiptTotal('مبلغ القسط', amount, emphasis: true)],
+          qrData: qr,
+        );
+    }
+  }
+
+  /// جزء «العنوان: القيمة» من ملاحظة السند (الأجزاء مفصولة بـ « — »).
+  static String? _metaPart(String meta, String label) {
+    for (final part in meta.split(' — ')) {
+      final p = part.trim();
+      if (p.startsWith('$label:')) {
+        final v = p.substring(label.length + 1).trim();
+        return v.isEmpty ? null : v;
+      }
+    }
+    return null;
+  }
+
+  static int? _metaAmountFils(String meta, String label) {
+    final raw = _metaPart(meta, label);
+    if (raw == null) return null;
+    final m = RegExp(r'-?[\d,]+(\.\d+)?').firstMatch(raw);
+    final v = double.tryParse((m?.group(0) ?? '').replaceAll(',', ''));
+    return v == null ? null : IqdMoney.toFils(v);
   }
 
   /// سند صرف مصروف.

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فاتورة تبديل زيت 58مم - نمط البطاقات Tangerine & Navy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Changa', sans-serif;
+    }
+    .receipt-shadow {
+      box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.12), 0 4px 6px -2px rgba(15, 23, 42, 0.05);
+    }
+  </style>
+</head>
+<body class="bg-slate-200 min-h-screen flex items-center justify-center p-4 antialiased selection:bg-orange-500 selection:text-white">
+
+  <!-- Main 58mm Thermal Receipt Container (~224px width, cards layout) -->
+  <div class="w-[224px] bg-white rounded-2xl p-2.5 receipt-shadow flex flex-col gap-2 border border-slate-300/80 my-auto">
+
+    <!-- Card 1: Store Header Card -->
+    <div class="bg-gradient-to-b from-[#0F2942] to-[#163859] text-white rounded-xl p-2.5 flex flex-col items-center text-center shadow-sm border border-[#0F2942]">
+      <!-- Oil Drop in Circle Logo -->
+      <div class="w-9 h-9 rounded-full bg-orange-500 flex items-center justify-center mb-1 shadow-inner border-2 border-white/20">
+        <svg viewBox="0 0 24 24" class="w-5 h-5 fill-white" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+        </svg>
+      </div>
+      <h1 class="text-[13px] font-bold leading-tight text-white tracking-tight">مركز البصرة لتبديل الزيوت</h1>
+      <p class="text-[9.5px] text-orange-200 font-medium mt-0.5">البصرة — الجزائر</p>
+      <div class="mt-1 bg-white/10 px-2 py-0.5 rounded-full border border-white/15">
+        <span class="text-[10px] font-bold tracking-wider text-orange-300" dir="ltr">0780 000 0000</span>
+      </div>
+      <div class="mt-1.5 w-full bg-orange-500 text-white text-[10.5px] font-bold py-0.5 px-2 rounded-md shadow-sm">
+        فاتورة تبديل زيت
+      </div>
+    </div>
+
+    <!-- Card 2: Invoice Info Card -->
+    <div class="bg-orange-50/70 rounded-xl p-2 border border-orange-200/90 flex flex-col gap-1 text-[9.5px]">
+      <div class="flex justify-between items-center pb-1 border-b border-orange-200/60">
+        <span class="text-slate-600 font-medium">رقم الفاتورة:</span>
+        <span class="font-bold text-[#0F2942] text-[10.5px]">1024</span>
+      </div>
+      <div class="flex justify-between items-center">
+        <span class="text-slate-600 font-medium">التاريخ:</span>
+        <span class="font-semibold text-slate-800">27/11/2026</span>
+      </div>
+    </div>
+
+    <!-- Card 3: Customer & Car Info Card -->
+    <div class="bg-slate-50 rounded-xl p-2 border border-slate-200 flex flex-col gap-1.5 text-[9.5px]">
+      <div class="flex justify-between items-center">
+        <span class="text-slate-500 font-medium">الزبون:</span>
+        <span class="font-bold text-[#0F2942] text-[10px]">علي حسن</span>
+      </div>
+      <div class="flex justify-between items-center">
+        <span class="text-slate-500 font-medium">السيارة:</span>
+        <span class="font-bold text-slate-800">كامري 2019</span>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5 pt-1 mt-0.5 border-t border-slate-200/80">
+        <div class="bg-white rounded-lg p-1 text-center border border-slate-200/90">
+          <div class="text-[8px] text-slate-500 font-medium">العداد الحالي</div>
+          <div class="text-[9.5px] font-bold text-slate-900 leading-tight mt-0.5">84,200 كم</div>
+        </div>
+        <div class="bg-orange-500/10 rounded-lg p-1 text-center border border-orange-400/40">
+          <div class="text-[8px] text-orange-700 font-bold">الزيارة القادمة</div>
+          <div class="text-[9.5px] font-extrabold text-orange-600 leading-tight mt-0.5">89,200 كم</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4: Items Card -->
+    <div class="bg-white rounded-xl p-2 border border-slate-200 shadow-sm flex flex-col gap-1">
+      <div class="flex justify-between text-[9px] font-bold text-slate-500 pb-1 border-b border-slate-100">
+        <span>الصنف والخدمة</span>
+        <span>المبلغ</span>
+      </div>
+      
+      <div class="flex justify-between items-center text-[9.5px] py-0.5">
+        <span class="font-bold text-slate-800">زيت 5W-30 ×4</span>
+        <span class="font-bold text-[#0F2942]">48,000</span>
+      </div>
+      
+      <div class="flex justify-between items-center text-[9.5px] py-0.5 border-t border-slate-100">
+        <span class="font-medium text-slate-700">فلتر زيت</span>
+        <span class="font-bold text-[#0F2942]">7,000</span>
+      </div>
+      
+      <div class="flex justify-between items-center text-[9.5px] py-0.5 border-t border-slate-100">
+        <span class="font-medium text-slate-700">فلتر هواء</span>
+        <span class="font-bold text-[#0F2942]">8,000</span>
+      </div>
+      
+      <div class="flex justify-between items-center text-[9.5px] py-0.5 border-t border-slate-100">
+        <span class="font-medium text-slate-700">غسيل خارجي</span>
+        <span class="font-bold text-[#0F2942]">10,000</span>
+      </div>
+    </div>
+
+    <!-- Card 5: Totals Card -->
+    <div class="bg-[#0F2942] text-white rounded-xl p-2 flex flex-col gap-1 shadow-sm border border-[#0F2942]">
+      <div class="flex justify-between text-[9px] text-slate-300 font-medium">
+        <span>المجموع</span>
+        <span class="font-semibold text-white">73,000</span>
+      </div>
+      <div class="flex justify-between text-[9px] text-orange-300 font-medium">
+        <span>الخصم</span>
+        <span class="font-semibold text-orange-300">- 3,000</span>
+      </div>
+      <div class="mt-1 pt-1.5 border-t border-white/20 flex justify-between items-center bg-orange-500 -mx-1 -mb-1 p-1.5 rounded-lg shadow-inner">
+        <span class="text-[11px] font-extrabold text-white">الإجمالي</span>
+        <div class="flex items-baseline gap-1">
+          <span class="text-[13px] font-black text-white tracking-tight">70,000</span>
+          <span class="text-[8.5px] font-bold text-orange-100">د.ع</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 6: Loyalty Card -->
+    <div class="bg-gradient-to-r from-orange-50 to-orange-100/80 rounded-xl p-2 border border-orange-300/80 flex flex-col items-center text-center gap-1">
+      <div class="flex items-center gap-1 text-[9px] font-extrabold text-orange-700">
+        <svg viewBox="0 0 24 24" class="w-3 h-3 fill-orange-500" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+        </svg>
+        <span>الغسلة الخامسة مجاناً — باقي 2</span>
+      </div>
+      <!-- 5 Stamp indicators -->
+      <div class="flex gap-1.5 mt-0.5">
+        <div class="w-5 h-5 rounded-full bg-orange-500 text-white flex items-center justify-center text-[9px] font-bold shadow-xs">✓</div>
+        <div class="w-5 h-5 rounded-full bg-orange-500 text-white flex items-center justify-center text-[9px] font-bold shadow-xs">✓</div>
+        <div class="w-5 h-5 rounded-full bg-orange-500 text-white flex items-center justify-center text-[9px] font-bold shadow-xs">✓</div>
+        <div class="w-5 h-5 rounded-full bg-white border border-dashed border-orange-400 text-orange-600 flex items-center justify-center text-[8.5px] font-extrabold">4</div>
+        <div class="w-5 h-5 rounded-full bg-white border border-dashed border-orange-400 text-orange-400 flex items-center justify-center text-[8.5px] font-bold">★</div>
+      </div>
+    </div>
+
+    <!-- Card 7: QR Code & Footer Card -->
+    <div class="bg-slate-50 rounded-xl p-2 border border-slate-200 flex flex-col items-center text-center gap-1.5">
+      <!-- Scalable Clean SVG QR Code -->
+      <div class="p-1 bg-white rounded-lg border border-slate-200/80 shadow-xs">
+        <svg viewBox="0 0 100 100" class="w-16 h-16 fill-[#0F2942]" xmlns="http://www.w3.org/2000/svg">
+          <!-- Outer corners -->
+          <rect x="10" y="10" width="26" height="26" rx="4" fill="#0F2942"/>
+          <rect x="14" y="14" width="18" height="18" rx="2" fill="white"/>
+          <rect x="18" y="18" width="10" height="10" rx="2" fill="#F97316"/>
+
+          <rect x="64" y="10" width="26" height="26" rx="4" fill="#0F2942"/>
+          <rect x="68" y="14" width="18" height="18" rx="2" fill="white"/>
+          <rect x="72" y="18" width="10" height="10" rx="2" fill="#F97316"/>
+
+          <rect x="10" y="64" width="26" height="26" rx="4" fill="#0F2942"/>
+          <rect x="14" y="68" width="18" height="18" rx="2" fill="white"/>
+          <rect x="18" y="72" width="10" height="10" rx="2" fill="#F97316"/>
+
+          <!-- Center and decorative QR modules -->
+          <rect x="44" y="14" width="12" height="6" rx="1"/>
+          <rect x="42" y="26" width="6" height="12" rx="1"/>
+          <rect x="52" y="24" width="6" height="6" rx="1" fill="#F97316"/>
+          <rect x="44" y="44" width="12" height="12" rx="2" fill="#0F2942"/>
+          <rect x="24" y="44" width="12" height="6" rx="1"/>
+          <rect x="64" y="44" width="8" height="14" rx="1"/>
+          <rect x="76" y="48" width="10" height="6" rx="1" fill="#F97316"/>
+          <rect x="44" y="64" width="6" height="14" rx="1"/>
+          <rect x="54" y="72" width="14" height="6" rx="1"/>
+          <rect x="74" y="66" width="12" height="12" rx="2"/>
+          <rect x="78" y="82" width="8" height="6" rx="1"/>
+          <rect x="44" y="82" width="18" height="6" rx="1" fill="#F97316"/>
+        </svg>
+      </div>
+      <span class="text-[9px] font-bold text-slate-600">امسح لعرض فاتورتك</span>
+      <div class="w-full pt-1 border-t border-slate-200/80">
+        <span class="text-[10px] font-bold text-[#0F2942]">شكراً لزيارتكم</span>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

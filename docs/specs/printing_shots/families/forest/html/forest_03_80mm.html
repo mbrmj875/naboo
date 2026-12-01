@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فاتورة تبديل زيت 80مم - نمط البطاقات Lichen & Slate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body {
+      background-color: #e5e7eb;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    /* 80mm roll width simulation (~380px) */
+    .receipt-container {
+      width: 380px;
+      background-color: #ffffff;
+      padding: 16px 14px 22px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+      border-radius: 6px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Decorative thermal paper zig-zag edge at top and bottom */
+    .receipt-container::before,
+    .receipt-container::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background-size: 14px 8px;
+      background-repeat: repeat-x;
+      pointer-events: none;
+    }
+
+    .receipt-container::before {
+      top: -8px;
+      background-image: radial-gradient(circle at 7px 0, transparent 7px, #ffffff 7.5px);
+    }
+
+    .receipt-container::after {
+      bottom: -8px;
+      background-image: radial-gradient(circle at 7px 8px, transparent 7px, #ffffff 7.5px);
+    }
+
+    /* Cards Architecture: Rounded bordered cards with gaps */
+    .card {
+      background-color: #ffffff;
+      border: 1.5px solid #c4cdc1; /* Lichen soft grey-green border */
+      border-radius: 12px;
+      padding: 12px 14px;
+      position: relative;
+    }
+
+    /* Color Palette: Lichen Grey-Green (#6F8772, #8A9E8D, #EAF0E9) + Slate (#2F3E46, #4F5D65) */
+    :root {
+      --lichen-dark: #3e5346;
+      --lichen-primary: #5c7562;
+      --lichen-medium: #829886;
+      --lichen-light: #f2f5f1;
+      --lichen-border: #ccd6cc;
+      --slate-dark: #232d33;
+      --slate-muted: #56646c;
+    }
+
+    /* 1. Header / Store Card */
+    .store-card {
+      text-align: center;
+      background: linear-gradient(180deg, #f7faf6 0%, #eef3ed 100%);
+      border-color: #b8c5b6;
+      padding: 14px 12px;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid var(--lichen-primary);
+      background-color: #ffffff;
+      margin-bottom: 8px;
+      box-shadow: 0 2px 4px rgba(92, 117, 98, 0.15);
+    }
+
+    .logo-badge svg {
+      width: 24px;
+      height: 24px;
+      fill: var(--lichen-primary);
+    }
+
+    .store-name {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--slate-dark);
+      line-height: 1.3;
+      margin-bottom: 3px;
+    }
+
+    .store-address {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate-muted);
+      margin-bottom: 3px;
+    }
+
+    .store-phone {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--lichen-dark);
+      background-color: #ffffff;
+      padding: 2px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--lichen-border);
+      direction: ltr;
+    }
+
+    /* Leaf motif header accent */
+    .leaf-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 2px 0 0;
+      color: var(--lichen-medium);
+      font-size: 11px;
+    }
+
+    /* 2. Invoice Meta Card */
+    .invoice-card {
+      background-color: #fafbf9;
+      border-color: var(--lichen-border);
+      padding: 10px 14px;
+    }
+
+    .title-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px dashed var(--lichen-border);
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+
+    .doc-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--slate-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .doc-title::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--lichen-primary);
+    }
+
+    .inv-id-badge {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--lichen-dark);
+      background-color: #e5ede3;
+      padding: 1px 8px;
+      border-radius: 6px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .meta-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--slate-muted);
+    }
+
+    .meta-value {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate-dark);
+    }
+
+    /* 3. Vehicle & Customer Card */
+    .car-card {
+      background-color: #ffffff;
+      border-color: #b5c4b4;
+      padding: 10px 14px;
+    }
+
+    .section-headline {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--lichen-dark);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .section-headline svg {
+      width: 14px;
+      height: 14px;
+      fill: var(--lichen-primary);
+    }
+
+    .car-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .car-tile {
+      background-color: var(--lichen-light);
+      border: 1px solid var(--lichen-border);
+      border-radius: 8px;
+      padding: 6px 10px;
+    }
+
+    .tile-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--slate-muted);
+    }
+
+    .tile-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--slate-dark);
+      margin-top: 1px;
+    }
+
+    .tile-val.highlight {
+      color: var(--lichen-dark);
+    }
+
+    /* 4. Services / Items Card */
+    .items-card {
+      padding: 12px 14px;
+    }
+
+    .items-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--slate-muted);
+      border-bottom: 1.5px solid #dfe6dc;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+    }
+
+    .item-name {
+      font-weight: 700;
+      color: var(--slate-dark);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .item-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: var(--lichen-medium);
+      display: inline-block;
+    }
+
+    .item-price {
+      font-weight: 800;
+      color: var(--slate-dark);
+      font-size: 13px;
+    }
+
+    /* 5. Totals Card */
+    .totals-card {
+      background: linear-gradient(145deg, #37473e 0%, #293831 100%);
+      border: 1.5px solid #232e28;
+      color: #ffffff;
+      padding: 12px 14px;
+    }
+
+    .tot-sub-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: #cfdad1;
+      margin-bottom: 5px;
+    }
+
+    .tot-sub-val {
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .tot-discount-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #cfdad1;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.25);
+      margin-bottom: 8px;
+    }
+
+    .discount-val {
+      font-weight: 800;
+      color: #ff9d9d;
+    }
+
+    .tot-final-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .final-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: #f1f5f2;
+    }
+
+    .final-price-box {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .final-price {
+      font-size: 21px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+    }
+
+    .final-cur {
+      font-size: 13px;
+      font-weight: 700;
+      color: #bcd0c0;
+    }
+
+    /* 6. Loyalty Program Card */
+    .loyalty-card {
+      background-color: #f3f7f2;
+      border: 1.5px dashed var(--lichen-primary);
+      text-align: center;
+      padding: 10px 12px;
+    }
+
+    .loyalty-header {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--slate-muted);
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .loyalty-text {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--lichen-dark);
+      margin-bottom: 8px;
+    }
+
+    .stamps-row {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .stamp {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid var(--lichen-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .stamp.checked {
+      background-color: var(--lichen-primary);
+      color: #ffffff;
+      border-color: var(--lichen-primary);
+    }
+
+    .stamp.next {
+      border: 1.5px dashed var(--lichen-primary);
+      color: var(--lichen-primary);
+      background-color: #ffffff;
+    }
+
+    /* 7. QR & Verification Card */
+    .qr-card {
+      border-color: var(--lichen-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 10px;
+      background-color: #fafbfa;
+    }
+
+    .qr-box {
+      width: 80px;
+      height: 80px;
+      background-color: #ffffff;
+      padding: 5px;
+      border: 1px solid var(--lichen-border);
+      border-radius: 8px;
+      margin-bottom: 6px;
+    }
+
+    .qr-caption {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--slate-muted);
+    }
+
+    /* 8. Footer Card */
+    .footer-card {
+      background-color: transparent;
+      border: none;
+      padding: 4px 0 0;
+      text-align: center;
+    }
+
+    .footer-msg {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--lichen-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .leaf-icon {
+      width: 14px;
+      height: 14px;
+      fill: var(--lichen-primary);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="receipt-container">
+
+    <!-- Card 1: Store Details -->
+    <div class="card store-card">
+      <div class="logo-badge">
+        <!-- Simple oil drop in a circle -->
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+        </svg>
+      </div>
+      <h1 class="store-name">مركز البصرة لتبديل الزيوت</h1>
+      <p class="store-address">البصرة — الجزائر</p>
+      <div style="margin-top: 4px;">
+        <span class="store-phone" dir="ltr">0780 000 0000</span>
+      </div>
+      <div class="leaf-divider">
+        <svg class="leaf-icon" viewBox="0 0 24 24">
+          <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20C19 20 22 3 22 3c-1 2-8 2-11 5"/>
+        </svg>
+        <span>عناية متكاملة بالمحرك</span>
+        <svg class="leaf-icon" style="transform: scaleX(-1);" viewBox="0 0 24 24">
+          <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20C19 20 22 3 22 3c-1 2-8 2-11 5"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Card 2: Invoice Info -->
+    <div class="card invoice-card">
+      <div class="title-banner">
+        <span class="doc-title">فاتورة تبديل زيت</span>
+        <span class="inv-id-badge">#1024</span>
+      </div>
+      <div class="meta-row">
+        <div class="meta-item">
+          <span class="meta-label">رقم الفاتورة:</span>
+          <span class="meta-value">1024</span>
+        </div>
+        <div class="meta-item" style="text-align: left;">
+          <span class="meta-label">التاريخ:</span>
+          <span class="meta-value">27/11/2026</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Vehicle & Customer -->
+    <div class="card car-card">
+      <div class="section-headline">
+        <svg viewBox="0 0 24 24">
+          <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
+        </svg>
+        <span>بيانات المركبة والزبون</span>
+      </div>
+      <div class="car-grid">
+        <div class="car-tile">
+          <div class="tile-label">الزبون:</div>
+          <div class="tile-val">علي حسن</div>
+        </div>
+        <div class="car-tile">
+          <div class="tile-label">السيارة:</div>
+          <div class="tile-val">كامري 2019</div>
+        </div>
+        <div class="car-tile">
+          <div class="tile-label">العداد الحالي:</div>
+          <div class="tile-val">84,200 كم</div>
+        </div>
+        <div class="car-tile" style="background-color: #eaf1e8; border-color: #bfd0be;">
+          <div class="tile-label">الزيارة القادمة:</div>
+          <div class="tile-val highlight">89,200 كم</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4: Services and Items -->
+    <div class="card items-card">
+      <div class="items-header">
+        <span>الخدمات والمواد</span>
+        <span>المبلغ (د.ع)</span>
+      </div>
+      <div class="items-list">
+        <div class="item-row">
+          <span class="item-name"><span class="item-dot"></span>زيت 5W-30 ×4</span>
+          <span class="item-price">48,000</span>
+        </div>
+        <div class="item-row">
+          <span class="item-name"><span class="item-dot"></span>فلتر زيت</span>
+          <span class="item-price">7,000</span>
+        </div>
+        <div class="item-row">
+          <span class="item-name"><span class="item-dot"></span>فلتر هواء</span>
+          <span class="item-price">8,000</span>
+        </div>
+        <div class="item-row">
+          <span class="item-name"><span class="item-dot"></span>غسيل خارجي</span>
+          <span class="item-price">10,000</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 5: Totals -->
+    <div class="card totals-card">
+      <div class="tot-sub-row">
+        <span>المجموع:</span>
+        <span class="tot-sub-val">73,000 د.ع</span>
+      </div>
+      <div class="tot-discount-row">
+        <span>الخصم:</span>
+        <span class="discount-val">3,000 - د.ع</span>
+      </div>
+      <div class="tot-final-row">
+        <span class="final-label">الإجمالي:</span>
+        <div class="final-price-box">
+          <span class="final-price">70,000</span>
+          <span class="final-cur">د.ع</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 6: Loyalty Program -->
+    <div class="card loyalty-card">
+      <div class="loyalty-header">
+        <svg class="leaf-icon" viewBox="0 0 24 24" style="width: 12px; height: 12px;">
+          <path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4-6.2-4.5-6.2 4.5 2.4-7.4-6.2-4.5h7.6z"/>
+        </svg>
+        <span>برنامج المكافآت</span>
+      </div>
+      <div class="loyalty-text">الغسلة الخامسة مجاناً — باقي 2</div>
+      <div class="stamps-row">
+        <div class="stamp checked">✓</div>
+        <div class="stamp checked">✓</div>
+        <div class="stamp checked">✓</div>
+        <div class="stamp next">4</div>
+        <div class="stamp next">★</div>
+      </div>
+    </div>
+
+    <!-- Card 7: QR Code -->
+    <div class="card qr-card">
+      <div class="qr-box">
+        <!-- SVG QR code placeholder representation -->
+        <svg viewBox="0 0 100 100" style="width: 100%; height: 100%; fill: #232d33;">
+          <rect x="0" y="0" width="30" height="30" rx="4" fill="#3e5346"/>
+          <rect x="6" y="6" width="18" height="18" rx="2" fill="#ffffff"/>
+          <rect x="10" y="10" width="10" height="10" fill="#3e5346"/>
+          
+          <rect x="70" y="0" width="30" height="30" rx="4" fill="#3e5346"/>
+          <rect x="76" y="6" width="18" height="18" rx="2" fill="#ffffff"/>
+          <rect x="80" y="10" width="10" height="10" fill="#3e5346"/>
+          
+          <rect x="0" y="70" width="30" height="30" rx="4" fill="#3e5346"/>
+          <rect x="6" y="76" width="18" height="18" rx="2" fill="#ffffff"/>
+          <rect x="10" y="80" width="10" height="10" fill="#3e5346"/>
+          
+          <rect x="42" y="12" width="12" height="12" fill="#5c7562"/>
+          <rect x="42" y="38" width="16" height="14" fill="#232d33"/>
+          <rect x="68" y="42" width="10" height="14" fill="#5c7562"/>
+          <rect x="12" y="42" width="14" height="10" fill="#232d33"/>
+          <rect x="42" y="74" width="16" height="12" fill="#5c7562"/>
+          <rect x="74" y="74" width="16" height="16" fill="#3e5346"/>
+        </svg>
+      </div>
+      <span class="qr-caption">امسح لعرض فاتورتك</span>
+    </div>
+
+    <!-- Card 8: Footer -->
+    <div class="card footer-card">
+      <div class="footer-msg">
+        <svg class="leaf-icon" viewBox="0 0 24 24">
+          <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20C19 20 22 3 22 3c-1 2-8 2-11 5"/>
+        </svg>
+        <span>شكراً لزيارتكم</span>
+        <svg class="leaf-icon" style="transform: scaleX(-1);" viewBox="0 0 24 24">
+          <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20C19 20 22 3 22 3c-1 2-8 2-11 5"/>
+        </svg>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

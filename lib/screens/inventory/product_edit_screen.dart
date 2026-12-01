@@ -1,3 +1,4 @@
+import '../../services/pricing/markup_pricing.dart';
 import '../../utils/stock_qty_format.dart';
 import 'stock/stock_action_sheets.dart';
 import 'dart:async' show unawaited;
@@ -25,6 +26,7 @@ import '../../theme/app_corner_style.dart';
 import '../../services/app_settings_repository.dart';
 import '../../services/business_setup_settings.dart';
 import '../../utils/app_logger.dart';
+import '../../services/units/product_units.dart';
 
 class _VariantEditRow {
   _VariantEditRow({
@@ -145,6 +147,9 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
   final _buy = TextEditingController();
   final _sell = TextEditingController();
   final _minSell = TextEditingController();
+  /// نسبة الربح على الشراء (1-أ)، مربوطة بسعر البيع بالاتجاهين.
+  final _markup = TextEditingController();
+  bool _applyingMarkup = false;
   final _qty = TextEditingController();
   final _low = TextEditingController();
 
@@ -172,6 +177,20 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
   final List<_VariantEditRow> _variantRows = [];
   final List<_NewUnitVariantDraft> _newVariantDrafts = [];
 
+  /// و5: حدّ التنبيه يُكتب بالكرتون أو بالقطعة؛ يُحفظ بالقطعة دائماً.
+  UnitDef? _lowUnit;
+
+  List<UnitDef> get _bigUnitDefs => [
+        for (final r in _variantRows)
+          if (!r.isDefault)
+            UnitDef(
+              id: r.variantId,
+              name: r.unitName.text.trim(),
+              factor: double.tryParse(r.factor.text.trim()) ?? 1,
+            ),
+      ].where((u) => u.factor > 1 + 1e-9 && u.name.isNotEmpty).toList()
+        ..sort((a, b) => b.factor.compareTo(a.factor));
+
   bool _multiVariantEnabled = false;
   final List<_VariantColorDraft> _colorDrafts = [];
   bool _enableWeightSales = true;
@@ -190,6 +209,7 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
     _buy.dispose();
     _sell.dispose();
     _minSell.dispose();
+    _markup.dispose();
     _qty.dispose();
     _low.dispose();
     for (final r in _variantRows) {
@@ -363,6 +383,8 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
     _buy.text = dnum(p['buyPrice']).toStringAsFixed(0);
     _sell.text = dnum(p['sellPrice']).toStringAsFixed(0);
     _minSell.text = dnum(p['minSellPrice']).toStringAsFixed(0);
+    final mk = (p['markupPercent'] as num?)?.toDouble();
+    _markup.text = mk == null ? '' : MarkupPricing.format(mk);
     // الكمية كما هي بكسورها وسالبها (ع-4)، والحقل للعرض فقط (ق-8).
     // مع المخزن يظهر المكانان، فلا يبدو الصنف «صفراً» وهو في المخزن.
     final shopQty = dnum(p['qty']);
@@ -464,6 +486,17 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
         if (mp is num) row.minSell.text = mp.toString();
         _variantRows.add(row);
       }
+      // حدّ تنبيه يساوي كراتين كاملة يُعرض بالكرتون.
+      final big = _bigUnitDefs;
+      final lowBase = _parseMoney(_low);
+      if (big.isNotEmpty && lowBase > 0) {
+        final u = big.first;
+        final n = lowBase / u.factor;
+        if ((n - n.roundToDouble()).abs() < 1e-9) {
+          _lowUnit = u;
+          _low.text = StockQtyFormat.format(n);
+        }
+      }
     } catch (e, st) {
       AppLogger.error('ProductEdit', 'فشل تحميل وحدات المنتج', e, st);
       for (final r in _variantRows) {
@@ -505,6 +538,7 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
         buy: IraqiCurrencyFormat.formatInt(g.buyPrice),
         sell: IraqiCurrencyFormat.formatInt(g.sellPrice),
         low: _fmtLow(g.lowStockThreshold),
+        markup: g.markupPercent == null ? '' : MarkupPricing.format(g.markupPercent!),
         gradeRowId: s.gradeRowId,
         linkedProductId: s.linkedProductId,
       );
@@ -541,6 +575,137 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
     if (changed == true && mounted) {
       await _bootstrap();
     }
+  }
+
+  void _setText(TextEditingController c, String v) {
+    if (c.text == v) return;
+    _applyingMarkup = true;
+    c.text = v;
+    _applyingMarkup = false;
+  }
+
+  /// كُتبت النسبة: البيع = الشراء × (1 + النسبة) لأقرب 250 للأعلى.
+  void _onMarkupChanged(String _) {
+    if (_applyingMarkup) return;
+    final p = MarkupPricing.parsePercent(_markup.text);
+    final sell = p == null ? null : MarkupPricing.sellFromMarkup(_parseMoney(_buy), p);
+    if (sell != null) _setSellFromMarkup(sell);
+    setState(() {});
+  }
+
+  /// كُتب البيع: تُحدَّث النسبة.
+  void _onSellChanged(String _) {
+    if (_applyingMarkup) return;
+    final m = MarkupPricing.markupFromPrices(_parseMoney(_buy), _parseMoney(_sell));
+    if (m != null && m >= 0 && _parseMoney(_sell) > 0) {
+      _setText(_markup, MarkupPricing.format(m));
+    }
+  }
+
+  /// تغيّر الشراء والنسبة محفوظة: يُعاد البيع منها.
+  void _onBuyChanged(String _) {
+    if (_applyingMarkup) return;
+    final p = MarkupPricing.parsePercent(_markup.text);
+    if (p == null) {
+      _onSellChanged('');
+      return;
+    }
+    final sell = MarkupPricing.sellFromMarkup(_parseMoney(_buy), p);
+    if (sell != null) _setSellFromMarkup(sell);
+  }
+
+  /// البيع من النسبة، و«الحد الأدنى للبيع» يتبعه بنسبته (قرار صاحب المحل).
+  void _setSellFromMarkup(int sell) {
+    final min = MarkupPricing.minSellFollowing(
+      oldSell: _parseMoney(_sell),
+      oldMin: _parseMoney(_minSell),
+      newSell: sell,
+    );
+    _setText(_sell, '$sell');
+    if (min != null) _setText(_minSell, '$min');
+  }
+
+  /// و5: اختيار وحدة حدّ التنبيه؛ التبديل يحوّل الرقم المكتوب.
+  Widget _lowUnitPicker(ColorScheme cs) {
+    final base = ProductUnits.baseName(_stockBaseKind);
+    void pick(UnitDef? u) {
+      final oldF = _lowUnit?.factor ?? 1;
+      final newF = u?.factor ?? 1;
+      final v = _parseMoney(_low);
+      setState(() {
+        _lowUnit = u;
+        if (v > 0) _low.text = StockQtyFormat.format(v * oldF / newF);
+      });
+    }
+
+    final lowBase = _parseMoney(_low) * (_lowUnit?.factor ?? 1);
+    return Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text('حد التنبيه بـ',
+            style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+        ChoiceChip(
+          label: Text(base),
+          selected: _lowUnit == null,
+          onSelected: (_) => pick(null),
+        ),
+        for (final u in _bigUnitDefs)
+          ChoiceChip(
+            label: Text(u.name),
+            selected: _lowUnit?.id == u.id,
+            onSelected: (_) => pick(u),
+          ),
+        if (_lowUnit != null && lowBase > 0)
+          Text('= ${StockQtyFormat.format(lowBase)} $base',
+              style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+      ],
+    );
+  }
+
+  /// و6: ربح الوحدة على كلفتها، وتنبيه إن كانت أغلى من قطعها بالمفرد.
+  Widget _unitProfitLine(_VariantEditRow r, ColorScheme cs) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([r.sell, r.factor, _sell, _buy]),
+      builder: (context, _) {
+        final f = double.tryParse(r.factor.text.trim()) ?? 1;
+        if (f <= 1 + 1e-9) return const SizedBox.shrink();
+        final sp = _parseMoney(r.sell);
+        final u = UnitDef(
+          name: r.unitName.text.trim().isEmpty ? 'الوحدة' : r.unitName.text.trim(),
+          factor: f,
+          sellPrice: sp > 0 ? sp : null,
+        );
+        final baseSell = _parseMoney(_sell);
+        final cost = _parseMoney(_buy);
+        final base = ProductUnits.baseName(_stockBaseKind);
+        final price = ProductUnits.unitPrice(u, baseSell);
+        final m = ProductUnits.unitMarkup(u, baseSell, cost);
+        final warn = ProductUnits.bulkPriceWarning(u, baseSell, base);
+        final lines = <String>[
+          if (price > 0)
+            '${u.name} بـ ${IraqiCurrencyFormat.formatInt(price)}'
+                '${sp > 0 ? '' : ' (${StockQtyFormat.format(f)} × سعر ال$base)'}',
+          if (m != null) 'الربح ${m.toStringAsFixed(1)}٪ على الكلفة',
+        ];
+        if (lines.isEmpty && warn == null) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (lines.isNotEmpty)
+              Text(lines.join(' · '),
+                  style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+            if (warn != null)
+              Text('تنبيه: $warn',
+                  style: TextStyle(
+                      fontSize: 12,
+                      color: cs.error,
+                      fontWeight: FontWeight.w700)),
+          ],
+        );
+      },
+    );
   }
 
   double _parseMoney(TextEditingController c) {
@@ -634,7 +799,9 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
       final buy = _parseMoney(_buy);
       final sell = _parseMoney(_sell);
       final minSell = _parseMoney(_minSell);
-      final low = _multiVariantEnabled ? 0.0 : _parseMoney(_low);
+      final low = _multiVariantEnabled
+          ? 0.0
+          : _parseMoney(_low) * (_lowUnit?.factor ?? 1);
       await _repo.updateProductBasic(
         productId: widget.productId,
         name: _name.text,
@@ -647,6 +814,8 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
         lowStockThreshold: low,
         trackInventory: _track,
         stockBaseKind: _stockBaseKind,
+        writeMarkupPercent: true,
+        markupPercent: MarkupPricing.parsePercent(_markup.text),
       );
 
       if (_multiVariantEnabled) {
@@ -778,6 +947,8 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
               ? 'اسم العائلة مطلوب'
           : (e is StateError && e.message == 'oil_grade_required')
               ? 'أضف لزوجة/درجة واحدة على الأقل'
+          : (e is StateError && e.message == 'unit_factor_locked')
+              ? 'حجم الوحدة لا يتغير بعد أن بيع أو اشتُري بها. أضف وحدة جديدة بالحجم الجديد، وأخفِ القديمة.'
           : (e is StateError && e.message == 'bad_unit_factor')
               ? 'عامل التحويل يجب أن يكون أكبر من 0'
               : 'تعذر حفظ التعديلات';
@@ -1327,6 +1498,7 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
                                   controller: _sell,
                                   hint: '0',
                                   keyboard: TextInputType.number,
+                                  onChanged: _onSellChanged,
                                   validator: (v) => (_parseMoney(_sell) <= 0)
                                       ? 'أدخل سعر بيع'
                                       : null,
@@ -1339,16 +1511,34 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
                                   controller: _buy,
                                   hint: '0',
                                   keyboard: TextInputType.number,
+                                  onChanged: _onBuyChanged,
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 10),
-                          _field(
-                            label: 'الحد الأدنى للبيع',
-                            controller: _minSell,
-                            hint: '0',
-                            keyboard: TextInputType.number,
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: _field(
+                                  label: 'نسبة الربح ٪',
+                                  controller: _markup,
+                                  hint: 'مثال: 20',
+                                  keyboard: const TextInputType.numberWithOptions(decimal: true),
+                                  onChanged: _onMarkupChanged,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: _field(
+                                  label: 'الحد الأدنى للبيع',
+                                  controller: _minSell,
+                                  hint: '0',
+                                  keyboard: TextInputType.number,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -1614,6 +1804,8 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
                                     ),
                                   ],
                                 ),
+                                const SizedBox(height: 6),
+                                _unitProfitLine(r, cs),
                                 const SizedBox(height: 12),
                               ],
                             ],
@@ -1793,7 +1985,9 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: _field(
-                                    label: 'حد التنبيه منخفض',
+                                    label: _lowUnit == null
+                                        ? 'حد التنبيه منخفض'
+                                        : 'حد التنبيه (${_lowUnit!.name})',
                                     controller: _low,
                                     hint: '0',
                                     keyboard: TextInputType.number,
@@ -1801,6 +1995,10 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
                                 ),
                               ],
                             ),
+                          if (!_multiVariantEnabled && _bigUnitDefs.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            _lowUnitPicker(cs),
+                          ],
                           if (!_multiVariantEnabled && _track) ...[
                             const SizedBox(height: 10),
                             _stockActionsRow(),
@@ -1864,6 +2062,7 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
     TextInputType keyboard = TextInputType.text,
     String? Function(String?)? validator,
     bool readOnly = false,
+    ValueChanged<String>? onChanged,
   }) {
     final cs = Theme.of(context).colorScheme;
     final ac = context.appCorners;
@@ -1877,6 +2076,7 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
           validator: validator,
           keyboardType: keyboard,
           readOnly: readOnly,
+          onChanged: onChanged,
           textDirection: TextDirection.rtl,
           decoration: InputDecoration(
             hintText: hint,

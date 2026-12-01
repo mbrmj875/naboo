@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../../../printing/receipt_printer.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../services/stock/negative_stock_policy.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../guides/guide_anchor.dart';
@@ -73,6 +74,7 @@ import '../utils/oil_change_finance.dart';
 import '../utils/oil_change_layout.dart';
 import '../utils/oil_change_lookup_normalize.dart';
 import '../utils/oil_change_prefill_guard.dart';
+import '../utils/assistant_oil_match.dart';
 import '../utils/oil_change_customer_debt.dart';
 import '../../../services/sale_debt_caps_validator.dart';
 import '../utils/oil_change_filter_format.dart';
@@ -97,6 +99,7 @@ import '../services/oil_change_product_scan.dart';
 import '../../../utils/customer_phone_launch.dart';
 import '../../../utils/iqd_money.dart';
 import '../../../utils/iraqi_currency_format.dart';
+import '../../../services/units/product_units.dart';
 import '../utils/oil_service_whatsapp_message.dart';
 import '../../../utils/screen_layout.dart';
 import '../../../widgets/adaptive/adaptive_form_container.dart';
@@ -244,6 +247,9 @@ class _OilChangeOrderFormScreenState extends State<OilChangeOrderFormScreen> {
   int? _oilStockProductId;
   int? _oilWarehouseId;
   double _oilAvailableLiters = 0;
+
+  /// عبوات الزيت المختار (علبة 4 لتر…) لتلميح «بسعر العبوة؟».
+  List<UnitDef> _oilPackUnits = const [];
   List<Map<String, dynamic>> _oilProducts = const [];
   List<Map<String, dynamic>> _warehouses = const [];
   bool _oilStockMetaLoading = false;
@@ -1426,6 +1432,10 @@ class _OilChangeOrderFormScreenState extends State<OilChangeOrderFormScreen> {
       final q = await OilChangeStockService.instance.availableLiters(productId: pid, warehouseId: wid ?? 0);
       if (mounted) setState(() => _oilAvailableLiters = q);
     } catch (_) {}
+    try {
+      final units = await ProductUnits.bigUnits(await DatabaseHelper().database, pid);
+      if (mounted && _oilStockProductId == pid) setState(() => _oilPackUnits = units);
+    } catch (_) {}
   }
 
   bool _effectiveHydraulicCustomerProvidedFor(OilChangeHydraulicCardSlot slot) =>
@@ -1552,6 +1562,7 @@ class _OilChangeOrderFormScreenState extends State<OilChangeOrderFormScreen> {
       setState(() {
         _oilProductCatalog = list;
         if (firstLoad) _oilProductCatalogLoading = false;
+        _resolveAssistantOil();
         if (_oilFluidUserEdited) {
           _syncOilCatalogPricingFromSelection();
         } else {
@@ -2847,6 +2858,19 @@ class _OilChangeOrderFormScreenState extends State<OilChangeOrderFormScreen> {
 
   /// م4-1: ما قاله المستخدم للمساعد يملأ الحقول نفسها التي يكتبها بيده،
   /// فتعمل بعدها كل قواعد البطاقة (آخر زيارة باللوحة، تنبيه العدّاد، الزيت).
+  /// زيت كتبه المساعد ينتظر تحميل الكتالوج ليُطابق مع «اسم الزيت» و«اللزوجة».
+  String? _assistantOilPending;
+
+  void _resolveAssistantOil() {
+    final oil = _assistantOilPending;
+    if (oil == null || _oilProductCatalog.isEmpty) return;
+    _assistantOilPending = null;
+    final e = matchAssistantOil(oil, _oilProductCatalog);
+    if (e == null) return;
+    _applyCatalogOilEntryFromReconcile(e);
+    _syncOilCatalogPricingFromSelection();
+  }
+
   void _applyAssistantPrefill(AssistantPrefill p) {
     final plate = p.str('plate');
     final customer = p.str('customer');
@@ -2864,6 +2888,8 @@ class _OilChangeOrderFormScreenState extends State<OilChangeOrderFormScreen> {
     if (oil != null) {
       _oilType.text = oil;
       _markOilFluidUserEdited();
+      _assistantOilPending = oil;
+      _resolveAssistantOil();
     }
     if (liters != null && liters > 0) _oilLitersStock.text = '$liters';
     if (extras.isNotEmpty) _issue.text = extras.join('، ');

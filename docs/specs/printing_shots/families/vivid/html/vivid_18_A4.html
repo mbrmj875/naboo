@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فاتورة تبديل زيت A4 - Inverted Body Orange & Teal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Changa', sans-serif;
+    }
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    .a4-sheet {
+      width: 794px;
+      height: 1123px;
+      min-width: 794px;
+      min-height: 1123px;
+      max-width: 794px;
+      max-height: 1123px;
+    }
+  </style>
+</head>
+<body class="bg-[#e9ecef] min-h-screen flex items-center justify-center p-8 select-none">
+
+  <!-- A4 Sheet Container -->
+  <div class="a4-sheet bg-white shadow-2xl flex flex-col justify-between overflow-hidden relative border border-slate-200">
+
+    <!-- Top Accent Bar -->
+    <div class="h-2.5 w-full bg-gradient-to-r from-[#00897B] via-[#00ACC1] to-[#FF6D00]"></div>
+
+    <!-- LIGHT HEADER -->
+    <header class="bg-[#FFFDF9] px-10 pt-7 pb-6 border-b border-orange-100 flex items-center justify-between">
+      <!-- Right: Store Branding & Logo -->
+      <div class="flex items-center gap-4">
+        <!-- Logo: Oil drop inside a circle -->
+        <div class="w-16 h-16 rounded-full bg-[#FF6D00] flex items-center justify-center shadow-md shadow-orange-500/20 text-white border-2 border-white">
+          <svg class="w-9 h-9 fill-current" viewBox="0 0 24 24">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-800 tracking-tight leading-tight">مركز البصرة لتبديل الزيوت</h1>
+          <div class="flex items-center gap-3 text-sm font-semibold text-slate-600 mt-1">
+            <span>البصرة — الجزائر</span>
+            <span class="text-slate-300">•</span>
+            <span dir="ltr" class="font-bold text-[#FF6D00] text-base">0780 000 0000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Left: Receipt Title & Badge -->
+      <div class="text-left flex flex-col items-end">
+        <div class="bg-[#00897B] text-white px-5 py-1.5 rounded-full font-bold text-lg shadow-sm">
+          فاتورة تبديل زيت
+        </div>
+        <div class="flex items-center gap-2 mt-2 text-sm font-bold text-slate-500">
+          <span>رقم الفاتورة:</span>
+          <span class="text-slate-800 text-base font-extrabold">1024</span>
+          <span class="text-slate-300 mx-1">|</span>
+          <span>التاريخ:</span>
+          <span class="text-slate-800 font-semibold">27/11/2026</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- INVERTED BODY (Dark filled body with light text, vivid Orange & Teal accents) -->
+    <main class="flex-1 bg-[#102324] px-10 py-6 text-slate-100 flex flex-col justify-between relative overflow-hidden">
+      
+      <!-- Subtle Decorative Background Glows -->
+      <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#00897B]/10 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-[#FF6D00]/10 blur-3xl pointer-events-none"></div>
+
+      <!-- 1. Customer & Vehicle Metadata Cards -->
+      <div class="grid grid-cols-2 gap-4 relative z-10">
+        <!-- Customer & Car Details -->
+        <div class="bg-[#183436] rounded-xl p-4 border border-[#244c4e]">
+          <div class="text-xs font-bold text-[#00E5FF] mb-2 uppercase tracking-wide">بيانات الزبون والمركبة</div>
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-slate-300 font-medium">الزبون:</span>
+              <span class="font-bold text-white text-base">علي حسن</span>
+            </div>
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-slate-300 font-medium">السيارة:</span>
+              <span class="font-bold text-white text-base">كامري 2019</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Odometer Readings -->
+        <div class="bg-[#183436] rounded-xl p-4 border border-[#244c4e]">
+          <div class="text-xs font-bold text-[#FF9E40] mb-2 uppercase tracking-wide">قراءات العداد</div>
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-slate-300 font-medium">العداد الحالي:</span>
+              <span class="font-bold text-white text-base">84,200 كم</span>
+            </div>
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-slate-300 font-medium">الزيارة القادمة:</span>
+              <span class="font-extrabold text-[#FFB74D] text-base">89,200 كم</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Services and Items Table -->
+      <div class="mt-4 bg-[#183436] rounded-xl border border-[#244c4e] overflow-hidden relative z-10">
+        <table class="w-full text-right border-collapse">
+          <thead>
+            <tr class="bg-[#004D40] text-[#80CBC4] text-xs font-bold border-b border-[#244c4e]">
+              <th class="py-2.5 px-4 w-12 text-center">#</th>
+              <th class="py-2.5 px-4">الصنف / الخدمة</th>
+              <th class="py-2.5 px-6 text-left">المبلغ (د.ع)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#234648] text-sm">
+            <tr class="hover:bg-[#1d3d40] transition">
+              <td class="py-3 px-4 text-center font-bold text-[#26A69A]">01</td>
+              <td class="py-3 px-4 font-bold text-white text-base">زيت 5W-30 ×4</td>
+              <td class="py-3 px-6 text-left font-bold text-slate-100 text-base">48,000</td>
+            </tr>
+            <tr class="hover:bg-[#1d3d40] transition">
+              <td class="py-3 px-4 text-center font-bold text-[#26A69A]">02</td>
+              <td class="py-3 px-4 font-bold text-white text-base">فلتر زيت</td>
+              <td class="py-3 px-6 text-left font-bold text-slate-100 text-base">7,000</td>
+            </tr>
+            <tr class="hover:bg-[#1d3d40] transition">
+              <td class="py-3 px-4 text-center font-bold text-[#26A69A]">03</td>
+              <td class="py-3 px-4 font-bold text-white text-base">فلتر هواء</td>
+              <td class="py-3 px-6 text-left font-bold text-slate-100 text-base">8,000</td>
+            </tr>
+            <tr class="hover:bg-[#1d3d40] transition">
+              <td class="py-3 px-4 text-center font-bold text-[#26A69A]">04</td>
+              <td class="py-3 px-4 font-bold text-white text-base">غسيل خارجي</td>
+              <td class="py-3 px-6 text-left font-bold text-slate-100 text-base">10,000</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 3. Totals Breakdown & Grand Total Banner -->
+      <div class="mt-4 grid grid-cols-12 gap-4 items-stretch relative z-10">
+        <!-- Subtotals & Discount Box -->
+        <div class="col-span-5 bg-[#183436] rounded-xl p-4 border border-[#244c4e] flex flex-col justify-center space-y-2">
+          <div class="flex justify-between items-center text-sm">
+            <span class="text-slate-300 font-medium">المجموع</span>
+            <span class="font-bold text-white text-base">73,000 د.ع</span>
+          </div>
+          <div class="flex justify-between items-center text-sm">
+            <span class="text-[#FF8A65] font-semibold">الخصم</span>
+            <span class="font-bold text-[#FF8A65] text-base">- 3,000 د.ع</span>
+          </div>
+        </div>
+
+        <!-- Grand Total Vibrant Orange Block -->
+        <div class="col-span-7 bg-gradient-to-r from-[#FF6D00] to-[#F57C00] rounded-xl p-5 text-white flex items-center justify-between shadow-lg shadow-orange-900/30 border border-orange-400/30">
+          <div>
+            <div class="text-xs uppercase font-extrabold tracking-wider text-orange-100 opacity-90">المبلغ النهائي المستحق</div>
+            <div class="text-2xl font-black">الإجمالي</div>
+          </div>
+          <div class="text-left flex items-baseline gap-1.5">
+            <span class="text-4xl font-extrabold tracking-tight">70,000</span>
+            <span class="text-lg font-bold text-orange-100">د.ع</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Loyalty Rewards Program Banner -->
+      <div class="mt-4 bg-[#183436] rounded-xl p-3.5 border border-[#244c4e] flex items-center justify-between relative z-10">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-[#00897B] flex items-center justify-center text-white">
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+              <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+            </svg>
+          </div>
+          <span class="font-bold text-white text-base">الغسلة الخامسة مجاناً — باقي 2</span>
+        </div>
+
+        <!-- Loyalty Progress Stamps -->
+        <div class="flex items-center gap-2">
+          <!-- Step 1 Done -->
+          <div class="w-7 h-7 rounded-full bg-[#00897B] text-white flex items-center justify-center text-xs font-bold">✓</div>
+          <!-- Step 2 Done -->
+          <div class="w-7 h-7 rounded-full bg-[#00897B] text-white flex items-center justify-center text-xs font-bold">✓</div>
+          <!-- Step 3 Done (Current) -->
+          <div class="w-7 h-7 rounded-full bg-[#00897B] text-white flex items-center justify-center text-xs font-bold">✓</div>
+          <!-- Step 4 Upcoming -->
+          <div class="w-7 h-7 rounded-full border-2 border-dashed border-[#FFB74D] text-[#FFB74D] flex items-center justify-center text-xs font-bold">4</div>
+          <!-- Step 5 Free Wash Reward -->
+          <div class="w-7 h-7 rounded-full border-2 border-dashed border-[#FF6D00] text-[#FF6D00] flex items-center justify-center text-xs font-bold">★</div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- LIGHT FOOTER -->
+    <footer class="bg-[#FFFDF9] px-10 py-5 border-t border-orange-100 flex items-center justify-between">
+      <!-- Right: Gratitude & Warm Closing -->
+      <div>
+        <div class="text-xl font-extrabold text-slate-800">شكراً لزيارتكم</div>
+        <div class="text-xs font-bold text-slate-400 mt-0.5">مركز البصرة لتبديل الزيوت • خدمتكم شرف لنا</div>
+      </div>
+
+      <!-- Center / Left: QR Code Placeholder -->
+      <div class="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+        <div class="text-right">
+          <div class="text-xs font-extrabold text-[#00897B]">امسح لعرض فاتورتك</div>
+          <div class="text-[10px] text-slate-400 font-semibold">التحقق الإلكتروني السريع</div>
+        </div>
+        <!-- Stylized QR Code SVG -->
+        <svg class="w-12 h-12 text-slate-800" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm10-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm14 0h4v2h-4v-2zm-4 0h2v4h-2v-4zm2 4h4v2h-4v-2zm2-2h2v2h-2v-2zm-6-2h2v2h-2v-2zm0 4h2v2h-2v-2zM6 6h4v4H6V6zm10 0h4v4h-4V6zM6 18h4v4H6v-4z"/>
+        </svg>
+      </div>
+    </footer>
+
+    <!-- Bottom Accent Bar -->
+    <div class="h-2 w-full bg-[#FF6D00]"></div>
+
+  </div>
+
+</body>
+</html>

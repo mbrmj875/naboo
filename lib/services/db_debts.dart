@@ -43,6 +43,22 @@ double _fromFils(int fils) => fils / 1000.0;
 /// in `test/helpers/in_memory_db.dart`. Production callers must always go
 /// through the [DbDebts] extension on [DatabaseHelper], which gates each call
 /// on [TenantContext.requireTenantId] before invoking these helpers.
+/// قراءات الديون المفتوحة للتقارير ولوحة المالك (من الفواتير، كشاشة الديون).
+class OpenCreditDebtQueries {
+  OpenCreditDebtQueries._();
+
+  static Future<({double totalOpen, int debtorCount})> summary(
+    DatabaseExecutor db,
+    int tenantId,
+  ) => DbDebtsSqlOps.summarizeOpenCreditDebt(db, tenantId);
+
+  static Future<
+    List<({int customerId, String name, String? phone, int openFils})>
+  >
+  topDebtors(DatabaseExecutor db, int tenantId, {int limit = 100}) =>
+      DbDebtsSqlOps.topOpenCreditDebtors(db, tenantId, limit: limit);
+}
+
 @visibleForTesting
 class DbDebtsSqlOps {
   DbDebtsSqlOps._();
@@ -58,7 +74,7 @@ class DbDebtsSqlOps {
              total, advancePayment, totalFils, advancePaymentFils
       FROM invoices
       WHERE tenantId = ?
-        AND type = ?
+        AND type IN (?, ${InvoiceType.openingDebt.index})
         AND IFNULL(isReturned, 0) = 0
         AND deleted_at IS NULL
       ORDER BY date DESC
@@ -79,7 +95,7 @@ class DbDebtsSqlOps {
              total, advancePayment, totalFils, advancePaymentFils
       FROM invoices
       WHERE tenantId = ?
-        AND type = ?
+        AND type IN (?, ${InvoiceType.openingDebt.index})
         AND IFNULL(isReturned, 0) = 0
         AND deleted_at IS NULL
         AND (
@@ -104,7 +120,7 @@ class DbDebtsSqlOps {
              total, advancePayment, totalFils, advancePaymentFils
       FROM invoices
       WHERE tenantId = ?
-        AND type = ?
+        AND type IN (?, ${InvoiceType.openingDebt.index})
         AND IFNULL(isReturned, 0) = 0
         AND deleted_at IS NULL
         AND customerId = ?
@@ -128,7 +144,7 @@ class DbDebtsSqlOps {
       ), 0) AS sFils
       FROM invoices
       WHERE tenantId = ?
-        AND type = ?
+        AND type IN (?, ${InvoiceType.openingDebt.index})
         AND IFNULL(isReturned, 0) = 0
         AND deleted_at IS NULL
         AND customerId = ?
@@ -157,7 +173,7 @@ class DbDebtsSqlOps {
       ), 0) AS sFils
       FROM invoices
       WHERE tenantId = ?
-        AND type = ?
+        AND type IN (?, ${InvoiceType.openingDebt.index})
         AND IFNULL(isReturned, 0) = 0
         AND deleted_at IS NULL
         AND customerId IS NULL
@@ -179,7 +195,8 @@ class DbDebtsSqlOps {
     String? staffName,
   }) async {
     final t = InvoiceType.credit.index;
-    var sql = '''
+    var sql =
+        '''
       SELECT
         COALESCE(SUM(
           ${MoneySql.invoiceOpenRemainingFils}
@@ -193,7 +210,7 @@ class DbDebtsSqlOps {
         )) AS debtorCount
       FROM invoices
       WHERE tenantId = ?
-        AND type = ?
+        AND type IN (?, ${InvoiceType.openingDebt.index})
         AND IFNULL(isReturned, 0) = 0
         AND deleted_at IS NULL
         AND (
@@ -214,8 +231,55 @@ class DbDebtsSqlOps {
     );
   }
 
-  static Future<List<Map<String, dynamic>>>
-      queryOpenCreditInvoiceMapsForParty(
+  /// أكبر المدينين من الفواتير المفتوحة (آجل + دين افتتاحي) — نفس مصدر
+  /// [summarizeOpenCreditDebt]. الزبون بلا سجل يُجمع باسمه، و`customerId` له 0.
+  static Future<
+    List<({int customerId, String name, String? phone, int openFils})>
+  >
+  topOpenCreditDebtors(
+    DatabaseExecutor db,
+    int tenantId, {
+    int limit = 100,
+  }) async {
+    final open = MoneySql.invoiceOpenRemainingFilsOf('i');
+    final rows = await db.rawQuery(
+      '''
+      SELECT
+        MAX(CASE WHEN i.customerId > 0 THEN i.customerId ELSE 0 END) AS cid,
+        COALESCE(MAX(TRIM(c.name)), MAX(TRIM(i.customerName)), '') AS name,
+        MAX(TRIM(c.phone)) AS phone,
+        SUM($open) AS openFils
+      FROM invoices i
+      LEFT JOIN customers c ON c.id = i.customerId AND c.tenantId = i.tenantId
+      WHERE i.tenantId = ?
+        AND i.type IN (?, ${InvoiceType.openingDebt.index})
+        AND IFNULL(i.isReturned, 0) = 0
+        AND i.deleted_at IS NULL
+        AND ($open) > 0
+      GROUP BY CASE WHEN i.customerId IS NOT NULL AND i.customerId > 0
+        THEN 'id:' || i.customerId
+        ELSE 'name:' || LOWER(TRIM(COALESCE(i.customerName, '')))
+      END
+      ORDER BY openFils DESC, name COLLATE NOCASE ASC
+      LIMIT ?
+      ''',
+      [tenantId, InvoiceType.credit.index, limit],
+    );
+    return [
+      for (final r in rows)
+        (
+          customerId: (r['cid'] as num?)?.toInt() ?? 0,
+          name: (r['name'] as String?) ?? '',
+          phone: () {
+            final p = (r['phone'] as String?)?.trim();
+            return p == null || p.isEmpty ? null : p;
+          }(),
+          openFils: (r['openFils'] as num?)?.toInt() ?? 0,
+        ),
+    ];
+  }
+
+  static Future<List<Map<String, dynamic>>> queryOpenCreditInvoiceMapsForParty(
     DatabaseExecutor ex,
     int tenantId,
     CustomerDebtParty party,
@@ -228,7 +292,7 @@ class DbDebtsSqlOps {
                totalFils, advancePaymentFils, date
         FROM invoices
         WHERE tenantId = ?
-          AND type = ?
+          AND type IN (?, ${InvoiceType.openingDebt.index})
           AND IFNULL(isReturned, 0) = 0
           AND deleted_at IS NULL
           AND customerId = ?
@@ -246,7 +310,7 @@ class DbDebtsSqlOps {
              totalFils, advancePaymentFils, date
       FROM invoices
       WHERE tenantId = ?
-        AND type = ?
+        AND type IN (?, ${InvoiceType.openingDebt.index})
         AND IFNULL(isReturned, 0) = 0
         AND deleted_at IS NULL
         AND customerId IS NULL
@@ -275,7 +339,7 @@ class DbDebtsSqlOps {
         FROM invoice_items ii
         INNER JOIN invoices i ON i.id = ii.invoiceId
         WHERE i.tenantId = ?
-          AND i.type = ?
+          AND i.type IN (?, ${InvoiceType.openingDebt.index})
           AND IFNULL(i.isReturned, 0) = 0
           AND i.deleted_at IS NULL
           AND ii.deleted_at IS NULL
@@ -292,7 +356,7 @@ class DbDebtsSqlOps {
         FROM invoice_items ii
         INNER JOIN invoices i ON i.id = ii.invoiceId
         WHERE i.tenantId = ?
-          AND i.type = ?
+          AND i.type IN (?, ${InvoiceType.openingDebt.index})
           AND IFNULL(i.isReturned, 0) = 0
           AND i.deleted_at IS NULL
           AND ii.deleted_at IS NULL
@@ -332,7 +396,7 @@ class DbDebtsSqlOps {
                total, advancePayment, totalFils, advancePaymentFils
         FROM invoices
         WHERE tenantId = ?
-          AND type = ?
+          AND type IN (?, ${InvoiceType.openingDebt.index})
           AND IFNULL(isReturned, 0) = 0
           AND deleted_at IS NULL
           AND customerId = ?
@@ -347,7 +411,7 @@ class DbDebtsSqlOps {
                total, advancePayment, totalFils, advancePaymentFils
         FROM invoices
         WHERE tenantId = ?
-          AND type = ?
+          AND type IN (?, ${InvoiceType.openingDebt.index})
           AND IFNULL(isReturned, 0) = 0
           AND deleted_at IS NULL
           AND customerId IS NULL
@@ -395,9 +459,74 @@ class DbDebtsSqlOps {
     stamped['tenantId'] = tenantId;
     return txn.insert('customer_debt_payments', stamped);
   }
+
+  /// رصيد افتتاحي على زبون (من الاستيراد): فاتورة من النوع
+  /// [InvoiceType.openingDebt] بلا بنود، ولا تمس الصندوق ولا المخزون ولا
+  /// الوردية ولا الولاء. تُسدَّد من شاشة الديون مثل الآجل تماماً.
+  /// تأخذ `global_id` و`updatedAt` فتلتقطها المزامنة.
+  static Future<({int id, String globalId})> insertOpeningDebt(
+    DatabaseExecutor txn,
+    int tenantId, {
+    required int customerId,
+    required String customerName,
+    required int amountFils,
+    required DateTime date,
+    String? actor,
+  }) async {
+    if (amountFils <= 0) {
+      throw ArgumentError.value(amountFils, 'amountFils', 'يجب أن يكون موجباً');
+    }
+    final gid = const Uuid().v4();
+    final amount = _fromFils(amountFils);
+    final id = await txn.insert('invoices', {
+      'tenantId': tenantId,
+      'global_id': gid,
+      'customerName': customerName,
+      'customerId': customerId,
+      'date': date.toIso8601String(),
+      'type': InvoiceType.openingDebt.index,
+      'discount': 0,
+      'discountFils': 0,
+      'tax': 0,
+      'taxFils': 0,
+      'advancePayment': 0,
+      'advancePaymentFils': 0,
+      'total': amount,
+      'totalFils': amountFils,
+      'isReturned': 0,
+      'discountPercent': 0,
+      'loyaltyDiscount': 0,
+      'loyaltyDiscountFils': 0,
+      'loyaltyPointsRedeemed': 0,
+      'loyaltyPointsEarned': 0,
+      if (actor != null && actor.trim().isNotEmpty)
+        'createdByUserName': actor.trim(),
+      'updatedAt': DateTime.now().toUtc().toIso8601String(),
+    });
+    return (id: id, globalId: gid);
+  }
 }
 
 extension DbDebts on DatabaseHelper {
+  /// دين افتتاحي داخل معاملة قائمة (الاستيراد). انظر [DbDebtsSqlOps.insertOpeningDebt].
+  Future<({int id, String globalId})> insertOpeningDebtIn(
+    DatabaseExecutor txn,
+    int tenantId, {
+    required int customerId,
+    required String customerName,
+    required int amountFils,
+    required DateTime date,
+    String? actor,
+  }) => DbDebtsSqlOps.insertOpeningDebt(
+    txn,
+    tenantId,
+    customerId: customerId,
+    customerName: customerName,
+    amountFils: amountFils,
+    date: date,
+    actor: actor,
+  );
+
   Future<int> _activeTenantIdForDebts(Database db, String sessionTenant) async {
     return _resolveActiveTenantIdForLocalDb(db);
   }
@@ -437,7 +566,7 @@ extension DbDebts on DatabaseHelper {
       SELECT id, LOWER(TRIM(customerName)) AS nk
       FROM invoices
       WHERE tenantId = ?
-        AND type = ?
+        AND type IN (?, ${InvoiceType.openingDebt.index})
         AND IFNULL(isReturned, 0) = 0
         AND deleted_at IS NULL
         AND customerId IS NULL
@@ -489,7 +618,7 @@ extension DbDebts on DatabaseHelper {
   /// الاعتماد على [TenantContext.requireTenantId] الذي قد يكون فارغاً بعد
   /// `lockSession()` رغم بقاء المستأجر النشط محلياً.
   Future<({double totalOpen, int debtorCount})>
-      summarizeOpenCreditDebtForDashboard({
+  summarizeOpenCreditDebtForDashboard({
     String? staffName,
     int? tenantId,
   }) async {
@@ -502,11 +631,7 @@ extension DbDebts on DatabaseHelper {
                 ? TenantContext.instance.requireTenantId()
                 : '',
           );
-    return DbDebtsSqlOps.summarizeOpenCreditDebt(
-      db,
-      tid,
-      staffName: staffName,
-    );
+    return DbDebtsSqlOps.summarizeOpenCreditDebt(db, tid, staffName: staffName);
   }
 
   /// كل فواتير «آجل» غير المرتجعة لعميل مسجّل (للعرض والربط بإيصال البيع).
@@ -556,8 +681,8 @@ extension DbDebts on DatabaseHelper {
     final sessionTenant = TenantContext.instance.requireTenantId();
     final tid = await _activeTenantIdForDebts(db, sessionTenant);
     await _backfillLegacyCreditInvoiceCustomerIds(db, tid);
-    final rows = openInvoices ??
-        await DbDebtsSqlOps.getOpenCreditDebtInvoices(db, tid);
+    final rows =
+        openInvoices ?? await DbDebtsSqlOps.getOpenCreditDebtInvoices(db, tid);
     final today = now ?? DateTime.now();
     final globalPeriod = (await getDebtSettings()).paymentPeriodDays;
 
@@ -614,11 +739,7 @@ extension DbDebts on DatabaseHelper {
 
     // كل لوحات العميل (سجل السيارات وكل بطاقاته)، لا لوحات بطاقات الدين فقط:
     // البحث بلوحة سيارة أخرى للعميل نفسه يجد دينه.
-    final platesById = await _customerPlateKeys(
-      db,
-      tid,
-      byId.keys.toList(),
-    );
+    final platesById = await _customerPlateKeys(db, tid, byId.keys.toList());
 
     CustomerDebtSummary build({
       required int? customerId,
@@ -745,7 +866,9 @@ extension DbDebts on DatabaseHelper {
 
   /// لكل فاتورة: لوحة السيارة وهاتف البطاقة المرتبطة بها (للبحث)، مفصولة
   /// بمسافة. الفاتورة بلا بطاقة لا تظهر في الناتج.
-  Future<Map<int, String>> creditInvoiceSearchKeys(Iterable<int> invoiceIds) async {
+  Future<Map<int, String>> creditInvoiceSearchKeys(
+    Iterable<int> invoiceIds,
+  ) async {
     final ids = invoiceIds.where((i) => i > 0).toSet().toList();
     if (ids.isEmpty) return const {};
     final db = await database;
@@ -792,7 +915,7 @@ extension DbDebts on DatabaseHelper {
              total, advancePayment, totalFils, advancePaymentFils
       FROM invoices
       WHERE tenantId = ?
-        AND type = ?
+        AND type IN (?, ${InvoiceType.openingDebt.index})
         AND IFNULL(isReturned, 0) = 0
         AND deleted_at IS NULL
         AND (${MoneySql.invoiceOpenRemainingFils}) < 500
@@ -898,7 +1021,9 @@ extension DbDebts on DatabaseHelper {
     final sessionTenant = TenantContext.instance.requireTenantId();
     final tid = await _activeTenantIdForDebts(db, sessionTenant);
     await _ensureCustomerDebtPaymentsTable(db);
-    final result = await db.transaction<CustomerDebtPaymentResult?>((txn) async {
+    final result = await db.transaction<CustomerDebtPaymentResult?>((
+      txn,
+    ) async {
       final openMaps = await DbDebtsSqlOps.queryOpenCreditInvoiceMapsForParty(
         txn,
         tid,
@@ -1279,7 +1404,8 @@ extension DbDebts on DatabaseHelper {
   }
 
   /// فواتير دين آجل مفتوحة ما زالت بلا `customerId` بعد محاولة الترحيل التلقائي.
-  Future<List<UnlinkedCreditDebtInvoice>> getUnlinkedOpenCreditDebtInvoices() async {
+  Future<List<UnlinkedCreditDebtInvoice>>
+  getUnlinkedOpenCreditDebtInvoices() async {
     final db = await database;
     final sessionTenant = TenantContext.instance.requireTenantId();
     final tid = await _activeTenantIdForDebts(db, sessionTenant);
@@ -1291,7 +1417,7 @@ extension DbDebts on DatabaseHelper {
       SELECT id, customerName, date, total, advancePayment, totalFils, advancePaymentFils
       FROM invoices
       WHERE tenantId = ?
-        AND type = ?
+        AND type IN (?, ${InvoiceType.openingDebt.index})
         AND IFNULL(isReturned, 0) = 0
         AND deleted_at IS NULL
         AND customerId IS NULL
@@ -1303,23 +1429,22 @@ extension DbDebts on DatabaseHelper {
       ''',
       [tid, t],
     );
-    return rows
-        .map((r) {
-          final rem = _openRemainingForCreditDebtRow(r);
-          final name = (r['customerName'] as String?)?.trim() ?? '';
-          return UnlinkedCreditDebtInvoice(
-            invoiceId: r['id'] as int,
-            customerName: name,
-            remaining: rem,
-            date: DateTime.parse(r['date'] as String),
-            normalizedName: name.toLowerCase(),
-          );
-        })
-        .toList();
+    return rows.map((r) {
+      final rem = _openRemainingForCreditDebtRow(r);
+      final name = (r['customerName'] as String?)?.trim() ?? '';
+      return UnlinkedCreditDebtInvoice(
+        invoiceId: r['id'] as int,
+        customerName: name,
+        remaining: rem,
+        date: DateTime.parse(r['date'] as String),
+        normalizedName: name.toLowerCase(),
+      );
+    }).toList();
   }
 
   /// أسماء عملاء مكررة في جدول العملاء — تمنع الربط التلقائي الآمن.
-  Future<List<AmbiguousDebtCustomerName>> getAmbiguousDebtCustomerNames() async {
+  Future<List<AmbiguousDebtCustomerName>>
+  getAmbiguousDebtCustomerNames() async {
     final db = await database;
     final sessionTenant = TenantContext.instance.requireTenantId();
     final tid = await _activeTenantIdForDebts(db, sessionTenant);
@@ -1339,7 +1464,7 @@ extension DbDebts on DatabaseHelper {
         ) AS customerMatches
       FROM invoices i
       WHERE i.tenantId = ?
-        AND i.type = ?
+        AND i.type IN (?, ${InvoiceType.openingDebt.index})
         AND IFNULL(i.isReturned, 0) = 0
         AND i.deleted_at IS NULL
         AND i.customerId IS NULL
@@ -1399,7 +1524,6 @@ extension DbDebts on DatabaseHelper {
     final db = await database;
     final sessionTenant = TenantContext.instance.requireTenantId();
     final tid = await _activeTenantIdForDebts(db, sessionTenant);
-    final t = InvoiceType.credit.index;
     final nowIso = DateTime.now().toUtc().toIso8601String();
 
     await db.transaction((txn) async {
@@ -1414,7 +1538,7 @@ extension DbDebts on DatabaseHelper {
         throw StateError('الفاتورة غير موجودة أو محذوفة.');
       }
       final inv = invRows.first;
-      if ((inv['type'] as num?)?.toInt() != t) {
+      if (!isDebtInvoiceType(invoiceTypeFromDb(inv['type']))) {
         throw StateError('يمكن ربط فواتير «دين / آجل» فقط.');
       }
       final existingCid = (inv['customerId'] as num?)?.toInt();
@@ -1438,7 +1562,9 @@ extension DbDebts on DatabaseHelper {
         'invoices',
         {
           'customerId': customerId,
-          'customerName': customerName.isEmpty ? inv['customerName'] : customerName,
+          'customerName': customerName.isEmpty
+              ? inv['customerName']
+              : customerName,
           'updatedAt': nowIso,
         },
         where:

@@ -4,6 +4,7 @@ import '../navigation/content_navigation.dart';
 import '../providers/notification_provider.dart';
 import '../screens/cash/cash_screen.dart';
 import '../screens/debts/debts_screen.dart';
+import '../screens/expenses/expenses_screen.dart';
 import '../screens/inventory/inventory_products_screen.dart';
 import '../screens/installments/installment_details_screen.dart';
 import '../screens/installments/installments_screen.dart';
@@ -92,6 +93,15 @@ void navigateFromAppNotification(NavigatorState nav, AppNotification n) {
           routeId: AppContentRoutes.debts,
           breadcrumbTitle: 'الديون',
           builder: (_) => const DebtsScreen(),
+        ),
+      );
+      return;
+    case NotificationType.expenseDue:
+      nav.push(
+        contentMaterialRoute(
+          routeId: AppContentRoutes.expenses,
+          breadcrumbTitle: 'المصروفات',
+          builder: (_) => const ExpensesScreen(),
         ),
       );
       return;

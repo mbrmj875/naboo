@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فاتورة تبديل زيت A5 - قائمة الفحص غروب البحر</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      font-family: 'Tajawal', sans-serif;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #e5e7eb;
+      margin: 0;
+      padding: 32px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    /* A5 Portrait dimensions: 148mm x 210mm (~560px x ~794px at standard web scale) */
+    .receipt-sheet {
+      width: 560px;
+      min-height: 792px;
+      background: #ffffff;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .wave-bg {
+      background: linear-gradient(135deg, #EF9F27 0%, #d97706 35%, #1e3a8a 70%, #0f172a 100%);
+    }
+    .checkbox-tick {
+      background-color: #EF9F27;
+      color: #ffffff;
+    }
+    .loyalty-dot-active {
+      background-color: #1e3a8a;
+      color: #ffffff;
+    }
+    .loyalty-dot-next {
+      border: 2px dashed #EF9F27;
+      color: #EF9F27;
+      background: #fffbeb;
+    }
+    .loyalty-dot-empty {
+      border: 2px solid #cbd5e1;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Printed Receipt Paper Container (A5 Portrait) -->
+  <div class="receipt-sheet rounded-xl p-6 relative">
+    
+    <!-- Top Content Group -->
+    <div>
+      <!-- Header with Sunset over Sea gradient and wave motif -->
+      <div class="rounded-xl overflow-hidden shadow-sm mb-5 relative text-white">
+        <div class="wave-bg px-5 py-4 flex items-center justify-between relative">
+          <!-- Right side: Store Name & Details -->
+          <div class="z-10">
+            <h1 class="text-xl font-black tracking-tight text-white mb-0.5">مركز البصرة لتبديل الزيوت</h1>
+            <div class="flex items-center gap-3 text-xs text-amber-100 font-medium">
+              <span>البصرة — الجزائر</span>
+              <span class="opacity-60">•</span>
+              <span dir="ltr" class="font-bold tracking-wider text-white">0780 000 0000</span>
+            </div>
+          </div>
+
+          <!-- Left side: Badge & Oil Drop Logo -->
+          <div class="flex items-center gap-3 z-10">
+            <div class="bg-white/15 backdrop-blur-sm border border-white/20 px-3 py-1.5 rounded-lg text-center">
+              <span class="block text-xs font-bold text-amber-200">فاتورة تبديل زيت</span>
+            </div>
+            <!-- Store Logo: Simple oil drop in a circle -->
+            <div class="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-md flex-shrink-0">
+              <svg viewBox="0 0 24 24" class="w-6 h-6 fill-[#1e3a8a]" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Subtle wave vector in header background -->
+          <svg class="absolute bottom-0 left-0 right-0 w-full h-5 text-white/10 pointer-events-none" preserveAspectRatio="none" viewBox="0 0 1200 120" fill="currentColor">
+            <path d="M0,0 C150,90 350,-40 500,60 C650,160 900,10 1200,40 L1200,120 L0,120 Z"></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Invoice & Vehicle Metadata Grid (Checklist format banner) -->
+      <div class="bg-slate-50 border border-slate-200/90 rounded-xl p-3.5 mb-5 shadow-xs">
+        <div class="grid grid-cols-3 gap-y-2.5 gap-x-4 text-xs">
+          <div class="flex flex-col">
+            <span class="text-slate-500 text-[11px] font-medium mb-0.5">رقم الفاتورة:</span>
+            <span class="font-bold text-slate-800 text-sm">1024</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-slate-500 text-[11px] font-medium mb-0.5">التاريخ:</span>
+            <span class="font-bold text-slate-800">27/11/2026</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-slate-500 text-[11px] font-medium mb-0.5">الزبون:</span>
+            <span class="font-bold text-slate-900">علي حسن</span>
+          </div>
+
+          <div class="flex flex-col">
+            <span class="text-slate-500 text-[11px] font-medium mb-0.5">السيارة:</span>
+            <span class="font-bold text-slate-800">كامري 2019</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-slate-500 text-[11px] font-medium mb-0.5">العداد:</span>
+            <span class="font-extrabold text-[#1e3a8a]">84,200 كم</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-slate-500 text-[11px] font-medium mb-0.5">الزيارة القادمة:</span>
+            <span class="font-extrabold text-[#d97706]">89,200 كم</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checklist Architecture: Maintenance Services Table -->
+      <div class="mb-5">
+        <!-- Checklist Header -->
+        <div class="flex items-center justify-between pb-2 mb-2 border-b-2 border-slate-200">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#EF9F27]"></span>
+            <span class="text-xs font-bold text-slate-700">قائمة الفحص والخدمات المنفذة</span>
+          </div>
+          <span class="text-xs font-bold text-slate-500">المبلغ (د.ع)</span>
+        </div>
+
+        <!-- Checklist Rows with checked boxes -->
+        <div class="space-y-2">
+          <!-- Item 1 -->
+          <div class="flex items-center justify-between p-2.5 rounded-lg bg-white border border-slate-200 hover:border-amber-300 transition-colors">
+            <div class="flex items-center gap-3">
+              <div class="w-5 h-5 rounded checkbox-tick flex items-center justify-center flex-shrink-0 shadow-xs">
+                <svg class="w-3.5 h-3.5 stroke-white fill-none stroke-[3]" viewBox="0 0 24 24">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <span class="text-sm font-bold text-slate-800">زيت 5W-30 ×4</span>
+            </div>
+            <span class="text-sm font-black text-slate-900 tracking-wide">48,000</span>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="flex items-center justify-between p-2.5 rounded-lg bg-white border border-slate-200 hover:border-amber-300 transition-colors">
+            <div class="flex items-center gap-3">
+              <div class="w-5 h-5 rounded checkbox-tick flex items-center justify-center flex-shrink-0 shadow-xs">
+                <svg class="w-3.5 h-3.5 stroke-white fill-none stroke-[3]" viewBox="0 0 24 24">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <span class="text-sm font-bold text-slate-800">فلتر زيت</span>
+            </div>
+            <span class="text-sm font-black text-slate-900 tracking-wide">7,000</span>
+          </div>
+
+          <!-- Item 3 -->
+          <div class="flex items-center justify-between p-2.5 rounded-lg bg-white border border-slate-200 hover:border-amber-300 transition-colors">
+            <div class="flex items-center gap-3">
+              <div class="w-5 h-5 rounded checkbox-tick flex items-center justify-center flex-shrink-0 shadow-xs">
+                <svg class="w-3.5 h-3.5 stroke-white fill-none stroke-[3]" viewBox="0 0 24 24">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <span class="text-sm font-bold text-slate-800">فلتر هواء</span>
+            </div>
+            <span class="text-sm font-black text-slate-900 tracking-wide">8,000</span>
+          </div>
+
+          <!-- Item 4 -->
+          <div class="flex items-center justify-between p-2.5 rounded-lg bg-white border border-slate-200 hover:border-amber-300 transition-colors">
+            <div class="flex items-center gap-3">
+              <div class="w-5 h-5 rounded checkbox-tick flex items-center justify-center flex-shrink-0 shadow-xs">
+                <svg class="w-3.5 h-3.5 stroke-white fill-none stroke-[3]" viewBox="0 0 24 24">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <span class="text-sm font-bold text-slate-800">غسيل خارجي</span>
+            </div>
+            <span class="text-sm font-black text-slate-900 tracking-wide">10,000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Financial Totals Block -->
+      <div class="bg-gradient-to-br from-slate-900 to-[#1e3a8a] text-white rounded-xl p-3.5 mb-5 shadow-sm">
+        <div class="flex items-center justify-between text-xs text-slate-300 pb-2 border-b border-white/10 mb-2">
+          <span>المجموع:</span>
+          <span class="font-bold text-white tracking-wide">73,000</span>
+        </div>
+        <div class="flex items-center justify-between text-xs text-amber-200 pb-2 border-b border-white/10 mb-2.5">
+          <span>الخصم:</span>
+          <span class="font-bold tracking-wide">3,000 -</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-base font-extrabold text-amber-400">الإجمالي:</span>
+          <div class="flex items-baseline gap-1.5">
+            <span class="text-2xl font-black text-white tracking-tight">70,000</span>
+            <span class="text-xs font-bold text-amber-300">د.ع</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loyalty Program Card -->
+      <div class="border border-amber-200 bg-amber-50/60 rounded-xl p-3 flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 fill-[#EF9F27]" viewBox="0 0 24 24">
+            <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+          </svg>
+          <span class="text-xs font-bold text-slate-800">الغسلة الخامسة مجاناً — باقي 2</span>
+        </div>
+        <!-- Progress Steps -->
+        <div class="flex items-center gap-1.5" dir="ltr">
+          <div class="w-6 h-6 rounded-full loyalty-dot-active flex items-center justify-center text-[10px] font-bold">✓</div>
+          <div class="w-6 h-6 rounded-full loyalty-dot-active flex items-center justify-center text-[10px] font-bold">✓</div>
+          <div class="w-6 h-6 rounded-full loyalty-dot-active flex items-center justify-center text-[10px] font-bold">✓</div>
+          <div class="w-6 h-6 rounded-full loyalty-dot-next flex items-center justify-center text-[10px] font-bold">4</div>
+          <div class="w-6 h-6 rounded-full loyalty-dot-empty flex items-center justify-center text-[10px] font-bold">★</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom QR & Footer Section -->
+    <div class="pt-2 border-t border-slate-200">
+      <!-- QR Verification Bar -->
+      <div class="flex items-center justify-between px-2 py-1 mb-3">
+        <div class="flex items-center gap-2.5">
+          <!-- QR Placeholder with subtle deep blue & orange dots -->
+          <div class="w-12 h-12 bg-white border border-slate-300 rounded-lg p-1 flex items-center justify-center shadow-xs flex-shrink-0">
+            <svg class="w-full h-full text-slate-800" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm10-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm14 0h2v2h-2v-2zm-4 0h2v2h-2v-2zm2 2h2v2h-2v-2zm2 2h2v2h-2v-2zm-6 0h2v2h-2v-2zm4-6h2v2h-2v-2zm-2 2h2v2h-2v-2z"/>
+            </svg>
+          </div>
+          <span class="text-xs font-bold text-slate-600">امسح لعرض فاتورتك</span>
+        </div>
+
+        <!-- Subtle wave divider decoration -->
+        <svg class="w-24 h-4 text-[#EF9F27]/60" viewBox="0 0 100 20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M0 10 Q 12.5 0, 25 10 T 50 10 T 75 10 T 100 10" />
+        </svg>
+      </div>
+
+      <!-- Footer Greeting -->
+      <div class="text-center pb-1">
+        <div class="inline-flex items-center gap-2 text-xs font-extrabold text-[#1e3a8a]">
+          <span>~</span>
+          <span>شكراً لزيارتكم</span>
+          <span>~</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

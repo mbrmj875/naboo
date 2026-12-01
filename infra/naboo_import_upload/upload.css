@@ -1,0 +1,34 @@
+/* صفحة رفع ملف الاستيراد naboo.fun/u — فاتح وداكن، الكمبيوتر أولاً. */
+@font-face { font-family: 'Tajawal'; font-weight: 400; font-display: swap; src: url('/m/fonts/tajawal/400.ttf') format('truetype'); }
+@font-face { font-family: 'Tajawal'; font-weight: 700; font-display: swap; src: url('/m/fonts/tajawal/700.ttf') format('truetype'); }
+:root { --bg: #f3f4f6; --card: #ffffff; --ink: #111827; --muted: #6b7280; --line: #d1d5db; --soft: #f9fafb;
+        --accent: #b8860b; --on-accent: #ffffff; --ok: #15803d; --bad: #b91c1c; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b0f14; --card: #151b23; --ink: #f3f4f6; --muted: #9ca3af; --line: #334155; --soft: #1b2430;
+          --accent: #d4a537; --on-accent: #111827; --ok: #4ade80; --bad: #f87171; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); }
+.up-page { min-height: 100vh; padding: 32px 16px; font-family: 'Tajawal', system-ui, sans-serif; color: var(--ink); line-height: 1.6; }
+.up-card { max-width: 520px; margin: 0 auto; background: var(--card); border-radius: 18px; overflow: hidden;
+           box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.06); }
+.up-head { padding: 22px 24px 14px; border-bottom: 1px solid var(--line); }
+.up-head h1 { margin: 0; font-size: 22px; }
+.up-head p { margin: 4px 0 0; color: var(--muted); }
+.up-body { padding: 20px 24px; display: grid; gap: 14px; }
+.up-label { font-weight: 700; }
+.up-code { width: 100%; padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--soft);
+           color: var(--ink); font: 700 24px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 4px; text-align: center; }
+.up-code:focus { outline: none; border-color: var(--accent); }
+.up-drop { display: grid; gap: 4px; justify-items: center; padding: 26px 16px; border: 2px dashed var(--line); border-radius: 14px;
+           background: var(--soft); cursor: pointer; text-align: center; }
+.up-drop.over, .up-drop:hover { border-color: var(--accent); }
+.up-drop strong { font-size: 17px; word-break: break-all; }
+.up-drop span { color: var(--muted); font-size: 14px; }
+.up-btn { min-height: 52px; border: 0; border-radius: 14px; background: var(--accent); color: var(--on-accent);
+          font: 700 18px 'Tajawal', system-ui, sans-serif; cursor: pointer; }
+.up-btn:disabled { opacity: .45; cursor: default; }
+.up-status { margin: 0; min-height: 1.6em; text-align: center; font-weight: 700; }
+.up-status.ok { color: var(--ok); }
+.up-status.bad { color: var(--bad); }
+.up-foot { margin: 0; padding: 12px 24px 18px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }

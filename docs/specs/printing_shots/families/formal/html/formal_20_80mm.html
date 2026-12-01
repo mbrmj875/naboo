@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فاتورة تبديل زيت 80مم - نمط شهادة رسمية Royal Blue & Silver</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: #e5e7eb;
+      font-family: 'Tajawal', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 40px 16px;
+      color: #1e293b;
+      -webkit-font-smoothing: antialiased;
+    }
+    .receipt-container {
+      width: 380px;
+      background: #ffffff;
+      position: relative;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    /* Zigzag thermal receipt cut top & bottom */
+    .receipt-edge-top {
+      height: 8px;
+      background: linear-gradient(135deg, #e5e7eb 4px, transparent 0), linear-gradient(-135deg, #e5e7eb 4px, transparent 0);
+      background-size: 8px 8px;
+    }
+    .receipt-edge-bottom {
+      height: 8px;
+      background: linear-gradient(45deg, #e5e7eb 4px, transparent 0), linear-gradient(-45deg, #e5e7eb 4px, transparent 0);
+      background-size: 8px 8px;
+    }
+    .receipt-body {
+      padding: 16px;
+    }
+    /* Certificate double border frame */
+    .certificate-frame {
+      border: 3px double #1d4ed8; /* Royal Blue */
+      border-radius: 6px;
+      padding: 14px 12px;
+      position: relative;
+      background: #ffffff;
+    }
+    .frame-corner {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: #94a3b8;
+      border-style: solid;
+    }
+    .corner-tl {
+      top: 4px;
+      right: 4px;
+      border-width: 2px 2px 0 0;
+    }
+    .corner-tr {
+      top: 4px;
+      left: 4px;
+      border-width: 2px 0 0 2px;
+    }
+    .corner-bl {
+      bottom: 4px;
+      right: 4px;
+      border-width: 0 2px 2px 0;
+    }
+    .corner-br {
+      bottom: 4px;
+      left: 4px;
+      border-width: 0 0 2px 2px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .logo-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid #1d4ed8;
+      background: #eff6ff;
+      margin-bottom: 8px;
+    }
+    .store-title {
+      font-family: 'Amiri', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #1e3a8a; /* Deep Royal Blue */
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+    .store-subtitle {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .phone-number {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1d4ed8;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Receipt Badge / Document Title */
+    .cert-title-wrap {
+      text-align: center;
+      margin: 12px 0;
+    }
+    .cert-badge {
+      display: inline-block;
+      border: 1.5px solid #1d4ed8;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-family: 'Amiri', serif;
+      font-size: 17px;
+      font-weight: 700;
+      padding: 3px 24px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Meta Info Grid */
+    .meta-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      padding: 3px 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    .meta-row:last-child {
+      border-bottom: none;
+    }
+    .meta-label {
+      color: #64748b;
+      font-weight: 500;
+    }
+    .meta-val {
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .meta-val.highlight {
+      color: #1d4ed8;
+    }
+
+    /* Items Table */
+    .table-container {
+      margin-bottom: 12px;
+    }
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .items-table th {
+      font-family: 'Amiri', serif;
+      font-size: 14px;
+      background: #1e3a8a;
+      color: #ffffff;
+      padding: 6px 8px;
+      font-weight: 700;
+      text-align: right;
+    }
+    .items-table th:last-child {
+      text-align: left;
+    }
+    .items-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #1e293b;
+    }
+    .items-table td:last-child {
+      text-align: left;
+      font-weight: 700;
+    }
+    .items-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    /* Summary Section */
+    .summary-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+    }
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      padding: 3px 0;
+    }
+    .summary-line.discount {
+      color: #dc2626;
+      font-weight: 600;
+    }
+    .total-banner {
+      margin-top: 6px;
+      padding: 8px 10px;
+      background: #1d4ed8;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #ffffff;
+    }
+    .total-title {
+      font-family: 'Amiri', serif;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .total-val {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    /* Loyalty Program */
+    .loyalty-box {
+      border: 1px dashed #93c5fd;
+      background: #eff6ff;
+      border-radius: 4px;
+      padding: 8px 10px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .loyalty-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1e40af;
+      margin-bottom: 6px;
+    }
+    .loyalty-stamps {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      direction: ltr;
+    }
+    .stamp {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .stamp.completed {
+      background: #1d4ed8;
+      color: #ffffff;
+    }
+    .stamp.current {
+      border: 2px dashed #1d4ed8;
+      color: #1d4ed8;
+      background: #ffffff;
+    }
+    .stamp.empty {
+      border: 1px solid #cbd5e1;
+      color: #94a3b8;
+      background: #ffffff;
+    }
+
+    /* Certificate Seal & QR Section */
+    .seal-qr-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 10px 0 6px;
+      border-top: 1px solid #e2e8f0;
+      margin-top: 6px;
+    }
+    /* Official Rosette Certificate Seal */
+    .certificate-seal {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 2px dashed #1d4ed8;
+      outline: 2px solid #94a3b8;
+      outline-offset: 2px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px;
+      position: relative;
+    }
+    .seal-text-top {
+      font-family: 'Amiri', serif;
+      font-size: 10px;
+      font-weight: 700;
+      color: #1e3a8a;
+      line-height: 1;
+    }
+    .seal-icon {
+      margin: 2px 0;
+    }
+    .seal-text-bot {
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #64748b;
+      line-height: 1;
+    }
+
+    .qr-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .qr-image {
+      width: 64px;
+      height: 64px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 3px;
+      background: #ffffff;
+    }
+    .qr-hint {
+      font-size: 10.5px;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding-top: 10px;
+      border-top: 1px solid #cbd5e1;
+      margin-top: 10px;
+    }
+    .footer-note {
+      font-family: 'Amiri', serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+    .ornament {
+      color: #94a3b8;
+      font-size: 10px;
+      letter-spacing: 3px;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="receipt-container">
+    <div class="receipt-edge-top"></div>
+    <div class="receipt-body">
+      <div class="certificate-frame">
+        <!-- Corner embellishments -->
+        <div class="frame-corner corner-tl"></div>
+        <div class="frame-corner corner-tr"></div>
+        <div class="frame-corner corner-bl"></div>
+        <div class="frame-corner corner-br"></div>
+
+        <!-- Header -->
+        <div class="header">
+          <div class="logo-box">
+            <!-- Simple oil drop in a circle -->
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="10" stroke="#1d4ed8" stroke-width="1.5" fill="#dbeafe"/>
+              <path d="M12 5.5C12 5.5 8 11 8 14C8 16.2091 9.79086 18 12 18C14.2091 18 16 16.2091 16 14C16 11 12 5.5 12 5.5Z" fill="#1d4ed8"/>
+            </svg>
+          </div>
+          <h1 class="store-title">مركز البصرة لتبديل الزيوت</h1>
+          <div class="store-subtitle">
+            <span>البصرة — الجزائر</span>
+            <span>•</span>
+            <span class="phone-number" dir="ltr">0780 000 0000</span>
+          </div>
+        </div>
+
+        <!-- Document Title -->
+        <div class="cert-title-wrap">
+          <span class="cert-badge">فاتورة تبديل زيت</span>
+        </div>
+
+        <!-- Meta Info Grid -->
+        <div class="meta-box">
+          <div class="meta-row">
+            <span class="meta-label">رقم الفاتورة:</span>
+            <span class="meta-val highlight">1024</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">التاريخ:</span>
+            <span class="meta-val">27/11/2026</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">الزبون:</span>
+            <span class="meta-val">علي حسن</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">السيارة:</span>
+            <span class="meta-val">كامري 2019</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">العداد:</span>
+            <span class="meta-val">84,200 كم</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">الزيارة القادمة:</span>
+            <span class="meta-val highlight">89,200 كم</span>
+          </div>
+        </div>
+
+        <!-- Items Table -->
+        <div class="table-container">
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th>الصنف / الخدمة</th>
+                <th>المبلغ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>زيت 5W-30 ×4</td>
+                <td>48,000</td>
+              </tr>
+              <tr>
+                <td>فلتر زيت</td>
+                <td>7,000</td>
+              </tr>
+              <tr>
+                <td>فلتر هواء</td>
+                <td>8,000</td>
+              </tr>
+              <tr>
+                <td>غسيل خارجي</td>
+                <td>10,000</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary-card">
+          <div class="summary-line">
+            <span class="meta-label">المجموع:</span>
+            <span class="meta-val">73,000</span>
+          </div>
+          <div class="summary-line discount">
+            <span>الخصم:</span>
+            <span>- 3,000</span>
+          </div>
+          <div class="total-banner">
+            <span class="total-title">الإجمالي:</span>
+            <span class="total-val">70,000 د.ع</span>
+          </div>
+        </div>
+
+        <!-- Loyalty -->
+        <div class="loyalty-box">
+          <div class="loyalty-title">الغسلة الخامسة مجاناً — باقي 2</div>
+          <div class="loyalty-stamps">
+            <div class="stamp completed">✓</div>
+            <div class="stamp completed">✓</div>
+            <div class="stamp completed">✓</div>
+            <div class="stamp current">4</div>
+            <div class="stamp empty">★</div>
+          </div>
+        </div>
+
+        <!-- Seal & QR Row -->
+        <div class="seal-qr-row">
+          <!-- Official Certificate Seal -->
+          <div class="certificate-seal">
+            <span class="seal-text-top">معتمد</span>
+            <div class="seal-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 3L14.39 5.42L17.78 5.05L19.23 8.13L22.25 9.7L21.84 13.09L23.46 16.08L20.67 18.06L20.44 21.46L17.11 22.18L15.11 24.95L12 23.54L8.89 24.95L6.89 22.18L3.56 21.46L3.33 18.06L0.54 16.08L2.16 13.09L1.75 9.7L4.77 8.13L6.22 5.05L9.61 5.42L12 3Z" fill="#1d4ed8" fill-opacity="0.15"/>
+                <path d="M12 6C12 6 9 10 9 12.5C9 14.1569 10.3431 15.5 12 15.5C13.6569 15.5 15 14.1569 15 12.5C15 10 12 6 12 6Z" fill="#1d4ed8"/>
+              </svg>
+            </div>
+            <span class="seal-text-bot">مركز البصرة</span>
+          </div>
+
+          <!-- QR Code -->
+          <div class="qr-container">
+            <svg class="qr-image" viewBox="0 0 100 100" fill="#1e3a8a">
+              <!-- Geometric QR simulation in royal blue -->
+              <rect x="10" y="10" width="24" height="24" rx="2" fill="#1d4ed8" />
+              <rect x="15" y="15" width="14" height="14" rx="1" fill="#ffffff" />
+              <rect x="18" y="18" width="8" height="8" rx="1" fill="#1d4ed8" />
+
+              <rect x="66" y="10" width="24" height="24" rx="2" fill="#1d4ed8" />
+              <rect x="71" y="15" width="14" height="14" rx="1" fill="#ffffff" />
+              <rect x="74" y="18" width="8" height="8" rx="1" fill="#1d4ed8" />
+
+              <rect x="10" y="66" width="24" height="24" rx="2" fill="#1d4ed8" />
+              <rect x="15" y="71" width="14" height="14" rx="1" fill="#ffffff" />
+              <rect x="18" y="74" width="8" height="8" rx="1" fill="#1d4ed8" />
+
+              <rect x="42" y="14" width="6" height="6" fill="#1d4ed8" />
+              <rect x="52" y="14" width="6" height="6" fill="#94a3b8" />
+              <rect x="42" y="24" width="8" height="8" fill="#1e3a8a" />
+              <rect x="52" y="34" width="6" height="8" fill="#1d4ed8" />
+              <rect x="14" y="44" width="8" height="8" fill="#94a3b8" />
+              <rect x="26" y="44" width="6" height="6" fill="#1d4ed8" />
+              <rect x="36" y="44" width="12" height="6" fill="#1e3a8a" />
+              <rect x="54" y="46" width="8" height="8" fill="#1d4ed8" />
+              <rect x="68" y="44" width="8" height="6" fill="#94a3b8" />
+              <rect x="80" y="44" width="6" height="12" fill="#1e3a8a" />
+              <rect x="42" y="66" width="8" height="8" fill="#1d4ed8" />
+              <rect x="54" y="66" width="6" height="6" fill="#94a3b8" />
+              <rect x="42" y="78" width="12" height="6" fill="#1e3a8a" />
+              <rect x="66" y="66" width="8" height="14" fill="#1d4ed8" />
+              <rect x="78" y="70" width="8" height="8" fill="#94a3b8" />
+              <rect x="66" y="84" width="18" height="6" fill="#1e3a8a" />
+            </svg>
+            <span class="qr-hint">امسح لعرض فاتورتك</span>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+          <div class="footer-note">شكراً لزيارتكم</div>
+          <div class="ornament">❖ ❖ ❖</div>
+        </div>
+
+      </div>
+    </div>
+    <div class="receipt-edge-bottom"></div>
+  </div>
+
+</body>
+</html>

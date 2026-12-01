@@ -30,7 +30,7 @@ extension DbReports on DatabaseHelper {
         IFNULL(SUM(${MoneySql.invoiceTotalFils}) / 1000.0, 0) AS v
       FROM invoices
       WHERE tenantId = ?
-        AND IFNULL(isReturned, 0) = 0
+        AND IFNULL(isReturned, 0) = 0 AND IFNULL(type, 0) != ${InvoiceType.openingDebt.index}
         AND datetime(date) >= datetime(?)
         AND datetime(date) <= datetime(?)
       GROUP BY substr(date, 1, 10)
@@ -38,18 +38,21 @@ extension DbReports on DatabaseHelper {
       ''',
       [tid, start, end],
     );
+    // المصروف هنا هو نفسه في التقارير: المدفوع من جدول المصروفات، لا كل حركة
+    // سالبة في الصندوق (دفعات الموردين والسحب ليست مصروفات).
+    await ensureExpensesSchema(db);
     final expenseRows = await db.rawQuery(
       '''
       SELECT
-        substr(createdAt, 1, 10) AS d,
+        substr(occurredAt, 1, 10) AS d,
         IFNULL(SUM(ABS(${MoneySql.expenseAmountFils})) / 1000.0, 0) AS v
-      FROM cash_ledger
+      FROM expenses
       WHERE tenantId = ?
         AND deleted_at IS NULL
-        AND ${MoneySql.expenseAmountFils} < 0
-        AND datetime(createdAt) >= datetime(?)
-        AND datetime(createdAt) <= datetime(?)
-      GROUP BY substr(createdAt, 1, 10)
+        AND IFNULL(status, 'paid') = 'paid'
+        AND datetime(occurredAt) >= datetime(?)
+        AND datetime(occurredAt) <= datetime(?)
+      GROUP BY substr(occurredAt, 1, 10)
       ORDER BY d ASC
       ''',
       [tid, start, end],

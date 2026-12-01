@@ -15,6 +15,9 @@ import 'package:sqflite/sqflite.dart';
 const int _kInvoiceTypeCredit = 1;
 const int _kInvoiceTypeInstallment = 2;
 
+/// الرصيد الافتتاحي (InvoiceType.openingDebt) دين يمنع الحذف مثل الآجل.
+const int _kInvoiceTypeOpeningDebt = 7;
+
 /// عقبة واحدة تمنع حذف عميل — تفاصيل ديونه المفتوحة.
 class CustomerDeleteObstacle {
   const CustomerDeleteObstacle({
@@ -104,7 +107,7 @@ Future<CustomerDeleteObstacle> inspectCustomerObligations(
   // نستخدم COALESCE(totalFils, total*1000) للتوافق مع البيانات القديمة.
   final invWhere = StringBuffer()
     ..write('customerId = ? ')
-    ..write('AND type IN (?, ?) ')
+    ..write('AND type IN (?, ?, ?) ')
     ..write('AND IFNULL(isReturned, 0) = 0 ')
     ..write('AND deleted_at IS NULL ')
     ..write(
@@ -115,6 +118,7 @@ Future<CustomerDeleteObstacle> inspectCustomerObligations(
     customerId,
     _kInvoiceTypeCredit,
     _kInvoiceTypeInstallment,
+    _kInvoiceTypeOpeningDebt,
   ];
   if (tenantId != null) {
     invWhere.write(' AND tenantId = ?');

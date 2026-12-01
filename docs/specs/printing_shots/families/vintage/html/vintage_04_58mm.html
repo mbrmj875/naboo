@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فاتورة تبديل زيت 58مم - Full Grid Vintage</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Reem+Kufi:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Amiri', serif;
+      background-color: #e5e5e5;
+    }
+    .font-kufi {
+      font-family: 'Reem Kufi', sans-serif;
+    }
+    .receipt-container {
+      width: 230px;
+      background-color: #f7f2e7; /* Aged parchment / old map beige */
+      color: #382e2b;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      border: 1px solid #d8cdba;
+    }
+    .grid-cell {
+      border: 1px solid #7d443b; /* faded red/rust border */
+    }
+    .label-shaded {
+      background-color: #eddcc8; /* shaded vintage cell */
+    }
+    .header-filled {
+      background-color: #9e3d31; /* faded red header */
+      color: #faf5ed;
+    }
+    .sub-filled {
+      background-color: #c76759;
+      color: #ffffff;
+    }
+    .vintage-border {
+      border: 2px solid #7d443b;
+    }
+    .dotted-cut {
+      background-image: radial-gradient(circle, #7d443b 1px, transparent 1px);
+      background-size: 6px 6px;
+    }
+  </style>
+</head>
+<body class="min-h-screen py-8 flex items-center justify-center">
+
+  <div class="receipt-container p-2 text-center text-xs">
+    
+    <!-- Top Ornamental Vintage Border -->
+    <div class="flex items-center justify-between text-[10px] text-[#7d443b] mb-1 px-1">
+      <span>✤ ✤ ✤</span>
+      <span class="text-[9px] font-bold">★★★</span>
+      <span>✤ ✤ ✤</span>
+    </div>
+
+    <!-- Continuous Bordered Grid Container -->
+    <div class="vintage-border bg-[#f7f2e7]">
+      
+      <!-- Store Header Row in Full Grid -->
+      <div class="p-2 border-b-2 border-[#7d443b] bg-[#f2e8d5]">
+        <!-- Oil drop logo -->
+        <div class="w-8 h-8 mx-auto mb-1 border-2 border-[#9e3d31] rounded-full flex items-center justify-center bg-[#faf5ed]">
+          <svg class="w-4 h-4 text-[#9e3d31]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </div>
+        <h1 class="font-kufi font-bold text-sm text-[#7d443b] leading-tight">مركز البصرة لتبديل الزيوت</h1>
+        <p class="text-[10px] text-[#5c4943] mt-0.5">البصرة — الجزائر</p>
+        <p class="text-[10px] font-bold text-[#7d443b] mt-0.5" dir="ltr">0780 000 0000</p>
+      </div>
+
+      <!-- Title Row (Filled Header) -->
+      <div class="header-filled py-1 px-2 font-kufi font-bold text-xs tracking-wide border-b border-[#7d443b]">
+        فاتورة تبديل زيت
+      </div>
+
+      <!-- Metadata Spreadsheet Grid -->
+      <div class="text-[10px] leading-tight">
+        <!-- Row 1: Invoice & Date -->
+        <div class="flex border-b border-[#7d443b]">
+          <div class="w-14 label-shaded p-1 font-bold text-[#7d443b] border-l border-[#7d443b] flex items-center justify-center">رقم الفاتورة</div>
+          <div class="w-12 p-1 font-bold flex items-center justify-center border-l border-[#7d443b]">1024</div>
+          <div class="w-10 label-shaded p-1 font-bold text-[#7d443b] border-l border-[#7d443b] flex items-center justify-center">التاريخ</div>
+          <div class="flex-1 p-1 flex items-center justify-center text-[9px] font-semibold">27/11/2026</div>
+        </div>
+
+        <!-- Row 2: Customer & Car -->
+        <div class="flex border-b border-[#7d443b]">
+          <div class="w-14 label-shaded p-1 font-bold text-[#7d443b] border-l border-[#7d443b] flex items-center justify-center">الزبون</div>
+          <div class="w-20 p-1 font-bold flex items-center justify-center border-l border-[#7d443b] truncate">علي حسن</div>
+          <div class="w-10 label-shaded p-1 font-bold text-[#7d443b] border-l border-[#7d443b] flex items-center justify-center">السيارة</div>
+          <div class="flex-1 p-1 flex items-center justify-center text-[9px] font-semibold truncate">كامري 2019</div>
+        </div>
+
+        <!-- Row 3: Current & Next Odometer -->
+        <div class="flex border-b-2 border-[#7d443b]">
+          <div class="w-14 label-shaded p-1 font-bold text-[#7d443b] border-l border-[#7d443b] flex items-center justify-center">العداد</div>
+          <div class="w-20 p-1 font-bold flex items-center justify-center border-l border-[#7d443b]">84,200 كم</div>
+          <div class="w-14 label-shaded p-1 font-bold text-[#7d443b] border-l border-[#7d443b] flex items-center justify-center text-[9px]">الزيارة القادمة</div>
+          <div class="flex-1 p-1 font-bold text-[#9e3d31] flex items-center justify-center text-[9px]">89,200 كم</div>
+        </div>
+      </div>
+
+      <!-- Items Section Header -->
+      <div class="flex sub-filled font-kufi font-bold text-[10px] border-b border-[#7d443b]">
+        <div class="flex-1 p-1 text-right pr-2 border-l border-[#7d443b]">الصنف والخدمة</div>
+        <div class="w-16 p-1 text-center">المبلغ</div>
+      </div>
+
+      <!-- Items Table Grid -->
+      <div class="text-[10px] divide-y divide-[#7d443b]">
+        <div class="flex">
+          <div class="flex-1 p-1 text-right pr-2 border-l border-[#7d443b] font-medium bg-[#fcf9f2]">زيت 5W-30 ×4</div>
+          <div class="w-16 p-1 text-center font-bold">48,000</div>
+        </div>
+        <div class="flex">
+          <div class="flex-1 p-1 text-right pr-2 border-l border-[#7d443b] font-medium bg-[#fcf9f2]">فلتر زيت</div>
+          <div class="w-16 p-1 text-center font-bold">7,000</div>
+        </div>
+        <div class="flex">
+          <div class="flex-1 p-1 text-right pr-2 border-l border-[#7d443b] font-medium bg-[#fcf9f2]">فلتر هواء</div>
+          <div class="w-16 p-1 text-center font-bold">8,000</div>
+        </div>
+        <div class="flex">
+          <div class="flex-1 p-1 text-right pr-2 border-l border-[#7d443b] font-medium bg-[#fcf9f2]">غسيل خارجي</div>
+          <div class="w-16 p-1 text-center font-bold">10,000</div>
+        </div>
+      </div>
+
+      <!-- Summary / Totals Grid -->
+      <div class="border-t-2 border-[#7d443b] text-[10px]">
+        <div class="flex border-b border-[#7d443b]">
+          <div class="flex-1 label-shaded p-1 text-right pr-2 font-bold text-[#5c4943] border-l border-[#7d443b]">المجموع</div>
+          <div class="w-16 p-1 text-center font-bold">73,000</div>
+        </div>
+        <div class="flex border-b border-[#7d443b]">
+          <div class="flex-1 label-shaded p-1 text-right pr-2 font-bold text-[#9e3d31] border-l border-[#7d443b]">الخصم</div>
+          <div class="w-16 p-1 text-center font-bold text-[#9e3d31]">3,000</div>
+        </div>
+        <!-- Grand Total Highlighted Row -->
+        <div class="flex header-filled font-kufi font-bold text-xs">
+          <div class="flex-1 p-1.5 text-right pr-2 border-l border-[#f7f2e7]">الإجمالي</div>
+          <div class="w-20 p-1.5 text-center text-xs tracking-wider">70,000 د.ع</div>
+        </div>
+      </div>
+
+      <!-- Loyalty Program Grid Cell -->
+      <div class="p-1.5 border-t-2 border-[#7d443b] bg-[#f4ebe0] text-center">
+        <div class="font-kufi font-bold text-[10px] text-[#7d443b] mb-1">
+          الغسلة الخامسة مجاناً — باقي 2
+        </div>
+        <!-- Stamp circles in vintage print style -->
+        <div class="flex items-center justify-center gap-1.5 py-0.5">
+          <div class="w-4 h-4 rounded-full border border-[#9e3d31] bg-[#9e3d31] text-[#faf5ed] flex items-center justify-center text-[8px] font-bold">✓</div>
+          <div class="w-4 h-4 rounded-full border border-[#9e3d31] bg-[#9e3d31] text-[#faf5ed] flex items-center justify-center text-[8px] font-bold">✓</div>
+          <div class="w-4 h-4 rounded-full border border-[#9e3d31] bg-[#9e3d31] text-[#faf5ed] flex items-center justify-center text-[8px] font-bold">✓</div>
+          <div class="w-4 h-4 rounded-full border-2 border-dashed border-[#9e3d31] text-[#9e3d31] flex items-center justify-center text-[8px] font-bold">4</div>
+          <div class="w-4 h-4 rounded-full border border-[#7d443b] bg-[#eddcc8] text-[#7d443b] flex items-center justify-center text-[8px]">★</div>
+        </div>
+      </div>
+
+      <!-- QR Code Grid Cell -->
+      <div class="p-2 border-t border-[#7d443b] bg-[#faf6ee] flex flex-col items-center justify-center">
+        <!-- Vintage style QR representation -->
+        <div class="w-16 h-16 p-1 border border-[#7d443b] bg-[#f7f2e7] flex items-center justify-center mb-1">
+          <svg class="w-14 h-14 text-[#7d443b]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm10-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm8-2h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 0h2v2h-2v-2zm-2-2h2v2h-2v-2zm6-2h2v6h-6v-2h4v-4zm-2 4h2v2h-2v-2zM5 5h2v2H5V5zm12 0h2v2h-2V5zM5 17h2v2H5v-2z"/>
+          </svg>
+        </div>
+        <span class="text-[9px] font-bold text-[#5c4943]">امسح لعرض فاتورتك</span>
+      </div>
+
+      <!-- Footer Row -->
+      <div class="py-1 px-2 border-t border-[#7d443b] label-shaded text-center">
+        <p class="font-kufi font-bold text-[10px] text-[#7d443b]">شكراً لزيارتكم</p>
+      </div>
+
+    </div>
+
+    <!-- Bottom Vintage Cut Ornament -->
+    <div class="flex items-center justify-between text-[10px] text-[#7d443b] mt-1.5 px-1">
+      <span>✤ ✤ ✤</span>
+      <span class="text-[8px] tracking-widest">··········</span>
+      <span>✤ ✤ ✤</span>
+    </div>
+
+  </div>
+
+</body>
+</html>

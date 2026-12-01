@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naboo/models/invoice.dart';
+import 'package:naboo/services/stock/negative_stock_policy.dart';
 import 'package:naboo/services/tenant_context_service.dart';
 import 'package:naboo/utils/iqd_money.dart';
 import 'package:naboo/verticals/oil_change/models/oil_change_product_line.dart';
@@ -268,7 +269,11 @@ void main() {
       );
     });
 
-    test('selling more than stock deducts the exact quantity', () async {
+    test('selling more than stock deducts the exact quantity when allowed',
+        () async {
+      // و1: البيع بلا رصيد ممنوع افتراضياً؛ هنا المالك سمح به.
+      await NegativeStockPolicy.set(blockSales: false);
+      addTearDown(() => NegativeStockPolicy.set(blockSales: true));
       const startQty = 50.0;
       const buyQty = 53;
       const sellDinar = 10000.0;

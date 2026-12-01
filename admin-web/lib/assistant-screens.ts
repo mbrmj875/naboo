@@ -74,7 +74,7 @@ export const ASSISTANT_SCREENS: AssistantScreen[] = [
   { routeId: "app_subscription_plans", title: "خطط الاشتراك", group: "الإعدادات" },
   { routeId: "app_settings_market_pickup", title: "الاستلام من المتجر", group: "الإعدادات" },
   { routeId: "app_settings_sync_queue_health", title: "حالة المزامنة", group: "الإعدادات" },
-  { routeId: "app_settings_restore", title: "استيراد مواد وأسعار", group: "الإعدادات" },
+  { routeId: "app_settings_restore", title: "الانتقال إلى نابو", group: "الإعدادات" },
   { routeId: "app_settings_help", title: "المساعدة والدعم", group: "الإعدادات" },
   { routeId: "app_inventory_stock_voucher", title: "سند مخزني", group: "المخزون" },
   { routeId: "app_inventory_categories", title: "التصنيفات", group: "المخزون" },

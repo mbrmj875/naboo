@@ -8,10 +8,17 @@ import '../../../models/product_variant_kind.dart';
 import '../../../models/supplier_ap_models.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../services/database_helper.dart';
+import '../../../services/pricing/markup_pricing.dart';
+import '../../../services/product_repository.dart';
 import '../../../services/oil_product_grades_repository.dart';
+import '../../../services/units/product_units.dart';
 import '../../../services/stock/purchase_list_repository.dart';
 import '../../../services/stock/purchase_product_draft.dart';
 import '../add_product_screen.dart';
+import 'purchase_costs_section.dart';
+import 'form_select_box.dart';
+import 'purchase_costs_report_screen.dart';
+import 'purchase_list_printer.dart';
 import '../../../services/stock/stock_engine.dart';
 import '../../../theme/app_spacing.dart';
 import '../../../theme/design_tokens.dart';
@@ -137,6 +144,7 @@ class _PurchaseListsScreenState extends State<PurchaseListsScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      showDragHandle: true,
       builder: (_) =>
           _Themed(child: _NewListSheet(supplierId: widget.supplierId)),
     );
@@ -178,8 +186,22 @@ class _PurchaseListsScreenState extends State<PurchaseListsScreen> {
           title: 'قوائم المشتريات',
           actions: [
             PopupMenuButton<String>(
-              onSelected: (_) => _toggleDateSetting(),
+              onSelected: (v) {
+                if (v == 'costs') {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PurchaseCostsReportScreen(),
+                    ),
+                  );
+                  return;
+                }
+                _toggleDateSetting();
+              },
               itemBuilder: (_) => const [
+                PopupMenuItem(
+                  value: 'costs',
+                  child: Text('تقرير مصاريف الشراء'),
+                ),
                 PopupMenuItem(
                   value: 'date',
                   child: Text('تاريخ القائمة: تلقائي / يدوي'),
@@ -406,116 +428,107 @@ class _NewListSheetState extends State<_NewListSheet> {
   void _snack(String m) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
 
+  String _fmtDate(DateTime d) =>
+      '${d.year}/${d.month.toString().padLeft(2, '0')}/${d.day.toString().padLeft(2, '0')}';
+
   @override
   Widget build(BuildContext context) {
-    final gold = OilChangeFormTheme.goldOf(context);
-    return Padding(
-      padding: EdgeInsets.only(
-        left: AppSpacing.lg,
-        right: AppSpacing.lg,
-        top: AppSpacing.md,
-        bottom: MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'قائمة مشتريات جديدة',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: OilChangeFormTheme.isDark(context)
-                    ? gold
-                    : OilChangeFormTheme.navyOf(context),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Container(height: 1, color: gold.withValues(alpha: 0.35)),
-            const SizedBox(height: AppSpacing.md),
-            if (!_newSupplier)
-              DropdownButtonFormField<Supplier>(
-                initialValue: _supplier,
-                isExpanded: true,
-                decoration: OilChangeFormTheme.field(
-                  context: context,
-                  labelText: 'المورد',
+    final sub = OilChangeFormTheme.secondaryText(context);
+    return FormSheetFrame(
+      icon: Icons.add_shopping_cart_rounded,
+      title: 'قائمة مشتريات جديدة',
+      subtitle: 'المورد ومكان دخول البضاعة، ثم تضيف الأصناف',
+      primaryLabel: 'فتح القائمة',
+      primaryIcon: Icons.arrow_forward_rounded,
+      busy: _busy,
+      onPrimary: _open,
+      children: [
+        if (!_newSupplier)
+          FormSelectBox(
+            label: 'المورد',
+            icon: Icons.local_shipping_outlined,
+            value: _supplier?.name ?? 'اختر المورد',
+            muted: _supplier == null,
+            options: [
+              for (final x in _suppliers)
+                FormSelectOption(
+                  label: x.name,
+                  icon: Icons.person_outline_rounded,
+                  selected: x.id == _supplier?.id,
+                  onTap: () => setState(() => _supplier = x),
                 ),
-                items: [
-                  for (final s in _suppliers)
-                    DropdownMenuItem(value: s, child: Text(s.name)),
-                ],
-                onChanged: (s) => setState(() => _supplier = s),
-              )
-            else
-              TextField(
-                controller: _newSupplierName,
-                autofocus: true,
-                decoration: OilChangeFormTheme.field(
-                  context: context,
-                  labelText: 'اسم المورد الجديد',
-                ),
+              FormSelectOption(
+                label: 'مورد جديد…',
+                icon: Icons.person_add_alt_1_rounded,
+                accent: true,
+                dividerBefore: _suppliers.isNotEmpty,
+                onTap: () => setState(() => _newSupplier = true),
               ),
-            if (_suppliers.isNotEmpty)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  onPressed: () => setState(() => _newSupplier = !_newSupplier),
-                  icon: Icon(
-                    _newSupplier ? Icons.list_rounded : Icons.person_add_alt_1,
-                    size: 18,
-                  ),
-                  label: Text(_newSupplier ? 'من الموردين' : 'مورد جديد'),
-                ),
-              ),
-            const SizedBox(height: AppSpacing.sm),
-            InkWell(
-              onTap: _manualDate ? _pickDate : null,
-              child: InputDecorator(
-                decoration: OilChangeFormTheme.field(
-                  context: context,
-                  labelText: 'التاريخ',
-                  helperText: _manualDate ? null : 'تلقائي بيوم فتح القائمة',
-                  suffixIcon: _manualDate
-                      ? const Icon(Icons.calendar_month_rounded)
-                      : null,
-                ),
-                child: Text(_date.toString().substring(0, 10)),
-              ),
+            ],
+          )
+        else
+          TextField(
+            controller: _newSupplierName,
+            autofocus: true,
+            decoration: OilChangeFormTheme.field(
+              context: context,
+              labelText: 'اسم المورد الجديد',
+              prefixIcon: Icon(Icons.person_add_alt_1_rounded,
+                  color: OilChangeFormTheme.goldOf(context)),
+              suffixIcon: _suppliers.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: 'من الموردين',
+                      onPressed: () => setState(() => _newSupplier = false),
+                      icon: Icon(Icons.list_rounded, color: sub),
+                    ),
             ),
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              controller: _theirRef,
-              decoration: OilChangeFormTheme.field(
-                context: context,
-                labelText: 'رقم فاتورة المورد (اختياري)',
-              ),
+          ),
+        const SizedBox(height: AppSpacing.md),
+        FormSelectBox(
+          label: 'تدخل البضاعة إلى',
+          icon: _place == StockPlace.store
+              ? Icons.warehouse_outlined
+              : Icons.storefront_outlined,
+          value: _place.label,
+          options: [
+            FormSelectOption(
+              label: StockPlace.store.label,
+              subtitle: 'تُخزَّن، وتنقلها للمحل حين تحتاج',
+              icon: Icons.warehouse_outlined,
+              selected: _place == StockPlace.store,
+              onTap: () => setState(() => _place = StockPlace.store),
             ),
-            const SizedBox(height: AppSpacing.md),
-            InputDecorator(
-              decoration: OilChangeFormTheme.field(
-                context: context,
-                labelText: 'تدخل البضاعة إلى',
-              ),
-              child: SegmentedButton<StockPlace>(
-                segments: const [
-                  ButtonSegment(value: StockPlace.store, label: Text('المخزن')),
-                  ButtonSegment(value: StockPlace.shop, label: Text('المحل')),
-                ],
-                selected: {_place},
-                showSelectedIcon: false,
-                onSelectionChanged: (s) => setState(() => _place = s.first),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            FilledButton.icon(
-              onPressed: _busy ? null : _open,
-              icon: const Icon(Icons.playlist_add_rounded),
-              label: const Text('فتح القائمة'),
+            FormSelectOption(
+              label: StockPlace.shop.label,
+              subtitle: 'تصير جاهزة للبيع مباشرة',
+              icon: Icons.storefront_outlined,
+              selected: _place == StockPlace.shop,
+              onTap: () => setState(() => _place = StockPlace.shop),
             ),
           ],
         ),
-      ),
+        const SizedBox(height: AppSpacing.md),
+        FormSelectBox(
+          label: 'التاريخ',
+          icon: Icons.event_outlined,
+          value: _fmtDate(_date),
+          helper: _manualDate ? null : 'تلقائي بيوم فتح القائمة',
+          trailingIcon:
+              _manualDate ? Icons.calendar_month_rounded : Icons.lock_outline,
+          onTap: _manualDate ? _pickDate : () {},
+        ),
+        const SizedBox(height: AppSpacing.md),
+        TextField(
+          controller: _theirRef,
+          decoration: OilChangeFormTheme.field(
+            context: context,
+            labelText: 'رقم فاتورة المورد (اختياري)',
+            prefixIcon: Icon(Icons.tag_rounded,
+                color: OilChangeFormTheme.goldOf(context)),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -669,7 +682,9 @@ class _PurchaseListScreenState extends State<PurchaseListScreen> {
               ? 'تدخل ${_lines.length} صنف إلى «${l.place.label}» بمجموع '
                     '${IraqiCurrencyFormat.formatIqd(l.total)}'
                     '${newCount > 0 ? '، ويُنشأ $newCount صنف جديد' : ''}. '
-                    'الدفع: ${l.payMode.label}. بعد الحفظ لا تُعدّل القائمة.'
+                    'الدفع: ${l.payMode.label}.'
+                    '${l.costsTotal > 0 ? ' ومصاريف ${IraqiCurrencyFormat.formatIqd(l.costsTotal)} تدخل كلفة الأصناف.' : ''}'
+                    ' بعد الحفظ لا تُعدّل القائمة.'
               : 'تُكتب فاتورة المورد والدفع الناقصان.',
         ),
         actions: [
@@ -736,6 +751,13 @@ class _PurchaseListScreenState extends State<PurchaseListScreen> {
               : (l.supplierName.trim().isEmpty ? 'قائمة مشتريات' : l.supplierName),
           actions: [
             if (l != null) Center(child: _StatusChip(l)),
+            if (l != null && _lines.isNotEmpty)
+              IconButton(
+                tooltip: 'طباعة القائمة',
+                onPressed: () =>
+                    PurchaseListPrinter.printList(widget.listGlobalId),
+                icon: const Icon(Icons.print_outlined),
+              ),
             if (l?.isDraft ?? false)
               IconButton(
                 tooltip: 'حذف المسودة',
@@ -745,44 +767,68 @@ class _PurchaseListScreenState extends State<PurchaseListScreen> {
             const SizedBox(width: AppSpacing.sm),
           ],
         ),
+        bottomNavigationBar: l == null ? null : _bottomBar(l),
         body: l == null
             ? const Center(child: CircularProgressIndicator())
             : ListView(
-                padding: const EdgeInsets.all(AppSpacing.lg),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.xl,
+                ),
                 children: [
-                  if (_lines.isNotEmpty)
+                  const FormSectionTitle(
+                    'الأصناف',
+                    icon: Icons.inventory_2_outlined,
+                  ),
+                  if (_lines.isNotEmpty) ...[
                     _LinesTable(
                       lines: _lines,
                       onTap: l.isDraft ? _lineMenu : null,
                     ),
-                  if (l.isDraft) ...[
                     const SizedBox(height: AppSpacing.md),
-                    OutlinedButton.icon(
-                      onPressed: () => _addItem(),
-                      icon: const Icon(Icons.add_rounded),
-                      label: const Text('إضافة صنف'),
-                    ),
                   ],
-                  const SizedBox(height: AppSpacing.lg),
-                  _TotalsBox(list: l, lines: _lines),
-                  const SizedBox(height: AppSpacing.md),
                   if (l.isDraft) ...[
-                    InputDecorator(
-                      decoration: OilChangeFormTheme.field(
-                        context: context,
-                        labelText: 'الدفع',
+                    SizedBox(
+                      height: 52,
+                      child: OutlinedButton.icon(
+                        onPressed: () => _addItem(),
+                        icon: const Icon(Icons.add_rounded),
+                        label: const Text('إضافة صنف'),
                       ),
-                      child: Wrap(
-                        spacing: AppSpacing.sm,
-                        children: [
-                          for (final m in PurchasePayMode.values)
-                            ChoiceChip(
-                              label: Text(m.label),
-                              selected: l.payMode == m,
-                              onSelected: (_) => _setPay(m),
-                            ),
-                        ],
-                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
+                  _TotalsBox(list: l, lines: _lines),
+                  const SizedBox(height: AppSpacing.xl),
+                  PurchaseCostsSection(
+                    list: l,
+                    lines: _lines,
+                    actor: _actorOf(context),
+                    onChanged: _load,
+                  ),
+                  if (l.isDraft) ...[
+                    const SizedBox(height: AppSpacing.xl),
+                    const FormSectionTitle(
+                      'الدفع',
+                      icon: Icons.payments_outlined,
+                    ),
+                    FormSelectBox(
+                      label: 'طريقة الدفع',
+                      icon: _payIcon(l.payMode),
+                      value: l.payMode.label,
+                      helper: _payHint(l.payMode),
+                      options: [
+                        for (final m in PurchasePayMode.values)
+                          FormSelectOption(
+                            label: m.label,
+                            subtitle: _payHint(m),
+                            icon: _payIcon(m),
+                            selected: l.payMode == m,
+                            onTap: () => _setPay(m),
+                          ),
+                      ],
                     ),
                     if (l.payMode == PurchasePayMode.part) ...[
                       const SizedBox(height: AppSpacing.md),
@@ -796,36 +842,34 @@ class _PurchaseListScreenState extends State<PurchaseListScreen> {
                           context: context,
                           labelText: 'المدفوع نقداً الآن',
                           helperText: 'الباقي دين على حساب المورد',
+                          prefixIcon: const Icon(Icons.payments_outlined),
                         ),
                       ),
                     ],
                     if (l.supplierId == null)
                       const Padding(
-                        padding: EdgeInsets.only(top: AppSpacing.sm),
-                        child: Text(
-                          'قائمة بلا مورد: تدخل البضاعة بلا فاتورة مورد.',
-                          style: TextStyle(color: AppSemanticColors.warning),
+                        padding: EdgeInsets.only(top: AppSpacing.md),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.info_outline_rounded,
+                              size: 18,
+                              color: AppSemanticColors.warning,
+                            ),
+                            SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: Text(
+                                'قائمة بلا مورد: تدخل البضاعة بلا فاتورة مورد.',
+                                style: TextStyle(
+                                  color: AppSemanticColors.warning,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
+                  ] else if (!l.needsFinish) ...[
                     const SizedBox(height: AppSpacing.lg),
-                    FilledButton.icon(
-                      onPressed: _busy || _lines.isEmpty ? null : _receive,
-                      icon: _busy
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.inventory_rounded),
-                      label: const Text('حفظ واستلام'),
-                    ),
-                  ] else if (l.needsFinish)
-                    FilledButton.icon(
-                      onPressed: _busy ? null : _receive,
-                      icon: const Icon(Icons.receipt_rounded),
-                      label: const Text('إكمال فاتورة المورد'),
-                    )
-                  else
                     Text(
                       'استُلمت إلى «${l.place.label}». للتصحيح: إذن صادر '
                       '(إرجاع للمورد) لا تعديل القائمة.',
@@ -833,7 +877,59 @@ class _PurchaseListScreenState extends State<PurchaseListScreen> {
                         color: OilChangeFormTheme.secondaryText(context),
                       ),
                     ),
+                  ],
                 ],
+              ),
+      ),
+    );
+  }
+
+  static IconData _payIcon(PurchasePayMode m) => switch (m) {
+        PurchasePayMode.cash => Icons.payments_outlined,
+        PurchasePayMode.debt => Icons.account_balance_wallet_outlined,
+        PurchasePayMode.part => Icons.call_split_rounded,
+      };
+
+  static String _payHint(PurchasePayMode m) => switch (m) {
+        PurchasePayMode.cash => 'يُدفع المبلغ كله الآن من الصندوق',
+        PurchasePayMode.debt => 'يُسجَّل المبلغ كله ديناً في حساب المورد',
+        PurchasePayMode.part => 'تدفع جزءاً الآن، والباقي دين على المورد',
+      };
+
+  /// زر الحفظ ثابت أسفل الشاشة، فلا يضيع تحت الأقسام.
+  Widget? _bottomBar(PurchaseList l) {
+    if (!l.isDraft && !l.needsFinish) return null;
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        border: Border(
+          top: BorderSide(
+            color: OilChangeFormTheme.goldOf(context).withValues(alpha: 0.25),
+          ),
+        ),
+      ),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.md,
+      ),
+      child: SafeArea(
+        top: false,
+        child: l.isDraft
+            ? FormPrimaryButton(
+                label: 'حفظ واستلام',
+                icon: Icons.inventory_rounded,
+                busy: _busy,
+                onPressed: _busy || _lines.isEmpty ? null : _receive,
+              )
+            : FormPrimaryButton(
+                label: l.costsPending > 0
+                    ? 'إكمال فاتورة المورد والمصاريف'
+                    : 'إكمال فاتورة المورد',
+                icon: Icons.receipt_rounded,
+                busy: _busy,
+                onPressed: _busy ? null : _receive,
               ),
       ),
     );
@@ -952,8 +1048,8 @@ class _LinesTable extends StatelessWidget {
       rows.add(
         row(
           name: nameCell(l),
-          qty: '${StockQtyFormat.format(l.qty)} ${l.unitLabel}',
-          price: IraqiCurrencyFormat.formatInt(l.unitCost),
+          qty: '${StockQtyFormat.format(l.enteredQty)} ${l.enteredUnit}',
+          price: IraqiCurrencyFormat.formatInt(l.enteredCost),
           total: IraqiCurrencyFormat.formatInt(l.lineTotal),
           tap: onTap == null ? null : () => onTap!(l),
         ),
@@ -1068,7 +1164,11 @@ class _GradeRow {
     this.avgCost,
     this.lineGid,
     this.catalogId,
-  }) : viscosity = TextEditingController(text: viscosity),
+    this.savedMarkup,
+  }) : markup = TextEditingController(
+         text: savedMarkup == null ? '' : MarkupPricing.format(savedMarkup),
+       ),
+       viscosity = TextEditingController(text: viscosity),
        qty = TextEditingController(
          text: qty > 0 ? StockQtyFormat.format(qty) : '',
        ),
@@ -1085,7 +1185,42 @@ class _GradeRow {
   final String? lineGid;
   final int? catalogId;
 
+  /// نسبة الربح المحفوظة للزوجة (1-أ)، و[markup] ما في الحقل الآن.
+  final double? savedMarkup;
+  final TextEditingController markup;
+  bool _applying = false;
+
+  void _set(TextEditingController c, String v) {
+    if (c.text == v) return;
+    _applying = true;
+    c.text = v;
+    _applying = false;
+  }
+
+  void onCost() {
+    if (_applying) return;
+    final p = MarkupPricing.parsePercent(markup.text);
+    if (p == null) return onSell();
+    final v = MarkupPricing.sellFromMarkup(_money(cost.text), p);
+    if (v != null) _set(sell, _moneyText(v));
+  }
+
+  void onMarkup() {
+    if (_applying) return;
+    final p = MarkupPricing.parsePercent(markup.text);
+    final v = p == null ? null : MarkupPricing.sellFromMarkup(_money(cost.text), p);
+    if (v != null) _set(sell, _moneyText(v));
+  }
+
+  void onSell() {
+    if (_applying) return;
+    final sv = _money(sell.text);
+    final m = MarkupPricing.markupFromPrices(_money(cost.text), sv);
+    if (m != null && m >= 0 && sv > 0) _set(markup, MarkupPricing.format(m));
+  }
+
   void dispose() {
+    markup.dispose();
     viscosity.dispose();
     qty.dispose();
     cost.dispose();
@@ -1198,8 +1333,20 @@ class _PurchaseLineEditorScreenState extends State<PurchaseLineEditorScreen> {
   final _qty = TextEditingController();
   final _cost = TextEditingController();
   final _sell = TextEditingController();
+  /// نسبة الربح المحفوظة للصنف (1-أ): تغيّر الشراء يعيد البيع منها.
+  final _markup = TextEditingController();
+  double? _savedMarkup;
+  bool _applyingMarkup = false;
   int _baseKind = 0;
   ({double shop, double store, double avgCost, bool track})? _bal;
+
+  /// و4: وحدات الصنف الكبرى، والمختارة للشراء (null = الأساسية).
+  List<UnitDef> _units = const [];
+  UnitDef? _unit;
+  double get _factor => _unit?.factor ?? 1;
+
+  /// كلفة الوحدة الأساسية من حقل الشراء المكتوب بالوحدة المختارة.
+  double get _baseCost => _money(_cost.text) / _factor;
 
   // عائلة زيت/هيدروليك
   int? _familyParentId;
@@ -1223,6 +1370,7 @@ class _PurchaseLineEditorScreenState extends State<PurchaseLineEditorScreen> {
         qty: e.qty,
         baseKind: e.stockBaseKind,
         lineGid: e.globalId,
+        line: e,
       );
     } else if (widget.editFamilyKey != null) {
       final fam = widget.existing
@@ -1250,6 +1398,7 @@ class _PurchaseLineEditorScreenState extends State<PurchaseLineEditorScreen> {
       _qty,
       _cost,
       _sell,
+      _markup,
       _familyName,
     ]) {
       c.dispose();
@@ -1261,6 +1410,45 @@ class _PurchaseLineEditorScreenState extends State<PurchaseLineEditorScreen> {
   }
 
   bool get _isOilMode => _familyKind == ProductVariantKind.oilFamily;
+
+  void _setPriceText(TextEditingController c, String v) {
+    if (c.text == v) return;
+    _applyingMarkup = true;
+    c.text = v;
+    _applyingMarkup = false;
+  }
+
+  /// تغيّر الشراء والنسبة مكتوبة: البيع من النسبة لأقرب 250 للأعلى.
+  void _onCostTyped(String _) {
+    if (_applyingMarkup) return;
+    final p = MarkupPricing.parsePercent(_markup.text);
+    if (p == null) {
+      _onSellTyped('');
+      setState(() {});
+      return;
+    }
+    final sell = MarkupPricing.sellFromMarkup(_baseCost, p);
+    if (sell != null) _setPriceText(_sell, _moneyText(sell));
+    setState(() {});
+  }
+
+  void _onMarkupTyped(String _) {
+    if (_applyingMarkup) return;
+    final p = MarkupPricing.parsePercent(_markup.text);
+    final sell =
+        p == null ? null : MarkupPricing.sellFromMarkup(_baseCost, p);
+    if (sell != null) _setPriceText(_sell, _moneyText(sell));
+    setState(() {});
+  }
+
+  void _onSellTyped(String _) {
+    if (_applyingMarkup) return;
+    final sell = _money(_sell.text);
+    final m = MarkupPricing.markupFromPrices(_baseCost, sell);
+    if (m != null && m >= 0 && sell > 0) {
+      _setPriceText(_markup, MarkupPricing.format(m));
+    }
+  }
 
   void _onSearch(String q) {
     _debounce?.cancel();
@@ -1279,6 +1467,7 @@ class _PurchaseLineEditorScreenState extends State<PurchaseLineEditorScreen> {
     double qty = 0,
     int baseKind = 0,
     String? lineGid,
+    PurchaseLine? line,
   }) {
     _productId = productId;
     _lineGid = lineGid;
@@ -1289,8 +1478,23 @@ class _PurchaseLineEditorScreenState extends State<PurchaseLineEditorScreen> {
     _qty.text = qty > 0 ? StockQtyFormat.format(qty) : '';
     _baseKind = baseKind;
     _bal = null;
+    _units = const [];
+    _unit = null;
+    if (productId != null) unawaited(_loadUnits(productId, line));
     _mode = _Mode.product;
+    _savedMarkup = null;
+    _markup.text = '';
     if (productId != null) {
+      ProductRepository().getMarkupPercent(productId).then((m) {
+        if (!mounted || _productId != productId) return;
+        _savedMarkup = m;
+        if (m != null) {
+          _setPriceText(_markup, MarkupPricing.format(m));
+        } else {
+          _onSellTyped('');
+        }
+        setState(() {});
+      }).catchError((_) {});
       DatabaseHelper().database
           .then((db) => StockEngine.balances(db, productId))
           .then((b) {
@@ -1298,6 +1502,43 @@ class _PurchaseLineEditorScreenState extends State<PurchaseLineEditorScreen> {
           })
           .catchError((_) {});
     }
+    setState(() {});
+  }
+
+  /// و4: الوحدة الافتراضية = آخر وحدة اشترى بها الصنف، وأول مرة أكبر وحدة.
+  Future<void> _loadUnits(int productId, PurchaseLine? line) async {
+    try {
+      final db = await DatabaseHelper().database;
+      final units = await ProductUnits.bigUnits(db, productId);
+      UnitDef? pick;
+      if (line != null) {
+        if (line.boughtByUnit) {
+          pick = units.where((u) => u.id == line.unitVariantId).firstOrNull ??
+              UnitDef(
+                id: line.unitVariantId,
+                name: line.unitName!,
+                factor: line.unitFactor,
+              );
+          if (!units.any((u) => u.id == pick!.id)) units.add(pick);
+        }
+      } else {
+        pick = await ProductUnits.defaultPurchaseUnit(db, productId);
+      }
+      if (!mounted || _productId != productId) return;
+      setState(() => _units = units);
+      _setUnit(pick);
+    } catch (_) {}
+  }
+
+  /// يبدّل الوحدة ويحوّل الكمية والشراء المكتوبين إليها.
+  void _setUnit(UnitDef? u) {
+    final oldF = _factor;
+    final newF = u?.factor ?? 1;
+    final q = _num(_qty.text);
+    final c = _money(_cost.text);
+    _unit = u;
+    if (q > 0) _qty.text = StockQtyFormat.format(q * oldF / newF);
+    if (c > 0) _setPriceText(_cost, _moneyText(c / oldF * newF));
     setState(() {});
   }
 
@@ -1355,6 +1596,7 @@ class _PurchaseLineEditorScreenState extends State<PurchaseLineEditorScreen> {
           qty: d.qty,
           baseKind: d.stockBaseKind,
           lineGid: d.globalId,
+          line: d,
         );
         return;
       }
@@ -1409,6 +1651,7 @@ class _PurchaseLineEditorScreenState extends State<PurchaseLineEditorScreen> {
             balance: b.shop + b.store,
             avgCost: b.avgCost,
             lineGid: l.isEmpty ? null : l.first.globalId,
+            savedMarkup: s.input.markupPercent,
           ),
         );
       }
@@ -1469,9 +1712,20 @@ class _PurchaseLineEditorScreenState extends State<PurchaseLineEditorScreen> {
     final removed = <String>[];
     if (_mode == _Mode.product) {
       final name = _name.text.trim();
-      final qty = _num(_qty.text);
+      final entered = _num(_qty.text);
       if (name.isEmpty) return _err('اكتب اسم الصنف');
-      if (qty <= 0) return _err('اكتب الكمية المشتراة');
+      if (entered <= 0) return _err('اكتب الكمية المشتراة');
+      final u = _unit;
+      if (u != null) {
+        final bad = ProductUnits.checkEntered(
+          entered: entered,
+          factor: u.factor,
+          stockBaseKind: _baseKind,
+          unitName: u.name,
+        );
+        if (bad != null) return _err(bad);
+      }
+      final qty = entered * _factor;
       if (_productId == null) {
         final same = widget.existing.where(
           (l) =>
@@ -1482,17 +1736,25 @@ class _PurchaseLineEditorScreenState extends State<PurchaseLineEditorScreen> {
         if (same.isNotEmpty)
           return _err('صنف جديد بالاسم نفسه موجود في القائمة');
       }
+      final pid = _productId;
+      final mk = MarkupPricing.parsePercent(_markup.text);
+      if (pid != null && mk != null && mk != _savedMarkup) {
+        await ProductRepository().setMarkupPercent(pid, mk);
+      }
       items.add(
         PurchaseLine(
           globalId: _lineGid,
           productId: _productId,
           name: name,
           qty: qty,
-          unitCost: _money(_cost.text),
+          unitCost: _baseCost,
           sellPrice: _money(_sell.text) > 0 ? _money(_sell.text) : null,
           barcode: _barcode.text.trim().isEmpty ? null : _barcode.text.trim(),
           isNew: _productId == null,
           stockBaseKind: _baseKind,
+          unitVariantId: u?.id,
+          unitName: u?.name,
+          unitFactor: _factor,
         ),
       );
     } else if (_mode == _Mode.family) {
@@ -1510,6 +1772,11 @@ class _PurchaseLineEditorScreenState extends State<PurchaseLineEditorScreen> {
         if (vis.isEmpty)
           return _err('اكتب ${_isOilMode ? 'اللزوجة' : 'الدرجة'}');
         if (!seen.add(vis.toLowerCase())) return _err('«$vis» مكررة');
+        final gpid = g.productId;
+        final gmk = MarkupPricing.parsePercent(g.markup.text);
+        if (gpid != null && gmk != null && gmk != g.savedMarkup) {
+          await ProductRepository().setMarkupPercent(gpid, gmk);
+        }
         items.add(
           PurchaseLine(
             globalId: g.lineGid,
@@ -1586,22 +1853,98 @@ class _PurchaseLineEditorScreenState extends State<PurchaseLineEditorScreen> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: OutlinedButton(
-                          onPressed: _saving ? null : _saveAndAnother,
-                          child: const Text('حفظ وإضافة صنف آخر'),
+                        child: SizedBox(
+                          height: 52,
+                          child: OutlinedButton.icon(
+                            onPressed: _saving ? null : _saveAndAnother,
+                            icon: const Icon(Icons.add_rounded),
+                            label: const Text('حفظ وصنف آخر'),
+                          ),
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
-                        child: FilledButton(
-                          onPressed: _saving ? null : _saveAndBack,
-                          child: const Text('حفظ والرجوع للقائمة'),
+                        child: SizedBox(
+                          height: 52,
+                          child: FilledButton.icon(
+                            onPressed: _saving ? null : _saveAndBack,
+                            icon: const Icon(Icons.check_rounded),
+                            label: const Text('حفظ ورجوع'),
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
+      ),
+    );
+  }
+
+  Widget _searchTile({
+    required IconData icon,
+    required String title,
+    String? subtitle,
+    Widget? trailing,
+    bool accent = false,
+    required VoidCallback onTap,
+  }) {
+    final gold = OilChangeFormTheme.goldOf(context);
+    final radius = OilChangeFormTheme.radiusOf(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: Ink(
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md, vertical: AppSpacing.sm + 2),
+            decoration: OilChangeFormTheme.fieldContainerDecoration(context),
+            child: Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: gold.withValues(alpha: accent ? 0.18 : 0.12),
+                    borderRadius: radius,
+                  ),
+                  child: Icon(icon, color: gold, size: 20),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: accent
+                              ? gold
+                              : OilChangeFormTheme.emphasisText(context),
+                        ),
+                      ),
+                      if (subtitle != null)
+                        Text(
+                          subtitle,
+                          style: TextStyle(
+                            color: OilChangeFormTheme.secondaryText(context),
+                            fontSize: 12,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                ?trailing,
+                Icon(Icons.chevron_right_rounded,
+                    color: OilChangeFormTheme.secondaryText(context)),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -1614,55 +1957,54 @@ class _PurchaseLineEditorScreenState extends State<PurchaseLineEditorScreen> {
       decoration: OilChangeFormTheme.field(
         context: context,
         labelText: 'ابحث بالاسم أو الباركود',
-        prefixIcon: const Icon(Icons.search_rounded),
-      ),
-    ),
-    const SizedBox(height: AppSpacing.md),
-    for (final h in _hits)
-      ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: Icon(
-          h.isFamily || h.isCatalog
-              ? Icons.oil_barrel_rounded
-              : Icons.inventory_2_outlined,
+        prefixIcon: Icon(
+          Icons.search_rounded,
           color: OilChangeFormTheme.goldOf(context),
         ),
-        title: Text(
-          h.isCatalog ? '${h.title} · ${h.catalogViscosity}' : h.title,
-        ),
-        subtitle: Text(
-          h.isCatalog
+      ),
+    ),
+    const SizedBox(height: AppSpacing.lg),
+    if (_hits.isNotEmpty) ...[
+      const FormSectionTitle('النتائج', icon: Icons.manage_search_rounded),
+      for (final h in _hits)
+        _searchTile(
+          icon: h.isFamily || h.isCatalog
+              ? Icons.oil_barrel_rounded
+              : Icons.inventory_2_outlined,
+          title: h.isCatalog ? '${h.title} · ${h.catalogViscosity}' : h.title,
+          subtitle: h.isCatalog
               ? 'من الكتالوج: أول شراء يحوّله زيت مخزون'
               : h.isFamily
               ? (h.familyKind == ProductVariantKind.oilFamily
                     ? 'زيت — عائلة'
                     : 'هيدروليك — عائلة')
               : 'آخر سعر شراء ${IraqiCurrencyFormat.formatIqd(h.buyPrice)}',
+          trailing: h.isCatalog ? const _NewBadge(catalog: true) : null,
+          onTap: () => _pick(h),
         ),
-        trailing: h.isCatalog ? const _NewBadge(catalog: true) : null,
-        onTap: () => _pick(h),
-      ),
-    const SizedBox(height: AppSpacing.md),
-    Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
-      children: [
-        OutlinedButton.icon(
-          onPressed: _newProduct,
-          icon: const Icon(Icons.add_box_outlined),
-          label: const Text('صنف جديد'),
-        ),
-        OutlinedButton.icon(
-          onPressed: () => _newFamily(ProductVariantKind.oilFamily),
-          icon: const Icon(Icons.oil_barrel_outlined),
-          label: const Text('زيت — عائلة جديدة'),
-        ),
-        OutlinedButton.icon(
-          onPressed: () => _newFamily(ProductVariantKind.hydraulicFamily),
-          icon: const Icon(Icons.water_drop_outlined),
-          label: const Text('هيدروليك — عائلة جديدة'),
-        ),
-      ],
+      const SizedBox(height: AppSpacing.md),
+    ],
+    const FormSectionTitle('صنف غير موجود؟', icon: Icons.add_circle_outline),
+    _searchTile(
+      icon: Icons.add_box_outlined,
+      title: 'صنف جديد',
+      subtitle: 'قطعة أو كغم أو لتر، مع وحدة كبرى إن وُجدت',
+      accent: true,
+      onTap: _newProduct,
+    ),
+    _searchTile(
+      icon: Icons.oil_barrel_outlined,
+      title: 'زيت — عائلة جديدة',
+      subtitle: 'ماركة زيت بلزوجاتها',
+      accent: true,
+      onTap: () => _newFamily(ProductVariantKind.oilFamily),
+    ),
+    _searchTile(
+      icon: Icons.water_drop_outlined,
+      title: 'هيدروليك — عائلة جديدة',
+      subtitle: 'زيت هيدروليك بدرجاته',
+      accent: true,
+      onTap: () => _newFamily(ProductVariantKind.hydraulicFamily),
     ),
   ];
 
@@ -1701,91 +2043,197 @@ class _PurchaseLineEditorScreenState extends State<PurchaseLineEditorScreen> {
   List<Widget> _productBody() {
     final isNew = _productId == null;
     final unit = _baseKind == 3 ? 'لتر' : (_baseKind == 1 ? 'كغم' : 'قطعة');
+    final gold = OilChangeFormTheme.goldOf(context);
+    IconData kindIcon(int k) => switch (k) {
+          1 => Icons.scale_outlined,
+          3 => Icons.water_drop_outlined,
+          _ => Icons.category_outlined,
+        };
     return [
+      const FormSectionTitle('الصنف', icon: Icons.inventory_2_outlined),
       if (isNew)
-        const Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: _NewBadge(),
+        const Padding(
+          padding: EdgeInsets.only(bottom: AppSpacing.sm),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _NewBadge(),
+          ),
         ),
-      if (!isNew && _bal != null) ...[
-        _balances(_bal!.shop, _bal!.store, _bal!.avgCost, unit),
-        const SizedBox(height: AppSpacing.md),
-      ],
-      const SizedBox(height: AppSpacing.sm),
       TextField(
         controller: _name,
         enabled: isNew,
         decoration: OilChangeFormTheme.field(
           context: context,
           labelText: 'اسم الصنف',
+          prefixIcon: Icon(Icons.label_outline_rounded, color: gold),
         ),
       ),
-      const SizedBox(height: AppSpacing.md),
-      if (isNew) ...[
-        TextField(
-          controller: _barcode,
-          decoration: OilChangeFormTheme.field(
-            context: context,
-            labelText: 'الباركود (اختياري)',
-          ),
-        ),
+      if (!isNew && _bal != null) ...[
         const SizedBox(height: AppSpacing.md),
-        InputDecorator(
-          decoration: OilChangeFormTheme.field(
-            context: context,
-            labelText: 'الوحدة',
-          ),
-          child: SegmentedButton<int>(
-            segments: const [
-              ButtonSegment(value: 0, label: Text('قطعة')),
-              ButtonSegment(value: 1, label: Text('كغم')),
-              ButtonSegment(value: 3, label: Text('لتر')),
-            ],
-            selected: {_baseKind},
-            showSelectedIcon: false,
-            onSelectionChanged: (s) => setState(() => _baseKind = s.first),
-          ),
+        _balances(_bal!.shop, _bal!.store, _bal!.avgCost, unit),
+      ],
+      if (isNew) ...[
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 3,
+              child: TextField(
+                controller: _barcode,
+                decoration: OilChangeFormTheme.field(
+                  context: context,
+                  labelText: 'الباركود (اختياري)',
+                  prefixIcon: Icon(Icons.qr_code_2_rounded, color: gold),
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              flex: 2,
+              child: FormSelectBox(
+                label: 'الوحدة',
+                icon: kindIcon(_baseKind),
+                value: unit,
+                options: [
+                  for (final k in const [0, 1, 3])
+                    FormSelectOption(
+                      label: k == 3 ? 'لتر' : (k == 1 ? 'كغم' : 'قطعة'),
+                      icon: kindIcon(k),
+                      selected: _baseKind == k,
+                      onTap: () => setState(() => _baseKind = k),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ),
+      ],
+      const SizedBox(height: AppSpacing.lg),
+      const FormSectionTitle('الشراء', icon: Icons.shopping_bag_outlined),
+      if (_units.isNotEmpty) ...[
+        _unitPicker(unit),
         const SizedBox(height: AppSpacing.md),
       ],
-      TextField(
-        controller: _qty,
-        autofocus: !isNew,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: OilChangeFormTheme.field(
-          context: context,
-          labelText: 'الكمية المشتراة ($unit)',
-        ),
-      ),
-      const SizedBox(height: AppSpacing.md),
       Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: TextField(
-              controller: _cost,
-              keyboardType: TextInputType.number,
-              inputFormatters: [IraqiCurrencyFormat.moneyInputFormatter()],
+              controller: _qty,
+              autofocus: !isNew,
+              onChanged: (_) => setState(() {}),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              style: const TextStyle(fontWeight: FontWeight.w800),
               decoration: OilChangeFormTheme.field(
                 context: context,
-                labelText: 'الشراء / $unit',
+                labelText: 'الكمية (${_unit?.name ?? unit})',
               ),
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: TextField(
-              controller: _sell,
+              controller: _cost,
+              onChanged: _onCostTyped,
               keyboardType: TextInputType.number,
               inputFormatters: [IraqiCurrencyFormat.moneyInputFormatter()],
+              style: const TextStyle(fontWeight: FontWeight.w800),
               decoration: OilChangeFormTheme.field(
                 context: context,
-                labelText: 'البيع / $unit',
+                labelText: 'سعر ال${_unit?.name ?? unit}',
               ),
             ),
           ),
         ],
       ),
+      if (_unit != null) ...[
+        const SizedBox(height: AppSpacing.xs),
+        _unitHint(unit),
+      ],
+      const SizedBox(height: AppSpacing.lg),
+      const FormSectionTitle('البيع', icon: Icons.sell_outlined),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: TextField(
+              controller: _sell,
+              onChanged: _onSellTyped,
+              keyboardType: TextInputType.number,
+              inputFormatters: [IraqiCurrencyFormat.moneyInputFormatter()],
+              decoration: OilChangeFormTheme.field(
+                context: context,
+                labelText: 'سعر بيع ال$unit',
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: TextField(
+              controller: _markup,
+              onChanged: _onMarkupTyped,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              textDirection: TextDirection.ltr,
+              textAlign: TextAlign.end,
+              decoration: OilChangeFormTheme.field(
+                context: context,
+                labelText: 'نسبة الربح',
+                hintText: '20',
+              ).copyWith(suffixText: '٪'),
+            ),
+          ),
+        ],
+      ),
     ];
+  }
+
+  Widget _unitPicker(String base) => FormSelectBox(
+        label: 'أشتري بـ',
+        icon: _unit == null
+            ? Icons.category_outlined
+            : Icons.inventory_2_outlined,
+        value: _unit == null
+            ? base
+            : '${_unit!.name} (${StockQtyFormat.format(_unit!.factor)} $base)',
+        options: [
+          FormSelectOption(
+            label: base,
+            subtitle: 'السعر والكمية لل$base الواحدة',
+            icon: Icons.category_outlined,
+            selected: _unit == null,
+            onTap: () => _setUnit(null),
+          ),
+          for (final u in _units)
+            FormSelectOption(
+              label: u.name,
+              subtitle: 'فيه ${StockQtyFormat.format(u.factor)} $base',
+              icon: Icons.inventory_2_outlined,
+              selected: _unit?.id == u.id,
+              onTap: () => _setUnit(u),
+            ),
+        ],
+      );
+
+  /// «= 960 قطعة، القطعة بـ 2,000».
+  Widget _unitHint(String base) {
+    final q = _num(_qty.text) * _factor;
+    final c = _baseCost;
+    final parts = [
+      if (q > 0) '= ${StockQtyFormat.format(q)} $base',
+      if (c > 0) 'ال$base بـ ${IraqiCurrencyFormat.formatInt(c)}',
+    ];
+    if (parts.isEmpty) return const SizedBox.shrink();
+    return Text(
+      parts.join('، '),
+      style: TextStyle(
+        color: OilChangeFormTheme.goldOf(context),
+        fontWeight: FontWeight.w700,
+        fontSize: 12.5,
+      ),
+    );
   }
 
   List<Widget> _familyBody() {
@@ -1870,6 +2318,7 @@ class _PurchaseLineEditorScreenState extends State<PurchaseLineEditorScreen> {
                   Expanded(
                     child: TextField(
                       controller: g.cost,
+                      onChanged: (_) => setState(g.onCost),
                       keyboardType: TextInputType.number,
                       inputFormatters: [
                         IraqiCurrencyFormat.moneyInputFormatter(),
@@ -1888,6 +2337,7 @@ class _PurchaseLineEditorScreenState extends State<PurchaseLineEditorScreen> {
                   Expanded(
                     child: TextField(
                       controller: g.sell,
+                      onChanged: (_) => setState(g.onSell),
                       keyboardType: TextInputType.number,
                       inputFormatters: [
                         IraqiCurrencyFormat.moneyInputFormatter(),
@@ -1900,6 +2350,25 @@ class _PurchaseLineEditorScreenState extends State<PurchaseLineEditorScreen> {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              FractionallySizedBox(
+                alignment: AlignmentDirectional.centerEnd,
+                widthFactor: 0.5,
+                child: TextField(
+                  controller: g.markup,
+                  onChanged: (_) => setState(g.onMarkup),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.end,
+                  decoration: OilChangeFormTheme.field(
+                    context: context,
+                    labelText: 'نسبة الربح ٪',
+                    isDense: true,
+                  ).copyWith(suffixText: '٪'),
+                ),
               ),
             ],
           ),

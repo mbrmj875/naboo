@@ -998,13 +998,22 @@ class _WavePainter extends CustomPainter {
 }
 
 /// لوحة «أضف صورة» (ط9): صوّر أو اختر من الصور، ثم اختصارات اللوحة والباركود.
-/// تُرجع [ImageSourceChoice] أو 'car_photo' أو 'barcode'.
+/// تُرجع [ImageSourceChoice] أو 'car_photo' أو 'barcode' أو 'import_file'.
 class AssistantAttachSheet extends StatelessWidget {
-  const AssistantAttachSheet({super.key, required this.canImage, this.canCarPhoto = false, this.canScan = false});
+  const AssistantAttachSheet({
+    super.key,
+    required this.canImage,
+    this.canCarPhoto = false,
+    this.canScan = false,
+    this.canImportFile = false,
+  });
 
   final bool canImage;
   final bool canCarPhoto;
   final bool canScan;
+
+  /// خطة الاستيراد (المرحلة 6): ملف جدول يُفتح في الاستيراد على الجهاز نفسه.
+  final bool canImportFile;
 
   @override
   Widget build(BuildContext context) {
@@ -1047,7 +1056,7 @@ class AssistantAttachSheet extends StatelessWidget {
                   ),
                 ],
               ),
-            if (canCarPhoto || canScan) const SizedBox(height: 10),
+            if (canCarPhoto || canScan || canImportFile) const SizedBox(height: 10),
             if (canCarPhoto)
               _SmallChoice(
                 icon: Icons.directions_car_outlined,
@@ -1061,6 +1070,13 @@ class AssistantAttachSheet extends StatelessWidget {
                 title: 'امسح باركود منتج',
                 subtitle: 'يشتغل بدون إنترنت',
                 onTap: () => Navigator.pop(context, 'barcode'),
+              ),
+            if (canImportFile)
+              _SmallChoice(
+                icon: Icons.upload_file_rounded,
+                title: 'ملف Excel أو نسخة برنامج قديم',
+                subtitle: 'أنقله إلى نابو وتراه قبل الحفظ. لا يُرسل للمساعد',
+                onTap: () => Navigator.pop(context, 'import_file'),
               ),
           ],
         ),

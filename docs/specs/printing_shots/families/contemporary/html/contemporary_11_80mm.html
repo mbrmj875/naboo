@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فاتورة تبديل زيت 80مم - Typographic Minimal Linen & Navy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          linen: {
+            DEFAULT: '#F4EFEB',
+            light: '#FAF7F5',
+            dark: '#E7DFD8',
+            border: '#D8CEC4',
+          },
+          navy: {
+            DEFAULT: '#1B2A4A',
+            deep: '#0F1A30',
+            muted: '#3A4D73',
+            light: '#62749A'
+          }
+        },
+        fontFamily: {
+          sans: ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    background-color: #E6E8EB;
+    margin: 0;
+    padding: 40px 16px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  
+  /* 80mm roll simulation (approx 302px - 320px printable standard) */
+  .receipt-roll {
+    width: 320px;
+    background-color: #FAF7F5;
+    box-shadow: 0 10px 25px -5px rgba(27, 42, 74, 0.12), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    position: relative;
+    color: #1B2A4A;
+  }
+
+  /* Paper roll serrated cutter effect top & bottom */
+  .receipt-roll::before, .receipt-roll::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 8px;
+    background-size: 14px 8px;
+    background-repeat: repeat-x;
+    z-index: 2;
+  }
+  .receipt-roll::before {
+    top: -8px;
+    background-image: radial-gradient(circle at 7px 8px, transparent 6px, #FAF7F5 7px);
+  }
+  .receipt-roll::after {
+    bottom: -8px;
+    background-image: radial-gradient(circle at 7px 0px, transparent 6px, #FAF7F5 7px);
+  }
+
+  .hairline {
+    border-bottom: 1px solid #D8CEC4;
+  }
+  
+  .hairline-navy {
+    border-bottom: 1px solid #1B2A4A;
+  }
+
+  .hairline-dotted {
+    border-bottom: 1px dashed #C8BCB0;
+  }
+</style>
+</head>
+<body>
+
+  <!-- 80mm Thermal/Color Paper Roll -->
+  <div class="receipt-roll px-6 py-8 flex flex-col">
+    
+    <!-- Header: Store Logo & Info (Typographic Minimal: No boxes, pure type hierarchy) -->
+    <div class="flex flex-col items-center text-center pb-5 hairline">
+      
+      <!-- Store Logo: simple oil drop in a circle -->
+      <div class="w-11 h-11 rounded-full border border-navy/40 flex items-center justify-center mb-3">
+        <svg class="w-5 h-5 text-navy fill-current" viewBox="0 0 24 24">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <h1 class="text-[17px] font-bold tracking-tight text-navy mb-0.5">مركز البصرة لتبديل الزيوت</h1>
+      <p class="text-[11px] font-medium text-navy-muted">البصرة — الجزائر</p>
+      <p class="text-[11px] text-navy-muted mt-0.5 font-mono" dir="ltr">0780 000 0000</p>
+    </div>
+
+    <!-- Title & Huge Invoice Number -->
+    <div class="py-5 hairline flex items-baseline justify-between">
+      <div>
+        <span class="text-[11px] text-navy-muted block font-medium">فاتورة تبديل زيت</span>
+        <span class="text-[10px] text-navy-light block font-mono mt-0.5">27/11/2026</span>
+      </div>
+      <div class="text-left" dir="ltr">
+        <span class="text-[9px] uppercase tracking-wider text-navy-muted block font-mono">NO.</span>
+        <span class="text-[32px] font-bold tracking-tight leading-none text-navy font-mono">1024</span>
+      </div>
+    </div>
+
+    <!-- Customer & Vehicle Info (No boxes, clean typographic grid) -->
+    <div class="py-4 hairline space-y-2.5 text-[12px]">
+      <div class="flex justify-between items-baseline">
+        <span class="text-navy-muted text-[11px]">الزبون</span>
+        <span class="font-semibold text-navy">علي حسن</span>
+      </div>
+      <div class="flex justify-between items-baseline">
+        <span class="text-navy-muted text-[11px]">السيارة</span>
+        <span class="font-medium text-navy">كامري 2019</span>
+      </div>
+      <div class="flex justify-between items-baseline pt-1">
+        <span class="text-navy-muted text-[11px]">العداد</span>
+        <span class="font-mono font-medium text-navy">84,200 كم</span>
+      </div>
+      <div class="flex justify-between items-baseline">
+        <span class="text-navy-muted text-[11px]">الزيارة القادمة</span>
+        <span class="font-mono font-semibold text-navy">89,200 كم</span>
+      </div>
+    </div>
+
+    <!-- Items & Services -->
+    <div class="py-5 hairline">
+      <div class="flex justify-between text-[10px] uppercase font-semibold text-navy-light mb-3 pb-1 hairline">
+        <span>الصنف والخدمة</span>
+        <span>المبلغ</span>
+      </div>
+      
+      <div class="space-y-3 text-[12px]">
+        <div class="flex justify-between items-baseline">
+          <span class="text-navy font-medium">زيت 5W-30 ×4</span>
+          <span class="font-mono font-semibold text-navy">48,000</span>
+        </div>
+        <div class="flex justify-between items-baseline">
+          <span class="text-navy">فلتر زيت</span>
+          <span class="font-mono text-navy">7,000</span>
+        </div>
+        <div class="flex justify-between items-baseline">
+          <span class="text-navy">فلتر هواء</span>
+          <span class="font-mono text-navy">8,000</span>
+        </div>
+        <div class="flex justify-between items-baseline">
+          <span class="text-navy">غسيل خارجي</span>
+          <span class="font-mono text-navy">10,000</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtotals & Discount -->
+    <div class="py-3.5 hairline-dotted space-y-1.5 text-[11px]">
+      <div class="flex justify-between items-baseline text-navy-muted">
+        <span>المجموع</span>
+        <span class="font-mono">73,000</span>
+      </div>
+      <div class="flex justify-between items-baseline text-navy-muted">
+        <span>الخصم</span>
+        <span class="font-mono text-[#A84236]">- 3,000</span>
+      </div>
+    </div>
+
+    <!-- Huge Numerals for Total (Typographic Minimal Focus) -->
+    <div class="py-5 hairline-navy flex flex-col items-center justify-center text-center my-1">
+      <span class="text-[11px] font-medium text-navy-muted mb-1">الإجمالي المستحق</span>
+      <div class="flex items-baseline justify-center gap-1.5">
+        <span class="text-[40px] font-bold text-navy font-mono tracking-tight leading-none">70,000</span>
+        <span class="text-[14px] font-semibold text-navy-muted">د.ع</span>
+      </div>
+    </div>
+
+    <!-- Loyalty Stamp Section (Hairline minimalist style) -->
+    <div class="py-4 hairline text-center">
+      <p class="text-[11px] font-semibold text-navy mb-2">الغسلة الخامسة مجاناً — باقي 2</p>
+      <div class="flex justify-center items-center gap-2.5" dir="ltr">
+        <!-- 3 Completed Stamps -->
+        <div class="w-6 h-6 rounded-full border border-navy flex items-center justify-center bg-navy text-linen-light text-[11px]">✓</div>
+        <div class="w-6 h-6 rounded-full border border-navy flex items-center justify-center bg-navy text-linen-light text-[11px]">✓</div>
+        <div class="w-6 h-6 rounded-full border border-navy flex items-center justify-center bg-navy text-linen-light text-[11px]">✓</div>
+        <!-- 4th Upcoming Stamp -->
+        <div class="w-6 h-6 rounded-full border border-dashed border-navy/60 flex items-center justify-center text-[10px] font-mono text-navy font-bold">4</div>
+        <!-- 5th Reward Star -->
+        <div class="w-6 h-6 rounded-full border border-navy/30 flex items-center justify-center text-[11px] text-navy/40">★</div>
+      </div>
+    </div>
+
+    <!-- QR Placeholder & Scan Message -->
+    <div class="pt-5 pb-2 flex flex-col items-center text-center">
+      <!-- Minimalist Vector QR Code Representation -->
+      <div class="w-20 h-20 p-1.5 border border-navy/25 rounded-sm bg-white mb-2 flex items-center justify-center">
+        <svg class="w-full h-full text-navy" viewBox="0 0 100 100" fill="currentColor">
+          <!-- QR Corners -->
+          <path d="M10,10 h24 v24 h-24 z M14,14 v16 h16 v-16 z M18,18 h8 v8 h-8 z"/>
+          <path d="M66,10 h24 v24 h-24 z M70,14 v16 h16 v-16 z M74,18 h8 v8 h-8 z"/>
+          <path d="M10,66 h24 v24 h-24 z M14,70 v16 h16 v-16 z M18,74 h8 v8 h-8 z"/>
+          <!-- Data blocks -->
+          <rect x="42" y="12" width="6" height="6"/>
+          <rect x="52" y="12" width="6" height="6"/>
+          <rect x="42" y="24" width="6" height="6"/>
+          <rect x="50" y="30" width="8" height="6"/>
+          <rect x="12" y="44" width="8" height="6"/>
+          <rect x="26" y="44" width="6" height="6"/>
+          <rect x="38" y="42" width="6" height="8"/>
+          <rect x="48" y="44" width="6" height="6"/>
+          <rect x="60" y="42" width="8" height="6"/>
+          <rect x="74" y="44" width="14" height="6"/>
+          <rect x="40" y="56" width="8" height="6"/>
+          <rect x="54" y="54" width="6" height="8"/>
+          <rect x="66" y="56" width="6" height="6"/>
+          <rect x="80" y="54" width="8" height="8"/>
+          <rect x="42" y="68" width="6" height="8"/>
+          <rect x="52" y="70" width="8" height="6"/>
+          <rect x="64" y="68" width="6" height="8"/>
+          <rect x="76" y="70" width="6" height="6"/>
+          <rect x="42" y="82" width="8" height="6"/>
+          <rect x="56" y="80" width="6" height="8"/>
+          <rect x="68" y="82" width="10" height="6"/>
+          <rect x="84" y="82" width="6" height="6"/>
+        </svg>
+      </div>
+      <p class="text-[10px] text-navy-muted tracking-wide">امسح لعرض فاتورتك</p>
+    </div>
+
+    <!-- Footer Note -->
+    <div class="mt-4 pt-3 hairline-dotted text-center">
+      <p class="text-[11px] font-medium text-navy">شكراً لزيارتكم</p>
+    </div>
+
+  </div>
+
+</body>
+</html>

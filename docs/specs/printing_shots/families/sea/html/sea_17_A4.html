@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فاتورة تبديل زيت A4 - Ribbon Titles Ice Ocean</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #e5e7eb;
+      margin: 0;
+      padding: 32px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #042C53;
+    }
+
+    /* Standard A4 Aspect / Print dimensions */
+    .a4-sheet {
+      width: 794px;
+      min-height: 1123px;
+      height: 1123px;
+      background: #ffffff;
+      box-shadow: 0 10px 30px -5px rgba(4, 44, 83, 0.15), 0 0 0 1px rgba(4, 44, 83, 0.05);
+      position: relative;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      padding: 44px 52px;
+    }
+
+    /* Ribbon with notched / swallowtail ends */
+    .ribbon-banner {
+      position: relative;
+      background: linear-gradient(135deg, #042C53 0%, #0d4677 100%);
+      color: #ffffff;
+      text-align: center;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 38px;
+      border-radius: 2px;
+      clip-path: polygon(18px 0%, 100% 0%, calc(100% - 18px) 100%, 0% 100%);
+    }
+
+    .ribbon-title-full {
+      position: relative;
+      background: #042C53;
+      color: #ffffff;
+      text-align: center;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.2px;
+      padding: 7px 32px;
+      margin: 0 auto;
+      display: block;
+      width: fit-content;
+      clip-path: polygon(14px 0%, calc(100% - 14px) 0%, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0% 50%);
+      box-shadow: 0 3px 6px rgba(4, 44, 83, 0.12);
+    }
+
+    .ribbon-title-secondary {
+      background: linear-gradient(90deg, #1D9E75 0%, #0d7955 100%);
+      color: #ffffff;
+      clip-path: polygon(12px 0%, calc(100% - 12px) 0%, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0% 50%);
+    }
+
+    .wave-bg {
+      background-color: #f0f9ff;
+      background-image: radial-gradient(#bae6fd 0.75px, transparent 0.75px), radial-gradient(#bae6fd 0.75px, #f0f9ff 0.75px);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+    }
+
+    .ice-card {
+      background: #f7fcfe;
+      border: 1px solid #d4edf7;
+      border-radius: 12px;
+    }
+
+    /* Print utility */
+    @media print {
+      body {
+        background: none;
+        padding: 0;
+      }
+      .a4-sheet {
+        box-shadow: none;
+        width: 100%;
+        height: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="a4-sheet">
+
+    <!-- Top Watermark Wave Graphic Background (subtle) -->
+    <div class="absolute top-0 left-0 right-0 h-40 pointer-events-none opacity-40 overflow-hidden">
+      <svg viewBox="0 0 800 200" fill="none" class="w-full h-full preserve-3d" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,80 C180,140 340,30 520,85 C660,125 740,60 800,90 L800,0 L0,0 Z" fill="#E1F5EE"/>
+        <path d="M0,50 C210,110 390,20 570,65 C690,95 750,45 800,60 L800,0 L0,0 Z" fill="#E0F2FE" fill-opacity="0.6"/>
+      </svg>
+    </div>
+
+    <!-- MAIN CONTENT WRAPPER -->
+    <div class="relative z-10 flex flex-col gap-6">
+
+      <!-- HEADER -->
+      <header class="flex items-center justify-between border-b-2 border-[#d4edf7] pb-5 pt-1">
+        <!-- Store Identity Right -->
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 rounded-full bg-[#E1F5EE] border-2 border-[#1D9E75] flex items-center justify-center shadow-sm">
+            <!-- Simple Oil Drop SVG -->
+            <svg class="w-8 h-8 text-[#042C53]" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-2xl font-black text-[#042C53] tracking-tight leading-tight">مركز البصرة لتبديل الزيوت</h1>
+            <p class="text-sm font-semibold text-[#1D9E75] mt-0.5">البصرة — الجزائر</p>
+          </div>
+        </div>
+
+        <!-- Center Ribbon Document Title -->
+        <div class="text-center">
+          <div class="ribbon-title-full px-8 py-2 text-base text-white">
+            فاتورة تبديل زيت
+          </div>
+        </div>
+
+        <!-- Phone & Quick Info Left -->
+        <div class="text-left flex flex-col items-end">
+          <div class="inline-flex items-center gap-2 bg-[#E1F5EE] text-[#042C53] px-3.5 py-1.5 rounded-full border border-[#1D9E75]/30">
+            <svg class="w-4 h-4 text-[#1D9E75]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+            </svg>
+            <span class="font-bold text-sm tracking-wider" dir="ltr">0780 000 0000</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- SECTION: INVOICE & VEHICLE DETAILS WITH RIBBON -->
+      <section class="ice-card p-5 relative pt-7 border border-[#cbe6f4]">
+        <!-- Notched Ribbon Header -->
+        <div class="absolute -top-3.5 right-8">
+          <div class="ribbon-title-full text-xs py-1.5 px-6">
+            بيانات الفاتورة والمركبة
+          </div>
+        </div>
+
+        <div class="grid grid-cols-6 gap-3 pt-1">
+          <!-- Col 1: رقم الفاتورة -->
+          <div class="bg-white p-3 rounded-lg border border-[#e0f2fe] text-center shadow-xs">
+            <span class="text-xs text-[#547391] font-bold block mb-1">رقم الفاتورة</span>
+            <span class="text-base font-black text-[#042C53]">1024</span>
+          </div>
+
+          <!-- Col 2: التاريخ -->
+          <div class="bg-white p-3 rounded-lg border border-[#e0f2fe] text-center shadow-xs">
+            <span class="text-xs text-[#547391] font-bold block mb-1">التاريخ</span>
+            <span class="text-sm font-black text-[#042C53]">27/11/2026</span>
+          </div>
+
+          <!-- Col 3: الزبون -->
+          <div class="bg-white p-3 rounded-lg border border-[#e0f2fe] text-center shadow-xs">
+            <span class="text-xs text-[#547391] font-bold block mb-1">الزبون</span>
+            <span class="text-sm font-black text-[#042C53]">علي حسن</span>
+          </div>
+
+          <!-- Col 4: السيارة -->
+          <div class="bg-white p-3 rounded-lg border border-[#e0f2fe] text-center shadow-xs">
+            <span class="text-xs text-[#547391] font-bold block mb-1">السيارة</span>
+            <span class="text-sm font-black text-[#042C53]">كامري 2019</span>
+          </div>
+
+          <!-- Col 5: العداد الحالي -->
+          <div class="bg-white p-3 rounded-lg border border-[#bae6fd] text-center shadow-xs">
+            <span class="text-xs text-[#547391] font-bold block mb-1">العداد الحالي</span>
+            <span class="text-sm font-black text-[#042C53]">84,200 كم</span>
+          </div>
+
+          <!-- Col 6: الزيارة القادمة (Highlighted with sea-foam) -->
+          <div class="bg-[#E1F5EE] p-3 rounded-lg border border-[#1D9E75]/40 text-center shadow-xs">
+            <span class="text-xs text-[#1D9E75] font-black block mb-1">الزيارة القادمة</span>
+            <span class="text-sm font-black text-[#042C53]">89,200 كم</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: ITEMS & SERVICES WITH RIBBON -->
+      <section class="ice-card p-5 relative pt-7 border border-[#cbe6f4]">
+        <!-- Notched Ribbon Header -->
+        <div class="absolute -top-3.5 right-8">
+          <div class="ribbon-title-full text-xs py-1.5 px-6">
+            الأصناف والخدمات
+          </div>
+        </div>
+
+        <table class="w-full text-right border-collapse">
+          <thead>
+            <tr class="border-b-2 border-[#bae6fd] text-[#042C53] text-xs font-black">
+              <th class="py-2.5 px-4">#</th>
+              <th class="py-2.5 px-4">الصنف والخدمة</th>
+              <th class="py-2.5 px-4 text-left">المبلغ (د.ع)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#e2f1f8] text-sm font-semibold">
+            <tr class="hover:bg-white/60 transition-colors">
+              <td class="py-3 px-4 text-[#547391] font-bold w-12">1</td>
+              <td class="py-3 px-4 text-[#042C53] font-bold">زيت 5W-30 ×4</td>
+              <td class="py-3 px-4 text-left font-black text-[#042C53]">48,000</td>
+            </tr>
+            <tr class="hover:bg-white/60 transition-colors">
+              <td class="py-3 px-4 text-[#547391] font-bold w-12">2</td>
+              <td class="py-3 px-4 text-[#042C53] font-bold">فلتر زيت</td>
+              <td class="py-3 px-4 text-left font-black text-[#042C53]">7,000</td>
+            </tr>
+            <tr class="hover:bg-white/60 transition-colors">
+              <td class="py-3 px-4 text-[#547391] font-bold w-12">3</td>
+              <td class="py-3 px-4 text-[#042C53] font-bold">فلتر هواء</td>
+              <td class="py-3 px-4 text-left font-black text-[#042C53]">8,000</td>
+            </tr>
+            <tr class="hover:bg-white/60 transition-colors">
+              <td class="py-3 px-4 text-[#547391] font-bold w-12">4</td>
+              <td class="py-3 px-4 text-[#042C53] font-bold">غسيل خارجي</td>
+              <td class="py-3 px-4 text-left font-black text-[#042C53]">10,000</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- SECTION: SUMMARY TOTALS & LOYALTY WITH RIBBON -->
+      <div class="grid grid-cols-12 gap-5">
+
+        <!-- Loyalty Card (col-span-7) -->
+        <section class="col-span-7 ice-card p-5 relative pt-7 border border-[#cbe6f4] flex flex-col justify-between">
+          <div class="absolute -top-3.5 right-8">
+            <div class="ribbon-title-full ribbon-title-secondary text-xs py-1.5 px-6">
+              مكافأة الولاء
+            </div>
+          </div>
+
+          <div class="flex flex-col justify-center h-full pt-2">
+            <div class="flex items-center gap-3 bg-[#E1F5EE] border border-[#1D9E75]/30 p-3.5 rounded-xl mb-4">
+              <div class="w-10 h-10 rounded-full bg-[#1D9E75] text-white flex items-center justify-center shrink-0 shadow-xs">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                </svg>
+              </div>
+              <p class="font-extrabold text-base text-[#042C53]">الغسلة الخامسة مجاناً — باقي 2</p>
+            </div>
+
+            <!-- Stamps Progress Bar -->
+            <div class="flex items-center justify-between px-2 pt-1">
+              <div class="w-10 h-10 rounded-full bg-[#042C53] text-white flex items-center justify-center font-bold text-sm shadow-xs">✓</div>
+              <div class="h-1 flex-1 bg-[#042C53]"></div>
+              <div class="w-10 h-10 rounded-full bg-[#042C53] text-white flex items-center justify-center font-bold text-sm shadow-xs">✓</div>
+              <div class="h-1 flex-1 bg-[#042C53]"></div>
+              <div class="w-10 h-10 rounded-full bg-[#042C53] text-white flex items-center justify-center font-bold text-sm shadow-xs">✓</div>
+              <div class="h-1 flex-1 bg-[#bae6fd]"></div>
+              <div class="w-10 h-10 rounded-full border-2 border-dashed border-[#042C53] text-[#042C53] bg-white flex items-center justify-center font-bold text-sm">4</div>
+              <div class="h-1 flex-1 bg-[#bae6fd]"></div>
+              <div class="w-10 h-10 rounded-full border-2 border-dashed border-[#1D9E75] text-[#1D9E75] bg-[#E1F5EE] flex items-center justify-center font-bold text-sm">🎁</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Summary Totals Card (col-span-5) -->
+        <section class="col-span-5 ice-card p-5 relative pt-7 border border-[#cbe6f4]">
+          <div class="absolute -top-3.5 right-8">
+            <div class="ribbon-title-full text-xs py-1.5 px-6">
+              الحساب الإجمالي
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-1">
+            <div class="flex justify-between items-center text-sm font-semibold text-[#547391]">
+              <span>المجموع:</span>
+              <span class="text-base font-bold text-[#042C53]">73,000 د.ع</span>
+            </div>
+            <div class="flex justify-between items-center text-sm font-semibold text-[#ef4444]">
+              <span>الخصم:</span>
+              <span class="text-base font-bold">3,000- د.ع</span>
+            </div>
+            <div class="border-t-2 border-dashed border-[#bae6fd] pt-3 mt-2 flex justify-between items-center">
+              <span class="text-base font-black text-[#042C53]">الإجمالي:</span>
+              <div class="text-right">
+                <span class="text-2xl font-black text-[#042C53] tracking-tight">70,000</span>
+                <span class="text-sm font-bold text-[#1D9E75] mr-1">د.ع</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- SECTION: QR CODE & DIGITAL RECEIPT WITH RIBBON -->
+      <section class="ice-card p-4 relative pt-7 border border-[#cbe6f4] flex flex-col items-center justify-center text-center">
+        <div class="absolute -top-3.5">
+          <div class="ribbon-title-full text-xs py-1.5 px-6">
+            التحقق الإلكتروني
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 pt-1">
+          <!-- QR Placeholder Graphic -->
+          <div class="w-20 h-20 bg-white p-2 border-2 border-[#042C53] rounded-xl flex items-center justify-center shadow-xs">
+            <svg class="w-full h-full text-[#042C53]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+              <path d="M7 7h.01M17 7h.01M7 17h.01M17 17h.01"></path>
+            </svg>
+          </div>
+          <div class="text-right">
+            <p class="text-base font-extrabold text-[#042C53]">امسح لعرض فاتورتك</p>
+            <p class="text-xs text-[#547391] font-semibold mt-0.5">رمز تحقق رقمي مباشر ومعتمد</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- FOOTER WITH NOTCHED RIBBON MOTIF -->
+    <footer class="relative z-10 pt-4 mt-auto border-t border-[#d4edf7]">
+      <!-- Wave Line Vector in Footer -->
+      <div class="w-full flex justify-center mb-3">
+        <svg class="w-48 h-3 text-[#1D9E75]/60" viewBox="0 0 200 12" fill="none">
+          <path d="M0,6 Q25,0 50,6 T100,6 T150,6 T200,6" stroke="currentColor" stroke-width="2" fill="transparent"/>
+        </svg>
+      </div>
+
+      <div class="flex justify-between items-center text-xs font-bold text-[#547391]">
+        <span>مركز البصرة لتبديل الزيوت</span>
+        <div class="ribbon-banner text-xs py-1 px-8 text-white">
+          شكراً لزيارتكم
+        </div>
+        <span>خدمة الصيانة الدورية المعتمدة</span>
+      </div>
+    </footer>
+
+  </div>
+
+</body>
+</html>

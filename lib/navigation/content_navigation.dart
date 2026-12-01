@@ -782,7 +782,7 @@ String breadcrumbFallbackTitleForRouteId(String id) {
     case AppContentRoutes.settingsDashboardLayout:
       return 'تخصيص الشاشة الرئيسية';
     case AppContentRoutes.settingsRestore:
-      return 'استيراد مواد وأسعار';
+      return 'الانتقال إلى نابو';
     case AppContentRoutes.settingsSyncQueueHealth:
       return 'حالة المزامنة والعمليات العالقة';
     case AppContentRoutes.settingsSubscriptionAccount:

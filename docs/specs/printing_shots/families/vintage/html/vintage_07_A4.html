@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فاتورة تبديل زيت A4 - كلاسيك مركزي Art Deco Black & Gold</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Reem+Kufi:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #e5e5e5;
+      font-family: 'Amiri', serif;
+      color: #1a1714;
+    }
+    .kufi {
+      font-family: 'Reem Kufi', sans-serif;
+    }
+    /* A4 Portrait proportions */
+    .a4-sheet {
+      width: 794px;
+      min-height: 1123px;
+      background-color: #f7f3ea; /* Aged vintage paper */
+      box-shadow: 0 10px 30px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.1);
+      position: relative;
+      box-sizing: border-box;
+      background-image: 
+        radial-gradient(#d8cca8 0.75px, transparent 0.75px),
+        radial-gradient(#d8cca8 0.75px, #f7f3ea 0.75px);
+      background-size: 30px 30px;
+      background-position: 0 0, 15px 15px;
+    }
+    .art-deco-border {
+      border: 3px double #1a1714;
+      outline: 1px solid #c5a059;
+      outline-offset: -8px;
+    }
+    .gold-accent {
+      color: #9e782f;
+    }
+    .gold-bg {
+      background-color: #c5a059;
+    }
+    .gold-border {
+      border-color: #c5a059;
+    }
+  </style>
+</head>
+<body class="py-12 flex justify-center items-center min-h-screen">
+
+  <!-- A4 Sheet Container -->
+  <div class="a4-sheet p-10 flex flex-col justify-between border border-[#d5cbb5]">
+    
+    <!-- Outer Ornamental Frame -->
+    <div class="art-deco-border p-8 h-full flex flex-col justify-between relative bg-[#f9f6ef]/90">
+      
+      <!-- Corner Ornaments (Art Deco Corner Accents) -->
+      <div class="absolute top-2 left-2 text-[#c5a059] text-xs font-serif select-none">◆</div>
+      <div class="absolute top-2 right-2 text-[#c5a059] text-xs font-serif select-none">◆</div>
+      <div class="absolute bottom-2 left-2 text-[#c5a059] text-xs font-serif select-none">◆</div>
+      <div class="absolute bottom-2 right-2 text-[#c5a059] text-xs font-serif select-none">◆</div>
+
+      <!-- Header Section: Centred -->
+      <header class="text-center">
+        <!-- Logo: simple oil drop in a circle -->
+        <div class="flex justify-center mb-3">
+          <div class="w-16 h-16 rounded-full border-2 border-[#1a1714] flex items-center justify-center p-1 bg-[#f7f3ea] shadow-sm">
+            <div class="w-13 h-13 w-full h-full rounded-full border border-[#c5a059] flex items-center justify-center">
+              <svg class="w-7 h-7 text-[#1a1714]" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <h1 class="kufi text-3xl font-bold tracking-wide text-[#1a1714] mb-1">مركز البصرة لتبديل الزيوت</h1>
+        <p class="text-base text-[#5c5446] mb-1">البصرة — الجزائر</p>
+        <p class="text-base font-bold text-[#1a1714] tracking-wider mb-3">
+          <span dir="ltr">0780 000 0000</span>
+        </p>
+
+        <!-- Classic Divider -->
+        <div class="flex items-center justify-center gap-3 my-2 text-[#c5a059]">
+          <span class="w-20 h-[1px] bg-[#c5a059]"></span>
+          <span class="text-xs">✦ &nbsp; ❖ &nbsp; ✦</span>
+          <span class="w-20 h-[1px] bg-[#c5a059]"></span>
+        </div>
+
+        <!-- Receipt Title -->
+        <div class="inline-block mt-1 px-8 py-1.5 border-y-2 border-[#1a1714] bg-[#f0e7d5]/60">
+          <h2 class="kufi text-xl font-bold tracking-widest text-[#1a1714]">فاتورة تبديل زيت</h2>
+        </div>
+      </header>
+
+      <!-- Section Divider -->
+      <div class="flex items-center justify-center gap-2 my-4 text-[#9e782f]">
+        <span class="w-28 h-[1px] bg-[#d5c298]"></span>
+        <span class="text-sm">❖</span>
+        <span class="w-28 h-[1px] bg-[#d5c298]"></span>
+      </div>
+
+      <!-- Invoice & Vehicle Metadata: Centred Grid -->
+      <section class="max-w-xl mx-auto w-full">
+        <div class="border border-[#c5a059] p-4 bg-[#fbf9f3] shadow-sm">
+          <div class="grid grid-cols-2 gap-y-3 gap-x-6 text-center">
+            
+            <div class="border-b border-[#e5decb] pb-2">
+              <span class="text-sm text-[#736856] block kufi">رقم الفاتورة</span>
+              <span class="text-lg font-bold text-[#1a1714]">1024</span>
+            </div>
+
+            <div class="border-b border-[#e5decb] pb-2">
+              <span class="text-sm text-[#736856] block kufi">التاريخ</span>
+              <span class="text-lg font-bold text-[#1a1714]">27/11/2026</span>
+            </div>
+
+            <div class="border-b border-[#e5decb] pb-2">
+              <span class="text-sm text-[#736856] block kufi">الزبون</span>
+              <span class="text-lg font-bold text-[#1a1714]">علي حسن</span>
+            </div>
+
+            <div class="border-b border-[#e5decb] pb-2">
+              <span class="text-sm text-[#736856] block kufi">السيارة</span>
+              <span class="text-lg font-bold text-[#1a1714]">كامري 2019</span>
+            </div>
+
+            <div class="pt-1">
+              <span class="text-sm text-[#736856] block kufi">العداد</span>
+              <span class="text-lg font-bold text-[#1a1714]">84,200 كم</span>
+            </div>
+
+            <div class="pt-1">
+              <span class="text-sm text-[#9e782f] block kufi font-bold">الزيارة القادمة</span>
+              <span class="text-lg font-bold text-[#9e782f]">89,200 كم</span>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Divider -->
+      <div class="flex items-center justify-center gap-2 my-4 text-[#9e782f]">
+        <span class="w-32 h-[1px] bg-[#d5c298]"></span>
+        <span class="text-sm">✦ &nbsp; ❖ &nbsp; ✦</span>
+        <span class="w-32 h-[1px] bg-[#d5c298]"></span>
+      </div>
+
+      <!-- Items Table: Classic Letterpress Styling -->
+      <section class="max-w-xl mx-auto w-full">
+        <table class="w-full text-center border-collapse border border-[#1a1714]">
+          <thead>
+            <tr class="bg-[#1a1714] text-[#f7f3ea] kufi text-base">
+              <th class="py-2.5 px-4 font-semibold border-b border-[#1a1714]">الخدمة / المادة</th>
+              <th class="py-2.5 px-6 font-semibold border-r border-[#3a352f] w-36">المبلغ</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#d5cbb5] text-base bg-[#fbf9f3]">
+            <tr class="hover:bg-[#f3eedf]/50">
+              <td class="py-2.5 px-4 text-[#1a1714] font-medium">زيت 5W-30 ×4</td>
+              <td class="py-2.5 px-6 text-[#1a1714] font-bold border-r border-[#d5cbb5]">48,000</td>
+            </tr>
+            <tr class="hover:bg-[#f3eedf]/50">
+              <td class="py-2.5 px-4 text-[#1a1714] font-medium">فلتر زيت</td>
+              <td class="py-2.5 px-6 text-[#1a1714] font-bold border-r border-[#d5cbb5]">7,000</td>
+            </tr>
+            <tr class="hover:bg-[#f3eedf]/50">
+              <td class="py-2.5 px-4 text-[#1a1714] font-medium">فلتر هواء</td>
+              <td class="py-2.5 px-6 text-[#1a1714] font-bold border-r border-[#d5cbb5]">8,000</td>
+            </tr>
+            <tr class="hover:bg-[#f3eedf]/50">
+              <td class="py-2.5 px-4 text-[#1a1714] font-medium">غسيل خارجي</td>
+              <td class="py-2.5 px-6 text-[#1a1714] font-bold border-r border-[#d5cbb5]">10,000</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Totals Breakdown: Centred Letterpress Box -->
+        <div class="mt-4 border-2 border-[#1a1714] bg-[#fbf9f3] p-4 text-center">
+          <div class="flex justify-center items-center gap-10 text-base mb-2 pb-2 border-b border-[#e0d6c1]">
+            <div>
+              <span class="text-[#736856] ml-2 kufi">المجموع:</span>
+              <span class="font-bold text-lg text-[#1a1714]">73,000</span>
+            </div>
+            <div class="text-[#8c2a2a]">
+              <span class="ml-2 kufi">الخصم:</span>
+              <span class="font-bold text-lg">3,000</span>
+            </div>
+          </div>
+          <div class="pt-1">
+            <span class="kufi text-xl font-bold text-[#1a1714] ml-3">الإجمالي:</span>
+            <span class="kufi text-3xl font-extrabold text-[#9e782f] tracking-wide">70,000 د.ع</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Divider -->
+      <div class="flex items-center justify-center gap-2 my-4 text-[#9e782f]">
+        <span class="w-32 h-[1px] bg-[#d5c298]"></span>
+        <span class="text-sm">❖</span>
+        <span class="w-32 h-[1px] bg-[#d5c298]"></span>
+      </div>
+
+      <!-- Loyalty & Program Section: Centred -->
+      <section class="text-center max-w-md mx-auto w-full">
+        <div class="border border-dashed border-[#c5a059] p-3 bg-[#f3ebd9]/50">
+          <p class="kufi font-bold text-[#1a1714] text-base mb-2">الغسلة الخامسة مجاناً — باقي 2</p>
+          <div class="flex justify-center items-center gap-3">
+            <!-- Stamp 1 -->
+            <div class="w-8 h-8 rounded-full border border-[#1a1714] bg-[#1a1714] text-[#c5a059] flex items-center justify-center text-xs font-bold">✓</div>
+            <!-- Stamp 2 -->
+            <div class="w-8 h-8 rounded-full border border-[#1a1714] bg-[#1a1714] text-[#c5a059] flex items-center justify-center text-xs font-bold">✓</div>
+            <!-- Stamp 3 -->
+            <div class="w-8 h-8 rounded-full border border-[#1a1714] bg-[#1a1714] text-[#c5a059] flex items-center justify-center text-xs font-bold">✓</div>
+            <!-- Stamp 4 -->
+            <div class="w-8 h-8 rounded-full border-2 border-dashed border-[#9e782f] text-[#9e782f] flex items-center justify-center text-xs font-bold">4</div>
+            <!-- Stamp 5 (Gift) -->
+            <div class="w-8 h-8 rounded-full border border-[#c5a059] bg-[#fbf9f3] text-[#c5a059] flex items-center justify-center text-xs">★</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Divider -->
+      <div class="flex items-center justify-center gap-2 my-4 text-[#9e782f]">
+        <span class="w-24 h-[1px] bg-[#d5c298]"></span>
+        <span class="text-xs">✦ &nbsp; ❖ &nbsp; ✦</span>
+        <span class="w-24 h-[1px] bg-[#d5c298]"></span>
+      </div>
+
+      <!-- QR & Verification Section: Centred -->
+      <section class="text-center flex flex-col items-center">
+        <!-- Vintage Framed QR Code -->
+        <div class="p-2 border border-[#1a1714] bg-white shadow-sm inline-block mb-1.5">
+          <svg class="w-20 h-20 text-[#1a1714]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm10-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm14-2h2v2h-2v-2zm-4 0h2v2h-2v-2zm2 2h2v2h-2v-2zm-2 2h2v2h-2v-2zm4 0h2v4h-4v-2h2v-2zm0-4h2v2h-2v-2zm-4 4h2v2h-2v-2zm6 2h2v2h-2v-2zM5 5h2v2H5V5zm12 0h2v2h-2V5zM5 17h2v2H5v-2z"/>
+          </svg>
+        </div>
+        <p class="kufi text-xs text-[#736856] font-semibold">امسح لعرض فاتورتك</p>
+      </section>
+
+      <!-- Footer: Centred Vintage Script -->
+      <footer class="text-center mt-4 pt-3 border-t border-[#c5a059]">
+        <p class="kufi text-xl font-bold text-[#1a1714] tracking-wide">شكراً لزيارتكم</p>
+        <p class="text-xs text-[#9e782f] mt-0.5">❖ ❖ ❖</p>
+      </footer>
+
+    </div>
+  </div>
+
+</body>
+</html>

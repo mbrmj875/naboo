@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:intl/intl.dart' hide TextDirection;
@@ -7,8 +8,9 @@ import 'package:printing/printing.dart';
 
 import '../../models/expense.dart';
 import '../../services/database_helper.dart';
+import '../../verticals/oil_change/widgets/oil_change_form_theme.dart';
 
-/// نافذة اختيار فترة فاتورة التقرير.
+/// نافذة اختيار فترة تقرير المصروفات.
 class _ReportRangeQuickOption {
   const _ReportRangeQuickOption({
     required this.label,
@@ -19,8 +21,11 @@ class _ReportRangeQuickOption {
 }
 
 class _ReportRangePickerDialog extends StatefulWidget {
-  const _ReportRangePickerDialog({required this.initial});
+  const _ReportRangePickerDialog({required this.initial, this.share = false});
   final DateTimeRange initial;
+
+  /// للمشاركة بدل الطباعة: يتغير العنوان والزر فقط.
+  final bool share;
 
   @override
   State<_ReportRangePickerDialog> createState() => _ReportRangePickerDialogState();
@@ -83,83 +88,206 @@ class _ReportRangePickerDialogState extends State<_ReportRangePickerDialog> {
     if (picked != null) setState(() => _range = picked);
   }
 
+  /// الخيار المظلَّل: ما يطابق الفترة الحالية من الخيارات الجاهزة، وإلا «مخصص».
+  String get _selectedLabel {
+    for (final o in _options()) {
+      final r = o.compute();
+      if (DateUtils.isSameDay(r.start, _range.start) &&
+          DateUtils.isSameDay(r.end, _range.end)) {
+        return o.label;
+      }
+    }
+    return 'مخصص';
+  }
+
+  Widget _option(
+    BuildContext context, {
+    required String label,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onTap,
+    required double width,
+  }) {
+    final gold = OilChangeFormTheme.goldOf(context);
+    final radius = OilChangeFormTheme.radiusOf(context);
+    final text = OilChangeFormTheme.emphasisText(context);
+    final sub = OilChangeFormTheme.secondaryText(context);
+    return SizedBox(
+      width: width,
+      height: 48,
+      child: Material(
+        color: selected ? gold.withValues(alpha: 0.16) : Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(
+            color: selected ? gold : gold.withValues(alpha: 0.35),
+            width: selected ? 1.6 : 1,
+          ),
+        ),
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              children: [
+                Icon(icon, size: 18, color: selected ? gold : sub),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: text,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    ),
+                  ),
+                ),
+                if (selected)
+                  Icon(Icons.check_circle_rounded, size: 18, color: gold),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final dateFmt = DateFormat('yyyy/MM/dd', 'en');
-    final label = '${dateFmt.format(_range.start)}  ->  ${dateFmt.format(_range.end)}';
+    final gold = OilChangeFormTheme.goldOf(context);
+    final radius = OilChangeFormTheme.radiusOf(context);
+    final sub = OilChangeFormTheme.secondaryText(context);
+    final text = OilChangeFormTheme.emphasisText(context);
+    final selected = _selectedLabel;
 
     return Directionality(
       textDirection: TextDirection.rtl,
       child: AlertDialog(
-        title: const Text('طباعة تقرير مصروفات'),
-        content: SizedBox(
-          width: 460,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'اختر الفترة الزمنية للفاتورة:',
-                style: TextStyle(color: cs.onSurfaceVariant),
+        shape: RoundedRectangleBorder(borderRadius: radius),
+        title: Row(
+          children: [
+            Icon(
+              widget.share ? Icons.picture_as_pdf_outlined : Icons.print_outlined,
+              color: gold,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                widget.share ? 'مشاركة تقرير المصروفات' : 'طباعة تقرير المصروفات',
+                style: TextStyle(
+                  color: text,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
+            ),
+          ],
+        ),
+        content: SizedBox(
+          width: 420,
+          child: LayoutBuilder(
+            builder: (context, c) {
+              final half = (c.maxWidth - 8) / 2;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final opt in _options())
-                    OutlinedButton.icon(
-                      onPressed: () => setState(() => _range = opt.compute()),
-                      icon: const Icon(Icons.event_rounded, size: 16),
-                      label: Text(opt.label),
+                  Text('اختر فترة التقرير', style: TextStyle(color: sub)),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final opt in _options())
+                        _option(
+                          context,
+                          label: opt.label,
+                          icon: Icons.event_rounded,
+                          selected: selected == opt.label,
+                          width: half,
+                          onTap: () => setState(() => _range = opt.compute()),
+                        ),
+                      _option(
+                        context,
+                        label: 'مخصص (من – إلى)',
+                        icon: Icons.edit_calendar_rounded,
+                        selected: selected == 'مخصص',
+                        width: c.maxWidth,
+                        onTap: _pickCustom,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
                     ),
-                  OutlinedButton.icon(
-                    onPressed: _pickCustom,
-                    icon: const Icon(Icons.edit_calendar_rounded, size: 16),
-                    label: const Text('مخصص'),
+                    decoration: BoxDecoration(
+                      color: gold.withValues(alpha: 0.08),
+                      borderRadius: radius,
+                      border: Border.all(color: gold.withValues(alpha: 0.35)),
+                    ),
+                    // يلتف السطر على الهاتف بدل أن يخرج من الإطار.
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.date_range_rounded, color: gold),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Wrap(
+                            spacing: 6,
+                            runSpacing: 2,
+                            children: [
+                              Text('الفترة:',
+                                  style: TextStyle(
+                                      color: sub, fontWeight: FontWeight.w700)),
+                              Text('من', style: TextStyle(color: sub)),
+                              Text(dateFmt.format(_range.start),
+                                  textDirection: TextDirection.ltr,
+                                  style: TextStyle(
+                                      color: text, fontWeight: FontWeight.w800)),
+                              Text('إلى', style: TextStyle(color: sub)),
+                              Text(dateFmt.format(_range.end),
+                                  textDirection: TextDirection.ltr,
+                                  style: TextStyle(
+                                      color: text, fontWeight: FontWeight.w800)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(
-                  color: cs.primaryContainer.withValues(alpha: 0.35),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: cs.outlineVariant.withValues(alpha: 0.6),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.date_range_rounded, color: cs.primary),
-                    const SizedBox(width: 8),
-                    const Text(
-                      'الفترة المختارة:',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    const Spacer(),
-                    Text(
-                      label,
-                      textDirection: TextDirection.ltr,
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              );
+            },
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
+            style: TextButton.styleFrom(foregroundColor: sub),
             child: const Text('إلغاء'),
           ),
           FilledButton.icon(
             onPressed: () => Navigator.of(context).pop(_range),
-            icon: const Icon(Icons.print_rounded, size: 16),
-            label: const Text('طباعة'),
+            style: FilledButton.styleFrom(
+              backgroundColor: gold,
+              foregroundColor: Colors.black,
+              minimumSize: const Size(120, 46),
+              shape: RoundedRectangleBorder(borderRadius: radius),
+            ),
+            icon: Icon(
+              widget.share ? Icons.share_rounded : Icons.print_rounded,
+              size: 18,
+            ),
+            label: Text(
+              widget.share ? 'مشاركة' : 'طباعة',
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
           ),
         ],
       ),
@@ -169,15 +297,16 @@ class _ReportRangePickerDialogState extends State<_ReportRangePickerDialog> {
 
 Future<DateTimeRange?> showExpenseReportRangePicker(
   BuildContext context,
-  DateTimeRange initial,
-) {
+  DateTimeRange initial, {
+  bool share = false,
+}) {
   return showDialog<DateTimeRange>(
     context: context,
-    builder: (_) => _ReportRangePickerDialog(initial: initial),
+    builder: (_) => _ReportRangePickerDialog(initial: initial, share: share),
   );
 }
 
-/// مُولّد فاتورة تقرير المصروفات (PDF) مع دعم RTL العربية.
+/// مُولّد تقرير المصروفات (PDF) مع دعم RTL العربية.
 class ExpenseReportPrinter {
   ExpenseReportPrinter._();
 
@@ -194,6 +323,27 @@ class ExpenseReportPrinter {
     required DateTime from,
     required DateTime to,
   }) async {
+    final bytes = await buildPdf(from: from, to: to);
+    await Printing.layoutPdf(onLayout: (_) async => bytes);
+  }
+
+  /// يشارك التقرير ملف PDF (واتساب وغيره) بدل نافذة الطباعة.
+  static Future<void> share({
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    final bytes = await buildPdf(from: from, to: to);
+    await Printing.sharePdf(
+      bytes: bytes,
+      filename:
+          'مصروفات ${_dateFmt.format(from).replaceAll('/', '-')} إلى ${_dateFmt.format(to).replaceAll('/', '-')}.pdf',
+    );
+  }
+
+  static Future<Uint8List> buildPdf({
+    required DateTime from,
+    required DateTime to,
+  }) async {
     final db = DatabaseHelper();
 
     // نعيد استخدام نفس استعلامات قاعدة البيانات الحالية للمصروفات.
@@ -204,22 +354,21 @@ class ExpenseReportPrinter {
       limit: 10000,
     );
     final items = rows.map(ExpenseEntry.fromJoinedRow).toList();
-    final total = items.fold<double>(0, (a, b) => a + b.amount);
+    // المجموع = المدفوع فقط؛ المستحق سطر منفصل (خطة المصروفات م1).
     final paid = items
         .where((e) => e.status == ExpenseStatus.paid)
         .fold<double>(0, (a, b) => a + b.amount);
-    final pending = total - paid;
+    final pending = items
+        .where((e) => e.status != ExpenseStatus.paid)
+        .fold<double>(0, (a, b) => a + b.amount);
+    final total = paid;
 
     final byCategory = <String, List<ExpenseEntry>>{};
     for (final e in items) {
       byCategory.putIfAbsent(e.categoryName, () => <ExpenseEntry>[]).add(e);
     }
     final sortedCategoryKeys = byCategory.keys.toList()
-      ..sort((a, b) {
-        final ta = byCategory[a]!.fold<double>(0, (s, e) => s + e.amount);
-        final tb = byCategory[b]!.fold<double>(0, (s, e) => s + e.amount);
-        return tb.compareTo(ta);
-      });
+      ..sort((a, b) => _paidOf(byCategory[b]!).compareTo(_paidOf(byCategory[a]!)));
 
     final arFont = await _loadAsset('assets/fonts/NotoNaskhArabic-Regular.ttf');
     final arBold = await _loadAsset('assets/fonts/NotoNaskhArabic-Bold.ttf');
@@ -240,7 +389,15 @@ class ExpenseReportPrinter {
         header: (ctx) => _pdfHeader(from, to),
         footer: (ctx) => _pdfFooter(ctx),
         build: (ctx) => [
-          _pdfSummary(total: total, paid: paid, pending: pending, count: items.length),
+          _pdfSummary(
+            total: total,
+            paid: paid,
+            pending: pending,
+            count: items.length,
+            capitalized: items
+                .where((e) => e.status == ExpenseStatus.paid)
+                .fold<double>(0, (a, b) => a + b.capitalizedAmount),
+          ),
           pw.SizedBox(height: 10),
           _pdfCategoryBreakdownTable(
             categoriesOrder: sortedCategoryKeys,
@@ -256,7 +413,7 @@ class ExpenseReportPrinter {
       ),
     );
 
-    await Printing.layoutPdf(onLayout: (_) async => doc.save());
+    return doc.save();
   }
 
   static pw.Widget _pdfHeader(DateTime from, DateTime to) {
@@ -265,15 +422,15 @@ class ExpenseReportPrinter {
       children: [
         pw.Center(
           child: pw.Text(
-            'فاتورة تقرير المصروفات',
+            'تقرير المصروفات',
             style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
           ),
         ),
         pw.SizedBox(height: 2),
         pw.Center(
-          child: pw.Text(
-            'الفترة: ${_dateFmt.format(from)}  ->  ${_dateFmt.format(to)}',
-            style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700),
+          child: _mixedLine(
+            ['الفترة: من', _dateFmt.format(from), 'إلى', _dateFmt.format(to)],
+            const pw.TextStyle(fontSize: 10, color: PdfColors.grey700),
           ),
         ),
         pw.SizedBox(height: 6),
@@ -287,14 +444,14 @@ class ExpenseReportPrinter {
       padding: const pw.EdgeInsets.only(top: 6),
       child: pw.Row(
         children: [
-          pw.Text(
-            'تم الإنشاء: ${_dateFmt.format(DateTime.now())}',
-            style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600),
+          _mixedLine(
+            ['تم الإنشاء:', _dateFmt.format(DateTime.now())],
+            const pw.TextStyle(fontSize: 9, color: PdfColors.grey600),
           ),
           pw.Spacer(),
-          pw.Text(
-            'صفحة ${ctx.pageNumber}/${ctx.pagesCount}',
-            style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600),
+          _mixedLine(
+            ['صفحة', '${ctx.pageNumber}/${ctx.pagesCount}'],
+            const pw.TextStyle(fontSize: 9, color: PdfColors.grey600),
           ),
         ],
       ),
@@ -306,6 +463,7 @@ class ExpenseReportPrinter {
     required double paid,
     required double pending,
     required int count,
+    double capitalized = 0,
   }) {
     pw.Widget box(String label, String value, {PdfColor? color}) {
       return pw.Expanded(
@@ -324,7 +482,7 @@ class ExpenseReportPrinter {
               pw.SizedBox(height: 3),
               pw.Text(
                 value,
-                textDirection: pw.TextDirection.ltr,
+                textDirection: _dirFor(value, ltr: true),
                 style: pw.TextStyle(
                   fontSize: 12,
                   fontWeight: pw.FontWeight.bold,
@@ -339,9 +497,11 @@ class ExpenseReportPrinter {
 
     return pw.Row(
       children: [
-        box('الإجمالي', '${_moneyFmt.format(total)} د.ع', color: PdfColors.indigo900),
-        box('المدفوع', '${_moneyFmt.format(paid)} د.ع', color: PdfColors.green800),
-        box('المعلق', '${_moneyFmt.format(pending)} د.ع', color: PdfColors.amber900),
+        // المجموع = المدفوع فقط، فلا تُكرَّر خانة «الإجمالي» بنفس الرقم.
+        box('المدفوع', '${_moneyFmt.format(paid)} د.ع', color: PdfColors.indigo900),
+        box('مستحق غير مدفوع', '${_moneyFmt.format(pending)} د.ع', color: PdfColors.amber900),
+        if (capitalized > 0)
+          box('منه في كلفة البضاعة', '${_moneyFmt.format(capitalized)} د.ع', color: PdfColors.green800),
         box('عدد العمليات', '$count'),
       ],
     );
@@ -352,38 +512,40 @@ class ExpenseReportPrinter {
     required Map<String, List<ExpenseEntry>> byCategory,
     required double total,
   }) {
+    // جدول PDF يُرسم من اليسار، فتُكتب الأعمدة معكوسة لتبدأ «الفئة» من اليمين
+    // مثل جداول التفاصيل تحته.
     return pw.Table(
       border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.4),
       columnWidths: {
-        0: const pw.FlexColumnWidth(3),
+        0: const pw.FlexColumnWidth(2),
         1: const pw.FlexColumnWidth(2),
         2: const pw.FlexColumnWidth(2),
-        3: const pw.FlexColumnWidth(2),
+        3: const pw.FlexColumnWidth(3),
       },
       children: [
         pw.TableRow(
           decoration: const pw.BoxDecoration(color: PdfColors.grey200),
           children: [
-            _pdfCell('الفئة', isHeader: true),
-            _pdfCell('الإجمالي', isHeader: true, ltr: true),
-            _pdfCell('النسبة', isHeader: true, ltr: true),
             _pdfCell('عدد العمليات', isHeader: true, ltr: true),
+            _pdfCell('النسبة', isHeader: true, ltr: true),
+            _pdfCell('المدفوع', isHeader: true, ltr: true),
+            _pdfCell('الفئة', isHeader: true),
           ],
         ),
         for (final key in categoriesOrder)
           pw.TableRow(children: [
-            _pdfCell(key),
-            _pdfCell(
-              '${_moneyFmt.format(byCategory[key]!.fold<double>(0, (s, e) => s + e.amount))} د.ع',
-              ltr: true,
-            ),
+            _pdfCell('${byCategory[key]!.length}', ltr: true),
             _pdfCell(
               total <= 0
                   ? '0%'
-                  : '${(byCategory[key]!.fold<double>(0, (s, e) => s + e.amount) / total * 100).toStringAsFixed(1)}%',
+                  : '${(_paidOf(byCategory[key]!) / total * 100).toStringAsFixed(1)}%',
               ltr: true,
             ),
-            _pdfCell('${byCategory[key]!.length}', ltr: true),
+            _pdfCell(
+              '${_moneyFmt.format(_paidOf(byCategory[key]!))} د.ع',
+              ltr: true,
+            ),
+            _pdfCell(key),
           ]),
       ],
     );
@@ -437,7 +599,7 @@ class ExpenseReportPrinter {
         for (final e in list)
           pw.TableRow(children: [
             _pdfCell(_dateFmt.format(e.occurredAt), ltr: true),
-            _pdfCell('${_moneyFmt.format(e.amount)} د.ع', ltr: true),
+            _pdfCell('${_moneyFmt.format(e.amount)} د.ع${e.status == ExpenseStatus.paid ? '' : ' • مستحق'}', ltr: true),
             _pdfCell(e.description.isEmpty ? '-' : e.description),
           ]),
       ],
@@ -467,7 +629,7 @@ class ExpenseReportPrinter {
           pw.TableRow(children: [
             _pdfCell(e.employeeName.isEmpty ? '-' : e.employeeName),
             _pdfCell(_dateFmt.format(e.occurredAt), ltr: true),
-            _pdfCell('${_moneyFmt.format(e.amount)} د.ع', ltr: true),
+            _pdfCell('${_moneyFmt.format(e.amount)} د.ع${e.status == ExpenseStatus.paid ? '' : ' • مستحق'}', ltr: true),
             _pdfCell(e.description.isEmpty ? '-' : e.description),
           ]),
       ],
@@ -494,13 +656,37 @@ class ExpenseReportPrinter {
         for (final e in list)
           pw.TableRow(children: [
             _pdfCell(_dateFmt.format(e.occurredAt), ltr: true),
-            _pdfCell('${_moneyFmt.format(e.amount)} د.ع', ltr: true),
+            _pdfCell('${_moneyFmt.format(e.amount)} د.ع${e.status == ExpenseStatus.paid ? '' : ' • مستحق'}', ltr: true),
             _pdfCell(
               e.description.isEmpty
                   ? 'بدون تعليق - يُنصح بإضافة سبب الصرف.'
                   : e.description,
             ),
           ]),
+      ],
+    );
+  }
+
+  /// النص العربي يُرسم من اليمين دائماً، وإلا تتقطع حروفه (عناوين الأعمدة و«د.ع»).
+  /// اتجاه اليسار يبقى للأرقام والتواريخ الخالصة فقط.
+  static final _arabic = RegExp(r'[\u0600-\u06FF]');
+  static pw.TextDirection _dirFor(String value, {required bool ltr}) =>
+      ltr && !_arabic.hasMatch(value) ? pw.TextDirection.ltr : pw.TextDirection.rtl;
+
+  /// المدفوع فقط من قائمة، فلا تتجاوز النسب 100% حين يكون في التصنيف مستحق.
+  static double _paidOf(List<ExpenseEntry> list) => list
+      .where((e) => e.status == ExpenseStatus.paid)
+      .fold<double>(0, (s, e) => s + e.amount);
+
+  /// سطر فيه عربي وأرقام: كل جزء نص مستقل، فلا تنقلب التواريخ داخل الجملة.
+  static pw.Widget _mixedLine(List<String> parts, pw.TextStyle style) {
+    return pw.Row(
+      mainAxisSize: pw.MainAxisSize.min,
+      children: [
+        for (var i = 0; i < parts.length; i++) ...[
+          if (i > 0) pw.SizedBox(width: 4),
+          pw.Text(parts[i], style: style, textDirection: _dirFor(parts[i], ltr: true)),
+        ],
       ],
     );
   }
@@ -514,7 +700,8 @@ class ExpenseReportPrinter {
       padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       child: pw.Text(
         value,
-        textDirection: ltr ? pw.TextDirection.ltr : pw.TextDirection.rtl,
+        textDirection: _dirFor(value, ltr: ltr),
+        textAlign: pw.TextAlign.right,
         style: pw.TextStyle(
           fontSize: isHeader ? 10 : 9.5,
           fontWeight: isHeader ? pw.FontWeight.bold : pw.FontWeight.normal,

@@ -48,7 +48,7 @@ const READ_TOOLS = [
   'car_spec',
 ];
 const REPORT_TOOLS = ['sales_summary', 'top_products', 'ratings_summary', 'staff_status', 'wa_status'];
-const MONEY_TOOLS = ['debts_summary', 'cash_summary'];
+const MONEY_TOOLS = ['debts_summary', 'cash_summary', 'expenses_summary'];
 const EXEC_TOOLS = [
   'prepare_oil_card',
   'prepare_car_wash',

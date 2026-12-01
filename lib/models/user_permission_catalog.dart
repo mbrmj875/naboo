@@ -126,6 +126,19 @@ List<PermissionGroupUi> buildPermissionGroupsUi() {
       ],
     ),
     const PermissionGroupUi(
+      title: 'المصروفات',
+      items: [
+        PermissionItemUi(
+          key: PermissionKeys.expensesView,
+          label: 'عرض المصروفات وتسجيل مصروف',
+        ),
+        PermissionItemUi(
+          key: PermissionKeys.expensesManage,
+          label: 'تعديل وحذف المصروفات وتسجيل دفع المستحق',
+        ),
+      ],
+    ),
+    const PermissionGroupUi(
       title: 'الديون (آجل)',
       items: [
         PermissionItemUi(

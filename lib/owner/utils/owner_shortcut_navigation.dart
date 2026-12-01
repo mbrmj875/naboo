@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../navigation/content_navigation.dart';
 import '../../screens/cash/cash_screen.dart';
 import '../../screens/customers/customers_screen.dart';
-import '../../screens/inventory/inventory_products_screen.dart';
+import '../../screens/inventory/inventory_hub_screen.dart';
 import '../../screens/reports/reports_screen.dart';
 import '../../verticals/oil_change/screens/oil_change_form_screen.dart';
 import '../../screens/invoices/add_invoice_screen.dart';
@@ -58,10 +58,12 @@ abstract final class OwnerShortcutNavigation {
           ),
         );
       case 'inventory':
+        // مركز المخزون كما في شاشة الموظفين: منه المنتجات وقوائم المشتريات
+        // والنقل والجرد. كان يفتح المنتجات وحدها فلا يصل المالك للقوائم.
         Navigator.of(context).push(
           MaterialPageRoute<void>(
-            settings: const RouteSettings(name: AppContentRoutes.inventoryProducts),
-            builder: (_) => const InventoryProductsScreen(),
+            settings: const RouteSettings(name: AppContentRoutes.inventory),
+            builder: (_) => const InventoryHubScreen(),
           ),
         );
       case 'cash':

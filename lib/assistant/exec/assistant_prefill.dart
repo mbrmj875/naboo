@@ -64,6 +64,10 @@ class AssistantPrefill {
     'note': 'ملاحظة',
     'items': 'الأصناف',
     'payment': 'الدفع',
+    'supplier': 'المورد',
+    'employee': 'الموظف',
+    'due_date': 'يستحق',
+    'invoice_ref': 'رقم الفاتورة',
   };
 
   /// الحقول التي امتلأت فعلاً، كما تظهر في شريط النموذج.
@@ -73,8 +77,11 @@ class AssistantPrefill {
   ];
 
   String? _display(String key) {
-    final l = list(key);
-    if (l.isNotEmpty) return l.join('، ');
+    // قائمة فارغة لا تُعرض: كانت تظهر «[]» في سطر الإضافات.
+    if (values[key] is List) {
+      final l = list(key);
+      return l.isEmpty ? null : l.join('، ');
+    }
     return str(key);
   }
 

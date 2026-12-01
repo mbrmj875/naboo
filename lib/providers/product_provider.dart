@@ -90,6 +90,7 @@ class ProductProvider extends ChangeNotifier {
     String? grade,
     int? expiryAlertDaysBefore,
     List<NewProductExtraUnit> extraUnits = const [],
+    double? markupPercent,
   }) async {
     try {
       int? categoryId;
@@ -121,6 +122,7 @@ class ProductProvider extends ChangeNotifier {
       final lowFinal = ti != 0 ? lowStockThreshold : 0.0;
 
       await _repo.insertProductComplete(
+        markupPercent: markupPercent,
         name: name,
         barcode: barcode,
         categoryId: categoryId,

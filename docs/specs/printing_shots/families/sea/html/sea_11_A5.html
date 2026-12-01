@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فاتورة تبديل زيت A5 - Typographic Minimal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #e5e7eb;
+      margin: 0;
+      padding: 32px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* A5 sheet dimensions: 148mm x 210mm (proportional standard) */
+    .a5-sheet {
+      width: 148mm;
+      min-height: 210mm;
+      height: 210mm;
+      max-height: 210mm;
+      background-color: #ffffff;
+      box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.12), 0 0 1px 1px rgba(0, 0, 0, 0.05);
+      box-sizing: border-box;
+      padding: 10mm 12mm 9mm 12mm;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    @media print {
+      body {
+        background: transparent;
+        padding: 0;
+      }
+      .a5-sheet {
+        box-shadow: none;
+        width: 148mm;
+        height: 210mm;
+        padding: 10mm 12mm 9mm 12mm;
+      }
+    }
+
+    /* Palette: Abyss Black-Blue (#04342C), Bioluminescent Cyan (#00E5BC & #008F7A), Subtle Tint (#E6F9F5) */
+    .hairline {
+      border-color: rgba(4, 52, 44, 0.16);
+      border-bottom-width: 0.5px;
+    }
+    .hairline-cyan {
+      border-color: rgba(0, 180, 150, 0.35);
+      border-bottom-width: 0.5px;
+    }
+    .hairline-dotted {
+      border-bottom: 1px dashed rgba(4, 52, 44, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- A5 Sheet Canvas Container -->
+  <div class="a5-sheet text-[#04342C]">
+    
+    <!-- Top Header: Typographic Minimal, Hairlines only, No boxes -->
+    <div>
+      <div class="flex items-start justify-between">
+        <!-- Store Identity -->
+        <div class="flex items-center gap-3">
+          <!-- Logo: Simple oil drop in a circle -->
+          <div class="w-11 h-11 rounded-full border border-[#04342C]/25 flex items-center justify-center text-[#04342C]">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg font-black tracking-tight leading-none text-[#04342C]">مركز البصرة لتبديل الزيوت</h1>
+            <div class="text-[11px] text-[#04342C]/70 mt-1 flex items-center gap-2 font-medium">
+              <span>البصرة — الجزائر</span>
+              <span class="text-[#00B496]">•</span>
+              <span dir="ltr" class="font-bold tracking-wider">0780 000 0000</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Receipt Title & Huge Invoice Number -->
+        <div class="text-left flex flex-col items-end">
+          <span class="text-[11px] font-bold text-[#008F7A] tracking-wider uppercase">فاتورة تبديل زيت</span>
+          <div class="flex items-baseline gap-1 mt-0.5">
+            <span class="text-xs text-[#04342C]/50 font-light">#</span>
+            <span class="text-3xl font-black tracking-tighter text-[#04342C] leading-none">1024</span>
+          </div>
+          <span class="text-[10px] text-[#04342C]/60 mt-0.5 font-medium">27/11/2026</span>
+        </div>
+      </div>
+
+      <!-- Hairline divider with subtle wave accent -->
+      <div class="relative mt-3 mb-3">
+        <div class="w-full hairline"></div>
+        <svg class="absolute -bottom-[3px] right-8 w-16 h-2 text-[#00E5BC]/60" viewBox="0 0 100 12" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M0 6 Q 25 0, 50 6 T 100 6" />
+        </svg>
+      </div>
+
+      <!-- Metadata Grid: Hairlines only, strictly NO boxes -->
+      <div class="grid grid-cols-4 gap-4 py-1 text-xs">
+        <div>
+          <span class="block text-[10px] text-[#04342C]/50 font-medium">الزبون</span>
+          <span class="font-bold text-[#04342C] text-sm">علي حسن</span>
+        </div>
+        <div>
+          <span class="block text-[10px] text-[#04342C]/50 font-medium">السيارة</span>
+          <span class="font-bold text-[#04342C] text-sm">كامري 2019</span>
+        </div>
+        <div>
+          <span class="block text-[10px] text-[#04342C]/50 font-medium">العداد الحالي</span>
+          <span class="font-bold text-[#04342C] text-sm">84,200 كم</span>
+        </div>
+        <div class="text-left">
+          <span class="block text-[10px] text-[#008F7A] font-medium">الزيارة القادمة</span>
+          <span class="font-black text-[#04342C] text-sm">89,200 كم</span>
+        </div>
+      </div>
+
+      <!-- Hairline separating meta from items table -->
+      <div class="w-full hairline mt-2 mb-2"></div>
+
+      <!-- Items Section (Typographic Minimal: No box, clean typography, hairline rules) -->
+      <div class="mt-2">
+        <!-- Table Header -->
+        <div class="flex justify-between text-[11px] font-bold text-[#04342C]/60 pb-1 hairline">
+          <span>الصنف / الخدمة</span>
+          <span>المبلغ (د.ع)</span>
+        </div>
+
+        <!-- Table Rows -->
+        <div class="divide-y divide-[#04342C]/10 text-xs">
+          <div class="flex justify-between items-center py-2.5">
+            <span class="font-semibold text-[#04342C]">زيت 5W-30 ×4</span>
+            <span class="font-bold text-[#04342C] tracking-tight">48,000</span>
+          </div>
+          <div class="flex justify-between items-center py-2.5">
+            <span class="font-semibold text-[#04342C]">فلتر زيت</span>
+            <span class="font-bold text-[#04342C] tracking-tight">7,000</span>
+          </div>
+          <div class="flex justify-between items-center py-2.5">
+            <span class="font-semibold text-[#04342C]">فلتر هواء</span>
+            <span class="font-bold text-[#04342C] tracking-tight">8,000</span>
+          </div>
+          <div class="flex justify-between items-center py-2.5">
+            <span class="font-semibold text-[#04342C]">غسيل خارجي</span>
+            <span class="font-bold text-[#04342C] tracking-tight">10,000</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Half: Totals with HUGE Numerals, Loyalty, QR, Footer -->
+    <div>
+      <!-- Totals Block: Pure typography & hairlines -->
+      <div class="w-full hairline-dotted pt-3 pb-2">
+        <div class="flex justify-between items-center text-xs text-[#04342C]/70 py-0.5">
+          <span>المجموع</span>
+          <span class="font-medium">73,000</span>
+        </div>
+        <div class="flex justify-between items-center text-xs text-[#04342C]/70 py-0.5">
+          <span>الخصم</span>
+          <span class="font-medium text-rose-600">- 3,000</span>
+        </div>
+
+        <!-- Huge Total Numerals -->
+        <div class="flex justify-between items-baseline mt-2 pt-2 hairline">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-black text-[#04342C]">الإجمالي</span>
+            <!-- Bioluminescent cyan indicator dot -->
+            <span class="w-2 h-2 rounded-full bg-[#00E5BC]"></span>
+          </div>
+          <div class="flex items-baseline gap-1.5 text-left">
+            <span class="text-4xl font-black tracking-tight text-[#04342C]">70,000</span>
+            <span class="text-xs font-bold text-[#008F7A]">د.ع</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loyalty & Wave Motif Banner (Typographic, minimal, no enclosed container) -->
+      <div class="mt-3 pt-2 pb-2 hairline flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <!-- Wave graphic icon in bioluminescent cyan -->
+          <svg class="w-4 h-4 text-[#008F7A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 12c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 5 3" />
+            <path d="M2 17c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 5 3" opacity="0.6" />
+          </svg>
+          <span class="text-xs font-bold text-[#04342C]">الغسلة الخامسة مجاناً — باقي 2</span>
+        </div>
+        
+        <!-- Subtle 5-step pip progress using hairlines/dots -->
+        <div class="flex items-center gap-1.5" dir="ltr">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#04342C]"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-[#04342C]"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-[#04342C]"></span>
+          <span class="w-2.5 h-2.5 rounded-full border border-[#008F7A] bg-[#00E5BC]/30"></span>
+          <span class="w-2.5 h-2.5 rounded-full border border-[#04342C]/30"></span>
+        </div>
+      </div>
+
+      <!-- QR & Footer Section -->
+      <div class="mt-3 flex items-center justify-between">
+        <!-- QR Placeholder with subtle minimal border -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-12 h-12 p-1 border border-[#04342C]/20 flex items-center justify-center">
+            <!-- Stylized QR Code SVG in Abyss tone -->
+            <svg class="w-10 h-10 text-[#04342C]" viewBox="0 0 100 100" fill="currentColor">
+              <rect x="0" y="0" width="30" height="30" />
+              <rect x="5" y="5" width="20" height="20" fill="white" />
+              <rect x="9" y="9" width="12" height="12" />
+              
+              <rect x="70" y="0" width="30" height="30" />
+              <rect x="75" y="5" width="20" height="20" fill="white" />
+              <rect x="79" y="9" width="12" height="12" />
+              
+              <rect x="0" y="70" width="30" height="30" />
+              <rect x="5" y="75" width="20" height="20" fill="white" />
+              <rect x="9" y="79" width="12" height="12" />
+              
+              <rect x="42" y="10" width="16" height="8" />
+              <rect x="45" y="24" width="10" height="16" />
+              <rect x="15" y="42" width="12" height="16" />
+              <rect x="36" y="46" width="28" height="8" />
+              <rect x="72" y="42" width="14" height="14" />
+              <rect x="42" y="70" width="14" height="20" />
+              <rect x="66" y="72" width="22" height="10" />
+              <rect x="78" y="86" width="16" height="14" />
+            </svg>
+          </div>
+          <span class="text-[11px] font-medium text-[#04342C]/70">امسح لعرض فاتورتك</span>
+        </div>
+
+        <!-- Centered / Right Footer Note -->
+        <div class="text-left flex flex-col items-end">
+          <span class="text-xs font-bold text-[#04342C] tracking-wide">شكراً لزيارتكم</span>
+          <!-- Micro sea-wave decoration -->
+          <svg class="w-12 h-1.5 text-[#00E5BC] mt-1" viewBox="0 0 60 8" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M0 4 Q 15 0, 30 4 T 60 4" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

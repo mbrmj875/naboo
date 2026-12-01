@@ -45,6 +45,7 @@ dependencies:
   pointycastle: ^4.0.0
   app_links: ^6.3.3
   archive: ^4.0.7
+  xml: ^6.6.1
 
   # Printing & barcode
   printing: ^5.11.1
@@ -84,6 +85,7 @@ dependencies:
   flutter_native_splash: ^2.4.6
   print_bluetooth_thermal: ">=1.1.0 <1.2.2"
   share_plus: ^13.3.1
+  file_picker: ^13.4.1
 
 dev_dependencies:
   flutter_test:
@@ -121,6 +123,7 @@ flutter:
     - assets/sounds/success_chime.wav
     - assets/data/market_pos_seed.db.gz
     - assets/pharmacy/drug_reference_import_template.csv
+    - assets/migration/naboo_morabaa_export.ps1
   fonts:
     - family: Tajawal
       fonts:

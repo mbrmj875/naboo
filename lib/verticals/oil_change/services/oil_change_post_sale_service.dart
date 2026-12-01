@@ -653,6 +653,7 @@ class OilChangePostSaleService {
       case InvoiceType.installmentCollection:
         return invoice.total;
       case InvoiceType.supplierPayment:
+      case InvoiceType.openingDebt:
         return 0;
     }
   }

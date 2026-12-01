@@ -30,15 +30,15 @@ class OwnerCommandCenterRepository {
     OwnerOilDashboardRepository? oilDashboard,
     OwnerSupermarketDashboardRepository? supermarketDashboard,
     OwnerClothingDashboardRepository? clothingDashboard,
-  })  : _db = db ?? DatabaseHelper(),
-        _trends = trends ?? OwnerTrendRepository(),
-        _finance = finance ?? OwnerFinanceRepository(),
-        _inventory = inventory ?? OwnerInventoryRepository(),
-        _oil = oilDashboard ?? OwnerOilDashboardRepository(db: db),
-        _supermarket = supermarketDashboard ??
-            OwnerSupermarketDashboardRepository(db: db),
-        _clothing = clothingDashboard ??
-            OwnerClothingDashboardRepository(db: db);
+  }) : _db = db ?? DatabaseHelper(),
+       _trends = trends ?? OwnerTrendRepository(),
+       _finance = finance ?? OwnerFinanceRepository(),
+       _inventory = inventory ?? OwnerInventoryRepository(),
+       _oil = oilDashboard ?? OwnerOilDashboardRepository(db: db),
+       _supermarket =
+           supermarketDashboard ?? OwnerSupermarketDashboardRepository(db: db),
+       _clothing =
+           clothingDashboard ?? OwnerClothingDashboardRepository(db: db);
 
   final DatabaseHelper _db;
   final OwnerTrendRepository _trends;
@@ -65,11 +65,7 @@ class OwnerCommandCenterRepository {
       final username = (row['username'] as String?)?.trim() ?? '';
       if (displayName.isEmpty && username.isEmpty) continue;
       users.add(
-        StaffUserRow(
-          id: id,
-          displayName: displayName,
-          username: username,
-        ),
+        StaffUserRow(id: id, displayName: displayName, username: username),
       );
     }
     return StaffUsersData(users: users);
@@ -271,7 +267,8 @@ class OwnerCommandCenterRepository {
 
   Future<OilActiveCarsKpi> loadOilActiveCars({
     required int tenantId,
-    int garageStaleHours = OwnerOilDashboardRepository.garageStaleHoursThreshold,
+    int garageStaleHours =
+        OwnerOilDashboardRepository.garageStaleHoursThreshold,
   }) {
     return _oil.loadActiveCars(
       tenantId: tenantId,
@@ -360,20 +357,23 @@ class OwnerCommandCenterRepository {
       args.add(limit);
 
       final rows = await db.rawQuery(sql, args);
-      return rows.map((r) {
-        final id = (r['id'] as num?)?.toInt() ?? 0;
-        final total = (r['total'] as num?)?.toDouble() ?? 0;
-        final name = (r['customerName'] as String?)?.trim();
-        return OwnerPeriodSaleRow(
-          kind: OwnerPeriodSaleKind.invoice,
-          recordId: id,
-          createdAtIso: (r['date'] as String?) ?? '',
-          title: (name == null || name.isEmpty) ? 'عميل' : name,
-          amountFils: IqdMoney.toFils(total),
-          invoiceId: id,
-          staffName: (r['createdByUserName'] as String?)?.trim(),
-        );
-      }).where((e) => e.recordId > 0).toList();
+      return rows
+          .map((r) {
+            final id = (r['id'] as num?)?.toInt() ?? 0;
+            final total = (r['total'] as num?)?.toDouble() ?? 0;
+            final name = (r['customerName'] as String?)?.trim();
+            return OwnerPeriodSaleRow(
+              kind: OwnerPeriodSaleKind.invoice,
+              recordId: id,
+              createdAtIso: (r['date'] as String?) ?? '',
+              title: (name == null || name.isEmpty) ? 'عميل' : name,
+              amountFils: IqdMoney.toFils(total),
+              invoiceId: id,
+              staffName: (r['createdByUserName'] as String?)?.trim(),
+            );
+          })
+          .where((e) => e.recordId > 0)
+          .toList();
     } catch (e, st) {
       AppLogger.error(
         'OwnerCommandCenterRepo',
@@ -447,7 +447,8 @@ class OwnerCommandCenterRepository {
 
   Future<ClothingSlowMoversKpi> loadClothingSlowMovers({
     required int tenantId,
-    int daysThreshold = OwnerClothingDashboardRepository.slowMoversDaysThreshold,
+    int daysThreshold =
+        OwnerClothingDashboardRepository.slowMoversDaysThreshold,
   }) {
     return _clothing.loadSlowMovers(
       tenantId: tenantId,
@@ -539,25 +540,21 @@ class OwnerCommandCenterRepository {
   }) async {
     final db = await _db.database;
     try {
-      final rows = await db.rawQuery(
-        '''
-        SELECT id, name, phone, balance
-        FROM customers
-        WHERE tenantId = ? AND balance > 0.01
-        ORDER BY balance DESC, name COLLATE NOCASE ASC
-        LIMIT ?
-        ''',
-        [tenantId, limit],
+      // من الفواتير المفتوحة كشاشة الديون؛ customers.balance لا يحدّثه شيء.
+      final rows = await OpenCreditDebtQueries.topDebtors(
+        db,
+        tenantId,
+        limit: limit,
       );
-      return rows.map((row) {
-        final balance = (row['balance'] as num?)?.toDouble() ?? 0;
-        return DebtorRow(
-          id: (row['id'] as num?)?.toInt() ?? 0,
-          name: (row['name'] as String?)?.trim() ?? '',
-          phone: (row['phone'] as String?)?.trim(),
-          balanceFils: IqdMoney.toFils(balance),
-        );
-      }).toList();
+      return [
+        for (final r in rows)
+          DebtorRow(
+            id: r.customerId,
+            name: r.name,
+            phone: r.phone,
+            balanceFils: r.openFils,
+          ),
+      ];
     } catch (e, st) {
       AppLogger.error(
         'OwnerCommandCenterRepo',
@@ -577,12 +574,13 @@ class OwnerCommandCenterRepository {
     String? staffName,
   }) async {
     try {
-      var sql = '''
+      var sql =
+          '''
         SELECT COALESCE(SUM(total), 0) AS s
         FROM invoices
         WHERE tenantId = ?
           AND deleted_at IS NULL
-          AND IFNULL(isReturned, 0) = 0
+          AND IFNULL(isReturned, 0) = 0 AND IFNULL(type, 0) != ${InvoiceType.openingDebt.index}
           AND date >= ?
           AND date < ?
         ''';
@@ -637,11 +635,11 @@ class OwnerCommandCenterRepository {
                total, advancePayment, totalFils, advancePaymentFils
         FROM invoices
         WHERE tenantId = ?
-          AND type = ?
+          AND type IN (?, ?)
           AND IFNULL(isReturned, 0) = 0
           AND deleted_at IS NULL
         ''',
-        [tenantId, InvoiceType.credit.index],
+        [tenantId, InvoiceType.credit.index, InvoiceType.openingDebt.index],
       );
       final debtorKeys = <String>{};
       for (final row in raw) {

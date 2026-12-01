@@ -124,6 +124,29 @@
 		</array>
 		<key>FirebaseAppDelegateProxyEnabled</key>
 		<true/>
+		<!-- خطة الاستيراد (المرحلة 5): «فتح في نابو» لملفات الجداول. -->
+		<key>CFBundleDocumentTypes</key>
+		<array>
+			<dict>
+				<key>CFBundleTypeName</key>
+				<string>Spreadsheet</string>
+				<key>CFBundleTypeRole</key>
+				<string>Viewer</string>
+				<key>LSHandlerRank</key>
+				<string>Alternate</string>
+				<key>LSItemContentTypes</key>
+				<array>
+					<string>org.openxmlformats.spreadsheetml.sheet</string>
+					<string>org.openxmlformats.spreadsheetml.sheet.macroenabled</string>
+					<string>com.microsoft.excel.xls</string>
+					<string>public.comma-separated-values-text</string>
+					<string>public.tab-separated-values-text</string>
+					<string>public.database</string>
+				</array>
+			</dict>
+		</array>
+		<key>LSSupportsOpeningDocumentsInPlace</key>
+		<false/>
 	</dict>
 </plist>
 

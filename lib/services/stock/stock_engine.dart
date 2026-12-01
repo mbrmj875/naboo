@@ -34,6 +34,10 @@ abstract final class StockMoveKind {
   static const countLoss = 'count_loss';
   static const opening = 'opening';
   static const marketplace = 'marketplace';
+
+  /// خطة الاستيراد: كمية دخلت من ملف، وإلغاؤها عند التراجع عن الدفعة.
+  static const importIn = 'import';
+  static const importUndo = 'import_undo';
   static const edit = 'edit';
 
   /// الاسم الظاهر في «حركات المخزون».
@@ -52,6 +56,8 @@ abstract final class StockMoveKind {
         countLoss => 'عجز جرد',
         opening => 'رصيد افتتاحي',
         marketplace => 'طلب المتجر',
+        importIn => 'استيراد',
+        importUndo => 'تراجع عن استيراد',
         _ => 'تعديل',
       };
 }

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فاتورة تبديل زيت A4 - كلاسيك مركزي Carbon & Lime</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #d1d5db;
+    }
+    @media print {
+      body {
+        background: transparent;
+        padding: 0;
+      }
+      .page-shadow {
+        box-shadow: none !important;
+        margin: 0 !important;
+      }
+    }
+    .ornament-dots {
+      letter-spacing: 0.55rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen py-10 flex items-center justify-center text-slate-100 antialiased selection:bg-[#a3e635] selection:text-black">
+
+  <!-- A4 Sheet Container (210mm x 297mm proportion: 794px x 1123px standard A4 at 96dpi) -->
+  <div class="page-shadow w-[794px] min-h-[1123px] bg-[#121316] border border-[#27272a] rounded-sm p-12 flex flex-col justify-between shadow-2xl relative overflow-hidden">
+    
+    <!-- Subtle luxury decorative corner accents -->
+    <div class="absolute top-4 right-4 w-7 h-7 border-t-2 border-r-2 border-[#a3e635]/60 pointer-events-none"></div>
+    <div class="absolute top-4 left-4 w-7 h-7 border-t-2 border-l-2 border-[#a3e635]/60 pointer-events-none"></div>
+    <div class="absolute bottom-4 right-4 w-7 h-7 border-b-2 border-r-2 border-[#a3e635]/60 pointer-events-none"></div>
+    <div class="absolute bottom-4 left-4 w-7 h-7 border-b-2 border-l-2 border-[#a3e635]/60 pointer-events-none"></div>
+
+    <div class="flex flex-col items-center w-full">
+
+      <!-- Header Section: Centred Logo and Store Information -->
+      <header class="flex flex-col items-center text-center w-full pt-2">
+        <!-- Logo: Simple oil drop in a circle -->
+        <div class="w-16 h-16 rounded-full border-2 border-[#a3e635] bg-[#1a1c22] flex items-center justify-center shadow-lg shadow-[#a3e635]/10 mb-3">
+          <svg class="w-8 h-8 text-[#a3e635] fill-current" viewBox="0 0 24 24">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </div>
+
+        <h1 class="text-3xl font-extrabold text-white tracking-wide mb-1">
+          مركز البصرة لتبديل الزيوت
+        </h1>
+        <p class="text-sm font-medium text-zinc-400 mb-1">
+          البصرة — الجزائر
+        </p>
+        <p class="text-sm font-bold text-zinc-300">
+          <span dir="ltr" class="inline-block tracking-wider text-[#a3e635]">0780 000 0000</span>
+        </p>
+      </header>
+
+      <!-- Section Divider 1: Classic Diamonds -->
+      <div class="flex items-center justify-center gap-3 my-5 w-full text-[#a3e635]">
+        <div class="h-[1px] w-40 bg-gradient-to-r from-transparent to-[#a3e635]/60"></div>
+        <div class="flex items-center gap-1.5 text-xs">
+          <span>◆</span>
+          <span class="text-[14px]">◆</span>
+          <span>◆</span>
+        </div>
+        <div class="h-[1px] w-40 bg-gradient-to-l from-transparent to-[#a3e635]/60"></div>
+      </div>
+
+      <!-- Receipt Badge / Title -->
+      <div class="mb-5">
+        <span class="inline-block bg-[#a3e635] text-black font-extrabold text-lg px-8 py-1.5 rounded-full shadow-md tracking-wider">
+          فاتورة تبديل زيت
+        </span>
+      </div>
+
+      <!-- Section Divider 2: Triple Diamonds -->
+      <div class="flex items-center justify-center gap-2 mb-5 text-[#a3e635]/70 text-xs">
+        <span>◆</span>
+        <span class="text-[10px]">◆</span>
+        <span>◆</span>
+      </div>
+
+      <!-- Metadata Section: Customer & Vehicle details (Centred symmetrical grid) -->
+      <div class="w-full bg-[#181a20] border border-[#27272a] rounded-xl p-5 shadow-inner">
+        <div class="grid grid-cols-2 gap-y-4 gap-x-8 text-center">
+          <div class="flex flex-col items-center">
+            <span class="text-xs text-zinc-400 font-bold mb-0.5">رقم الفاتورة</span>
+            <span class="text-base font-extrabold text-white">1024</span>
+          </div>
+          <div class="flex flex-col items-center">
+            <span class="text-xs text-zinc-400 font-bold mb-0.5">التاريخ</span>
+            <span class="text-base font-bold text-white">27/11/2026</span>
+          </div>
+          <div class="flex flex-col items-center">
+            <span class="text-xs text-zinc-400 font-bold mb-0.5">الزبون</span>
+            <span class="text-base font-bold text-white">علي حسن</span>
+          </div>
+          <div class="flex flex-col items-center">
+            <span class="text-xs text-zinc-400 font-bold mb-0.5">السيارة</span>
+            <span class="text-base font-bold text-white">كامري 2019</span>
+          </div>
+          <div class="flex flex-col items-center">
+            <span class="text-xs text-zinc-400 font-bold mb-0.5">العداد</span>
+            <span class="text-base font-bold text-white">84,200 كم</span>
+          </div>
+          <div class="flex flex-col items-center">
+            <span class="text-xs text-zinc-400 font-bold mb-0.5">الزيارة القادمة</span>
+            <span class="text-base font-extrabold text-[#a3e635]">89,200 كم</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section Divider 3: Ornamental Divider -->
+      <div class="flex items-center justify-center gap-3 my-5 w-full text-[#a3e635]">
+        <div class="h-[1px] w-48 bg-gradient-to-r from-transparent to-[#a3e635]/50"></div>
+        <div class="flex items-center gap-1.5 text-xs">
+          <span>◆</span>
+          <span class="text-[14px]">◆</span>
+          <span>◆</span>
+        </div>
+        <div class="h-[1px] w-48 bg-gradient-to-l from-transparent to-[#a3e635]/50"></div>
+      </div>
+
+      <!-- Items Section: Services rendered and prices -->
+      <div class="w-full bg-[#181a20] border border-[#27272a] rounded-xl overflow-hidden">
+        <div class="bg-[#20232a] text-zinc-300 text-sm font-extrabold flex justify-between px-8 py-3 border-b border-[#27272a]">
+          <span>الخدمة / المادة</span>
+          <span>المبلغ (د.ع)</span>
+        </div>
+        <div class="divide-y divide-[#27272a]/70 text-base">
+          <div class="flex justify-between items-center px-8 py-3 hover:bg-[#1d2027] transition">
+            <span class="font-medium text-zinc-200">زيت 5W-30 ×4</span>
+            <span class="font-bold text-white">48,000</span>
+          </div>
+          <div class="flex justify-between items-center px-8 py-3 hover:bg-[#1d2027] transition">
+            <span class="font-medium text-zinc-200">فلتر زيت</span>
+            <span class="font-bold text-white">7,000</span>
+          </div>
+          <div class="flex justify-between items-center px-8 py-3 hover:bg-[#1d2027] transition">
+            <span class="font-medium text-zinc-200">فلتر هواء</span>
+            <span class="font-bold text-white">8,000</span>
+          </div>
+          <div class="flex justify-between items-center px-8 py-3 hover:bg-[#1d2027] transition">
+            <span class="font-medium text-zinc-200">غسيل خارجي</span>
+            <span class="font-bold text-white">10,000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section Divider 4: Ornamental Divider -->
+      <div class="flex items-center justify-center gap-2 my-5 text-[#a3e635]/70 text-xs">
+        <span>◆</span>
+        <span class="text-[10px]">◆</span>
+        <span>◆</span>
+      </div>
+
+      <!-- Totals Box (Centred layout with prominent Lime total) -->
+      <div class="w-full bg-[#181a20] border border-[#27272a] rounded-xl p-5 flex flex-col items-center">
+        <div class="w-full max-w-md flex justify-between items-center text-sm py-1 border-b border-[#27272a]">
+          <span class="text-zinc-400 font-bold">المجموع</span>
+          <span class="font-bold text-zinc-200">73,000 د.ع</span>
+        </div>
+        <div class="w-full max-w-md flex justify-between items-center text-sm py-1 border-b border-[#27272a]">
+          <span class="text-zinc-400 font-bold">الخصم</span>
+          <span class="font-bold text-rose-400">- 3,000 د.ع</span>
+        </div>
+        
+        <!-- Total Highlight Box -->
+        <div class="w-full max-w-md bg-[#a3e635] text-black rounded-lg mt-3 py-3 px-6 flex justify-between items-center shadow-lg shadow-[#a3e635]/20">
+          <span class="text-lg font-black tracking-wide">الإجمالي</span>
+          <span class="text-2xl font-black">70,000 د.ع</span>
+        </div>
+      </div>
+
+      <!-- Section Divider 5: Ornamental Divider -->
+      <div class="flex items-center justify-center gap-3 my-5 w-full text-[#a3e635]">
+        <div class="h-[1px] w-36 bg-gradient-to-r from-transparent to-[#a3e635]/50"></div>
+        <div class="flex items-center gap-1.5 text-xs">
+          <span>◆</span>
+          <span class="text-[14px]">◆</span>
+          <span>◆</span>
+        </div>
+        <div class="h-[1px] w-36 bg-gradient-to-l from-transparent to-[#a3e635]/50"></div>
+      </div>
+
+      <!-- Loyalty Box -->
+      <div class="w-full bg-[#181a20] border border-[#a3e635]/40 rounded-xl py-3 px-6 flex flex-col items-center text-center">
+        <div class="flex items-center gap-2 text-sm font-extrabold text-[#a3e635] mb-2">
+          <span>★</span>
+          <span>الغسلة الخامسة مجاناً — باقي 2</span>
+          <span>★</span>
+        </div>
+        <!-- 5 Stamp circles representation: 3 completed, 1 pending (4), 1 target (5 star) -->
+        <div class="flex items-center justify-center gap-3">
+          <div class="w-7 h-7 rounded-full bg-[#a3e635] text-black font-black flex items-center justify-center text-xs shadow-sm">✓</div>
+          <div class="w-7 h-7 rounded-full bg-[#a3e635] text-black font-black flex items-center justify-center text-xs shadow-sm">✓</div>
+          <div class="w-7 h-7 rounded-full bg-[#a3e635] text-black font-black flex items-center justify-center text-xs shadow-sm">✓</div>
+          <div class="w-7 h-7 rounded-full border border-dashed border-zinc-500 text-zinc-400 font-bold flex items-center justify-center text-xs">4</div>
+          <div class="w-7 h-7 rounded-full border border-dashed border-[#a3e635]/70 text-[#a3e635] font-bold flex items-center justify-center text-xs">★</div>
+        </div>
+      </div>
+
+      <!-- Section Divider 6: Subtle Dots -->
+      <div class="flex items-center justify-center gap-2 my-5 text-[#a3e635]/60 text-xs">
+        <span>◆</span>
+        <span class="text-[10px]">◆</span>
+        <span>◆</span>
+      </div>
+
+      <!-- QR Code Section -->
+      <div class="flex flex-col items-center text-center">
+        <div class="p-2.5 bg-white rounded-xl shadow-md mb-2">
+          <!-- Precise high quality SVG QR code placeholder -->
+          <svg class="w-24 h-24 text-black" viewBox="0 0 100 100" fill="currentColor">
+            <!-- QR Pattern -->
+            <rect x="10" y="10" width="24" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="6"/>
+            <rect x="17" y="17" width="10" height="10"/>
+            <rect x="66" y="10" width="24" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="6"/>
+            <rect x="73" y="17" width="10" height="10"/>
+            <rect x="10" y="66" width="24" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="6"/>
+            <rect x="17" y="73" width="10" height="10"/>
+            <!-- Data modules -->
+            <rect x="42" y="14" width="6" height="6"/>
+            <rect x="52" y="14" width="6" height="6"/>
+            <rect x="42" y="26" width="6" height="6"/>
+            <rect x="52" y="32" width="6" height="6"/>
+            <rect x="14" y="44" width="6" height="6"/>
+            <rect x="24" y="48" width="6" height="6"/>
+            <rect x="34" y="44" width="6" height="6"/>
+            <rect x="44" y="48" width="8" height="8"/>
+            <rect x="58" y="44" width="6" height="6"/>
+            <rect x="68" y="48" width="6" height="6"/>
+            <rect x="80" y="44" width="6" height="6"/>
+            <rect x="44" y="64" width="6" height="6"/>
+            <rect x="54" y="72" width="6" height="6"/>
+            <rect x="44" y="80" width="6" height="6"/>
+            <rect x="66" y="66" width="6" height="6"/>
+            <rect x="76" y="74" width="8" height="8"/>
+            <rect x="68" y="84" width="6" height="6"/>
+            <rect x="82" y="84" width="6" height="6"/>
+          </svg>
+        </div>
+        <span class="text-xs font-bold text-zinc-400">امسح لعرض فاتورتك</span>
+      </div>
+
+    </div>
+
+    <!-- Footer: شكراً لزيارتكم with centred ornaments -->
+    <footer class="pt-6 pb-2 border-t border-[#27272a] flex flex-col items-center text-center">
+      <div class="flex items-center gap-3 text-[#a3e635] text-sm mb-1">
+        <span class="text-xs">◆</span>
+        <span class="font-extrabold tracking-wide text-white">شكراً لزيارتكم</span>
+        <span class="text-xs">◆</span>
+      </div>
+    </footer>
+
+  </div>
+
+</body>
+</html>

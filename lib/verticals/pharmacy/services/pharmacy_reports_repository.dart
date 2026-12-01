@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../../models/invoice.dart';
 import '../../../services/database_helper.dart';
 import '../../../services/tenant_context_service.dart';
 import '../../../utils/iqd_money.dart';
@@ -598,7 +599,7 @@ class PharmacyReportsRepository {
       LEFT JOIN customers c ON c.id = i.customerId
       WHERE i.tenantId = ?
         AND i.deleted_at IS NULL
-        AND IFNULL(i.isReturned, 0) = 0
+        AND IFNULL(i.isReturned, 0) = 0 AND IFNULL(i.type, 0) != ${InvoiceType.openingDebt.index}
         AND datetime(i.date) >= ?
         AND datetime(i.date) < ?
       GROUP BY cid, cname
@@ -716,7 +717,7 @@ class PharmacyReportsRepository {
       FROM invoices i
       WHERE i.tenantId = ?
         AND i.deleted_at IS NULL
-        AND IFNULL(i.isReturned, 0) = 0
+        AND IFNULL(i.isReturned, 0) = 0 AND IFNULL(i.type, 0) != ${InvoiceType.openingDebt.index}
         AND datetime(i.date) >= ?
         AND datetime(i.date) < ?
       ''',
@@ -950,7 +951,7 @@ class PharmacyReportsRepository {
       LEFT JOIN customers c ON c.id = i.customerId
       WHERE i.tenantId = ?
         AND i.deleted_at IS NULL
-        AND IFNULL(i.isReturned, 0) = 0
+        AND IFNULL(i.isReturned, 0) = 0 AND IFNULL(i.type, 0) != ${InvoiceType.openingDebt.index}
         AND datetime(i.date) >= ?
         AND datetime(i.date) < ?
       GROUP BY cid, cname
@@ -989,7 +990,7 @@ class PharmacyReportsRepository {
       FROM invoices i
       WHERE i.tenantId = ?
         AND i.deleted_at IS NULL
-        AND IFNULL(i.isReturned, 0) = 0
+        AND IFNULL(i.isReturned, 0) = 0 AND IFNULL(i.type, 0) != ${InvoiceType.openingDebt.index}
         AND datetime(i.date) >= ?
         AND datetime(i.date) < ?
       GROUP BY hr

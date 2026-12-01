@@ -16,6 +16,7 @@ import '../assistant_tool_guard.dart';
 import '../assistant_tool_registry.dart';
 import '../assistant_tool_result.dart';
 import '../data/assistant_image.dart';
+import '../exec/assistant_actions.dart';
 import 'assistant_context_scope.dart';
 
 /// رسالة في محادثة المساعد كما تعرضها الصفحة.
@@ -91,12 +92,46 @@ class AssistantStartTour extends AssistantUiAction {
 /// لكل سؤال: الموجّه المحلي أولاً. إن لم يُجب، وكان المساعد الجديد مفعّلاً والإنترنت
 /// متاحاً، تُرسل خطوات للدالة حتى 5 خطوات: الدالة تطلب أدوات، والهاتف ينفّذها عبر
 /// الحارس ويعيد نتائجها. بلا إنترنت أو عند نفاد الرصيد يعمل المطابِق المحلي.
+/// اقتراحات المتابعة التي تظهر. «أطبع الوصل» والبيع أو البطاقة لم يُحفظا بعد
+/// كان يُقترح بعد أن قال المساعد نفسه «احفظ أولاً»، فصار يُحذف.
+@visibleForTesting
+List<String> visibleFollowups(
+  List<String> f, {
+  String answer = '',
+  List<AssistantToolResult> results = const [],
+}) {
+  // الجواب سؤال للمستخدم أو أزرار اختيار: الاقتراحات هنا تشوّش (كانت تظهر
+  // «شكد صار المجموع» تحت «بأي قائمة؟»)، فالمستخدم يجيب أولاً.
+  final t = answer.trim();
+  if (t.endsWith('؟') || t.endsWith('?')) return const [];
+  if (results.isNotEmpty && results.last.rows.any((r) => r['choices'] is List)) return const [];
+  if (AssistantActions.pendingUnsaved == null) return f;
+  final print = RegExp(r'[اأإ]طبع|طباعة|طلعلي');
+  return [for (final x in f) if (!(print.hasMatch(x) && x.contains('وصل'))) x];
+}
+
+/// النموذج المجهّز في هذا الدور يُفتح بنفسه أمام المستخدم (الحفظ بيده).
+/// كان المساعد يقول «فتحتلك البطاقة» وهي زر في المحادثة، فيقول الموظف «ماكو».
+/// لا يُفتح إن كان الجواب سؤالاً («شنو رقم اللوحة؟»): ينتظر جوابه أولاً.
+@visibleForTesting
+String? formToOpen(List<AssistantToolResult> results, String text) {
+  final t = text.trim();
+  if (t.endsWith('؟') || t.endsWith('?')) return null;
+  for (final r in results.reversed) {
+    if (!r.ok || !r.tool.startsWith('prepare_')) continue;
+    final id = r.extra['action_id'];
+    return id is String && AssistantActions.isLive(id) ? id : null;
+  }
+  return null;
+}
+
 class AssistantController extends ChangeNotifier {
   AssistantController({
     required this.registry,
     required this.toolContext,
     this.api,
     this.isOnline,
+    this.retryDelay = const Duration(seconds: 1),
     this.v2Enabled,
     this.onUiAction,
     this.routeId,
@@ -119,6 +154,12 @@ class AssistantController extends ChangeNotifier {
   final AssistantToolContext Function() toolContext;
   final AssistantApiClient? api;
   final Future<bool> Function()? isOnline;
+
+  /// الانتظار قبل إعادة خطوة انقطعت قبل أن يصل منها شيء (يزيد مع كل إعادة).
+  final Duration retryDelay;
+
+  /// إعادات الخطوة نفسها في السؤال الواحد إذا انقطعت قبل أن يصل منها شيء.
+  static const maxNetworkRetries = 3;
   final bool Function()? v2Enabled;
   final void Function(AssistantUiAction action)? onUiAction;
   final String? Function()? routeId;
@@ -234,9 +275,11 @@ class AssistantController extends ChangeNotifier {
         _fallback(q, null);
         return;
       }
+      // الفحص المسبق لا يقطع السؤال: مكتبة الاتصال (والفحص بالـDNS بعدها)
+      // قالت «لا شبكة» والمحاكي متصل، فرد المساعد «ماكو إنترنت» بلا أي طلب
+      // للخادم. الطلب نفسه هو الحكم؛ «ماكو إنترنت» فقط إن فشل فعلاً.
       if (!await (isOnline?.call() ?? Future.value(true))) {
-        _fallback(q, 'offline');
-        return;
+        debugPrint('NABOO_QA assistant offline pre-check (trying anyway)');
       }
       await _runModel(q, ctx, allowed.toList()..sort(), image: image);
     } catch (e) {
@@ -510,6 +553,7 @@ class AssistantController extends ChangeNotifier {
     // يُقرأ مرة للسؤال، فلا يتغير بين خطواته لو تنقّل المستخدم.
     final askContext = screenContext?.call();
 
+    var retries = 0;
     for (var step = 0; step < maxSteps; step++) {
       final calls = <AssistantToolCallEvent>[];
       final stepText = StringBuffer();
@@ -556,6 +600,22 @@ class AssistantController extends ChangeNotifier {
         _closeTurn(stepText.toString());
         return;
       }
+      // انقطاع قبل أن يصل أي شيء: نعيد نفس الخطوة مرة واحدة بعد ثانية بدل
+      // «ماكو إنترنت». بعد الأدوات نتائجها في السياق؛ وفي أول خطوة لم يصل
+      // الطلب أصلاً (رأيناه على المحاكي عند تصحيح بطاقة الزيت).
+      // الخادم قد يرفض الاتصال لحظياً (رأينا نصف الاتصالات مرفوضة على خط
+      // واحد والنصف الآخر ينجح)، فنعيد حتى 3 مرات قبل «ماكو إنترنت».
+      if (error?.code == 'network' && retries < maxNetworkRetries && stepText.isEmpty && calls.isEmpty) {
+        retries++;
+        await Future<void>.delayed(retryDelay * retries);
+        if (cancel.isCancelled) {
+          m.status = AssistantMessageStatus.cancelled;
+          _closeTurn('');
+          return;
+        }
+        step--;
+        continue;
+      }
       if (error != null) {
         _handleError(q, m, error);
         return;
@@ -563,12 +623,18 @@ class AssistantController extends ChangeNotifier {
       if (done?.budget != null) budget = done!.budget;
 
       if (done?.finish != 'tool_calls' || calls.isEmpty) {
-        m.followups = done?.followups ?? const [];
+        m.followups = visibleFollowups(
+          done?.followups ?? const [],
+          answer: stepText.toString(),
+          results: m.results,
+        );
         m.knowledge = done?.knowledge ?? const [];
         m.status = AssistantMessageStatus.done;
         _history.add({'role': 'assistant', 'content': stepText.toString()});
         signals.answered(turnId, q);
         notifyListeners();
+        final open = formToOpen(m.results, stepText.toString());
+        if (open != null) unawaited(AssistantActions.run(open));
         return;
       }
 

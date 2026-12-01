@@ -287,6 +287,8 @@ String salePaymentLabel(InvoiceType t) {
       return 'تسديد قسط';
     case InvoiceType.supplierPayment:
       return 'دفع مورد';
+    case InvoiceType.openingDebt:
+      return 'رصيد افتتاحي';
   }
 }
 
@@ -474,6 +476,7 @@ saleReceiptSecondaryQrForInvoice({
         subtitle: 'ملخص الإيصال كنص',
       );
     case InvoiceType.credit:
+    case InvoiceType.openingDebt:
       final cid = invoice.customerId;
       if (cid != null && cid > 0) {
         return (

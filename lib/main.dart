@@ -95,6 +95,7 @@ import 'verticals/oil_change/shell/oil_change_shell_screen.dart';
 import 'verticals/oil_change/services/oil_change_whatsapp_outbox_auto_retry.dart';
 import 'verticals/pharmacy/manifest.dart';
 import 'verticals/restaurant/manifest.dart';
+import 'import/incoming/incoming_import_listener.dart';
 
 void _registerVerticalManifests() {
   VerticalRegistry.instance.register(const GeneralRetailVerticalManifest());
@@ -559,7 +560,9 @@ class MyApp extends StatelessWidget {
                       if (!loggedIn) return child ?? const SizedBox.shrink();
                       return GlobalBarcodeKeyboardListener(
                         child: InvoiceDeepLinkListener(
-                          child: child ?? const SizedBox.shrink(),
+                          child: IncomingImportListener(
+                            child: child ?? const SizedBox.shrink(),
+                          ),
                         ),
                       );
                     },

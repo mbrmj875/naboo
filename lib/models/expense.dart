@@ -21,17 +21,34 @@ class ExpenseCategory {
     required this.id,
     required this.name,
     required this.sortOrder,
+    this.kind = 'general',
+    this.icon,
+    this.isActive = true,
+    this.isSystem = false,
+    this.useCount = 0,
   });
 
   final int id;
   final String name;
   final int sortOrder;
 
+  /// نوع التصنيف (ExpenseKind): يحدد الحقول الإضافية في النموذج.
+  final String kind;
+  final String? icon;
+  final bool isActive;
+  final bool isSystem;
+  final int useCount;
+
   factory ExpenseCategory.fromMap(Map<String, dynamic> m) {
     return ExpenseCategory(
       id: (m['id'] as num).toInt(),
       name: (m['name'] as String?)?.trim() ?? '',
       sortOrder: (m['sortOrder'] as num?)?.toInt() ?? 0,
+      kind: _nz(m['kind']) ?? 'general',
+      icon: _nz(m['icon']),
+      isActive: ((m['isActive'] as num?)?.toInt() ?? 1) == 1,
+      isSystem: ((m['isSystem'] as num?)?.toInt() ?? 0) == 1,
+      useCount: (m['useCount'] as num?)?.toInt() ?? 0,
     );
   }
 }
@@ -55,6 +72,17 @@ class ExpenseEntry {
     this.invoiceRef,
     this.landlordOrProperty,
     this.taxKind,
+    this.categoryKind = 'general',
+    this.paymentSource = 'cash',
+    this.supplierId,
+    this.supplierName = '',
+    this.dueDate,
+    this.paidAt,
+    this.scheduleGlobalId,
+    this.salaryKind,
+    this.createdByName = '',
+    this.attachmentUrl,
+    this.capitalizedAmount = 0,
   });
 
   final int id;
@@ -75,6 +103,36 @@ class ExpenseEntry {
   final String? invoiceRef;
   final String? landlordOrProperty;
   final String? taxKind;
+
+  /// خطة المصروفات م2.
+  final String categoryKind;
+  final String paymentSource;
+  final int? supplierId;
+  final String supplierName;
+  final DateTime? dueDate;
+  final DateTime? paidAt;
+  final String? scheduleGlobalId;
+  final String? salaryKind;
+  final String createdByName;
+  final String? attachmentUrl;
+
+  /// ما دخل من هذا المصروف في كلفة البضاعة (مصاريف قائمة المشتريات).
+  /// لا يُطرح من صافي الربح مرة ثانية.
+  final double capitalizedAmount;
+
+  bool get isPending => status == ExpenseStatus.pending;
+
+  /// مستحق تجاوز موعده.
+  bool get isOverdue {
+    if (!isPending) return false;
+    final d = dueDate ?? occurredAt;
+    final now = DateTime.now();
+    return DateTime(d.year, d.month, d.day)
+        .isBefore(DateTime(now.year, now.month, now.day));
+  }
+
+  bool get fromSchedule =>
+      (scheduleGlobalId ?? '').isNotEmpty || recurringOriginId != null;
 
   factory ExpenseEntry.fromJoinedRow(Map<String, dynamic> m) {
     final empDisplay = (m['employeeDisplayName'] as String?)?.trim();
@@ -106,8 +164,62 @@ class ExpenseEntry {
           : null,
       taxKind:
           (m['taxKind']?.toString().trim().isNotEmpty ?? false) ? m['taxKind']?.toString().trim() : null,
+      categoryKind: _nz(m['categoryKind']) ?? 'general',
+      paymentSource: _nz(m['paymentSource']) ??
+          ((((m['affectsCash'] as num?)?.toInt() ?? 1) == 1) ? 'cash' : 'outside'),
+      supplierId: (m['supplierId'] as num?)?.toInt(),
+      supplierName: _nz(m['supplierName']) ?? '',
+      dueDate: DateTime.tryParse((m['dueDate'] ?? '').toString()),
+      paidAt: DateTime.tryParse((m['paidAt'] ?? '').toString()),
+      scheduleGlobalId: _nz(m['schedule_global_id']),
+      salaryKind: _nz(m['salaryKind']),
+      createdByName: _nz(m['createdByName']) ?? '',
+      attachmentUrl: _nz(m['attachmentUrl']),
+      capitalizedAmount:
+          (m['capitalized_amount'] as num?)?.toDouble() ?? 0.0,
     );
   }
+}
+
+String? _nz(Object? v) {
+  final s = (v ?? '').toString().trim();
+  return s.isEmpty ? null : s;
+}
+
+/// نوع فرعي لمصروف الراتب.
+String salaryKindLabel(String? k) => switch (k) {
+      'advance' => 'سلفة',
+      'bonus' => 'مكافأة',
+      _ => 'راتب',
+    };
+
+/// أيقونة التصنيف من رمزه المحفوظ (أو من اسمه للتصنيفات القديمة).
+IconData expenseCategoryIconFor(String? icon, String name) {
+  switch (icon) {
+    case 'home':
+      return Icons.home_work_outlined;
+    case 'people':
+      return Icons.badge_outlined;
+    case 'bolt':
+      return Icons.bolt_outlined;
+    case 'water':
+      return Icons.water_drop_outlined;
+    case 'food':
+      return Icons.restaurant_outlined;
+    case 'truck':
+      return Icons.local_shipping_outlined;
+    case 'build':
+      return Icons.build_outlined;
+    case 'clean':
+      return Icons.cleaning_services_outlined;
+    case 'bank':
+      return Icons.account_balance_outlined;
+    case 'cart':
+      return Icons.shopping_cart_outlined;
+    case 'box':
+      return Icons.inventory_2_outlined;
+  }
+  return expenseCategoryIcon(name);
 }
 
 bool expenseCategoryAllowsAttachment(String categoryName) {

@@ -244,13 +244,43 @@ function countInstallments(
   return { overdue, dueToday };
 }
 
-function countDebtCustomers(tables: SnapshotTables, tenantId: number): number {
-  let n = 0;
-  for (const c of tables.customers ?? []) {
-    if (tenantIdOf(c) !== tenantId) continue;
-    if (Number(c.balance ?? 0) > 1e-6) n++;
+/** InvoiceType في التطبيق: credit = 1، openingDebt = 7. */
+const DEBT_INVOICE_TYPES = new Set([1, 7]);
+
+/** المتبقي المفتوح بالفلس — يطابق MoneySql.invoiceOpenRemainingFils. */
+function openRemainingFils(inv: Record<string, unknown>): number {
+  const tf = Number(inv.totalFils ?? inv.total_fils ?? 0) || 0;
+  const af = Number(inv.advancePaymentFils ?? inv.advance_payment_fils ?? 0) || 0;
+  if (tf !== 0 || af !== 0) return Math.max(0, tf - af);
+  const t = Math.round((Number(inv.total ?? 0) || 0) * 1000);
+  const a = Math.round(
+    (Number(inv.advancePayment ?? inv.advance_payment ?? 0) || 0) * 1000,
+  );
+  return Math.max(0, t - a);
+}
+
+/**
+ * عدد المدينين من الفواتير المفتوحة (آجل + دين افتتاحي) — يطابق
+ * DbDebtsSqlOps.summarizeOpenCreditDebt. كان يقرأ customers.balance الذي لا
+ * يحدّثه التطبيق، فيبقى صفراً.
+ */
+export function countDebtCustomers(
+  tables: SnapshotTables,
+  tenantId: number,
+): number {
+  const keys = new Set<string>();
+  for (const inv of tables.invoices ?? []) {
+    if (tenantIdOf(inv) !== tenantId || !isActiveRow(inv)) continue;
+    if (!DEBT_INVOICE_TYPES.has(Number(inv.type))) continue;
+    if (Number(inv.isReturned ?? inv.is_returned ?? 0) === 1) continue;
+    if (openRemainingFils(inv) <= 0) continue;
+    const cid = Number(inv.customerId ?? inv.customer_id ?? 0);
+    const name = String(inv.customerName ?? inv.customer_name ?? '')
+      .trim()
+      .toLowerCase();
+    keys.add(cid > 0 ? `id:${cid}` : `name:${name}`);
   }
-  return n;
+  return keys.size;
 }
 
 /** يقيّم التنبيهات من لقطة SQLite — يطابق OwnerActionAlertResolver. */

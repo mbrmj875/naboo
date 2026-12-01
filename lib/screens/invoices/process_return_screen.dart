@@ -34,6 +34,8 @@ import '../../utils/screen_layout.dart';
 import '../../utils/shift_actor_conflict_guard.dart';
 import '../../verticals/oil_change/services/oil_change_post_sale_service.dart';
 import '../../utils/stock_qty_format.dart';
+import '../../utils/stock_quantity_kind.dart';
+import '../../services/units/product_units.dart';
 
 /// واجهة مرتجع مخصّصة: قائمة منتجات فقط + ملخص مالي يظهر عند اختيار الكميات.
 /// الربط الصريح: [Invoice.originalInvoiceId] = رقم الفاتورة الأصلية المفتوحة.
@@ -97,6 +99,24 @@ class _LineReturn {
 
   /// كمية الإرجاع بنفس وحدة العرض الأصلية (قطعة/علبة/كيلوغرام…).
   double returnEnteredQty;
+
+  /// و7: بيع بالكرتون والقطعة لا تتجزأ → يُرجَع جزء الكرتون قطعةً قطعة،
+  /// بنصيبها من سعر الكرتون. null = لا خطوة قطع.
+  double? get pieceStep => unitFactor > 1 + 1e-9 &&
+          (original.unitLabel ?? '').trim().isNotEmpty &&
+          !StockBaseKind.allowsFractional(stockBaseKind)
+      ? 1 / unitFactor
+      : null;
+
+  /// «1 كرتون و10 قطعة» لسطر بالكرتون، وإلا null.
+  String? unitText(double entered) {
+    if (pieceStep == null) return null;
+    return ProductUnits.breakdown(
+      entered * unitFactor,
+      units: [UnitDef(name: original.unitLabel!.trim(), factor: unitFactor)],
+      base: ProductUnits.baseName(stockBaseKind),
+    );
+  }
 }
 
 class _ProcessReturnScreenState extends State<ProcessReturnScreen> {
@@ -339,6 +359,8 @@ class _ProcessReturnScreenState extends State<ProcessReturnScreen> {
         return 'سند تسديد قسط';
       case InvoiceType.supplierPayment:
         return 'سند دفع مورد';
+      case InvoiceType.openingDebt:
+        return 'رصيد افتتاحي';
     }
   }
 
@@ -354,6 +376,7 @@ class _ProcessReturnScreenState extends State<ProcessReturnScreen> {
       case InvoiceType.credit:
         return 'يُخصم المبلغ من دين الفاتورة الأصلية ولا يُصرف نقداً.';
       case InvoiceType.supplierPayment:
+      case InvoiceType.openingDebt:
         return 'لا يُستعمل لهذا النوع.';
     }
   }
@@ -493,7 +516,10 @@ class _ProcessReturnScreenState extends State<ProcessReturnScreen> {
       final l = _lines[i];
       if (l.returnEnteredQty <= 0) continue;
       final orig = o.items[i];
-      final baseReturned = l.returnEnteredQty * l.unitFactor;
+      var baseReturned = l.returnEnteredQty * l.unitFactor;
+      if (!StockBaseKind.allowsFractional(l.stockBaseKind)) {
+        baseReturned = baseReturned.roundToDouble();
+      }
       items.add(
         InvoiceItem(
           productName: l.productName,
@@ -894,6 +920,7 @@ class _ProcessReturnScreenState extends State<ProcessReturnScreen> {
       case InvoiceType.credit:
         return 'خُصم من الدين (لا يُصرف نقداً).';
       case InvoiceType.supplierPayment:
+      case InvoiceType.openingDebt:
         return '';
     }
   }
@@ -1223,7 +1250,12 @@ class _ProcessReturnScreenState extends State<ProcessReturnScreen> {
               // الحد الأعلى = ‏الكمية المباعة − ما أُرجع سابقاً (وليس المباع
               // فقط) — يمنع إرجاع نفس البند في فواتير مرتجع متتالية بأكثر من
               // الكمية المسموحة.
-              l.returnEnteredQty = next.clamp(0.0, l.maxReturnableEnteredQty);
+              var v = next;
+              // خطوات القطع تُقرَّب لقطعة كاملة حتى لا يتراكم كسر.
+              if (l.pieceStep != null) {
+                v = (v * l.unitFactor).roundToDouble() / l.unitFactor;
+              }
+              l.returnEnteredQty = v.clamp(0.0, l.maxReturnableEnteredQty);
             }),
           ),
         );
@@ -1641,7 +1673,7 @@ class _ReturnLineCard extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'المباع: ${formatQty(line.soldEnteredQty)} × ${IraqiCurrencyFormat.formatIqd(line.unitPrice)}',
+                'المباع: ${line.unitText(line.soldEnteredQty) ?? formatQty(line.soldEnteredQty)} × ${IraqiCurrencyFormat.formatIqd(line.unitPrice)}',
                 style: TextStyle(
                   fontSize: 12.5,
                   color: scheme.onSurfaceVariant,
@@ -1692,9 +1724,10 @@ class _ReturnLineCard extends StatelessWidget {
                       borderRadius: ac.sm,
                     ),
                     child: Text(
-                      formatQty(line.returnEnteredQty),
+                      line.unitText(line.returnEnteredQty) ??
+                          formatQty(line.returnEnteredQty),
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: line.pieceStep == null ? 18 : 15,
                         fontWeight: FontWeight.w800,
                         color: scheme.onPrimaryContainer,
                       ),
@@ -1710,6 +1743,42 @@ class _ReturnLineCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (line.pieceStep != null && !isFullyReturned) ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'قطع من ${line.original.unitLabel!.trim()} مفتوح'
+                        ' (بنصيبها من سعره)',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    _QtyIconButton(
+                      icon: Icons.remove_rounded,
+                      iconSize: qtyIconSize - 4,
+                      padding: qtyPadding,
+                      onTap: line.returnEnteredQty > 1e-9
+                          ? () => onQuantityChanged(
+                              line.returnEnteredQty - line.pieceStep!)
+                          : null,
+                    ),
+                    const SizedBox(width: 10),
+                    _QtyIconButton(
+                      icon: Icons.add_rounded,
+                      iconSize: qtyIconSize - 4,
+                      padding: qtyPadding,
+                      onTap: canIncrement
+                          ? () => onQuantityChanged(
+                              line.returnEnteredQty + line.pieceStep!)
+                          : null,
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),

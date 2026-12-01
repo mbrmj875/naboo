@@ -26,7 +26,7 @@ import '../invoices/sale_pos_settings_screen.dart';
 import '../onboarding/business_setup_wizard_screen.dart';
 import '../printing/printing_screen.dart';
 import 'dashboard_layout_settings_screen.dart';
-import 'market_pos_import_screen.dart';
+import '../../import/ui/import_hub_screen.dart';
 import 'account_subscription_screen.dart';
 import 'store_info_screen.dart';
 import 'return_policy_settings_screen.dart';
@@ -404,7 +404,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       case SettingsEntryIds.dashboardLayout:
         screen = const DashboardLayoutSettingsScreen();
       case SettingsEntryIds.import:
-        screen = const MarketPosImportScreen();
+        screen = ImportHubScreen(showVehicles: isOilShop);
       case SettingsEntryIds.syncHealth:
         screen = const SyncQueueHealthScreen();
       case SettingsEntryIds.cashAudit:
@@ -1203,6 +1203,7 @@ class _NotificationsScreenState extends State<_NotificationsScreen> {
   bool _expiry = true;
   bool _installment = true;
   bool _customerDebt = true;
+  bool _expenseDue = true;
   bool _returns = true;
   bool _dailyReport = false;
   bool _shiftLifecycle = true;
@@ -1234,6 +1235,7 @@ class _NotificationsScreenState extends State<_NotificationsScreen> {
       _expiry = p.getBool(NotificationPrefs.expiry) ?? true;
       _installment = p.getBool(NotificationPrefs.installment) ?? true;
       _customerDebt = p.getBool(NotificationPrefs.customerDebt) ?? true;
+      _expenseDue = p.getBool(NotificationPrefs.expenseDue) ?? true;
       _returns = p.getBool(NotificationPrefs.returns) ?? true;
       _dailyReport = p.getBool(NotificationPrefs.dailySummary) ?? false;
       _shiftLifecycle = p.getBool(NotificationPrefs.shiftLifecycle) ?? true;
@@ -1411,6 +1413,16 @@ class _NotificationsScreenState extends State<_NotificationsScreen> {
                       onChange: (v) {
                         setState(() => _customerDebt = v);
                         _setPref(NotificationPrefs.customerDebt, v);
+                      },
+                      isDark: isDark,
+                    ),
+                    _SwitchTile(
+                      title: 'مصروفات مستحقة',
+                      subtitle: 'إيجار أو راتب أو فاتورة حلّ موعدها اليوم أو تأخر دفعها',
+                      value: _expenseDue,
+                      onChange: (v) {
+                        setState(() => _expenseDue = v);
+                        _setPref(NotificationPrefs.expenseDue, v);
                       },
                       isDark: isDark,
                     ),

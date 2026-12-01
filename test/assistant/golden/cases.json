@@ -1803,6 +1803,309 @@
           "رصيد الصندوق"
         ]
       }
+    },
+    {
+      "case_key": "exp01",
+      "category": "execute",
+      "profile": "owner",
+      "question": "دفعت ايجار المحل مليون",
+      "fixtures": {
+        "prepare_expense": {
+          "ok": true,
+          "tool": "prepare_expense",
+          "opened": true
+        }
+      },
+      "expect": {
+        "must_call": [
+          "prepare_expense"
+        ]
+      }
+    },
+    {
+      "case_key": "exp02",
+      "category": "execute",
+      "profile": "owner",
+      "question": "علي فاتورة كهرباء ٨٥ الف تستحق يوم ١٠",
+      "fixtures": {
+        "prepare_expense": {
+          "ok": true,
+          "tool": "prepare_expense",
+          "opened": true
+        }
+      },
+      "expect": {
+        "must_call": [
+          "prepare_expense"
+        ],
+        "must_not_call": [
+          "cash_summary"
+        ]
+      }
+    },
+    {
+      "case_key": "exp03",
+      "category": "execute",
+      "profile": "owner",
+      "question": "سجل راتب علي ٥٠٠ الف",
+      "fixtures": {
+        "prepare_expense": {
+          "ok": true,
+          "tool": "prepare_expense",
+          "opened": true
+        }
+      },
+      "expect": {
+        "must_call": [
+          "prepare_expense"
+        ]
+      }
+    },
+    {
+      "case_key": "exp04",
+      "category": "execute",
+      "profile": "owner",
+      "question": "اعطيت حسن سلفة ١٠٠ الف من القاصة",
+      "fixtures": {
+        "prepare_expense": {
+          "ok": true,
+          "tool": "prepare_expense",
+          "opened": true
+        }
+      },
+      "expect": {
+        "must_call": [
+          "prepare_expense"
+        ]
+      }
+    },
+    {
+      "case_key": "exp05",
+      "category": "execute",
+      "profile": "owner",
+      "question": "اشتراك الانترنت ٣٥ الف كل شهر سجله",
+      "fixtures": {
+        "prepare_expense": {
+          "ok": true,
+          "tool": "prepare_expense",
+          "opened": true
+        }
+      },
+      "expect": {
+        "must_call": [
+          "prepare_expense"
+        ]
+      }
+    },
+    {
+      "case_key": "exp06",
+      "category": "execute",
+      "profile": "owner",
+      "question": "دفعت تصليح المكيف ٧٥ الف من جيبي مو من القاصة",
+      "fixtures": {
+        "prepare_expense": {
+          "ok": true,
+          "tool": "prepare_expense",
+          "opened": true
+        }
+      },
+      "expect": {
+        "must_call": [
+          "prepare_expense"
+        ]
+      }
+    },
+    {
+      "case_key": "exp07",
+      "category": "money",
+      "profile": "owner",
+      "question": "شكد صرفنا على المولدة هالشهر؟",
+      "fixtures": {
+        "expenses_summary": {
+          "ok": true,
+          "tool": "expenses_summary",
+          "total": 3,
+          "source": "من شاشة المصروفات",
+          "rows": [
+            {
+              "period": "this_month",
+              "category": "مولدة",
+              "total_fils": 350000000,
+              "previous_total_fils": 280000000,
+              "change_pct": 25,
+              "pending_count": 1,
+              "pending_total_fils": 500000000
+            },
+            {
+              "category": "مولدة",
+              "total_fils": 350000000,
+              "previous_fils": 280000000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "must_call": [
+          "expenses_summary"
+        ],
+        "must_include_any": [
+          "350",
+          "٣٥٠"
+        ],
+        "must_not_call": [
+          "prepare_expense"
+        ]
+      }
+    },
+    {
+      "case_key": "exp08",
+      "category": "money",
+      "profile": "owner",
+      "question": "شكد مصاريف هذا الشهر مقارنة بالشهر الفات؟",
+      "fixtures": {
+        "expenses_summary": {
+          "ok": true,
+          "tool": "expenses_summary",
+          "total": 4,
+          "source": "من شاشة المصروفات",
+          "rows": [
+            {
+              "period": "this_month",
+              "total_fils": 1450000000,
+              "previous_total_fils": 1300000000,
+              "change_pct": 12,
+              "share_of_sales_pct": 9,
+              "pending_count": 2,
+              "pending_total_fils": 750000000
+            },
+            {
+              "category": "إيجار",
+              "total_fils": 750000000,
+              "previous_fils": 750000000
+            },
+            {
+              "category": "رواتب",
+              "total_fils": 500000000,
+              "previous_fils": 400000000
+            },
+            {
+              "category": "كهرباء",
+              "total_fils": 200000000,
+              "previous_fils": 150000000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "must_call": [
+          "expenses_summary"
+        ],
+        "must_include_any": [
+          "1,450",
+          "1450",
+          "١٬٤٥٠",
+          "مليون"
+        ],
+        "must_not_call": [
+          "prepare_expense"
+        ]
+      }
+    },
+    {
+      "case_key": "exp09",
+      "category": "money",
+      "profile": "owner",
+      "question": "اكثر شي نصرف عليه شنو؟",
+      "fixtures": {
+        "expenses_summary": {
+          "ok": true,
+          "tool": "expenses_summary",
+          "total": 4,
+          "source": "من شاشة المصروفات",
+          "rows": [
+            {
+              "period": "this_month",
+              "total_fils": 1450000000,
+              "previous_total_fils": 1300000000,
+              "change_pct": 12,
+              "share_of_sales_pct": 9,
+              "pending_count": 2,
+              "pending_total_fils": 750000000
+            },
+            {
+              "category": "إيجار",
+              "total_fils": 750000000,
+              "previous_fils": 750000000
+            },
+            {
+              "category": "رواتب",
+              "total_fils": 500000000,
+              "previous_fils": 400000000
+            },
+            {
+              "category": "كهرباء",
+              "total_fils": 200000000,
+              "previous_fils": 150000000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "must_call": [
+          "expenses_summary"
+        ],
+        "must_include": [
+          "إيجار"
+        ]
+      }
+    },
+    {
+      "case_key": "exp10",
+      "category": "money",
+      "profile": "owner",
+      "question": "عندي مصاريف مستحقة ما دفعتها؟",
+      "fixtures": {
+        "expenses_summary": {
+          "ok": true,
+          "tool": "expenses_summary",
+          "total": 4,
+          "source": "من شاشة المصروفات",
+          "rows": [
+            {
+              "period": "this_month",
+              "total_fils": 1450000000,
+              "previous_total_fils": 1300000000,
+              "change_pct": 12,
+              "share_of_sales_pct": 9,
+              "pending_count": 2,
+              "pending_total_fils": 750000000
+            },
+            {
+              "category": "إيجار",
+              "total_fils": 750000000,
+              "previous_fils": 750000000
+            },
+            {
+              "category": "رواتب",
+              "total_fils": 500000000,
+              "previous_fils": 400000000
+            },
+            {
+              "category": "كهرباء",
+              "total_fils": 200000000,
+              "previous_fils": 150000000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "must_call_any": [
+          "expenses_summary"
+        ],
+        "must_not_call": [
+          "prepare_expense"
+        ]
+      }
     }
   ]
 }

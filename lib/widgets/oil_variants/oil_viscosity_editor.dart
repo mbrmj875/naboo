@@ -193,7 +193,10 @@ class _GradeCard extends StatelessWidget {
                       border: const OutlineInputBorder(),
                       hintText: '0 د.ع',
                     ),
-                    onChanged: (_) => onChanged(),
+                    onChanged: (_) {
+                      grade.onBuyEdited();
+                      onChanged();
+                    },
                   ),
                 ),
               ],
@@ -211,21 +214,43 @@ class _GradeCard extends StatelessWidget {
                       border: const OutlineInputBorder(),
                       hintText: '0 د.ع',
                     ),
-                    onChanged: (_) => onChanged(),
+                    onChanged: (_) {
+                      grade.onSellEdited();
+                      onChanged();
+                    },
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: TextField(
-                    controller: grade.barcodeCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'باركود (اختياري)',
-                      border: OutlineInputBorder(),
+                    controller: grade.markupCtrl,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
                     ),
-                    onChanged: (_) => onChanged(),
+                    textDirection: TextDirection.ltr,
+                    textAlign: TextAlign.end,
+                    decoration: const InputDecoration(
+                      labelText: 'نسبة الربح ٪',
+                      border: OutlineInputBorder(),
+                      hintText: 'مثال: 20',
+                      suffixText: '٪',
+                    ),
+                    onChanged: (_) {
+                      grade.onMarkupEdited();
+                      onChanged();
+                    },
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: grade.barcodeCtrl,
+              decoration: const InputDecoration(
+                labelText: 'باركود (اختياري)',
+                border: OutlineInputBorder(),
+              ),
+              onChanged: (_) => onChanged(),
             ),
             const SizedBox(height: 8),
             TextField(
@@ -442,6 +467,8 @@ List<OilGradeInput> oilGradesFromDrafts(List<OilGradeDraft> drafts) {
             (double.tryParse(g.lowCtrl.text.trim().replaceAll(',', '.')) ?? 0)
                 .clamp(0, double.infinity)
                 .toDouble(),
+        markupPercent: g.markupPercent,
+        hasMarkup: true,
       ),
     );
   }

@@ -427,6 +427,7 @@ class OilProductGradesRepository {
         brandId: brandId,
         warehouseId: warehouseId,
         extraUnits: extra,
+        markupPercent: g.markupPercent,
       );
 
       await db.insert('product_oil_grades', {
@@ -467,6 +468,7 @@ class OilProductGradesRepository {
           'qty',
           'barcode',
           'lowStockThreshold',
+          'markupPercent',
         ],
         where: _aliveProductWhere,
         whereArgs: [linkedId, tid],
@@ -517,6 +519,8 @@ class OilProductGradesRepository {
             packs: packs,
             lowStockThreshold:
                 (pr['lowStockThreshold'] as num?)?.toDouble() ?? 0,
+            markupPercent: (pr['markupPercent'] as num?)?.toDouble(),
+            hasMarkup: true,
           ),
         ),
       );
@@ -613,6 +617,8 @@ class OilProductGradesRepository {
           lowStockThreshold: g.lowStockThreshold ?? lowStockThreshold,
           trackInventory: true,
           stockBaseKind: 3,
+          writeMarkupPercent: g.hasMarkup,
+          markupPercent: g.markupPercent,
         );
         await _syncLinkedProductSaleUnits(
           productId: linkedId,
@@ -650,6 +656,7 @@ class OilProductGradesRepository {
           categoryId: categoryId,
           brandId: brandId,
           extraUnits: extra,
+          markupPercent: g.markupPercent,
         );
         keptLinked.add(linkedId);
         await db.insert('product_oil_grades', {

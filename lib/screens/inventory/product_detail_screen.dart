@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import '../../services/product_repository.dart';
 import '../../theme/app_corner_style.dart';
 import '../../assistant/ui/assistant_context_scope.dart';
+import '../../services/stock/purchase_costs_repository.dart';
+import '../../services/database_helper.dart';
+import '../../services/units/product_units.dart';
+import 'stock/purchase_lists_screen.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   const ProductDetailScreen({super.key, required this.productId});
@@ -38,11 +42,32 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     final batches = await _repo.getRecentProductBatches(widget.productId, limit: 20);
     final wh = await _repo.getWarehouseStockForProduct(widget.productId);
     final sales = await _repo.getRecentProductSales(widget.productId, limit: 20);
+    ({double landed, String listGid, DateTime date})? landed;
+    try {
+      landed =
+          await PurchaseCostsRepository.instance.lastLandedCost(widget.productId);
+    } catch (_) {}
+    // و5: «17 كرتون و17 قطعة».
+    String? breakdown;
+    try {
+      final units =
+          await ProductUnits.bigUnits(await DatabaseHelper().database, widget.productId);
+      if (units.isNotEmpty) {
+        breakdown = ProductUnits.breakdown(
+          ((base['qty'] as num?) ?? 0).toDouble(),
+          units: units,
+          base: ProductUnits.baseName(
+              ((base['stockBaseKind'] as num?) ?? 0).toInt()),
+        );
+      }
+    } catch (_) {}
     return _ProductDetailVm(
+      breakdown: breakdown,
       product: base,
       batches: batches,
       warehouses: wh,
       sales: sales,
+      landed: landed,
     );
   }
 
@@ -198,9 +223,25 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   child: Column(
                     children: [
                       _kv('الكمية المتاحة', qty.toStringAsFixed(qty % 1 == 0 ? 0 : 2)),
+                      if (vm.breakdown != null) _kv('بالوحدات', vm.breakdown!),
                       _kv('سعر البيع', '${sell.toStringAsFixed(0)} د.ع'),
                       _kv('الحد الأدنى للبيع', '${minSell.toStringAsFixed(0)} د.ع'),
                       _kv('سعر الشراء', '${buy.toStringAsFixed(0)} د.ع'),
+                      if (vm.landed != null)
+                        InkWell(
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => PurchaseListScreen(
+                                listGlobalId: vm.landed!.listGid,
+                              ),
+                            ),
+                          ),
+                          child: _kv(
+                            'آخر كلفة واصلة',
+                            '${vm.landed!.landed.toStringAsFixed(0)} د.ع · '
+                                'قائمة ${vm.landed!.date.year}/${vm.landed!.date.month}/${vm.landed!.date.day} ›',
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -388,7 +429,11 @@ class _ProductDetailVm {
     required this.batches,
     required this.warehouses,
     required this.sales,
+    this.landed,
+    this.breakdown,
   });
+  final String? breakdown;
+  final ({double landed, String listGid, DateTime date})? landed;
   final Map<String, dynamic> product;
   final List<Map<String, dynamic>> batches;
   final List<Map<String, dynamic>> warehouses;

@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../providers/auth_provider.dart';
+import '../../services/stock/negative_stock_policy.dart';
 
 import '../../services/app_settings_repository.dart';
 import '../../services/inventory_product_settings.dart';
@@ -46,6 +50,7 @@ class _ProductSettingsScreenState extends State<ProductSettingsScreen> {
     try {
       _hintProductCode = _repo.defaultProductCodeDisplayHint();
       var d = await InventoryProductSettingsData.load(_settings);
+      await NegativeStockPolicy.load();
       _warehouses = await _repo.listWarehouses();
       _priceLists = await _repo.listPriceListsForSettings();
 
@@ -337,7 +342,7 @@ class _ProductSettingsScreenState extends State<ProductSettingsScreen> {
         children: [
           _header(
             'تهيئة المنتجات',
-            'إدارة الترقيم التلقائي، وخيارات التسعير المتقدمة، ونظام الوحدات، والأصناف المجمعة.',
+            'خيارات التسعير المتقدمة، وشاشة إضافة المنتج، والبيع بلا رصيد.',
             cs,
           ),
           const SizedBox(height: 16),
@@ -692,27 +697,7 @@ class _ProductSettingsScreenState extends State<ProductSettingsScreen> {
                 'عند التفعيل يمكن تفعيل التتبع لكل منتج على حدة عند الإضافة.',
           ),
           const SizedBox(height: 12),
-          _sectionCard(
-            cs,
-            title: 'المخزون السالب',
-            child: Column(
-              children: [
-                _negRadio(
-                  'stop_all',
-                  'إيقاف العمليات عند نفاد الكمية لجميع المنتجات',
-                  'منع البيع أو الصرف عند وصول المخزون إلى الصفر.',
-                  cs,
-                ),
-                _negRadio(
-                  'tracked_only',
-                  'السماح فقط للمنتجات القابلة للتتبع بالكميات',
-                  'يُسمح بالبيع السالب أو الصرف حسب سياسة الصنف.',
-                  cs,
-                ),
-              ],
-            ),
-            footer: 'يحدد سلوك النظام عند نفاد المخزون.',
-          ),
+          _negativeSaleCard(cs),
           const SizedBox(height: 12),
           _sectionCard(
             cs,
@@ -732,37 +717,78 @@ class _ProductSettingsScreenState extends State<ProductSettingsScreen> {
     );
   }
 
-  Widget _negRadio(String value, String title, String sub, ColorScheme cs) {
-    final sel = _d.negativeStockMode == value;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: InkWell(
-        onTap: () => _patch(_d.copyWith(negativeStockMode: value)),
-        borderRadius: BorderRadius.zero,
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.zero,
-            border: Border.all(
-              color: sel ? const Color(0xFF2563EB) : Colors.grey.shade300,
-              width: sel ? 2 : 1,
+  /// و1: البيع بلا رصيد ممنوع افتراضياً. يغيّره المالك وحده، للمحل كله.
+  Widget _negativeSaleCard(ColorScheme cs) {
+    final owner = context.read<AuthProvider>().isOwner;
+    return ValueListenableBuilder<bool>(
+      valueListenable: NegativeStockPolicy.blocked,
+      builder: (context, blocked, _) {
+        Widget option(bool value, String title, String sub) {
+          final sel = blocked == value;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: sel ? AppColors.accentGold : cs.outlineVariant,
+                  width: sel ? 2 : 1,
+                ),
+                color: sel
+                    ? AppColors.accentGold.withValues(alpha: 0.1)
+                    : Colors.transparent,
+              ),
+              child: RadioListTile<bool>(
+                value: value,
+                groupValue: blocked,
+                onChanged: owner
+                    ? (v) async {
+                        if (v == null || v == blocked) return;
+                        await NegativeStockPolicy.set(blockSales: v);
+                        if (!mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('تم حفظ الإعداد')),
+                        );
+                      }
+                    : null,
+                title: Text(title, textAlign: TextAlign.right),
+                subtitle: Text(
+                  sub,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: cs.onSurfaceVariant,
+                    height: 1.3,
+                  ),
+                ),
+              ),
             ),
+          );
+        }
+
+        return _sectionCard(
+          cs,
+          title: 'البيع بلا رصيد',
+          child: Column(
+            children: [
+              option(
+                true,
+                'ممنوع',
+                'لا يُباع ولا يُصرف صنف أكثر من رصيده في كل المسارات: '
+                    'الفاتورة، والبيع المباشر، وبطاقة الغيار، والإذن الصادر.',
+              ),
+              option(
+                false,
+                'مسموح مع تنبيه',
+                'البيع يتم والرصيد يصير سالباً، ويصل للمالك إشعار.',
+              ),
+            ],
           ),
-          child: RadioListTile<String>(
-            contentPadding: EdgeInsets.zero,
-            value: value,
-            groupValue: _d.negativeStockMode,
-            onChanged: (v) {
-              if (v != null) _patch(_d.copyWith(negativeStockMode: v));
-            },
-            title: Text(title, textAlign: TextAlign.right),
-            subtitle: Text(sub,
-                textAlign: TextAlign.right,
-                style: TextStyle(
-                    fontSize: 12, color: Colors.grey.shade600, height: 1.3)),
-          ),
-        ),
-      ),
+          footer: owner
+              ? 'للمحل كله، وينتقل إلى كل الأجهزة. الأصناف بلا تتبع مخزون لا تُمنع.'
+              : 'يغيّره المالك وحده.',
+        );
+      },
     );
   }
 
@@ -1218,6 +1244,9 @@ class _ProductSettingsScreenState extends State<ProductSettingsScreen> {
   /// إعدادات تُحفظ ولا يقرؤها التطبيق بعد (ع-10): مخفية حتى تُربط، فلا يظن
   /// المالك أنها تعمل. تبقى قيمها محفوظة كما هي.
   static const _unwiredTitles = {
+    // و2: الرمز يُولَّد تلقائياً (N‹المحل›-‹الوقت›) حتى لا يتصادم جهازان
+    // بلا إنترنت؛ الترقيم المتسلسل لا يُقرأ عند الإضافة، فيبقى مخفياً.
+    'الرقم التسلسلي للمنتج التالي',
     'استخدام وحدات متعددة لكل صنف',
     'الوحدة الافتراضية لعرض المخزون',
     'التجميعات والوحدات المركبة',

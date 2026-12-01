@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فاتورة تبديل زيت 58مم - Side Strip Navy & Gold</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: #e5e7eb;
+      font-family: 'Tajawal', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 16px;
+      direction: rtl;
+    }
+    /* 58mm thermal receipt paper roll representation (~220px compact width) */
+    .receipt-container {
+      width: 228px;
+      background: #ffffff;
+      box-shadow: 0 4px 20px rgba(10, 25, 47, 0.12), 0 1px 4px rgba(0,0,0,0.06);
+      display: flex;
+      position: relative;
+      overflow: hidden;
+      border-radius: 2px;
+    }
+
+    /* Full-height solid accent Side Strip on the right edge (RTL) */
+    .side-strip {
+      width: 14px;
+      background-color: #0c1e3d;
+      border-left: 2px solid #c59b27;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      flex-shrink: 0;
+    }
+    .strip-dots {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .strip-dot {
+      width: 4px;
+      height: 4px;
+      background-color: #c59b27;
+      border-radius: 50%;
+    }
+
+    /* Main receipt body beside the side strip */
+    .receipt-body {
+      flex: 1;
+      padding: 14px 10px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      color: #1a2233;
+    }
+
+    /* Header & Logo */
+    .header {
+      text-align: center;
+      border-bottom: 1px double #c59b27;
+      padding-bottom: 8px;
+    }
+    .logo-box {
+      width: 32px;
+      height: 32px;
+      border: 1.5px solid #0c1e3d;
+      border-radius: 50%;
+      margin: 0 auto 5px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #faf8f2;
+    }
+    .logo-box svg {
+      width: 17px;
+      height: 17px;
+      fill: #0c1e3d;
+    }
+    .shop-title {
+      font-family: 'Amiri', serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0c1e3d;
+      line-height: 1.25;
+    }
+    .shop-meta {
+      font-size: 8.5px;
+      color: #556070;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+    .shop-phone {
+      direction: ltr;
+      display: inline-block;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 700;
+      color: #0c1e3d;
+    }
+
+    /* Receipt Badge / Title */
+    .title-pill {
+      background-color: #0c1e3d;
+      color: #ffffff;
+      text-align: center;
+      padding: 3.5px 6px;
+      font-family: 'Amiri', serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      border: 1px solid #c59b27;
+      margin-top: 1px;
+    }
+
+    /* Metadata rows */
+    .info-section {
+      border: 1px solid #d5dae2;
+      background: #fbfbfd;
+      padding: 5px 6px;
+      font-size: 8.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed #e2e6ed;
+      padding-bottom: 2px;
+    }
+    .info-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .info-label {
+      color: #64748b;
+      font-weight: 500;
+    }
+    .info-value {
+      font-weight: 700;
+      color: #0c1e3d;
+    }
+    .info-value.gold {
+      color: #8c6b12;
+    }
+
+    /* Items Table */
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.5px;
+    }
+    .items-table th {
+      border-top: 1px solid #0c1e3d;
+      border-bottom: 1px solid #0c1e3d;
+      padding: 3px 2px;
+      font-weight: 700;
+      color: #0c1e3d;
+      background: #f4f6fa;
+    }
+    .items-table td {
+      padding: 3.5px 2px;
+      border-bottom: 1px dotted #cbd5e1;
+      vertical-align: middle;
+    }
+    .items-table tr:last-child td {
+      border-bottom: 1px solid #0c1e3d;
+    }
+    .item-name {
+      font-weight: 500;
+      color: #1e293b;
+    }
+    .item-amount {
+      text-align: left;
+      font-weight: 700;
+      color: #0c1e3d;
+      white-space: nowrap;
+    }
+
+    /* Totals Box */
+    .totals-box {
+      border: 1px solid #c59b27;
+      background: #fffdf7;
+      padding: 5px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5px;
+      font-size: 8.5px;
+    }
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      color: #475569;
+    }
+    .total-line.discount {
+      color: #b91c1c;
+      font-weight: 700;
+    }
+    .total-grand {
+      margin-top: 2px;
+      padding-top: 3.5px;
+      border-top: 1.5px solid #0c1e3d;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      color: #0c1e3d;
+    }
+    .total-grand-label {
+      font-family: 'Amiri', serif;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .total-grand-val {
+      font-family: 'Tajawal', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      color: #0c1e3d;
+    }
+
+    /* Loyalty Stamp Box */
+    .loyalty-box {
+      border: 1px dashed #c59b27;
+      background: #fafafc;
+      padding: 5px;
+      text-align: center;
+      border-radius: 1px;
+    }
+    .loyalty-text {
+      font-size: 8px;
+      font-weight: 700;
+      color: #0c1e3d;
+      margin-bottom: 4px;
+    }
+    .stamps-row {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+    }
+    .stamp {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid #c59b27;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7px;
+      color: #ffffff;
+      background-color: #0c1e3d;
+      font-weight: bold;
+    }
+    .stamp.pending {
+      background: #ffffff;
+      border: 1px dashed #94a3b8;
+      color: #94a3b8;
+    }
+
+    /* QR Code Placeholder */
+    .qr-section {
+      text-align: center;
+      padding-top: 2px;
+    }
+    .qr-svg-wrap {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 3px auto;
+      border: 1px solid #0c1e3d;
+      padding: 2px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-text {
+      font-size: 7.5px;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px double #c59b27;
+      padding-top: 5px;
+      text-align: center;
+      font-family: 'Amiri', serif;
+      font-size: 10px;
+      font-weight: 700;
+      color: #0c1e3d;
+      letter-spacing: 0.2px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="receipt-container">
+    <!-- Solid accent Side Strip along full height on the right edge -->
+    <div class="side-strip">
+      <div class="strip-dots">
+        <div class="strip-dot"></div>
+        <div class="strip-dot"></div>
+        <div class="strip-dot"></div>
+      </div>
+      <div class="strip-dots">
+        <div class="strip-dot"></div>
+        <div class="strip-dot"></div>
+      </div>
+      <div class="strip-dots">
+        <div class="strip-dot"></div>
+        <div class="strip-dot"></div>
+        <div class="strip-dot"></div>
+      </div>
+    </div>
+
+    <!-- Receipt Content Body -->
+    <div class="receipt-body">
+      <!-- Store Header -->
+      <div class="header">
+        <div class="logo-box">
+          <!-- Simple oil drop in a circle -->
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </div>
+        <div class="shop-title">مركز البصرة لتبديل الزيوت</div>
+        <div class="shop-meta">البصرة — الجزائر</div>
+        <div class="shop-meta"><span class="shop-phone" dir="ltr">0780 000 0000</span></div>
+      </div>
+
+      <!-- Receipt Title -->
+      <div class="title-pill">فاتورة تبديل زيت</div>
+
+      <!-- Invoice & Customer Data -->
+      <div class="info-section">
+        <div class="info-row">
+          <span class="info-label">رقم الفاتورة:</span>
+          <span class="info-value">1024</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">التاريخ:</span>
+          <span class="info-value">27/11/2026</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">الزبون:</span>
+          <span class="info-value">علي حسن</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">السيارة:</span>
+          <span class="info-value">كامري 2019</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">العداد:</span>
+          <span class="info-value">84,200 كم</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">الزيارة القادمة:</span>
+          <span class="info-value gold">89,200 كم</span>
+        </div>
+      </div>
+
+      <!-- Service Items Table -->
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th style="text-align: right;">الصنف</th>
+            <th style="text-align: left;">المبلغ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="item-name">زيت 5W-30 ×4</td>
+            <td class="item-amount">48,000</td>
+          </tr>
+          <tr>
+            <td class="item-name">فلتر زيت</td>
+            <td class="item-amount">7,000</td>
+          </tr>
+          <tr>
+            <td class="item-name">فلتر هواء</td>
+            <td class="item-amount">8,000</td>
+          </tr>
+          <tr>
+            <td class="item-name">غسيل خارجي</td>
+            <td class="item-amount">10,000</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Totals Section -->
+      <div class="totals-box">
+        <div class="total-line">
+          <span>المجموع:</span>
+          <span>73,000</span>
+        </div>
+        <div class="total-line discount">
+          <span>الخصم:</span>
+          <span>3,000 -</span>
+        </div>
+        <div class="total-grand">
+          <span class="total-grand-label">الإجمالي:</span>
+          <span class="total-grand-val">70,000 د.ع</span>
+        </div>
+      </div>
+
+      <!-- Loyalty Card Section -->
+      <div class="loyalty-box">
+        <div class="loyalty-text">الغسلة الخامسة مجاناً — باقي 2</div>
+        <div class="stamps-row">
+          <div class="stamp">✓</div>
+          <div class="stamp">✓</div>
+          <div class="stamp">✓</div>
+          <div class="stamp pending">4</div>
+          <div class="stamp pending">★</div>
+        </div>
+      </div>
+
+      <!-- QR Code Section -->
+      <div class="qr-section">
+        <div class="qr-svg-wrap">
+          <svg viewBox="0 0 33 33" width="40" height="40" shape-rendering="crispEdges">
+            <path fill="#0c1e3d" d="M0 0h7v7H0zM2 2h3v3H2zM26 0h7v7h-7zM28 2h3v3h-3zM0 26h7v7H0zM2 28h3v3H2zM9 1h2v2H9zM12 0h2v4h-2zM15 1h3v2h-3zM20 0h2v3h-2zM23 2h2v3h-2zM9 9h4v2H9zM14 8h2v3h-2zM18 9h3v2h-3zM22 8h4v2h-4zM28 9h3v3h-3zM9 13h2v5H9zM12 14h3v2h-3zM16 12h2v4h-2zM19 15h3v2h-3zM24 13h2v3h-2zM28 14h4v2h-4zM10 20h3v2h-3zM14 18h2v4h-2zM18 19h2v3h-2zM22 19h3v2h-3zM27 18h2v4h-2zM30 20h2v2h-2zM9 25h3v2H9zM13 24h2v3h-2zM16 26h3v2h-3zM21 24h3v2h-3zM25 26h3v2h-3zM29 24h3v3h-3zM10 29h4v2h-4zM16 30h2v3h-2zM20 28h2v4h-2zM24 30h3v2h-3zM29 29h3v3h-3z"/>
+            <!-- Accent center golden point -->
+            <rect x="15" y="15" width="3" height="3" fill="#c59b27" />
+          </svg>
+        </div>
+        <div class="qr-text">امسح لعرض فاتورتك</div>
+      </div>
+
+      <!-- Footer -->
+      <div class="footer">شكراً لزيارتكم</div>
+    </div>
+  </div>
+
+</body>
+</html>

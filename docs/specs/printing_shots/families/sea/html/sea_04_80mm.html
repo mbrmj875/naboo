@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فاتورة تبديل زيت 80مم - Full Grid Sea</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    body {
+      background-color: #e5e7eb;
+      font-family: 'Tajawal', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 40px 10px;
+      color: #042C53;
+    }
+    
+    /* 80mm Roll thermal slip presentation (around 380px rendered width) */
+    .receipt-container {
+      width: 380px;
+      background: #ffffff;
+      border-radius: 4px;
+      box-shadow: 0 10px 25px rgba(4, 44, 83, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #d1d5db;
+    }
+
+    /* Serrated / zigzag edge top and bottom */
+    .receipt-edge {
+      height: 10px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #e5e7eb,
+        #e5e7eb 5px,
+        transparent 5px,
+        transparent 10px
+      ),
+      repeating-linear-gradient(
+        45deg,
+        #e5e7eb,
+        #e5e7eb 5px,
+        transparent 5px,
+        transparent 10px
+      );
+      background-size: 14px 10px;
+    }
+
+    .receipt-content {
+      padding: 16px 14px;
+      background: #ffffff;
+      position: relative;
+    }
+
+    /* Header with subtle wave motif */
+    .receipt-header {
+      text-align: center;
+      padding-bottom: 12px;
+      position: relative;
+    }
+    
+    .wave-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+      opacity: 0.15;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .header-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo-container {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 8px;
+      border: 2.5px solid #1D9E75;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #E1F5EE;
+    }
+
+    .store-name {
+      font-size: 19px;
+      font-weight: 900;
+      color: #042C53;
+      margin-bottom: 3px;
+      letter-spacing: -0.2px;
+    }
+
+    .store-meta {
+      font-size: 12px;
+      font-weight: 500;
+      color: #3b5a75;
+      margin-bottom: 2px;
+    }
+
+    .phone-text {
+      direction: ltr;
+      unicode-bidi: embed;
+      font-weight: 700;
+      color: #1D9E75;
+      font-size: 13px;
+      display: inline-block;
+    }
+
+    /* FULL GRID SPREADSHEET ARCHITECTURE */
+    .grid-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1.5px solid #042C53;
+      margin-top: 8px;
+      font-size: 12px;
+      background-color: #ffffff;
+    }
+
+    .grid-table th,
+    .grid-table td {
+      border: 1px solid #042C53;
+      padding: 6px 7px;
+      vertical-align: middle;
+    }
+
+    /* Header rows filled with deep navy */
+    .row-header-navy {
+      background-color: #042C53;
+      color: #ffffff;
+      text-align: center;
+      font-weight: 800;
+      font-size: 13.5px;
+      letter-spacing: 0.3px;
+    }
+
+    /* Subheader rows / Category headers in Turquoise */
+    .row-header-teal {
+      background-color: #1D9E75;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    /* Shaded label cells */
+    .cell-label {
+      background-color: #E1F5EE;
+      color: #042C53;
+      font-weight: 700;
+      width: 25%;
+      font-size: 11.5px;
+    }
+
+    .cell-val {
+      font-weight: 700;
+      color: #111827;
+      font-size: 12px;
+    }
+
+    .cell-val-bold {
+      font-weight: 800;
+      color: #042C53;
+    }
+
+    .cell-val-teal {
+      font-weight: 800;
+      color: #1D9E75;
+    }
+
+    /* Items table rows inside continuous grid */
+    .col-item-title {
+      font-weight: 700;
+      color: #042C53;
+      text-align: right;
+    }
+
+    .col-price {
+      text-align: left;
+      font-weight: 800;
+      font-size: 12.5px;
+      white-space: nowrap;
+      direction: ltr;
+    }
+
+    .row-subtotal {
+      background-color: #F8FAF9;
+    }
+
+    .row-discount {
+      background-color: #FFF5F5;
+      color: #b91c1c;
+    }
+
+    .row-discount .cell-label {
+      background-color: #FEE2E2;
+      color: #991b1b;
+    }
+
+    .row-discount .col-price {
+      color: #b91c1c;
+    }
+
+    .row-grand-total {
+      background-color: #042C53;
+      color: #ffffff;
+    }
+
+    .row-grand-total td {
+      border: 1px solid #042C53;
+      padding: 9px 8px;
+    }
+
+    .total-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .total-amount {
+      font-size: 18px;
+      font-weight: 900;
+      color: #ffffff;
+      text-align: left;
+      direction: ltr;
+    }
+
+    .currency-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: #A7F3D0;
+      margin-right: 4px;
+    }
+
+    /* Loyalty Section inside Grid */
+    .loyalty-cell {
+      background-color: #E1F5EE;
+      text-align: center;
+      padding: 8px 6px;
+    }
+
+    .loyalty-title {
+      font-weight: 800;
+      font-size: 12.5px;
+      color: #042C53;
+      margin-bottom: 6px;
+    }
+
+    .stamps-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
+      direction: rtl;
+    }
+
+    .stamp {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .stamp.checked {
+      background-color: #1D9E75;
+      color: #ffffff;
+      border: 1.5px solid #1D9E75;
+    }
+
+    .stamp.pending {
+      border: 1.5px dashed #042C53;
+      color: #042C53;
+      background: #ffffff;
+    }
+
+    .stamp.gift {
+      border: 1.5px solid #042C53;
+      background: #ffffff;
+      color: #042C53;
+    }
+
+    /* QR Code & Footer inside Grid / Bottom */
+    .qr-container-cell {
+      text-align: center;
+      padding: 10px 6px 8px;
+      background: #ffffff;
+    }
+
+    .qr-svg {
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .qr-caption {
+      font-size: 11px;
+      font-weight: 700;
+      color: #3b5a75;
+    }
+
+    .footer-cell {
+      text-align: center;
+      font-weight: 900;
+      font-size: 13.5px;
+      color: #042C53;
+      background-color: #E1F5EE;
+      padding: 8px 4px;
+      letter-spacing: 0.2px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="receipt-container">
+    <!-- Top serration -->
+    <div class="receipt-edge"></div>
+
+    <div class="receipt-content">
+      
+      <!-- Header -->
+      <div class="receipt-header">
+        <!-- SVG wave pattern in background -->
+        <svg class="wave-bg" viewBox="0 0 350 48" fill="none" preserveAspectRatio="none">
+          <path d="M0 24C60 8 115 36 175 20C235 4 290 32 350 16V0H0V24Z" fill="#1D9E75"/>
+        </svg>
+
+        <div class="header-content">
+          <!-- Logo: oil drop in circle -->
+          <div class="logo-container">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2.5C12 2.5 5.5 10.5 5.5 15.5C5.5 19.09 8.41 22 12 22C15.59 22 18.5 19.09 18.5 15.5C18.5 10.5 12 2.5 12 2.5Z" fill="#042C53"/>
+              <circle cx="10" cy="14" r="1.5" fill="#E1F5EE" opacity="0.8"/>
+            </svg>
+          </div>
+
+          <h1 class="store-name">مركز البصرة لتبديل الزيوت</h1>
+          <div class="store-meta">البصرة — الجزائر</div>
+          <div class="phone-text" dir="ltr">0780 000 0000</div>
+        </div>
+      </div>
+
+      <!-- FULL GRID SPREADSHEET ARCHITECTURE (One Continuous Bordered Grid) -->
+      <table class="grid-table">
+        
+        <!-- Main Document Title Header Row -->
+        <thead>
+          <tr>
+            <th colspan="4" class="row-header-navy">فاتورة تبديل زيت</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <!-- Row 1: Invoice metadata -->
+          <tr>
+            <td class="cell-label">رقم الفاتورة</td>
+            <td class="cell-val cell-val-bold">1024</td>
+            <td class="cell-label">التاريخ</td>
+            <td class="cell-val">27/11/2026</td>
+          </tr>
+
+          <!-- Row 2: Customer & Vehicle -->
+          <tr>
+            <td class="cell-label">الزبون</td>
+            <td class="cell-val">علي حسن</td>
+            <td class="cell-label">السيارة</td>
+            <td class="cell-val cell-val-bold">كامري 2019</td>
+          </tr>
+
+          <!-- Row 3: Odometer tracking -->
+          <tr>
+            <td class="cell-label">العداد</td>
+            <td class="cell-val">84,200 كم</td>
+            <td class="cell-label">الزيارة القادمة</td>
+            <td class="cell-val cell-val-teal">89,200 كم</td>
+          </tr>
+
+          <!-- Header for Items List -->
+          <tr class="row-header-teal">
+            <th colspan="3" style="text-align: right; padding: 5px 8px;">الصنف / الخدمة</th>
+            <th style="text-align: left; padding: 5px 8px; width: 30%;">المبلغ (د.ع)</th>
+          </tr>
+
+          <!-- Item 1 -->
+          <tr>
+            <td colspan="3" class="col-item-title">زيت 5W-30 ×4</td>
+            <td class="col-price">48,000</td>
+          </tr>
+
+          <!-- Item 2 -->
+          <tr>
+            <td colspan="3" class="col-item-title">فلتر زيت</td>
+            <td class="col-price">7,000</td>
+          </tr>
+
+          <!-- Item 3 -->
+          <tr>
+            <td colspan="3" class="col-item-title">فلتر هواء</td>
+            <td class="col-price">8,000</td>
+          </tr>
+
+          <!-- Item 4 -->
+          <tr>
+            <td colspan="3" class="col-item-title">غسيل خارجي</td>
+            <td class="col-price">10,000</td>
+          </tr>
+
+          <!-- Calculations: Subtotal -->
+          <tr class="row-subtotal">
+            <td colspan="3" class="cell-label" style="text-align: left; font-size: 12px;">المجموع:</td>
+            <td class="col-price" style="font-weight: 700; color: #042C53;">73,000</td>
+          </tr>
+
+          <!-- Calculations: Discount -->
+          <tr class="row-discount">
+            <td colspan="3" class="cell-label" style="text-align: left; font-size: 12px;">الخصم:</td>
+            <td class="col-price">- 3,000</td>
+          </tr>
+
+          <!-- Grand Total Row -->
+          <tr class="row-grand-total">
+            <td colspan="2" class="total-title">الإجمالي:</td>
+            <td colspan="2" class="total-amount">
+              70,000 <span class="currency-tag">د.ع</span>
+            </td>
+          </tr>
+
+          <!-- Loyalty Section Row -->
+          <tr>
+            <td colspan="4" class="loyalty-cell">
+              <div class="loyalty-title">الغسلة الخامسة مجاناً — باقي 2</div>
+              <div class="stamps-row">
+                <div class="stamp checked">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </div>
+                <div class="stamp checked">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </div>
+                <div class="stamp checked">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </div>
+                <div class="stamp pending">4</div>
+                <div class="stamp gift">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  </svg>
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <!-- QR Code Row -->
+          <tr>
+            <td colspan="4" class="qr-container-cell">
+              <div class="qr-svg">
+                <svg width="86" height="86" viewBox="0 0 100 100" fill="none">
+                  <!-- QR Corner 1 -->
+                  <rect x="5" y="5" width="28" height="28" rx="2" fill="#042C53"/>
+                  <rect x="9" y="9" width="20" height="20" rx="1" fill="#ffffff"/>
+                  <rect x="13" y="13" width="12" height="12" fill="#1D9E75"/>
+                  
+                  <!-- QR Corner 2 -->
+                  <rect x="67" y="5" width="28" height="28" rx="2" fill="#042C53"/>
+                  <rect x="71" y="9" width="20" height="20" rx="1" fill="#ffffff"/>
+                  <rect x="75" y="13" width="12" height="12" fill="#1D9E75"/>
+                  
+                  <!-- QR Corner 3 -->
+                  <rect x="5" y="67" width="28" height="28" rx="2" fill="#042C53"/>
+                  <rect x="9" y="71" width="20" height="20" rx="1" fill="#ffffff"/>
+                  <rect x="13" y="75" width="12" height="12" fill="#1D9E75"/>
+
+                  <!-- Data pixels (Navy & Teal) -->
+                  <rect x="40" y="8" width="6" height="6" fill="#042C53"/>
+                  <rect x="50" y="8" width="8" height="6" fill="#1D9E75"/>
+                  <rect x="40" y="20" width="8" height="6" fill="#1D9E75"/>
+                  <rect x="54" y="20" width="6" height="6" fill="#042C53"/>
+
+                  <rect x="8" y="40" width="6" height="8" fill="#1D9E75"/>
+                  <rect x="20" y="42" width="6" height="6" fill="#042C53"/>
+                  <rect x="8" y="54" width="8" height="6" fill="#042C53"/>
+
+                  <rect x="40" y="40" width="8" height="8" fill="#042C53"/>
+                  <rect x="52" y="40" width="8" height="8" fill="#1D9E75"/>
+                  <rect x="40" y="52" width="8" height="8" fill="#1D9E75"/>
+                  <rect x="52" y="52" width="8" height="8" fill="#042C53"/>
+
+                  <rect x="68" y="40" width="6" height="6" fill="#1D9E75"/>
+                  <rect x="80" y="44" width="12" height="6" fill="#042C53"/>
+                  <rect x="70" y="54" width="14" height="6" fill="#042C53"/>
+
+                  <rect x="40" y="68" width="6" height="8" fill="#042C53"/>
+                  <rect x="50" y="70" width="12" height="6" fill="#1D9E75"/>
+                  <rect x="40" y="82" width="8" height="6" fill="#1D9E75"/>
+                  <rect x="54" y="80" width="8" height="8" fill="#042C53"/>
+
+                  <rect x="68" y="70" width="8" height="8" fill="#042C53"/>
+                  <rect x="80" y="72" width="6" height="6" fill="#1D9E75"/>
+                  <rect x="72" y="84" width="16" height="6" fill="#1D9E75"/>
+                </svg>
+              </div>
+              <div class="qr-caption">امسح لعرض فاتورتك</div>
+            </td>
+          </tr>
+
+          <!-- Footer Row inside Continuous Grid -->
+          <tr>
+            <td colspan="4" class="footer-cell">
+              شكراً لزيارتكم
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+
+    <!-- Bottom serration -->
+    <div class="receipt-edge"></div>
+  </div>
+
+</body>
+</html>

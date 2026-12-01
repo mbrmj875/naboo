@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فاتورة تبديل زيت 58مم - Typographic Minimal Scarlet & Turquoise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Changa:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            scarlet: '#E61E2A',
+            turquoise: '#00B4D8',
+            darkTurquoise: '#007791',
+          },
+          fontFamily: {
+            changa: ['Changa', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Changa', sans-serif;
+      background-color: #e5e7eb;
+      margin: 0;
+      padding: 32px 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .receipt-container {
+      width: 236px;
+      background: #ffffff;
+      padding: 16px 14px 18px 14px;
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.12), 0 2px 6px -1px rgba(0, 0, 0, 0.08);
+      position: relative;
+    }
+    .receipt-container::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: radial-gradient(circle, transparent, transparent 50%, #ffffff 50%, #ffffff 100%);
+      background-size: 8px 8px;
+    }
+    .hairline {
+      border-top: 1px solid #fed7aa;
+    }
+    .hairline-dotted {
+      border-top: 1px dashed #cbd5e1;
+    }
+    .hairline-scarlet {
+      border-top: 1px solid #fecaca;
+    }
+    .hairline-turq {
+      border-top: 1px solid #a5f3fc;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Receipt Paper 58mm Roll -->
+  <div class="receipt-container text-slate-800">
+    
+    <!-- Header: Logo & Identity -->
+    <div class="text-center">
+      <!-- Store Logo: simple oil drop in a circle -->
+      <div class="inline-flex items-center justify-center w-10 h-10 rounded-full border-2 border-scarlet bg-red-50 text-scarlet mb-1.5 shadow-sm">
+        <svg class="w-5 h-5 fill-current text-scarlet" viewBox="0 0 24 24">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+        </svg>
+      </div>
+      
+      <h1 class="text-[15px] font-black leading-tight text-slate-900 tracking-tight">
+        مركز البصرة لتبديل الزيوت
+      </h1>
+      <p class="text-[10px] font-medium text-slate-500 mt-0.5">
+        البصرة — الجزائر
+      </p>
+      <p class="text-[11px] font-bold text-turquoise mt-0.5 tracking-wider" dir="ltr">
+        0780 000 0000
+      </p>
+    </div>
+
+    <!-- Title & Big Invoice Number (Typographic Minimal style) -->
+    <div class="mt-3 pt-2 border-t border-slate-200 text-center">
+      <div class="text-[11px] font-bold text-scarlet tracking-wide">
+        فاتورة تبديل زيت
+      </div>
+      <div class="flex items-baseline justify-center gap-1 mt-0.5">
+        <span class="text-[10px] font-semibold text-slate-400">رقم الفاتورة</span>
+        <span class="text-[26px] font-black text-slate-900 leading-none tracking-tight">1024</span>
+      </div>
+      <div class="text-[9.5px] font-medium text-slate-400 mt-0.5">
+        27/11/2026
+      </div>
+    </div>
+
+    <!-- Thin Divider -->
+    <div class="border-t border-slate-200 my-2.5"></div>
+
+    <!-- Vehicle & Customer Details (Clean Hairlines, No heavy boxes) -->
+    <div class="text-[10px] leading-relaxed space-y-1">
+      <div class="flex justify-between items-center">
+        <span class="text-slate-400 font-normal">الزبون:</span>
+        <span class="font-bold text-slate-900">علي حسن</span>
+      </div>
+      <div class="flex justify-between items-center">
+        <span class="text-slate-400 font-normal">السيارة:</span>
+        <span class="font-bold text-slate-900">كامري 2019</span>
+      </div>
+      <div class="flex justify-between items-center pt-0.5">
+        <span class="text-slate-400 font-normal">العداد:</span>
+        <span class="font-bold text-slate-800">84,200 كم</span>
+      </div>
+      <div class="flex justify-between items-center text-turquoise font-bold pt-0.5">
+        <span class="text-slate-500 font-medium">الزيارة القادمة:</span>
+        <span class="text-turquoise font-extrabold">89,200 كم</span>
+      </div>
+    </div>
+
+    <!-- Hairline Separator -->
+    <div class="border-t border-slate-200 my-2.5"></div>
+
+    <!-- Services / Items List -->
+    <div class="space-y-1.5 text-[10.5px]">
+      <div class="flex justify-between items-start">
+        <span class="text-slate-800 font-semibold leading-tight">زيت 5W-30 ×4</span>
+        <span class="font-bold text-slate-900 whitespace-nowrap">48,000</span>
+      </div>
+      <div class="flex justify-between items-center">
+        <span class="text-slate-800 font-medium">فلتر زيت</span>
+        <span class="font-bold text-slate-900">7,000</span>
+      </div>
+      <div class="flex justify-between items-center">
+        <span class="text-slate-800 font-medium">فلتر هواء</span>
+        <span class="font-bold text-slate-900">8,000</span>
+      </div>
+      <div class="flex justify-between items-center">
+        <span class="text-slate-800 font-medium">غسيل خارجي</span>
+        <span class="font-bold text-slate-900">10,000</span>
+      </div>
+    </div>
+
+    <!-- Hairline Dotted -->
+    <div class="border-t border-dashed border-slate-300 my-2.5"></div>
+
+    <!-- Summary (Subtotal, Discount, Massive Typographic Total) -->
+    <div class="space-y-1 text-[10px]">
+      <div class="flex justify-between items-center">
+        <span class="text-slate-400">المجموع:</span>
+        <span class="font-bold text-slate-700">73,000</span>
+      </div>
+      <div class="flex justify-between items-center">
+        <span class="text-slate-400">الخصم:</span>
+        <span class="font-bold text-scarlet">- 3,000</span>
+      </div>
+    </div>
+
+    <!-- Huge Typographic Numeral Total with Scarlet & Turquoise accents -->
+    <div class="mt-2.5 pt-2 border-t-2 border-slate-900 text-center">
+      <div class="text-[10px] font-bold text-scarlet tracking-wider uppercase">
+        الإجمالي
+      </div>
+      <div class="flex items-baseline justify-center gap-1.5 mt-0.5">
+        <span class="text-[30px] font-black leading-none text-slate-900 tracking-tight">
+          70,000
+        </span>
+        <span class="text-[12px] font-bold text-turquoise">
+          د.ع
+        </span>
+      </div>
+    </div>
+
+    <!-- Hairline Separator -->
+    <div class="border-t border-slate-200 my-2.5"></div>
+
+    <!-- Loyalty Stamp Section (Typographic style) -->
+    <div class="text-center py-1">
+      <div class="text-[9.5px] font-bold text-slate-800 mb-1.5">
+        الغسلة الخامسة مجاناً — باقي 2
+      </div>
+      <!-- Minimalist stamps in vivid turquoise/scarlet -->
+      <div class="flex justify-center items-center gap-1.5">
+        <!-- Stamp 1 Completed -->
+        <span class="w-4 h-4 rounded-full bg-turquoise text-white flex items-center justify-center text-[9px] font-bold">✓</span>
+        <!-- Stamp 2 Completed -->
+        <span class="w-4 h-4 rounded-full bg-turquoise text-white flex items-center justify-center text-[9px] font-bold">✓</span>
+        <!-- Stamp 3 Completed -->
+        <span class="w-4 h-4 rounded-full bg-turquoise text-white flex items-center justify-center text-[9px] font-bold">✓</span>
+        <!-- Stamp 4 Current / Next -->
+        <span class="w-4 h-4 rounded-full border border-dashed border-scarlet text-scarlet flex items-center justify-center text-[8.5px] font-black">4</span>
+        <!-- Stamp 5 Reward -->
+        <span class="w-4 h-4 rounded-full border border-slate-300 text-slate-300 flex items-center justify-center text-[8.5px]">★</span>
+      </div>
+    </div>
+
+    <!-- Hairline Separator -->
+    <div class="border-t border-slate-200 my-2.5"></div>
+
+    <!-- QR Code Minimalist Placeholder -->
+    <div class="flex flex-col items-center justify-center text-center">
+      <!-- Minimalist Stylized Vector QR -->
+      <div class="w-16 h-16 p-1 bg-white border border-slate-200 rounded-sm mb-1">
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+          <!-- Top Left Finder Pattern -->
+          <rect x="5" y="5" width="28" height="28" fill="#E61E2A" rx="2"/>
+          <rect x="11" y="11" width="16" height="16" fill="#ffffff" rx="1"/>
+          <rect x="15" y="15" width="8" height="8" fill="#E61E2A" rx="1"/>
+          
+          <!-- Top Right Finder Pattern -->
+          <rect x="67" y="5" width="28" height="28" fill="#00B4D8" rx="2"/>
+          <rect x="73" y="11" width="16" height="16" fill="#ffffff" rx="1"/>
+          <rect x="77" y="15" width="8" height="8" fill="#00B4D8" rx="1"/>
+          
+          <!-- Bottom Left Finder Pattern -->
+          <rect x="5" y="67" width="28" height="28" fill="#00B4D8" rx="2"/>
+          <rect x="11" y="73" width="16" height="16" fill="#ffffff" rx="1"/>
+          <rect x="15" y="77" width="8" height="8" fill="#00B4D8" rx="1"/>
+          
+          <!-- Data Bits / Dots in Scarlet & Turquoise -->
+          <rect x="40" y="8" width="6" height="6" fill="#E61E2A"/>
+          <rect x="50" y="16" width="6" height="6" fill="#00B4D8"/>
+          <rect x="42" y="24" width="6" height="6" fill="#1e293b"/>
+          <rect x="52" y="32" width="6" height="6" fill="#E61E2A"/>
+          
+          <rect x="12" y="42" width="6" height="6" fill="#00B4D8"/>
+          <rect x="22" y="50" width="6" height="6" fill="#1e293b"/>
+          <rect x="8" y="54" width="6" height="6" fill="#E61E2A"/>
+          
+          <rect x="40" y="46" width="8" height="8" fill="#E61E2A"/>
+          <rect x="52" y="46" width="6" height="6" fill="#00B4D8"/>
+          <rect x="44" y="58" width="6" height="6" fill="#00B4D8"/>
+          
+          <rect x="72" y="42" width="6" height="6" fill="#E61E2A"/>
+          <rect x="82" y="50" width="6" height="6" fill="#00B4D8"/>
+          <rect x="70" y="58" width="8" height="6" fill="#1e293b"/>
+          
+          <rect x="40" y="72" width="6" height="6" fill="#1e293b"/>
+          <rect x="50" y="80" width="8" height="6" fill="#E61E2A"/>
+          <rect x="68" y="74" width="6" height="6" fill="#00B4D8"/>
+          <rect x="78" y="82" width="6" height="6" fill="#E61E2A"/>
+          <rect x="86" y="70" width="6" height="6" fill="#00B4D8"/>
+        </svg>
+      </div>
+      <div class="text-[8.5px] font-semibold text-slate-500">
+        امسح لعرض فاتورتك
+      </div>
+    </div>
+
+    <!-- Hairline Separator -->
+    <div class="border-t border-slate-200 my-2.5"></div>
+
+    <!-- Footer -->
+    <div class="text-center pt-0.5">
+      <div class="text-[11px] font-extrabold text-slate-800">
+        شكراً لزيارتكم
+      </div>
+      <div class="flex items-center justify-center gap-1 mt-1 text-[8px] text-scarlet">
+        <span>◆</span>
+        <span class="text-turquoise">◆</span>
+        <span>◆</span>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

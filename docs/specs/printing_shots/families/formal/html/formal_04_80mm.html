@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فاتورة تبديل زيت 80مم - Full Grid Steel Blue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body {
+    background-color: #e5e7eb;
+    font-family: 'Tajawal', sans-serif;
+    margin: 0;
+    padding: 40px 16px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+  }
+  .receipt-paper {
+    width: 380px; /* 80mm thermal/color roll display width */
+    background-color: #ffffff;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    position: relative;
+    border-radius: 4px;
+    box-sizing: border-box;
+    padding: 24px 20px 28px 20px;
+  }
+  /* Sawtooth receipt edges */
+  .paper-edge-top {
+    position: absolute;
+    top: -8px;
+    left: 0;
+    width: 100%;
+    height: 8px;
+    background-image: radial-gradient(circle, transparent, transparent 50%, #ffffff 50%, #ffffff 100%);
+    background-size: 14px 14px;
+  }
+  .paper-edge-bottom {
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 100%;
+    height: 8px;
+    background-image: radial-gradient(circle, transparent, transparent 50%, #ffffff 50%, #ffffff 100%);
+    background-size: 14px 14px;
+    transform: rotate(180deg);
+  }
+  .heading-font {
+    font-family: 'Amiri', serif;
+  }
+  /* Spreadsheet Grid Styles: Steel Blue Palette (#4682B4, #2c5270, #f0f5fa, #dbe6f0) */
+  .grid-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1.5px solid #2b547e;
+  }
+  .grid-table th, .grid-table td {
+    border: 1px solid #36648b;
+    padding: 6px 8px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .cell-label {
+    background-color: #eaf1f7;
+    color: #1e3f5a;
+    font-weight: 700;
+  }
+  .cell-value {
+    background-color: #ffffff;
+    color: #0f1f2c;
+    font-weight: 500;
+  }
+  .cell-header-row {
+    background-color: #4682b4;
+    color: #ffffff;
+    font-weight: 700;
+    text-align: center;
+  }
+  .cell-total-row {
+    background-color: #2b547e;
+    color: #ffffff;
+    font-weight: 800;
+  }
+</style>
+</head>
+<body>
+
+<div class="receipt-paper">
+  <div class="paper-edge-top"></div>
+
+  <!-- Header: Store Logo, Name, Address, Phone -->
+  <div class="text-center mb-4">
+    <!-- Simple Oil Drop in a Circle Logo -->
+    <div class="inline-flex items-center justify-center w-12 h-12 rounded-full border-2 border-[#4682B4] bg-[#f0f5fa] mb-2 text-[#4682B4]">
+      <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+      </svg>
+    </div>
+    <h1 class="heading-font text-xl font-bold text-[#1e3f5a] m-0 tracking-wide">مركز البصرة لتبديل الزيوت</h1>
+    <p class="text-xs text-gray-600 mt-1 mb-0.5 font-medium">البصرة — الجزائر</p>
+    <p class="text-xs text-gray-700 font-bold m-0" dir="ltr">0780 000 0000</p>
+  </div>
+
+  <!-- Title Banner (Grid cell header style) -->
+  <div class="bg-[#4682B4] text-white text-center py-1.5 px-3 border border-[#2b547e] font-bold text-sm tracking-wide mb-3">
+    <span class="heading-font text-base">فاتورة تبديل زيت</span>
+  </div>
+
+  <!-- Continuous Full Grid Spreadsheet -->
+  <table class="grid-table">
+    <!-- Meta Info Section -->
+    <tbody>
+      <tr>
+        <td class="cell-label w-[28%]">رقم الفاتورة</td>
+        <td class="cell-value w-[22%] text-center font-bold">1024</td>
+        <td class="cell-label w-[22%]">التاريخ</td>
+        <td class="cell-value w-[28%] text-center font-bold">27/11/2026</td>
+      </tr>
+      <tr>
+        <td class="cell-label">الزبون</td>
+        <td class="cell-value font-bold" colspan="3">علي حسن</td>
+      </tr>
+      <tr>
+        <td class="cell-label">السيارة</td>
+        <td class="cell-value font-bold" colspan="3">كامري 2019</td>
+      </tr>
+      <tr>
+        <td class="cell-label">العداد</td>
+        <td class="cell-value font-bold">84,200 كم</td>
+        <td class="cell-label">الزيارة القادمة</td>
+        <td class="cell-value font-bold text-[#2b547e]">89,200 كم</td>
+      </tr>
+
+      <!-- Services & Items Header Row -->
+      <tr class="cell-header-row">
+        <th colspan="3" class="text-right py-1.5">الخدمة / المادة</th>
+        <th class="text-center py-1.5 w-[28%]">المبلغ</th>
+      </tr>
+
+      <!-- Item Rows -->
+      <tr>
+        <td colspan="3" class="cell-value">زيت 5W-30 ×4</td>
+        <td class="cell-value text-center font-bold">48,000</td>
+      </tr>
+      <tr>
+        <td colspan="3" class="cell-value">فلتر زيت</td>
+        <td class="cell-value text-center font-bold">7,000</td>
+      </tr>
+      <tr>
+        <td colspan="3" class="cell-value">فلتر هواء</td>
+        <td class="cell-value text-center font-bold">8,000</td>
+      </tr>
+      <tr>
+        <td colspan="3" class="cell-value">غسيل خارجي</td>
+        <td class="cell-value text-center font-bold">10,000</td>
+      </tr>
+
+      <!-- Totals & Calculations Rows -->
+      <tr>
+        <td colspan="3" class="cell-label text-left font-bold pl-2">المجموع</td>
+        <td class="cell-value text-center font-bold">73,000</td>
+      </tr>
+      <tr>
+        <td colspan="3" class="cell-label text-left font-bold pl-2 text-rose-800">الخصم</td>
+        <td class="cell-value text-center font-bold text-rose-700">3,000</td>
+      </tr>
+      <tr class="cell-total-row">
+        <td colspan="2" class="text-right font-bold text-sm py-2">الإجمالي</td>
+        <td colspan="2" class="text-center font-extrabold text-base py-2 tracking-wider">70,000 د.ع</td>
+      </tr>
+
+      <!-- Loyalty Reward Grid Section -->
+      <tr>
+        <td colspan="4" class="cell-label text-center py-2 bg-[#f0f5fa] border-t-2 border-[#2b547e]">
+          <div class="font-bold text-xs text-[#1e3f5a] mb-1">الغسلة الخامسة مجاناً — باقي 2</div>
+          <!-- Stamp Circles (3 completed, 4th next, 5th gift) -->
+          <div class="flex items-center justify-center gap-2 mt-1">
+            <span class="w-5 h-5 rounded-full bg-[#4682B4] text-white flex items-center justify-center text-[10px] font-bold">✓</span>
+            <span class="w-5 h-5 rounded-full bg-[#4682B4] text-white flex items-center justify-center text-[10px] font-bold">✓</span>
+            <span class="w-5 h-5 rounded-full bg-[#4682B4] text-white flex items-center justify-center text-[10px] font-bold">✓</span>
+            <span class="w-5 h-5 rounded-full border border-dashed border-[#4682B4] text-[#4682B4] bg-white flex items-center justify-center text-[10px] font-bold">4</span>
+            <span class="w-5 h-5 rounded-full border border-[#4682B4] text-[#4682B4] bg-white flex items-center justify-center text-[10px]">★</span>
+          </div>
+        </td>
+      </tr>
+
+      <!-- Verification QR Code Grid Section -->
+      <tr>
+        <td colspan="4" class="cell-value text-center py-3 bg-white">
+          <div class="flex flex-col items-center justify-center">
+            <!-- Precise SVG QR Code in Steel Blue Palette -->
+            <svg class="w-20 h-20" viewBox="0 0 100 100" fill="#2b547e">
+              <!-- Corner finder patterns -->
+              <rect x="10" y="10" width="24" height="24" fill="#2b547e" rx="2" />
+              <rect x="14" y="14" width="16" height="16" fill="#ffffff" />
+              <rect x="18" y="18" width="8" height="8" fill="#4682b4" />
+
+              <rect x="66" y="10" width="24" height="24" fill="#2b547e" rx="2" />
+              <rect x="70" y="14" width="16" height="16" fill="#ffffff" />
+              <rect x="74" y="18" width="8" height="8" fill="#4682b4" />
+
+              <rect x="10" y="66" width="24" height="24" fill="#2b547e" rx="2" />
+              <rect x="14" y="70" width="16" height="16" fill="#ffffff" />
+              <rect x="18" y="74" width="8" height="8" fill="#4682b4" />
+
+              <!-- Data bits -->
+              <rect x="42" y="14" width="6" height="6" fill="#4682b4" />
+              <rect x="52" y="14" width="6" height="6" fill="#2b547e" />
+              <rect x="42" y="24" width="6" height="6" fill="#2b547e" />
+              <rect x="52" y="24" width="6" height="6" fill="#4682b4" />
+
+              <rect x="14" y="42" width="6" height="6" fill="#2b547e" />
+              <rect x="24" y="42" width="6" height="6" fill="#4682b4" />
+              <rect x="14" y="52" width="6" height="6" fill="#4682b4" />
+              <rect x="24" y="52" width="6" height="6" fill="#2b547e" />
+
+              <rect x="42" y="42" width="16" height="16" fill="#2b547e" rx="1" />
+              <rect x="46" y="46" width="8" height="8" fill="#ffffff" />
+
+              <rect x="68" y="42" width="6" height="6" fill="#4682b4" />
+              <rect x="78" y="42" width="6" height="6" fill="#2b547e" />
+              <rect x="68" y="52" width="6" height="6" fill="#2b547e" />
+              <rect x="78" y="52" width="6" height="6" fill="#4682b4" />
+
+              <rect x="42" y="68" width="6" height="6" fill="#2b547e" />
+              <rect x="52" y="68" width="6" height="6" fill="#4682b4" />
+              <rect x="42" y="78" width="6" height="6" fill="#4682b4" />
+              <rect x="52" y="78" width="6" height="6" fill="#2b547e" />
+
+              <rect x="68" y="68" width="6" height="6" fill="#4682b4" />
+              <rect x="78" y="78" width="6" height="6" fill="#2b547e" />
+              <rect x="78" y="68" width="6" height="6" fill="#2b547e" />
+              <rect x="68" y="78" width="6" height="6" fill="#4682b4" />
+            </svg>
+            <div class="text-[11px] font-bold text-gray-600 mt-1.5">امسح لعرض فاتورتك</div>
+          </div>
+        </td>
+      </tr>
+
+      <!-- Footer Greeting Cell -->
+      <tr>
+        <td colspan="4" class="cell-label text-center py-2.5 bg-[#eaf1f7] text-[#1e3f5a]">
+          <div class="heading-font text-sm font-bold tracking-wide">شكراً لزيارتكم</div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="paper-edge-bottom"></div>
+</div>
+
+</body>
+</html>

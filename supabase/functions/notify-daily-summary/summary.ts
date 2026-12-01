@@ -6,12 +6,15 @@ import type { SnapshotTables } from '../owner-alert-push-cron/types.ts';
 
 type Row = Record<string, unknown>;
 
-/** InvoiceType في التطبيق: 0 نقدي، 1 آجل، 2 تقسيط، 3 توصيل، 4 و5 سندات قبض، 6 دفع مورد. */
+/**
+ * InvoiceType في التطبيق: 0 نقدي، 1 آجل، 2 تقسيط، 3 توصيل، 4 و5 سندات قبض، 6 دفع مورد،
+ * 7 دين افتتاحي مستورد (خطة الاستيراد ق3): ليس بيعاً ولا ديناً جديداً لليوم، فيبقى خارج الملخص.
+ */
 const SALE_TYPES = new Set([0, 1, 2, 3]);
 const FINANCED_TYPES = new Set([1, 2]);
 const TYPE_NAMES: Record<string, number> = {
   cash: 0, credit: 1, installment: 2, delivery: 3,
-  debtCollection: 4, installmentCollection: 5, supplierPayment: 6,
+  debtCollection: 4, installmentCollection: 5, supplierPayment: 6, openingDebt: 7,
 };
 
 export type DailySummary = {

@@ -124,3 +124,30 @@ Deno.test('debt alert skipped when enableDebts false', () => {
   const alerts = evaluateAlertsFromSnapshot(prefs, tables, ['debt_customers']);
   assertEquals(alerts.length, 0);
 });
+
+Deno.test('debtors counted from open credit and opening-debt invoices', () => {
+  const tables: SnapshotTables = {
+    // رصيد الزبون المخزّن لا يُقرأ (لا يحدّثه التطبيق).
+    customers: [{ id: 9, tenantId: 1, balance: 0 }],
+    invoices: [
+      // زبون 9: فاتورتا آجل مفتوحتان = مدين واحد
+      { id: 1, tenantId: 1, type: 1, customerId: 9, totalFils: 50000, advancePaymentFils: 10000 },
+      { id: 2, tenantId: 1, type: 1, customerId: 9, total: 20, advancePayment: 0 },
+      // دين افتتاحي باسم بلا سجل
+      { id: 3, tenantId: 1, type: 7, customerName: ' أبو علي ', totalFils: 150000 },
+      // مسدّدة، مرتجعة، محذوفة، نقدي، محل آخر: لا تُحسب
+      { id: 4, tenantId: 1, type: 1, customerId: 5, totalFils: 1000, advancePaymentFils: 1000 },
+      { id: 5, tenantId: 1, type: 1, customerId: 6, totalFils: 1000, isReturned: 1 },
+      { id: 6, tenantId: 1, type: 1, customerId: 7, totalFils: 1000, deleted_at: '2026-11-01' },
+      { id: 7, tenantId: 1, type: 0, customerId: 8, totalFils: 1000 },
+      { id: 8, tenantId: 2, type: 1, customerId: 10, totalFils: 1000 },
+    ],
+  };
+  const alerts = evaluateAlertsFromSnapshot(
+    { ...basePrefs, thresholds: { debtorsMinCount: 1 } },
+    tables,
+    ['debt_customers'],
+  );
+  assertEquals(alerts.length, 1);
+  assertEquals(alerts[0].metricCount, 2);
+});

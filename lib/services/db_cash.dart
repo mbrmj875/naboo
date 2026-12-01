@@ -233,7 +233,7 @@ extension DbCash on DatabaseHelper {
       InvoiceType.debtCollection ||
       InvoiceType.installmentCollection =>
         _toFils(total),
-      InvoiceType.supplierPayment => 0,
+      InvoiceType.supplierPayment || InvoiceType.openingDebt => 0,
     };
   }
 
@@ -432,7 +432,7 @@ extension DbCash on DatabaseHelper {
           InvoiceType.debtCollection ||
           InvoiceType.installmentCollection =>
             _toFils(total),
-          InvoiceType.supplierPayment => 0,
+          InvoiceType.supplierPayment || InvoiceType.openingDebt => 0,
         };
         if (cashAmountFils <= 0) continue;
         final cashAmount = cashAmountFils / 1000.0;

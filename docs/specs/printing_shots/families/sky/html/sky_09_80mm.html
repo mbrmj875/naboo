@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>فاتورة تبديل زيت 80مم - Seal Total</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&amp;family=Cairo:wght@600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #e5e7eb;
+      margin: 0;
+      padding: 40px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      color: #1e3a5f;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .receipt-paper {
+      width: 320px; /* standard ~80mm simulated roll */
+      background: #ffffff;
+      box-shadow: 0 10px 25px -5px rgba(24, 95, 165, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+      position: relative;
+      overflow: hidden;
+      border-radius: 4px;
+    }
+
+    /* Serrated thermal receipt edges top & bottom */
+    .receipt-edge-top {
+      height: 10px;
+      background-color: #185FA5;
+      mask-image: radial-gradient(circle at 5px 0, transparent 0, transparent 4px, black 4.5px);
+      mask-size: 10px 10px;
+      mask-repeat: repeat-x;
+      transform: rotate(180deg);
+    }
+
+    .receipt-edge-bottom {
+      height: 10px;
+      background-color: #ffffff;
+      mask-image: radial-gradient(circle at 5px 10px, transparent 0, transparent 4px, black 4.5px);
+      mask-size: 10px 10px;
+      mask-repeat: repeat-x;
+    }
+
+    /* Circular Stamp/Seal with serrated zig-zag edge */
+    .seal-container {
+      position: relative;
+      width: 174px;
+      height: 174px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .seal-serrated-badge {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #E6F1FB 0%, #d4e7fa 55%, #b9d8f6 100%);
+      box-shadow: 0 4px 14px rgba(24, 95, 165, 0.18), inset 0 0 0 3px #185FA5, inset 0 0 0 6px #ffffff;
+      /* Precise serrated 24-point stamp edge using conic gradient / polygon */
+      clip-path: polygon(
+        100% 50%, 99.14% 56.52%, 96.6% 62.77%, 92.51% 68.49%, 87.03% 73.47%, 80.37% 77.53%,
+        72.76% 80.52%, 64.44% 82.35%, 55.67% 82.95%, 50% 86%, 44.33% 82.95%, 35.56% 82.35%,
+        27.24% 80.52%, 19.63% 77.53%, 12.97% 73.47%, 7.49% 68.49%, 3.4% 62.77%, 0.86% 56.52%,
+        0% 50%, 0.86% 43.48%, 3.4% 37.23%, 7.49% 31.51%, 12.97% 26.53%, 19.63% 22.47%,
+        27.24% 19.48%, 35.56% 17.65%, 44.33% 17.05%, 50% 14%, 55.67% 17.05%, 64.44% 17.65%,
+        72.76% 19.48%, 80.37% 22.47%, 87.03% 26.53%, 92.51% 31.51%, 96.6% 37.23%, 99.14% 43.48%
+      );
+    }
+
+    .seal-inner-circle {
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      border: 2px dashed #185FA5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, #ffffff 65%, #f0f7ff 100%);
+      z-index: 2;
+    }
+
+    .dash-line {
+      background-image: linear-gradient(to right, #85B7EB 60%, transparent 40%);
+      background-size: 8px 1.5px;
+      background-repeat: repeat-x;
+      height: 1.5px;
+    }
+  </style>
+</head>
+<body style="background-color: #060a17;">
+<!-- 80mm Printed Receipt Canvas Item -->
+<div class="receipt-paper" style="background: #0B132B; box-shadow: 0 10px 30px -5px rgba(11, 19, 43, 0.7), 0 0 25px rgba(93, 202, 165, 0.12);"><!-- Top serrated edge -->
+<div class="receipt-edge-top" style="background-color: #111A36;"></div>
+<!-- Aurora Header with violet to teal gradient -->
+<div class="text-white p-5 text-center relative overflow-hidden" style="background: linear-gradient(135deg, #0B132B 0%, #1C2541 60%, #17324d 100%);">
+<!-- Decorative soft glow spots -->
+<div class="absolute -top-6 -right-6 w-24 h-24 rounded-full blur-sm pointer-events-none" style="background-color: rgba(127, 119, 221, 0.25);"></div>
+<div class="absolute -bottom-8 -left-8 w-28 h-28 rounded-full blur-md pointer-events-none" style="background-color: rgba(93, 202, 165, 0.2);"></div>
+<!-- Store Logo: Oil drop in a crisp circle -->
+<div class="inline-flex items-center justify-center w-12 h-12 rounded-full shadow-md mb-2.5 mx-auto" style="background-color: #111A36; border: 1.5px solid #5DCAA5;">
+<svg class="w-6 h-6" fill="currentColor" style="color: #5DCAA5;" viewbox="0 0 24 24">
+<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+</svg>
+</div>
+<!-- Store Name -->
+<h1 class="text-lg font-black tracking-wide font-['Cairo'] text-white leading-tight">مركز البصرة لتبديل الزيوت</h1>
+<!-- Address & Phone -->
+<div class="mt-1 text-xs font-medium flex items-center justify-center gap-1.5 opacity-95" style="color: #d1d5f5;">
+<span>البصرة — الجزائر</span>
+<span class="inline-block w-1 h-1 rounded-full" style="background-color: #5DCAA5;"></span>
+<span class="font-bold tracking-wider" dir="ltr" style="color: #5DCAA5;">0780 000 0000</span>
+</div>
+<!-- Receipt Title Pill -->
+<div class="mt-3.5 inline-block px-4 py-1 rounded-full text-xs font-black shadow-sm tracking-wide" style="background: linear-gradient(90deg, #7F77DD 0%, #5DCAA5 100%); color: #0B132B;">
+        فاتورة تبديل زيت
+      </div>
+</div>
+<!-- Meta / Invoice & Vehicle Details Card -->
+<div class="p-3.5" style="background-color: #0B132B;">
+<div class="rounded-xl p-3 text-xs space-y-2" style="background-color: #111A36; border: 1px solid #1C2541;">
+<div class="flex justify-between items-center pb-1.5 border-b" style="border-color: #1C2541;">
+<span class="font-medium" style="color: #9aa2c8;">رقم الفاتورة:</span>
+<span class="font-extrabold text-sm font-['Cairo']" style="color: #5DCAA5;">1024</span>
+</div>
+<div class="flex justify-between items-center pb-1.5 border-b" style="border-color: #1C2541;">
+<span class="font-medium" style="color: #9aa2c8;">التاريخ:</span>
+<span class="font-bold text-white">27/11/2026</span>
+</div>
+<div class="flex justify-between items-center pb-1.5 border-b" style="border-color: #1C2541;">
+<span class="font-medium" style="color: #9aa2c8;">الزبون:</span>
+<span class="font-bold text-white">علي حسن</span>
+</div>
+<div class="flex justify-between items-center pb-1.5 border-b" style="border-color: #1C2541;">
+<span class="font-medium" style="color: #9aa2c8;">السيارة:</span>
+<span class="font-bold text-white">كامري 2019</span>
+</div>
+<div class="flex justify-between items-center pb-1.5 border-b" style="border-color: #1C2541;">
+<span class="font-medium" style="color: #9aa2c8;">العداد:</span>
+<span class="font-bold text-white">84,200 كم</span>
+</div>
+<div class="flex justify-between items-center pt-0.5 -mx-1.5 -mb-1 px-2.5 py-1.5 rounded-lg border" style="background-color: #1C2541; border-color: rgba(93, 202, 165, 0.4);">
+<span class="font-bold" style="color: #5DCAA5;">الزيارة القادمة:</span>
+<span class="font-extrabold text-xs" style="color: #7F77DD;">89,200 كم</span>
+</div>
+</div>
+</div>
+<!-- Items Table / List -->
+<div class="px-3.5" style="background-color: #0B132B;">
+<div class="rounded-xl overflow-hidden" style="border: 1px solid #1C2541;">
+<div class="px-3 py-1.5 flex justify-between items-center text-xs font-bold text-white" style="background: linear-gradient(90deg, #7F77DD 0%, #1C2541 100%);">
+<span>الصنف والخدمة</span>
+<span style="color: #5DCAA5;">المبلغ</span>
+</div>
+<div class="text-xs" style="background-color: #111A36;">
+<div class="px-3 py-2 flex justify-between items-center border-b" style="border-color: #1C2541;">
+<span class="font-semibold text-slate-200">زيت 5W-30 ×4</span>
+<span class="font-bold text-white font-['Cairo']">48,000</span>
+</div>
+<div class="px-3 py-2 flex justify-between items-center border-b" style="background-color: #16203d; border-color: #1C2541;">
+<span class="font-semibold text-slate-200">فلتر زيت</span>
+<span class="font-bold text-white font-['Cairo']">7,000</span>
+</div>
+<div class="px-3 py-2 flex justify-between items-center border-b" style="border-color: #1C2541;">
+<span class="font-semibold text-slate-200">فلتر هواء</span>
+<span class="font-bold text-white font-['Cairo']">8,000</span>
+</div>
+<div class="px-3 py-2 flex justify-between items-center" style="background-color: #16203d;">
+<span class="font-semibold text-slate-200">غسيل خارجي</span>
+<span class="font-bold text-white font-['Cairo']">10,000</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Intermediate Calculations: Subtotal & Discount -->
+<div class="px-5 pt-3 pb-2 text-xs space-y-1.5" style="background-color: #0B132B;">
+<div class="flex justify-between items-center">
+<span class="font-medium" style="color: #9aa2c8;">المجموع:</span>
+<span class="font-bold text-white">73,000 د.ع</span>
+</div>
+<div class="flex justify-between items-center px-2 py-0.5 rounded border" style="background-color: rgba(120, 53, 43, 0.25); border-color: rgba(255, 180, 168, 0.2); color: #ff9b8a;">
+<span class="font-medium">الخصم:</span>
+<span class="font-bold">3,000 - د.ع</span>
+</div>
+</div>
+<!-- Dashed separator before the Seal -->
+<div class="px-5 my-1" style="background-color: #0B132B;">
+<div class="w-full" style="background-image: linear-gradient(to right, #7F77DD 60%, transparent 40%); background-size: 8px 1.5px; background-repeat: repeat-x; height: 1.5px;"></div>
+</div>
+<!-- SEAL TOTAL: Total sits inside circular stamp with serrated edge -->
+<div class="py-3 px-3 flex flex-col items-center justify-center" style="background-color: #0B132B;">
+<div class="seal-container">
+<!-- Serrated Stamp Badge -->
+<div class="seal-serrated-badge" style="background: radial-gradient(circle at 35% 30%, #7F77DD 0%, #1C2541 65%, #0B132B 100%); box-shadow: 0 4px 18px rgba(93, 202, 165, 0.25), inset 0 0 0 3px #5DCAA5, inset 0 0 0 6px #111A36;"></div>
+<!-- Inner Stamp Circle -->
+<div class="seal-inner-circle shadow-inner" style="background: radial-gradient(circle, #111A36 65%, #0B132B 100%); border: 2px dashed #5DCAA5;">
+<!-- Small oil drop icon / star accent inside stamp -->
+<div class="w-5 h-5 rounded-full flex items-center justify-center mb-0.5" style="background-color: #1C2541; border: 1px solid #7F77DD;">
+<svg class="w-3 h-3" fill="currentColor" style="color: #5DCAA5;" viewbox="0 0 24 24">
+<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+</svg>
+</div>
+<span class="text-[11px] font-bold tracking-wider uppercase" style="color: #9aa2c8;">الإجمالي النهائي</span>
+<!-- Big Prominent Total Amount -->
+<div class="text-xl font-black font-['Cairo'] leading-none my-1 tracking-tight" style="color: #5DCAA5;">
+            70,000
+          </div>
+<span class="text-[11px] font-black px-2.5 py-0.5 rounded-full mt-0.5 border" style="background-color: #1C2541; color: #7F77DD; border-color: #7F77DD;">د.ع</span>
+<!-- Stamp certification text -->
+<span class="text-[9px] font-bold mt-1 tracking-widest" style="color: #7F77DD;">★ مدفوع بالكامل ★</span>
+</div>
+</div>
+</div>
+<!-- Loyalty Program Banner -->
+<div class="px-3.5 pb-2" style="background-color: #0B132B;">
+<div class="border rounded-xl p-2.5 text-center shadow-xs" style="background: linear-gradient(90deg, #111A36 0%, #1C2541 50%, #111A36 100%); border-color: #7F77DD;">
+<div class="flex items-center justify-center gap-1.5 text-xs font-extrabold text-white">
+<svg class="w-3.5 h-3.5" fill="currentColor" style="color: #5DCAA5;" viewbox="0 0 20 20">
+<path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+</svg>
+<span style="color: #5DCAA5;">الغسلة الخامسة مجاناً — باقي 2</span>
+</div>
+<!-- Visual loyalty stamps indicator -->
+<div class="flex justify-center items-center gap-1.5 mt-1.5">
+<span class="w-4 h-4 rounded-full text-white text-[9px] flex items-center justify-center font-bold" style="background-color: #5DCAA5; color: #0B132B;">✓</span>
+<span class="w-4 h-4 rounded-full text-white text-[9px] flex items-center justify-center font-bold" style="background-color: #5DCAA5; color: #0B132B;">✓</span>
+<span class="w-4 h-4 rounded-full text-white text-[9px] flex items-center justify-center font-bold" style="background-color: #5DCAA5; color: #0B132B;">✓</span>
+<span class="w-4 h-4 rounded-full border border-dashed text-[9px] flex items-center justify-center font-bold" style="border-color: #7F77DD; color: #7F77DD;">4</span>
+<span class="w-4 h-4 rounded-full border text-[9px] flex items-center justify-center font-bold" style="background-color: rgba(127, 119, 221, 0.2); border-color: #7F77DD; color: #5DCAA5;">★</span>
+</div>
+</div>
+</div>
+<!-- QR Code & Verification -->
+<div class="px-5 py-3 text-center" style="background-color: #0B132B;">
+<div class="inline-block p-2 rounded-xl shadow-xs border" style="background-color: #111A36; border-color: #1C2541;">
+<!-- Crisp SVG QR Code -->
+<svg class="w-20 h-20 mx-auto" fill="currentColor" style="color: #5DCAA5;" viewbox="0 0 100 100">
+<!-- Top Left Finder Pattern -->
+<rect fill="none" height="24" rx="2" stroke="currentColor" stroke-width="6" width="24" x="10" y="10"></rect>
+<rect height="8" rx="1" width="8" x="18" y="18"></rect>
+<!-- Top Right Finder Pattern -->
+<rect fill="none" height="24" rx="2" stroke="currentColor" stroke-width="6" width="24" x="66" y="10"></rect>
+<rect height="8" rx="1" width="8" x="74" y="18"></rect>
+<!-- Bottom Left Finder Pattern -->
+<rect fill="none" height="24" rx="2" stroke="currentColor" stroke-width="6" width="24" x="10" y="66"></rect>
+<rect height="8" rx="1" width="8" x="18" y="74"></rect>
+<!-- Decorative modules -->
+<rect height="6" rx="1" width="6" x="42" y="14"></rect>
+<rect height="6" rx="1" width="6" x="52" y="14"></rect>
+<rect height="6" rx="1" width="6" x="42" y="24"></rect>
+<rect height="6" rx="1" width="6" x="52" y="34"></rect>
+<rect height="6" rx="1" width="6" x="14" y="44"></rect>
+<rect height="6" rx="1" width="6" x="24" y="44"></rect>
+<rect height="6" rx="1" width="6" x="34" y="44"></rect>
+<rect height="12" rx="2" width="12" x="44" y="44"></rect>
+<rect height="6" rx="1" width="6" x="64" y="44"></rect>
+<rect height="6" rx="1" width="6" x="78" y="44"></rect>
+<rect height="6" rx="1" width="6" x="42" y="66"></rect>
+<rect height="6" rx="1" width="6" x="52" y="76"></rect>
+<rect height="6" rx="1" width="6" x="64" y="66"></rect>
+<rect height="10" rx="1" width="10" x="76" y="66"></rect>
+<rect height="8" rx="1" width="8" x="66" y="80"></rect>
+<rect height="6" rx="1" width="6" x="80" y="80"></rect>
+</svg>
+</div>
+<div class="mt-1.5 text-[11px] font-medium" style="color: #9aa2c8;">امسح لعرض فاتورتك</div>
+</div>
+<!-- Footer Note -->
+<div class="pb-4 text-center" style="background-color: #0B132B;">
+<div class="inline-flex items-center gap-2 justify-center">
+<span class="w-5 h-[1px]" style="background-color: #7F77DD;"></span>
+<span class="text-xs font-extrabold font-['Cairo']" style="color: #5DCAA5;">شكراً لزيارتكم</span>
+<span class="w-5 h-[1px]" style="background-color: #7F77DD;"></span>
+</div>
+</div>
+<!-- Bottom serrated cut edge -->
+<div class="receipt-edge-bottom" style="background-color: #0B132B;"></div></div>
+</body>
+</html>

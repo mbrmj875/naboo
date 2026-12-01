@@ -389,6 +389,7 @@ class SalePosSettingsData {
       case InvoiceType.debtCollection:
       case InvoiceType.installmentCollection:
       case InvoiceType.supplierPayment:
+      case InvoiceType.openingDebt:
         return false;
     }
   }

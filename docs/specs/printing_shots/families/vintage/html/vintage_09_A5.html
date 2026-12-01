@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فاتورة تبديل زيت A5 - ختم الإجمالي (Telegram Yellow & Black)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Reem+Kufi:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background-color: #e5e5e5;
+    font-family: 'Amiri', serif;
+    color: #1a1a1a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 30px;
+  }
+
+  /* A5 Sheet Aspect Ratio: 148mm x 210mm (approx 1:1.414) */
+  .a5-sheet {
+    width: 560px;
+    min-height: 792px;
+    background-color: #fbf5db; /* Aged Telegram Manila / Parchment yellow */
+    background-image: 
+      radial-gradient(#e5dcbe 0.75px, transparent 0.75px),
+      linear-gradient(to right, rgba(0,0,0,0.015) 1px, transparent 1px);
+    background-size: 16px 16px, 100% 100%;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15), 0 1px 3px rgba(0,0,0,0.08);
+    position: relative;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px solid #d4c89d;
+  }
+
+  /* Vintage Double Frame & Corner Ornaments */
+  .outer-border {
+    position: absolute;
+    inset: 10px;
+    border: 2px solid #1a1a1a;
+    pointer-events: none;
+  }
+  .inner-border {
+    position: absolute;
+    inset: 14px;
+    border: 1px dashed #3a3833;
+    pointer-events: none;
+  }
+  .corner-ornament {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: 2px solid #1a1a1a;
+    background: #f4ea2a; /* Telegram Yellow highlight */
+  }
+  .corner-tl { top: 7px; right: 7px; }
+  .corner-tr { top: 7px; left: 7px; }
+  .corner-bl { bottom: 7px; right: 7px; }
+  .corner-br { bottom: 7px; left: 7px; }
+
+  /* Header Section */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 12px;
+    margin-top: 4px;
+  }
+  .store-info {
+    text-align: right;
+  }
+  .store-name {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #111;
+    letter-spacing: -0.2px;
+    margin-bottom: 2px;
+  }
+  .store-address {
+    font-size: 13px;
+    color: #333;
+  }
+  .store-phone {
+    font-size: 13px;
+    font-weight: 700;
+    color: #111;
+    display: inline-block;
+  }
+
+  .logo-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .logo-circle {
+    width: 44px;
+    height: 44px;
+    border: 2px solid #1a1a1a;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f4ea2a;
+  }
+  .logo-circle svg {
+    width: 22px;
+    height: 22px;
+    fill: #1a1a1a;
+  }
+
+  /* Document Title Ribbon / Badge */
+  .title-bar {
+    text-align: center;
+    margin: 10px 0 12px 0;
+    position: relative;
+  }
+  .title-pill {
+    display: inline-block;
+    background: #1a1a1a;
+    color: #f4ea2a;
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 3px 24px;
+    border-radius: 3px;
+    letter-spacing: 0.5px;
+    border: 1px solid #1a1a1a;
+  }
+  .title-ornament {
+    font-size: 11px;
+    color: #665f49;
+    letter-spacing: 6px;
+    margin-top: 3px;
+  }
+
+  /* Metadata Telegram Style Grid */
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border: 1px solid #1a1a1a;
+    background: rgba(244, 234, 42, 0.15);
+    margin-bottom: 12px;
+  }
+  .meta-item {
+    padding: 5px 8px;
+    border-left: 1px solid #1a1a1a;
+    border-bottom: 1px solid #1a1a1a;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .meta-item:nth-child(3n) {
+    border-left: none;
+  }
+  .meta-item:nth-last-child(-n+3) {
+    border-bottom: none;
+  }
+  .meta-label {
+    font-size: 11px;
+    color: #555;
+    white-space: nowrap;
+    font-weight: 700;
+  }
+  .meta-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: #000;
+  }
+
+  /* Items Table */
+  .items-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+  .items-table th {
+    background-color: #1a1a1a;
+    color: #fbf5db;
+    font-family: 'Reem Kufi', sans-serif;
+    font-weight: 600;
+    padding: 5px 8px;
+    text-align: right;
+    font-size: 12px;
+    border: 1px solid #1a1a1a;
+  }
+  .items-table th:last-child {
+    text-align: left;
+  }
+  .items-table td {
+    padding: 6px 8px;
+    border: 1px solid #1a1a1a;
+    background-color: rgba(255, 255, 255, 0.4);
+    font-weight: 600;
+  }
+  .items-table td:last-child {
+    text-align: left;
+    font-family: monospace;
+    font-size: 13px;
+  }
+  .items-table tr:nth-child(even) td {
+    background-color: rgba(244, 234, 42, 0.12);
+  }
+
+  /* Middle Calculation & Stamp Zone */
+  .calc-and-seal {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    background: rgba(244, 234, 42, 0.2);
+    border: 1px solid #1a1a1a;
+    position: relative;
+  }
+
+  /* Subtotals list */
+  .calc-summary {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .calc-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    border-bottom: 1px dotted #8d856d;
+    padding-bottom: 3px;
+  }
+  .calc-row span:last-child {
+    font-weight: 700;
+  }
+  .discount-text {
+    color: #9c1515;
+  }
+
+  /* Serrated Circular Seal Stamp */
+  .seal-container {
+    width: 128px;
+    height: 128px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .seal-serrated-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(4deg);
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+  }
+  .seal-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    color: #1a1a1a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .seal-title {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #111;
+  }
+  .seal-value {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: #000;
+    font-family: 'Reem Kufi', sans-serif;
+    margin: 2px 0;
+  }
+  .seal-currency {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1a1a1a;
+  }
+  .seal-stars {
+    font-size: 8px;
+    letter-spacing: 3px;
+    color: #1a1a1a;
+  }
+
+  /* Loyalty Banner Vintage Style */
+  .loyalty-banner {
+    border: 1px dashed #1a1a1a;
+    background: #1a1a1a;
+    color: #fbf5db;
+    padding: 6px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-family: 'Reem Kufi', sans-serif;
+  }
+  .loyalty-text {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #f4ea2a;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .loyalty-dots {
+    display: flex;
+    gap: 6px;
+  }
+  .stamp-box {
+    width: 18px;
+    height: 18px;
+    border: 1px solid #fbf5db;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: #fbf5db;
+  }
+  .stamp-box.checked {
+    background: #f4ea2a;
+    border-color: #f4ea2a;
+    color: #1a1a1a;
+    font-weight: bold;
+  }
+  .stamp-box.active {
+    border: 1px dashed #f4ea2a;
+    color: #f4ea2a;
+  }
+
+  /* Bottom Section: QR & Vintage Typography */
+  .bottom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #1a1a1a;
+    padding-top: 8px;
+    margin-top: 2px;
+  }
+  .qr-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .qr-code {
+    width: 44px;
+    height: 44px;
+    background: #fff;
+    border: 1px solid #1a1a1a;
+    padding: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qr-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #333;
+  }
+  .footer-vintage {
+    text-align: left;
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1a1a1a;
+    letter-spacing: -0.2px;
+  }
+  .footer-sub {
+    font-family: 'Amiri', serif;
+    font-size: 11px;
+    color: #555;
+    display: block;
+    text-align: left;
+  }
+</style>
+</head>
+<body>
+
+<div class="a5-sheet">
+  <!-- Classic Framing Borders -->
+  <div class="outer-border"></div>
+  <div class="inner-border"></div>
+  <div class="corner-ornament corner-tl"></div>
+  <div class="corner-ornament corner-tr"></div>
+  <div class="corner-ornament corner-bl"></div>
+  <div class="corner-ornament corner-br"></div>
+
+  <div>
+    <!-- Header -->
+    <header class="header">
+      <div class="store-info">
+        <h1 class="store-name">مركز البصرة لتبديل الزيوت</h1>
+        <div class="store-address">البصرة — الجزائر</div>
+        <div class="store-phone" dir="ltr">0780 000 0000</div>
+      </div>
+      <div class="logo-box">
+        <div class="logo-circle">
+          <!-- Oil drop in a circle -->
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- Title Badge -->
+    <div class="title-bar">
+      <div class="title-pill">فاتورة تبديل زيت</div>
+      <div class="title-ornament">❖ ❖ ❖</div>
+    </div>
+
+    <!-- Metadata Grid (Western Digits) -->
+    <div class="meta-grid">
+      <div class="meta-item">
+        <span class="meta-label">رقم الفاتورة:</span>
+        <span class="meta-val">1024</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">التاريخ:</span>
+        <span class="meta-val">27/11/2026</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">الزبون:</span>
+        <span class="meta-val">علي حسن</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">السيارة:</span>
+        <span class="meta-val">كامري 2019</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">العداد:</span>
+        <span class="meta-val">84,200 كم</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">الزيارة القادمة:</span>
+        <span class="meta-val">89,200 كم</span>
+      </div>
+    </div>
+
+    <!-- Table of Services / Items -->
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th style="width: 60%;">بيان الصنف / الخدمة</th>
+          <th style="width: 40%; text-align: left;">المبلغ (د.ع)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>زيت 5W-30 ×4</td>
+          <td>48,000</td>
+        </tr>
+        <tr>
+          <td>فلتر زيت</td>
+          <td>7,000</td>
+        </tr>
+        <tr>
+          <td>فلتر هواء</td>
+          <td>8,000</td>
+        </tr>
+        <tr>
+          <td>غسيل خارجي</td>
+          <td>10,000</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Totals and Serrated Seal Stamp -->
+    <div class="calc-and-seal">
+      <div class="calc-summary">
+        <div class="calc-row">
+          <span>المجموع:</span>
+          <span>73,000 د.ع</span>
+        </div>
+        <div class="calc-row discount-text">
+          <span>الخصم:</span>
+          <span>- 3,000 د.ع</span>
+        </div>
+        <div class="calc-row" style="border: none; padding-top: 3px; font-weight: 700;">
+          <span>الحساب:</span>
+          <span>خالص نقداً</span>
+        </div>
+      </div>
+
+      <!-- Serrated Seal Shape -->
+      <div class="seal-container">
+        <!-- 24-point serrated star/seal SVG in telegram yellow with dark border -->
+        <svg class="seal-serrated-bg" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="66" fill="#1a1a1a" />
+          <path d="M 70,5 
+                   L 75,18 L 88,8 L 90,23 L 105,17 L 103,32 L 118,30 L 112,45 L 126,50 L 117,62 L 129,70 
+                   L 117,78 L 126,90 L 112,95 L 118,110 L 103,108 L 105,123 L 90,117 L 88,132 L 75,122 
+                   L 70,135 L 65,122 L 52,132 L 50,117 L 35,123 L 37,108 L 22,110 L 28,95 L 14,90 
+                   L 23,78 L 11,70 L 23,62 L 14,50 L 28,45 L 22,30 L 37,32 L 35,17 L 50,23 L 52,8 
+                   L 65,18 Z" 
+                fill="#f4ea2a" stroke="#1a1a1a" stroke-width="2.5" />
+          <circle cx="70" cy="70" r="48" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-dasharray="3,2" />
+        </svg>
+        <div class="seal-content">
+          <div class="seal-stars">★ ★ ★</div>
+          <div class="seal-title">الإجمالي</div>
+          <div class="seal-value">70,000</div>
+          <div class="seal-currency">د.ع</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loyalty Row -->
+    <div class="loyalty-banner">
+      <div class="loyalty-text">
+        <span>★ برنامج المكافآت:</span>
+        <span>الغسلة الخامسة مجاناً — باقي 2</span>
+      </div>
+      <div class="loyalty-dots">
+        <div class="stamp-box checked">✓</div>
+        <div class="stamp-box checked">✓</div>
+        <div class="stamp-box checked">✓</div>
+        <div class="stamp-box active">4</div>
+        <div class="stamp-box">5</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Section: QR + Thanks -->
+  <div class="bottom-row">
+    <div class="qr-group">
+      <div class="qr-code">
+        <!-- Crisp Vector QR Code -->
+        <svg viewBox="0 0 33 33" width="38" height="38" fill="#1a1a1a">
+          <!-- Position Detection Patterns -->
+          <rect x="2" y="2" width="9" height="9" fill="none" stroke="#1a1a1a" stroke-width="2"/>
+          <rect x="4" y="4" width="5" height="5"/>
+          <rect x="22" y="2" width="9" height="9" fill="none" stroke="#1a1a1a" stroke-width="2"/>
+          <rect x="24" y="4" width="5" height="5"/>
+          <rect x="2" y="22" width="9" height="9" fill="none" stroke="#1a1a1a" stroke-width="2"/>
+          <rect x="4" y="24" width="5" height="5"/>
+          <!-- Random QR Data Pixels -->
+          <rect x="13" y="3" width="2" height="2"/>
+          <rect x="17" y="3" width="2" height="2"/>
+          <rect x="15" y="6" width="3" height="2"/>
+          <rect x="13" y="9" width="2" height="3"/>
+          <rect x="18" y="10" width="2" height="2"/>
+          <rect x="3" y="13" width="3" height="2"/>
+          <rect x="8" y="14" width="2" height="2"/>
+          <rect x="13" y="14" width="3" height="3"/>
+          <rect x="18" y="14" width="2" height="2"/>
+          <rect x="23" y="14" width="3" height="2"/>
+          <rect x="28" y="13" width="2" height="3"/>
+          <rect x="14" y="19" width="2" height="3"/>
+          <rect x="18" y="18" width="3" height="2"/>
+          <rect x="24" y="18" width="2" height="2"/>
+          <rect x="28" y="19" width="3" height="2"/>
+          <rect x="13" y="24" width="2" height="2"/>
+          <rect x="17" y="23" width="3" height="2"/>
+          <rect x="23" y="24" width="2" height="4"/>
+          <rect x="27" y="25" width="4" height="2"/>
+          <rect x="14" y="28" width="4" height="2"/>
+          <rect x="20" y="28" width="2" height="2"/>
+        </svg>
+      </div>
+      <div class="qr-label">امسح لعرض فاتورتك</div>
+    </div>
+    <div class="footer-vintage">
+      شكراً لزيارتكم
+      <span class="footer-sub">سند صيانة معتمد وموثق</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

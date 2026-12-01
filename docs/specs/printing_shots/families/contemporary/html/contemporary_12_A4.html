@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فاتورة تبديل زيت A4 - Framed Ornate Taupe & Coral</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background-color: #e5e5ea;
+    font-family: 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #443e3b;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 30px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* A4 Dimensions: 210mm x 297mm */
+  .a4-page {
+    width: 210mm;
+    min-height: 297mm;
+    background-color: #faf7f5;
+    padding: 18mm 16mm;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Double Frame with Decorative Ornate Corners */
+  .ornate-border-outer {
+    position: absolute;
+    inset: 7mm;
+    border: 2px solid #8e827a;
+    pointer-events: none;
+  }
+  .ornate-border-inner {
+    position: absolute;
+    inset: 9.5mm;
+    border: 1px solid #d4cdc7;
+    pointer-events: none;
+  }
+
+  /* Corner Ornaments */
+  .corner-ornament {
+    position: absolute;
+    width: 14mm;
+    height: 14mm;
+    pointer-events: none;
+  }
+  .corner-tl {
+    top: 7mm;
+    right: 7mm;
+  }
+  .corner-tr {
+    top: 7mm;
+    left: 7mm;
+    transform: scaleX(-1);
+  }
+  .corner-bl {
+    bottom: 7mm;
+    right: 7mm;
+    transform: scaleY(-1);
+  }
+  .corner-br {
+    bottom: 7mm;
+    left: 7mm;
+    transform: scale(-1);
+  }
+
+  /* Content Container */
+  .content-wrapper {
+    position: relative;
+    z-index: 10;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Header */
+  .receipt-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 14px;
+    border-bottom: 2px solid #e8e2dd;
+  }
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .logo-circle {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 2px solid #e07a5f;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .logo-circle svg {
+    width: 28px;
+    height: 28px;
+    fill: #e07a5f;
+  }
+  .store-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #443e3b;
+    letter-spacing: -0.3px;
+  }
+  .store-meta {
+    font-size: 13px;
+    color: #8c827a;
+    margin-top: 3px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .phone-num {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-weight: 600;
+    color: #e07a5f;
+  }
+
+  .badge-title-box {
+    text-align: left;
+  }
+  .invoice-tag {
+    background: #e07a5f;
+    color: #ffffff;
+    padding: 7px 18px;
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: 700;
+    display: inline-block;
+    letter-spacing: 0.2px;
+  }
+
+  /* Info Grid */
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: #ffffff;
+    border: 1px solid #e6ded8;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .meta-item {
+    padding: 10px 14px;
+    border-left: 1px solid #f0e9e4;
+  }
+  .meta-item:last-child {
+    border-left: none;
+  }
+  .meta-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: #8e827a;
+    margin-bottom: 3px;
+  }
+  .meta-value {
+    font-size: 14px;
+    font-weight: 700;
+    color: #3b3532;
+  }
+  .highlight-coral {
+    color: #d46347;
+  }
+
+  /* Second Meta Row: Odometers */
+  .odometer-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .odo-card {
+    background: #f4eee9;
+    border: 1px dashed #d5cbc3;
+    border-radius: 6px;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .odo-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #706660;
+  }
+  .odo-val {
+    font-size: 16px;
+    font-weight: 700;
+    color: #3b3532;
+  }
+  .odo-next .odo-val {
+    color: #e07a5f;
+  }
+
+  /* Table of Items */
+  .items-table-container {
+    background: #ffffff;
+    border: 1px solid #e4dcd6;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  table.items-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: right;
+  }
+  table.items-table th {
+    background-color: #7d726b;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 11px 16px;
+    letter-spacing: 0.2px;
+  }
+  table.items-table th:last-child {
+    text-align: left;
+  }
+  table.items-table td {
+    padding: 12px 16px;
+    font-size: 14px;
+    color: #4a4340;
+    border-bottom: 1px solid #f2ece7;
+  }
+  table.items-table td:last-child {
+    text-align: left;
+    font-weight: 700;
+    color: #383230;
+  }
+  table.items-table tr:last-child td {
+    border-bottom: none;
+  }
+  table.items-table tr:nth-child(even) td {
+    background-color: #fdfbf9;
+  }
+
+  /* Financial Summary & Loyalty Block */
+  .summary-loyalty-row {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 16px;
+    margin-top: 6px;
+  }
+
+  /* Loyalty Card */
+  .loyalty-card {
+    background: #ffffff;
+    border: 1px solid #e4dcd6;
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    border-top: 3px solid #e07a5f;
+  }
+  .loyalty-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #443e3b;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .loyalty-title::before {
+    content: "★";
+    color: #e07a5f;
+    font-size: 16px;
+  }
+  .loyalty-stamps {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .stamp-slot {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .stamp-completed {
+    background-color: #7d726b;
+    color: #ffffff;
+  }
+  .stamp-current {
+    background-color: #f7ded6;
+    border: 2px dashed #e07a5f;
+    color: #e07a5f;
+  }
+  .stamp-free {
+    background-color: #fcf1ed;
+    border: 2px solid #e07a5f;
+    color: #e07a5f;
+  }
+
+  /* Financial Totals */
+  .totals-box {
+    background: #ffffff;
+    border: 1px solid #e4dcd6;
+    border-radius: 8px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .total-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    color: #695f59;
+  }
+  .total-line.discount {
+    color: #d46347;
+    font-weight: 600;
+  }
+  .grand-total-banner {
+    background: #7d726b;
+    color: #ffffff;
+    margin-top: 6px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .grand-label {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .grand-val {
+    font-size: 21px;
+    font-weight: 700;
+    color: #fbf5f2;
+    letter-spacing: 0.3px;
+  }
+
+  /* Bottom Section: QR & Footer */
+  .receipt-bottom {
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid #e8e2dd;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .qr-section {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #ffffff;
+    border: 1px solid #e8e2dd;
+    padding: 8px 16px;
+    border-radius: 6px;
+  }
+  .qr-code {
+    width: 44px;
+    height: 44px;
+    background: #443e3b;
+    border-radius: 4px;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qr-code svg {
+    width: 36px;
+    height: 36px;
+    fill: #ffffff;
+  }
+  .qr-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: #5d534e;
+  }
+
+  .ornate-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 60%;
+  }
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: #d4cdc7;
+  }
+  .divider-diamond {
+    width: 8px;
+    height: 8px;
+    background: #e07a5f;
+    transform: rotate(45deg);
+  }
+
+  .receipt-footer-text {
+    font-size: 16px;
+    font-weight: 600;
+    color: #7d726b;
+    letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+
+<div class="a4-page">
+  <!-- Outer & Inner Borders -->
+  <div class="ornate-border-outer"></div>
+  <div class="ornate-border-inner"></div>
+
+  <!-- Ornate Decorative Corner Elements -->
+  <!-- Top Right (RTL start) -->
+  <svg class="corner-ornament corner-tl" viewBox="0 0 50 50">
+    <path d="M 0 12 L 0 0 L 12 0" fill="none" stroke="#e07a5f" stroke-width="3" />
+    <path d="M 6 18 L 6 6 L 18 6" fill="none" stroke="#7d726b" stroke-width="1.5" />
+    <circle cx="12" cy="12" r="3" fill="#e07a5f" />
+    <path d="M 0 0 L 20 20" fill="none" stroke="#d4cdc7" stroke-width="1" stroke-dasharray="2 2" />
+  </svg>
+  <!-- Top Left -->
+  <svg class="corner-ornament corner-tr" viewBox="0 0 50 50">
+    <path d="M 0 12 L 0 0 L 12 0" fill="none" stroke="#e07a5f" stroke-width="3" />
+    <path d="M 6 18 L 6 6 L 18 6" fill="none" stroke="#7d726b" stroke-width="1.5" />
+    <circle cx="12" cy="12" r="3" fill="#e07a5f" />
+    <path d="M 0 0 L 20 20" fill="none" stroke="#d4cdc7" stroke-width="1" stroke-dasharray="2 2" />
+  </svg>
+  <!-- Bottom Right -->
+  <svg class="corner-ornament corner-bl" viewBox="0 0 50 50">
+    <path d="M 0 12 L 0 0 L 12 0" fill="none" stroke="#e07a5f" stroke-width="3" />
+    <path d="M 6 18 L 6 6 L 18 6" fill="none" stroke="#7d726b" stroke-width="1.5" />
+    <circle cx="12" cy="12" r="3" fill="#e07a5f" />
+    <path d="M 0 0 L 20 20" fill="none" stroke="#d4cdc7" stroke-width="1" stroke-dasharray="2 2" />
+  </svg>
+  <!-- Bottom Left -->
+  <svg class="corner-ornament corner-br" viewBox="0 0 50 50">
+    <path d="M 0 12 L 0 0 L 12 0" fill="none" stroke="#e07a5f" stroke-width="3" />
+    <path d="M 6 18 L 6 6 L 18 6" fill="none" stroke="#7d726b" stroke-width="1.5" />
+    <circle cx="12" cy="12" r="3" fill="#e07a5f" />
+    <path d="M 0 0 L 20 20" fill="none" stroke="#d4cdc7" stroke-width="1" stroke-dasharray="2 2" />
+  </svg>
+
+  <!-- Document Body Content -->
+  <div class="content-wrapper">
+
+    <!-- Header Section -->
+    <header class="receipt-header">
+      <div class="brand-group">
+        <div class="logo-circle">
+          <!-- Simple Oil Drop in Circle -->
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="store-title">مركز البصرة لتبديل الزيوت</h1>
+          <div class="store-meta">
+            <span>البصرة — الجزائر</span>
+            <span>•</span>
+            <span class="phone-num">0780 000 0000</span>
+          </div>
+        </div>
+      </div>
+      <div class="badge-title-box">
+        <div class="invoice-tag">فاتورة تبديل زيت</div>
+      </div>
+    </header>
+
+    <!-- Metadata Grid (Invoice Info & Customer) -->
+    <section class="meta-grid">
+      <div class="meta-item">
+        <div class="meta-label">رقم الفاتورة</div>
+        <div class="meta-value highlight-coral">1024</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">التاريخ</div>
+        <div class="meta-value">27/11/2026</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">الزبون</div>
+        <div class="meta-value">علي حسن</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">السيارة</div>
+        <div class="meta-value">كامري 2019</div>
+      </div>
+    </section>
+
+    <!-- Odometer Information Bar -->
+    <section class="odometer-bar">
+      <div class="odo-card">
+        <span class="odo-label">العداد الحالي</span>
+        <span class="odo-val">84,200 كم</span>
+      </div>
+      <div class="odo-card odo-next">
+        <span class="odo-label">الزيارة القادمة</span>
+        <span class="odo-val">89,200 كم</span>
+      </div>
+    </section>
+
+    <!-- Items & Services Table -->
+    <section class="items-table-container">
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th style="width: 8%;">#</th>
+            <th style="width: 62%;">بيان الصنف والخدمة</th>
+            <th style="width: 30%;">المبلغ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>زيت 5W-30 ×4</td>
+            <td>48,000</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>فلتر زيت</td>
+            <td>7,000</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>فلتر هواء</td>
+            <td>8,000</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>غسيل خارجي</td>
+            <td>10,000</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Summary & Loyalty Row -->
+    <div class="summary-loyalty-row">
+      <!-- Loyalty Box -->
+      <div class="loyalty-card">
+        <div class="loyalty-title">الغسلة الخامسة مجاناً — باقي 2</div>
+        <div class="loyalty-stamps">
+          <div class="stamp-slot stamp-completed">✓</div>
+          <div class="stamp-slot stamp-completed">✓</div>
+          <div class="stamp-slot stamp-completed">✓</div>
+          <div class="stamp-slot stamp-current">4</div>
+          <div class="stamp-slot stamp-free">★</div>
+        </div>
+      </div>
+
+      <!-- Financial Totals -->
+      <div class="totals-box">
+        <div class="total-line">
+          <span>المجموع</span>
+          <span>73,000</span>
+        </div>
+        <div class="total-line discount">
+          <span>الخصم</span>
+          <span>3,000</span>
+        </div>
+        <div class="grand-total-banner">
+          <span class="grand-label">الإجمالي</span>
+          <span class="grand-val">70,000 د.ع</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Receipt Footer Section -->
+    <footer class="receipt-bottom">
+      <div class="qr-section">
+        <div class="qr-code">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v3h-3v-3zm-5 5h3v3h-3v-3zm5 0h3v3h-3v-3zm-5-5h3v3h-3v-3z"/>
+          </svg>
+        </div>
+        <span class="qr-text">امسح لعرض فاتورتك</span>
+      </div>
+
+      <div class="ornate-divider">
+        <div class="divider-line"></div>
+        <div class="divider-diamond"></div>
+        <div class="divider-line"></div>
+      </div>
+
+      <div class="receipt-footer-text">شكراً لزيارتكم</div>
+    </footer>
+
+  </div>
+</div>
+
+</body>
+</html>

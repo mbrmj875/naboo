@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../models/invoice.dart';
 import '../services/database_helper.dart';
 import '../utils/app_logger.dart';
 import '../utils/iqd_money.dart';
@@ -182,7 +183,7 @@ class OwnerTrendRepository {
         FROM invoices
         WHERE tenantId = ?
           AND deleted_at IS NULL
-          AND IFNULL(isReturned, 0) = 0
+          AND IFNULL(isReturned, 0) = 0 AND IFNULL(type, 0) != ${InvoiceType.openingDebt.index}
           AND date >= ?
           AND date < ?
       ''';
@@ -222,7 +223,7 @@ class OwnerTrendRepository {
         FROM invoices
         WHERE tenantId = ?
           AND deleted_at IS NULL
-          AND IFNULL(isReturned, 0) = 0
+          AND IFNULL(isReturned, 0) = 0 AND IFNULL(type, 0) != ${InvoiceType.openingDebt.index}
           AND date >= ?
           AND date < ?
       ''';

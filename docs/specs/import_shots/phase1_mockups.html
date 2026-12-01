@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نماذج معالج الاستيراد</title>
+<style>
+  :root{
+    --navy:#152B47; --gold:#C9A85C; --ivory:#F7F4EF; --ivoryDark:#1A2433;
+    --ok:#2E7D32; --warn:#B26A00; --bad:#C62828;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#d9d6cf;font-family:"Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif;color:#1c1c1c;padding:24px}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{margin:0 0 20px;color:#444;font-size:13px}
+  .row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+  .pair{display:flex;gap:14px}
+  .cap{font-size:13px;font-weight:700;margin:0 0 8px}
+  .phone{width:330px;height:690px;border-radius:30px;border:8px solid #111;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .light{background:var(--ivory);color:#1c1c1c}
+  .dark{background:var(--ivoryDark);color:#ECEBE7}
+  .bar{height:56px;display:flex;align-items:center;gap:10px;padding:0 14px;font-weight:800;font-size:16px}
+  .light .bar{background:var(--navy);color:#fff}
+  .dark .bar{background:#0F1A2A;color:var(--gold);border-bottom:1px solid #2a3a52}
+  .bar .back{font-size:20px}
+  .body{flex:1;overflow:hidden;padding:12px;display:flex;flex-direction:column;gap:10px}
+  .card{border:1.5px solid var(--gold);border-radius:12px;padding:12px}
+  .light .card{background:#fff}
+  .dark .card{background:#22304A}
+  .ctitle{color:var(--gold);font-weight:800;font-size:14px;margin:0 0 8px}
+  .muted{font-size:12px;opacity:.85;line-height:1.6}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:11px;font-weight:800;font-size:14px}
+  .gold{background:var(--gold);color:#152B47}
+  .outline{border:1.5px solid var(--gold);color:inherit}
+  .danger{border:1.5px solid var(--bad);color:var(--bad)}
+  .dark .danger{color:#ef9a9a;border-color:#ef9a9a}
+  .src{display:flex;align-items:center;gap:10px;border:1.5px solid var(--gold);border-radius:10px;padding:10px;margin-bottom:8px}
+  .src .ic{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;background:rgba(201,168,92,.18)}
+  .src b{font-size:13.5px}
+  .chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:3px 8px;border-radius:20px;border:1px solid currentColor}
+  .okc{color:var(--ok)} .warnc{color:var(--warn)} .badc{color:var(--bad)}
+  .dark .okc{color:#81c784} .dark .warnc{color:#ffb74d} .dark .badc{color:#ef9a9a}
+  .map{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed rgba(201,168,92,.45);font-size:12.5px}
+  .map:last-child{border-bottom:0}
+  .map .f{font-weight:700}
+  .sel{border:1px solid rgba(201,168,92,.8);border-radius:8px;padding:5px 8px;min-width:132px;font-size:12px;display:flex;justify-content:space-between;gap:6px}
+  .ex{font-size:12px;opacity:.8;margin-top:2px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .stat{border-radius:10px;padding:7px 4px;text-align:center;border:1.5px solid var(--gold)}
+  .stat b{display:block;font-size:15px}
+  .stat span{font-size:12px;opacity:.9}
+  .tabs{display:flex;gap:6px;font-size:12px}
+  .tab{padding:6px 10px;border-radius:20px;border:1px solid rgba(201,168,92,.7)}
+  .tab.on{background:var(--gold);color:#152B47;font-weight:800;border-color:var(--gold)}
+  .item{padding:8px 0;border-bottom:1px solid rgba(127,127,127,.25);font-size:12.5px}
+  .item:last-child{border-bottom:0}
+  .item .n{font-weight:700}
+  .old{text-decoration:line-through;opacity:.6}
+  .seg{display:flex;margin-top:6px;border:1px solid var(--gold);border-radius:8px;overflow:hidden;font-size:12px}
+  .seg div{flex:1;text-align:center;padding:5px}
+  .seg .on{background:var(--gold);color:#152B47;font-weight:800}
+  .radio{font-size:12px;padding:3px 0}
+  .foot{padding:10px 12px 14px;display:flex;flex-direction:column;gap:6px}
+  .light .foot{background:#fff;border-top:1px solid #e7e1d4}
+  .dark .foot{background:#0F1A2A;border-top:1px solid #2a3a52}
+  .center{text-align:center}
+  .big{font-size:40px;line-height:1}
+  .prog{height:8px;border-radius:8px;background:rgba(201,168,92,.25);overflow:hidden}
+  .prog i{display:block;height:100%;width:48%;background:var(--gold)}
+  .note{font-size:12px;text-align:center;opacity:.85}
+</style>
+</head>
+<body>
+<h1>معالج «استيراد المواد» — المرحلة 1 (نماذج للموافقة)</h1>
+<p class="sub">بألوان التطبيق الحقيقية (الطقم الملكي: كحلي وذهبي)، نهاري وليلي. الأرقام في الأمثلة وهمية.</p>
+
+<div class="row">
+
+<!-- 1 -->
+<div>
+<p class="cap">١ — اختيار المصدر وآخر الاستيرادات</p>
+<div class="pair">
+<div class="phone light">
+  <div class="bar"><span class="back">→</span>استيراد المواد</div>
+  <div class="body">
+    <div class="card">
+      <p class="ctitle">من أين موادك؟</p>
+      <div class="src"><div class="ic">📊</div><div><b>ملف Excel أو CSV</b><div class="muted">من برنامجك القديم أو جدولك</div></div></div>
+      <div class="src"><div class="ic">🗄️</div><div><b>قاعدة بيانات (.db)</b><div class="muted">نسخة من برنامج كاشير آخر</div></div></div>
+      <div class="src"><div class="ic">📋</div><div><b>لصق من Excel</b><div class="muted">انسخ الجدول والصقه هنا</div></div></div>
+      <div class="muted">لا تعرف كيف تخرج الملف من برنامجك؟ <u>طريقة الإخراج من البرامج المعروفة</u></div>
+    </div>
+    <div class="card">
+      <p class="ctitle">آخر الاستيرادات</p>
+      <div class="item"><div class="n">مواد_المحل.xlsx</div><div class="muted">29/11 · 412 جديدة · 18 تحدّثت</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="chip warnc">التراجع متاح حتى 6/12</span><span class="chip badc">↶ تراجع</span></div></div>
+      <div class="item"><div class="n">زيوت_تشرين.csv</div><div class="muted">12/11 · 85 جديدة</div><span class="chip" style="opacity:.6">انتهت مدة التراجع</span></div>
+    </div>
+  </div>
+</div>
+<div class="phone dark">
+  <div class="bar"><span class="back">→</span>استيراد المواد</div>
+  <div class="body">
+    <div class="card">
+      <p class="ctitle">من أين موادك؟</p>
+      <div class="src"><div class="ic">📊</div><div><b>ملف Excel أو CSV</b><div class="muted">من برنامجك القديم أو جدولك</div></div></div>
+      <div class="src"><div class="ic">🗄️</div><div><b>قاعدة بيانات (.db)</b><div class="muted">نسخة من برنامج كاشير آخر</div></div></div>
+      <div class="src"><div class="ic">📋</div><div><b>لصق من Excel</b><div class="muted">انسخ الجدول والصقه هنا</div></div></div>
+      <div class="muted">لا تعرف كيف تخرج الملف من برنامجك؟ <u>طريقة الإخراج من البرامج المعروفة</u></div>
+    </div>
+    <div class="card">
+      <p class="ctitle">آخر الاستيرادات</p>
+      <div class="item"><div class="n">مواد_المحل.xlsx</div><div class="muted">29/11 · 412 جديدة · 18 تحدّثت</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="chip warnc">التراجع متاح حتى 6/12</span><span class="chip badc">↶ تراجع</span></div></div>
+      <div class="item"><div class="n">زيوت_تشرين.csv</div><div class="muted">12/11 · 85 جديدة</div><span class="chip" style="opacity:.6">انتهت مدة التراجع</span></div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- 2 -->
+<div>
+<p class="cap">٢ — ربط الأعمدة (يقترحه التطبيق وأنت تؤكد)</p>
+<div class="pair">
+<div class="phone light">
+  <div class="bar"><span class="back">→</span>ربط الأعمدة</div>
+  <div class="body">
+    <div class="muted">مواد_المحل.xlsx · <span class="chip">الورقة: المواد ▾</span> · 1,240 سطراً</div>
+    <div class="card">
+      <p class="ctitle">أساسي</p>
+      <div class="map"><div><div class="f">اسم المادة</div><div class="ex">مثال: زيت موبيل 1 5W-30</div></div><div class="sel"><span>«اسم المادة»</span><span class="okc">✓</span></div></div>
+      <div class="map"><div><div class="f">سعر البيع</div><div class="ex">مثال: 32,000</div></div><div class="sel"><span>«السعر»</span><span class="okc">✓</span></div></div>
+      <div class="map"><div><div class="f">الباركود</div><div class="ex">مثال: 6281001000012</div></div><div class="sel"><span>«عمود 3»</span><span class="warnc">تحقق</span></div></div>
+      <div class="map"><div><div class="f">الكمية</div><div class="ex">مثال: 12</div></div><div class="sel"><span>«الرصيد»</span><span class="okc">✓</span></div></div>
+      <div class="map"><div><div class="f">سعر الشراء</div></div><div class="sel"><span style="opacity:.6">لا شيء</span><span>▾</span></div></div>
+    </div>
+    <div class="card"><p class="ctitle" style="margin:0">حقول إضافية (التصنيف، العبوة، المورد…) ▾</p></div>
+    <div class="muted">«تحقق» = التطبيق خمّن من شكل القيم لأن العنوان غير واضح.</div>
+  </div>
+  <div class="foot"><div class="btn gold">معاينة ←</div></div>
+</div>
+<div class="phone dark">
+  <div class="bar"><span class="back">→</span>ربط الأعمدة</div>
+  <div class="body">
+    <div class="muted">مواد_المحل.xlsx · <span class="chip">الورقة: المواد ▾</span> · 1,240 سطراً</div>
+    <div class="card">
+      <p class="ctitle">أساسي</p>
+      <div class="map"><div><div class="f">اسم المادة</div><div class="ex">مثال: زيت موبيل 1 5W-30</div></div><div class="sel"><span>«اسم المادة»</span><span class="okc">✓</span></div></div>
+      <div class="map"><div><div class="f">سعر البيع</div><div class="ex">مثال: 32,000</div></div><div class="sel"><span>«السعر»</span><span class="okc">✓</span></div></div>
+      <div class="map"><div><div class="f">الباركود</div><div class="ex">مثال: 6281001000012</div></div><div class="sel"><span>«عمود 3»</span><span class="warnc">تحقق</span></div></div>
+      <div class="map"><div><div class="f">الكمية</div><div class="ex">مثال: 12</div></div><div class="sel"><span>«الرصيد»</span><span class="okc">✓</span></div></div>
+      <div class="map"><div><div class="f">سعر الشراء</div></div><div class="sel"><span style="opacity:.6">لا شيء</span><span>▾</span></div></div>
+    </div>
+    <div class="card"><p class="ctitle" style="margin:0">حقول إضافية (التصنيف، العبوة، المورد…) ▾</p></div>
+    <div class="muted">«تحقق» = التطبيق خمّن من شكل القيم لأن العنوان غير واضح.</div>
+  </div>
+  <div class="foot"><div class="btn gold">معاينة ←</div></div>
+</div>
+</div>
+</div>
+
+<!-- 3 -->
+<div>
+<p class="cap">٣ — المعاينة (إلزامية قبل الحفظ)</p>
+<div class="pair">
+<div class="phone light">
+  <div class="bar"><span class="back">→</span>المعاينة</div>
+  <div class="body">
+    <div class="stats">
+      <div class="stat"><b class="okc">1,180</b><span>جديدة</span></div>
+      <div class="stat"><b>42</b><span>تُحدَّث</span></div>
+      <div class="stat"><b>6</b><span>بلا تغيير</span></div>
+      <div class="stat"><b class="badc">12</b><span>مرفوضة</span></div>
+    </div>
+    <div class="card">
+      <p class="ctitle">المواد الموجودة في محلك</p>
+      <div class="radio">◉ الكمية لا تُمس (الأسلم)</div>
+      <div class="radio">○ كمية الملف تصير الكمية (جرد)</div>
+      <div class="radio">○ كمية الملف تُضاف للموجود</div>
+      <div class="radio">☑ تحديث الأسعار  ☐ تحديث الأسماء</div>
+    </div>
+    <div class="tabs"><span class="tab">جديدة</span><span class="tab on">تُحدَّث</span><span class="tab">تنبيهات 9</span><span class="tab">مرفوضة</span></div>
+    <div class="card" style="padding:4px 12px">
+      <div class="item"><div class="n">زيت كاسترول 5W-40 4 لتر</div><div>سعر البيع: <span class="old">28,000</span> ← <b>30,000</b></div></div>
+      <div class="item"><div class="n">زيت فرامل DOT4</div><div class="muted">يُضاف له الباركود 6281007 بدل الرمز الداخلي</div></div>
+      <div class="item"><div class="n">فلتر زيت</div><div class="warnc" style="font-size:12px">في المحل مادة بنفس الاسم وباركود مختلف</div>
+        <div class="seg"><div class="on">مادة جديدة</div><div>دمج مع الموجودة</div></div></div>
+    </div>
+  </div>
+  <div class="foot"><div class="btn gold">🔒 حفظ 1,222 مادة</div><div class="note">يطلب رمز المالك · يمكن التراجع خلال 7 أيام</div></div>
+</div>
+<div class="phone dark">
+  <div class="bar"><span class="back">→</span>المعاينة</div>
+  <div class="body">
+    <div class="stats">
+      <div class="stat"><b class="okc">1,180</b><span>جديدة</span></div>
+      <div class="stat"><b>42</b><span>تُحدَّث</span></div>
+      <div class="stat"><b>6</b><span>بلا تغيير</span></div>
+      <div class="stat"><b class="badc">12</b><span>مرفوضة</span></div>
+    </div>
+    <div class="card">
+      <p class="ctitle">المواد الموجودة في محلك</p>
+      <div class="radio">◉ الكمية لا تُمس (الأسلم)</div>
+      <div class="radio">○ كمية الملف تصير الكمية (جرد)</div>
+      <div class="radio">○ كمية الملف تُضاف للموجود</div>
+      <div class="radio">☑ تحديث الأسعار  ☐ تحديث الأسماء</div>
+    </div>
+    <div class="tabs"><span class="tab">جديدة</span><span class="tab on">تُحدَّث</span><span class="tab">تنبيهات 9</span><span class="tab">مرفوضة</span></div>
+    <div class="card" style="padding:4px 12px">
+      <div class="item"><div class="n">زيت كاسترول 5W-40 4 لتر</div><div>سعر البيع: <span class="old">28,000</span> ← <b>30,000</b></div></div>
+      <div class="item"><div class="n">زيت فرامل DOT4</div><div class="muted">يُضاف له الباركود 6281007 بدل الرمز الداخلي</div></div>
+      <div class="item"><div class="n">فلتر زيت</div><div class="warnc" style="font-size:12px">في المحل مادة بنفس الاسم وباركود مختلف</div>
+        <div class="seg"><div class="on">مادة جديدة</div><div>دمج مع الموجودة</div></div></div>
+    </div>
+  </div>
+  <div class="foot"><div class="btn gold">🔒 حفظ 1,222 مادة</div><div class="note">يطلب رمز المالك · يمكن التراجع خلال 7 أيام</div></div>
+</div>
+</div>
+</div>
+
+<!-- 4 -->
+<div>
+<p class="cap">٤ — أثناء الحفظ، ثم النتيجة</p>
+<div class="pair">
+<div class="phone light">
+  <div class="bar"><span class="back">→</span>جاري الحفظ</div>
+  <div class="body" style="justify-content:center">
+    <div class="card center">
+      <p class="ctitle">جاري حفظ المواد…</p>
+      <div class="prog"><i></i></div>
+      <div style="margin-top:8px;font-size:13px">600 من 1,240</div>
+      <div class="muted" style="margin-top:6px">تُحفظ على دفعات. يمكنك الرجوع ومتابعة البيع، وستصلك رسالة عند الانتهاء.</div>
+    </div>
+  </div>
+</div>
+<div class="phone dark">
+  <div class="bar"><span class="back">→</span>نتيجة الاستيراد</div>
+  <div class="body">
+    <div class="card center">
+      <div class="big okc">✓</div>
+      <p class="ctitle" style="margin-top:6px">تم الاستيراد</p>
+      <div class="stats" style="margin-top:6px">
+        <div class="stat"><b class="okc">1,180</b><span>جديدة</span></div>
+        <div class="stat"><b>42</b><span>تحدّثت</span></div>
+        <div class="stat"><b>6</b><span>بلا تغيير</span></div>
+        <div class="stat"><b class="badc">12</b><span>لم تدخل</span></div>
+      </div>
+      <div class="muted" style="margin-top:6px">المدة: 24 ثانية · تصنيفات جديدة: 8</div>
+    </div>
+    <div class="card">
+      <p class="ctitle">لم تدخل (12)</p>
+      <div class="item">سطر 14: بلا سعر بيع</div>
+      <div class="item">سطر 87: باركود مكرر في الملف</div>
+      <div class="item">سطر 301: سعر البيع غير صالح («غالي»)</div>
+    </div>
+  </div>
+  <div class="foot">
+    <div class="btn outline">مشاركة السطور التي لم تدخل (ملف)</div>
+    <div class="btn danger">↶ تراجع عن هذا الاستيراد</div>
+    <div class="btn gold">عرض المواد</div>
+  </div>
+</div>
+</div>
+</div>
+
+</div>
+</body>
+</html>

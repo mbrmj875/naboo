@@ -438,29 +438,24 @@ void main() {
 
     // ── 7. CUSTOMER BALANCE / DEBTORS (line 608) ────────────────────────
     group('customer balance (debtors)', () {
+      // المدينون من الفواتير المفتوحة (آجل = 1، دين افتتاحي = 7)، كشاشة الديون.
       Future<void> seedCustomersAcrossTenants() async {
         // tenant 1 — two debtors + one balanced customer
-        await fx.insertCustomer(
+        final a = await fx.insertCustomer(tenantId: 1, name: 'مدين ١');
+        final b = await fx.insertCustomer(tenantId: 1, name: 'مدين ٢');
+        final c = await fx.insertCustomer(tenantId: 1, name: 'متعادل');
+        await fx.insertInvoice(tenantId: 1, type: 1, total: 500, customerId: a);
+        await fx.insertInvoice(tenantId: 1, type: 7, total: 1000, customerId: b);
+        await fx.insertInvoice(
           tenantId: 1,
-          name: 'مدين ١',
-          balance: 500,
-        );
-        await fx.insertCustomer(
-          tenantId: 1,
-          name: 'مدين ٢',
-          balance: 1000,
-        );
-        await fx.insertCustomer(
-          tenantId: 1,
-          name: 'متعادل',
-          balance: 0,
+          type: 1,
+          total: 300,
+          advancePayment: 300,
+          customerId: c,
         );
         // tenant 2 — same name re-used to prove it does not leak
-        await fx.insertCustomer(
-          tenantId: 2,
-          name: 'مدين ١',
-          balance: 9999,
-        );
+        final d = await fx.insertCustomer(tenantId: 2, name: 'مدين ١');
+        await fx.insertInvoice(tenantId: 2, type: 1, total: 9999, customerId: d);
       }
 
       test('debtor list respects tenantId filter', () async {
@@ -495,12 +490,48 @@ void main() {
         expect(none, isEmpty);
       });
 
-      test('zero/negative balances are excluded (matches WHERE balance > ?)',
-          () async {
-        await fx.insertCustomer(tenantId: 1, name: 'صفر', balance: 0);
-        await fx.insertCustomer(tenantId: 1, name: 'سالب', balance: -100);
+      test('paid, returned, deleted and cash invoices are excluded', () async {
+        final c = await fx.insertCustomer(tenantId: 1, name: 'صفر');
+        await fx.insertInvoice(
+          tenantId: 1,
+          type: 1,
+          total: 100,
+          advancePayment: 100,
+          customerId: c,
+        );
+        await fx.insertInvoice(
+          tenantId: 1,
+          type: 1,
+          total: 100,
+          customerId: c,
+          isReturned: true,
+        );
+        await fx.insertInvoice(
+          tenantId: 1,
+          type: 1,
+          total: 100,
+          customerId: c,
+          deletedAt: '2026-01-01',
+        );
+        await fx.insertInvoice(tenantId: 1, type: 0, total: 100, customerId: c);
+        // رصيد مخزّن بلا فواتير لا يُقرأ.
+        await fx.insertCustomer(tenantId: 1, name: 'رصيد قديم', balance: 700);
         final t1 = await ReportsSqlOps.debtors(sandbox.db, 1);
         expect(t1, isEmpty);
+      });
+
+      test('a walk-in debtor without a customer record is listed by name',
+          () async {
+        await fx.insertInvoice(
+          tenantId: 1,
+          type: 1,
+          total: 250,
+          customerName: 'أبو علي',
+        );
+        final t1 = await ReportsSqlOps.debtors(sandbox.db, 1);
+        expect(t1.single.name, 'أبو علي');
+        expect(t1.single.customerId, 0);
+        expect(t1.single.balance, 250.0);
       });
     });
   });

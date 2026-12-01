@@ -3715,7 +3715,10 @@ class CloudSyncService {
           continue;
         }
         if (c.op == 'D') {
-          await txn.delete(c.table, where: '$col = ?', whereArgs: [c.key]);
+          // صف الإعدادات الوحيد لا يحذفه جهاز آخر.
+          if (!ChangeCapture.singletonTables.contains(c.table)) {
+            await txn.delete(c.table, where: '$col = ?', whereArgs: [c.key]);
+          }
           i++;
           continue;
         }

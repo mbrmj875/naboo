@@ -364,6 +364,8 @@ String _invoiceTypeLabelAr(InvoiceType t) {
       return 'تسديد قسط';
     case InvoiceType.supplierPayment:
       return 'دفع مورد';
+    case InvoiceType.openingDebt:
+      return 'رصيد افتتاحي';
   }
 }
 

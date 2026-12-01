@@ -207,6 +207,7 @@ class InMemoryFinancialDb {
         title TEXT,
         amount REAL NOT NULL DEFAULT 0,
         amountFils INTEGER NOT NULL DEFAULT 0,
+        capitalized_amount REAL NOT NULL DEFAULT 0,
         occurredAt TEXT NOT NULL,
         status TEXT NOT NULL DEFAULT 'paid',
         description TEXT,

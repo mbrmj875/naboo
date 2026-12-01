@@ -59,6 +59,7 @@ bool _canReturnInvoice(Invoice inv, Set<int> serviceProductIds) {
     case InvoiceType.debtCollection:
     case InvoiceType.installmentCollection:
     case InvoiceType.supplierPayment:
+    case InvoiceType.openingDebt:
       return false;
   }
   if (inv.items.isNotEmpty &&
@@ -76,6 +77,7 @@ Color _invoiceStatusColor(Invoice invoice, ColorScheme cs) {
     case InvoiceType.cash:
       return AppSemanticColors.success;
     case InvoiceType.credit:
+    case InvoiceType.openingDebt:
       return AppSemanticColors.warning;
     case InvoiceType.installment:
       return cs.primary;
@@ -238,7 +240,8 @@ class _InvoicesScreenState extends State<InvoicesScreen>
     final balanceFils = await ReceiptBuilders.accountBalanceFilsFor(full);
     final settled = await ReceiptBuilders.cardDebtPaymentFor(order);
     if (!mounted) return;
-    if (ReceiptBuilders.kindOf(full, order: order).isWorkSpecific) {
+    if (ReceiptBuilders.kindOf(full, order: order).isWorkSpecific ||
+        ReceiptBuilders.isVoucher(full)) {
       await Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
           builder: (_) => InvoiceReceiptScreen(
@@ -750,7 +753,7 @@ class _StatsBar extends StatelessWidget {
                   i.type == InvoiceType.installmentCollection),
         )
         .fold(0.0, (s, i) => s + i.total);
-    final unpaid  = invoices.where((i) => i.type == InvoiceType.credit && !i.isReturned).fold(0.0, (s, i) => s + i.total);
+    final unpaid  = invoices.where((i) => isDebtInvoiceType(i.type) && !i.isReturned).fold(0.0, (s, i) => s + i.total);
     final returns = invoices.where((i) => i.isReturned).fold(0.0, (s, i) => s + i.total);
 
     final cs = colorScheme;
@@ -1378,6 +1381,8 @@ class _InvoiceCard extends StatelessWidget {
         return 'تسديد قسط';
       case InvoiceType.supplierPayment:
         return 'دفع مورد';
+      case InvoiceType.openingDebt:
+        return 'رصيد افتتاحي';
     }
   }
 
@@ -1393,6 +1398,8 @@ class _InvoiceCard extends StatelessWidget {
         return Icons.receipt_long_rounded;
       case InvoiceType.supplierPayment:
         return Icons.storefront_outlined;
+      case InvoiceType.openingDebt:
+        return Icons.history_edu_rounded;
     }
   }
 

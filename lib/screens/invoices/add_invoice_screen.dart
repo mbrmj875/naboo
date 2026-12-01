@@ -7,6 +7,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import '../../services/stock/negative_stock_policy.dart';
+import '../../services/units/product_units.dart';
+import '../../utils/stock_qty_format.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
@@ -575,8 +578,25 @@ class _AddInvoiceScreenState extends State<AddInvoiceScreen> {
       variantMin: vMin,
       factor: factor,
     );
-    final sell = pricing.sell;
-    final minS = pricing.min;
+    var sell = pricing.sell;
+    var minS = pricing.min;
+    // و6: سعر الوحدة من قائمة الزبون أو الافتراضية يغلب سعر البطاقة.
+    int? unitListId;
+    if (vid != null) {
+      try {
+        final r = await _priceListRepo.resolveUnitVariantPrice(
+          unitVariantId: vid,
+          customerPriceListId: _customerPriceListId,
+          defaultPriceListId: _defaultPriceListId,
+        );
+        if (r != null) {
+          sell = r.price;
+          if (minS > sell) minS = sell;
+          unitListId = r.priceListId;
+        }
+      } catch (_) {}
+      if (!mounted) return;
+    }
 
     final un = (v['unitName'] ?? '').toString().trim();
     final us = (v['unitSymbol'] ?? '').toString().trim();
@@ -599,6 +619,7 @@ class _AddInvoiceScreenState extends State<AddInvoiceScreen> {
       line.unitPrice = sell;
       line.minSellPrice = minS;
       line.sellPrice = sell;
+      line.appliedPriceListId = unitListId;
       // نُبقي «كمية العرض» كما هي ونُعيد قياس المخزون عبر factor الجديد.
       line.quantity = entered;
     });
@@ -1071,6 +1092,21 @@ class _AddInvoiceScreenState extends State<AddInvoiceScreen> {
       if (l.productVariantId != null) continue;
       if (l.isClothingPending || l.isFluidPending) continue;
       if ((l.unitPrice - l.sellPrice).abs() > 0.001) continue;
+      // سطر بالكرتون: سعر الكرتون من القائمة، لا سعر القطعة.
+      final vid = l.unitVariantId;
+      if (vid != null) {
+        try {
+          final u = await _priceListRepo.resolveUnitVariantPrice(
+            unitVariantId: vid,
+            customerPriceListId: _customerPriceListId,
+            defaultPriceListId: _defaultPriceListId,
+          );
+          if (u != null) {
+            updates[l.lineId] = (price: u.price, priceListId: u.priceListId);
+          }
+        } catch (_) {}
+        continue;
+      }
       final r = await _resolveSellForProduct(
         productId: l.productId,
         cardSellPrice: l.sellPrice,
@@ -1142,10 +1178,11 @@ class _AddInvoiceScreenState extends State<AddInvoiceScreen> {
   bool _lineIgnoresStock(_InvoiceLineState l) {
     if (l.productId == null) return true;
     if (!l.trackInventory) return true;
+    // و1: البيع بلا رصيد ممنوع افتراضياً للمحل كله، بلا استثناء لصنف.
+    // عند «مسموح» تُباع الأصناف العادية بلا رصيد مع تنبيه وإشعار.
+    // مقاسات الملابس تبقى على إعداد «فرض الكمية المتاحة».
+    if (l.productVariantId == null) return !NegativeStockPolicy.blocked.value;
     if (l.allowNegativeStock) return true;
-    // ق-6: الأصناف العادية تُباع بلا رصيد مع تنبيه (عند الإضافة، وإشعار بعد
-    // الحفظ). مقاسات الملابس خارج هذه الخطة وتبقى على الإعداد.
-    if (l.productVariantId == null) return true;
     if (!_salePos.enforceAvailableQtyAtSale) return true;
     return false;
   }
@@ -1221,6 +1258,59 @@ class _AddInvoiceScreenState extends State<AddInvoiceScreen> {
     _InvoiceLineState line,
     double newQty,
   ) async {
+    final ok = await _trySetLineQuantityRaw(line, newQty);
+    if (ok) _maybeSuggestRollUp(line);
+    return ok;
+  }
+
+  /// و6 (قرار 5): القطع المفردة صارت كرتوناً كاملاً → «بسعر الكرتون؟».
+  /// مرة واحدة لكل سطر ووحدة، وللمضاعفات الكاملة فقط.
+  final Set<String> _rollUpShown = {};
+
+  void _maybeSuggestRollUp(_InvoiceLineState line) {
+    final pid = line.productId;
+    if (pid == null || line.productVariantId != null) return;
+    if (line.unitVariantId != null || (line.unitFactor - 1).abs() > 1e-9) {
+      return;
+    }
+    final rows = _variantsByProductId[pid];
+    if (rows == null || rows.isEmpty) return;
+    final q = line.quantity;
+    final units = [
+      for (final r in rows)
+        if (((r['isActive'] as num?)?.toInt() ?? 1) == 1) UnitDef.fromRow(r),
+    ];
+    final u = ProductUnits.rollUpSuggestion(q, units);
+    if (u == null || u.id == null) return;
+    final n = q / u.factor;
+    if ((n - n.roundToDouble()).abs() > 1e-9) return;
+    final key = '${line.lineId}:${u.id}';
+    if (!_rollUpShown.add(key)) return;
+    final base = ProductUnits.baseName(line.stockBaseKind);
+    final row = rows.firstWhere((r) => (r['id'] as num?)?.toInt() == u.id);
+    _showSaleSnackBar(
+      SnackBar(
+        content: Text(
+          '${StockQtyFormat.format(q)} $base = '
+          '${StockQtyFormat.format(n)} ${u.name}. بسعر ال${u.name}؟',
+        ),
+        action: SnackBarAction(
+          label: 'نعم',
+          onPressed: () {
+            if (!mounted || line.unitVariantId != null) return;
+            if ((line.quantity - q).abs() > 1e-9) return;
+            setState(() => line.quantity = n.roundToDouble());
+            unawaited(_applyLineVariantSelection(line: line, v: row));
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<bool> _trySetLineQuantityRaw(
+    _InvoiceLineState line,
+    double newQty,
+  ) async {
     if (!newQty.isFinite || newQty <= 0) return false;
     if (_lineIgnoresStock(line)) {
       setState(() => line.quantity = newQty);
@@ -1240,10 +1330,30 @@ class _AddInvoiceScreenState extends State<AddInvoiceScreen> {
       _syncAdvanceAfterCartChange();
       return true;
     }
+    var unit = 'قطعة';
+    if (line.productVariantId == null && line.productId != null) {
+      try {
+        final m = await context.read<ProductProvider>().getProductById(
+          line.productId!,
+        );
+        unit = NegativeStockPolicy.unitOf(
+          (m?['stockBaseKind'] as num?)?.toInt() ?? 0,
+        );
+      } catch (_) {}
+      if (!mounted) return false;
+    }
+    final shortage = StockShortage(
+      productId: line.productId ?? 0,
+      name: line.productName,
+      available: maxBase,
+      needed: newBase,
+      unit: unit,
+    );
     _showSaleSnackBar(
       SnackBar(
         content: Text(
-          'الكمية غير متوفرة في المخزون. المتاح للبيع (أساس المخزون): ${IraqiCurrencyFormat.formatDecimal2(maxBase)} فقط (بعد احتساب الكميات في الأسطر الأخرى لنفس المنتج).',
+          '${shortage.message} (بعد الكميات في الأسطر الأخرى لنفس الصنف). '
+          'البيع بلا رصيد ممنوع.',
         ),
       ),
     );
@@ -1259,9 +1369,11 @@ class _AddInvoiceScreenState extends State<AddInvoiceScreen> {
     double? knownOnHandQty,
   }) async {
     if (productId == null) return true;
-    // ق-6: البيع بلا رصيد يمر في كل المسارات وينبّه فقط، ويصل للمالك إشعار
-    // «بيع أدى إلى رصيد سالب» بعد الحفظ.
+    // و1: البيع بلا رصيد ممنوع افتراضياً. عند «مسموح» يمر وينبّه، ويصل للمالك
+    // إشعار «بيع أدى إلى رصيد سالب» بعد الحفظ.
     if (!trackInventory) return true;
+    final blocked = productVariantId == null && await NegativeStockPolicy.load();
+    if (!mounted) return false;
     double stock;
     if (knownOnHandQty != null) {
       stock = knownOnHandQty;
@@ -1299,8 +1411,48 @@ class _AddInvoiceScreenState extends State<AddInvoiceScreen> {
         name = (m?['name'] ?? '').toString();
       } catch (_) {}
     }
-    if (!mounted) return true;
+    if (!mounted) return !blocked;
     final moveQty = inStore <= 0 ? 0.0 : (short < inStore ? short : inStore);
+    if (blocked) {
+      var unit = 'قطعة';
+      try {
+        final m =
+            await context.read<ProductProvider>().getProductById(productId);
+        unit = NegativeStockPolicy.unitOf(
+          (m?['stockBaseKind'] as num?)?.toInt() ?? 0,
+        );
+      } catch (_) {}
+      if (!mounted) return false;
+      final shortage = StockShortage(
+        productId: productId,
+        name: name,
+        available: stock,
+        needed: already + baseQtyToAdd,
+        unit: unit,
+      );
+      _showSaleSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 7),
+          content: Text(
+            '${shortage.message}.'
+            '${inStore > 0 ? ' في المخزن ${StockShortage.n(inStore)} $unit.' : ''}'
+            ' البيع بلا رصيد ممنوع.',
+          ),
+          action: moveQty > 0
+              ? SnackBarAction(
+                  label: 'انقل من المخزن',
+                  onPressed: () => showTransferSheet(
+                    context,
+                    StockSheetProduct(id: productId, name: name),
+                    from: StockPlace.store,
+                    qty: moveQty,
+                  ),
+                )
+              : null,
+        ),
+      );
+      return false;
+    }
     _showSaleSnackBar(
       SnackBar(
         duration: const Duration(seconds: 6),
@@ -1643,6 +1795,7 @@ class _AddInvoiceScreenState extends State<AddInvoiceScreen> {
   @override
   void initState() {
     super.initState();
+    unawaited(NegativeStockPolicy.load());
     // قيمة «تفعيل الضريبة» قد تكون وصلت من جهاز آخر.
     unawaited(StoreTaxSettings.load());
     _loadClothingSetting();
@@ -5156,6 +5309,16 @@ class _AddInvoiceScreenState extends State<AddInvoiceScreen> {
       if (mounted) {
         _showSaleSnackBar(
           SnackBar(content: Text('عدم توازن الفاتورة: ${e.message}')),
+        );
+      }
+      return;
+    } on InsufficientStockException catch (e) {
+      if (mounted) {
+        _showSaleSnackBar(
+          SnackBar(
+            duration: const Duration(seconds: 8),
+            content: Text(e.message),
+          ),
         );
       }
       return;

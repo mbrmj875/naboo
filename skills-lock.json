@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "cursor-skill-creator": {
+      "source": "gissandrogama/course_core",
+      "sourceType": "github",
+      "skillPath": ".agent/skills/cursor-skill-creator/SKILL.md",
+      "computedHash": "b541417b672f8cd7e0a58136996c1f6425b31bd441bcc8eb7367e352ebdc559a"
+    },
+    "security-audit": {
+      "source": "cloudflare/security-audit-skill",
+      "sourceType": "github",
+      "skillPath": "skills/security-audit/SKILL.md",
+      "computedHash": "98b97aad2873b3b9a8e064007c25e7827b493ba27fda8bfbdb41dab586767973"
+    }
+  }
+}

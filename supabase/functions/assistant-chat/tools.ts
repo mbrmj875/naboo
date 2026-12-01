@@ -123,6 +123,10 @@ export const TOOL_DEFS: Record<string, ToolDef> = {
     description: 'الصندوق (القاصة): الرصيد والداخل والخارج والمصاريف.',
     parameters: obj({ period: PERIOD, from: FROM, to: TO }),
   },
+  expenses_summary: {
+    description: 'المصروفات المدفوعة في فترة: الصف الأول الإجمالي مع الفترة السابقة بنفس الطول (change_pct) ونسبتها من المبيعات والمستحق غير المدفوع، ثم صف لكل تصنيف. «كم صرفنا على المولدة» = category مولدة. الافتراضي هذا الشهر.',
+    parameters: obj({ period: PERIOD, from: FROM, to: TO, category: str('التصنيف إن سأل عن واحد (مولدة، إيجار، رواتب، كهرباء…)') }),
+  },
   staff_status: {
     description: 'الوردية المفتوحة ومن يعمل الآن وعدد فواتير الوردية.',
     parameters: obj({}),
@@ -192,7 +196,8 @@ export const TOOL_DEFS: Record<string, ToolDef> = {
     parameters: obj({}),
   },
   purchase_history: {
-    description: 'سجل شراء صنف من الموردين.',
+    description:
+      'سجل شراء صنف من الموردين. landed_unit_fils = الكلفة الواصلة للقطعة (سعر الشراء + نصيبها من النقل والتحميل والجمرك)، و costs_share_fils = نصيبها من تكاليف قائمة الشراء.',
     parameters: obj({ product_id: str('المعرّف'), name: str('الاسم') }),
   },
   naboo_account: {
@@ -224,6 +229,7 @@ export const TOOL_DEFS: Record<string, ToolDef> = {
     parameters: obj({
       plate: str('اللوحة: أرقام مع حرف، ملتصقة أو منفصلة، مثل 777ج أو 12345 ب'),
       customer: str('الزبون'),
+      car: str('السيارة: الشركة والموديل مثل «كرايسلر 300» إن عُرفت من الكلام أو الصورة'),
       oil: str('الزيت كما في المخزون'),
       liters: num('اللترات'),
       odometer: int('العدّاد'),
@@ -259,8 +265,21 @@ export const TOOL_DEFS: Record<string, ToolDef> = {
     }, ['items']),
   },
   prepare_expense: {
-    description: 'افتح شاشة مصروف معبّأة.',
-    parameters: obj({ amount: int('المبلغ بالدينار كما كتبه المستخدم'), category: str('الفئة'), note: str('ملاحظة') }, ['amount']),
+    description: 'افتح شاشة مصروف معبّأة ليراجعها المستخدم ويحفظ. املأ فقط ما قاله؛ لا تخمّن. «دفعت/صرفت» = paid، «عليّ/مستحق/يستحق يوم…» = pending.',
+    parameters: obj({
+      amount: int('المبلغ بالدينار كما كتبه المستخدم'),
+      category: str('التصنيف كما قاله (إيجار، رواتب، كهرباء، مولدة، ماء، إنترنت، ضرائب، صيانة، نقل، ضيافة، مشتريات…)'),
+      note: str('وصف قصير'),
+      status: str('paid دُفع الآن، pending مستحق لم يُدفع', { enum: ['paid', 'pending'] }),
+      pay_source: str('cash من الصندوق، outside من خارج المحل (جيب المالك/حساب)، supplier على حساب مورد', { enum: ['cash', 'outside', 'supplier'] }),
+      supplier: str('اسم المورد إن كان على حسابه'),
+      employee: str('اسم الموظف لراتب أو سلفة أو مكافأة'),
+      salary_kind: str('salary راتب، advance سلفة، bonus مكافأة', { enum: ['salary', 'advance', 'bonus'] }),
+      due_date: str('تاريخ الاستحقاق YYYY-MM-DD إن قال متى يستحق'),
+      date: str('تاريخ الصرف YYYY-MM-DD إن ذكر يوماً غير اليوم'),
+      invoice_ref: str('رقم الفاتورة أو الوصل إن ذكره'),
+      repeat: str('إن قال إنه يتكرر: daily يومي، weekly أسبوعي، monthly شهري، yearly سنوي', { enum: ['daily', 'weekly', 'monthly', 'yearly'] }),
+    }, ['amount']),
   },
   propose_price_change: {
     description: 'اعرض بطاقة تغيير سعر «قبل ← بعد» ليؤكدها المستخدم.',
@@ -282,6 +301,18 @@ export const TOOL_DEFS: Record<string, ToolDef> = {
       to_warehouse: str('اسم المخزن الذي تُنقل إليه كما قاله'),
       from_warehouse: str('اسم المخزن الذي تُنقل منه، اتركه إن لم يذكره'),
     }, ['product_id', 'qty', 'to_warehouse']),
+  },
+  propose_purchase_cost: {
+    description:
+      'اعرض بطاقة إضافة تكلفة على قائمة مشتريات (نقل، عمال تحميل وتنزيل، جمرك، تخليص، أخرى) ليؤكدها المستخدم. إن رجع ask_list فاسأل «أي قائمة؟» بجملة والأزرار تظهر له، ثم أعد الاستدعاء بـ list_id من ids أو list بنص الزر. إن رجع no_list فقل ما لقيت قائمة مشتريات بهذا الاسم أو التاريخ. إن رجع ask_pay فاسأل: نقداً أم من برّا الصندوق (القائمة بلا مورّد فلا دين عليه). عند النجاح قل «جهّزت البطاقة… اضغط «أضفه»»، ولا تقل «حطيت» أو «أضفت» قبل أن يضغط. المسودة تدخل الكلفة عند «حفظ واستلام»، والمستلمة ترفع كلفة الباقي وحصة ما بيع مصروف عادي (capitalized_fils/expensed_fils). لا تخمّن المبلغ.',
+    parameters: obj({
+      amount: int('المبلغ بالدينار كما قاله'),
+      type: str('نوع التكلفة: نقل، عمال تحميل وتنزيل، جمرك، تخليص، أخرى، أو نوع أضافه المحل'),
+      list: str('القائمة: اسم المورّد، أو تاريخ yyyy-mm-dd، أو «اليوم» أو «امس». اتركه إن لم يذكرها'),
+      list_id: str('معرّف القائمة إن اختارها المستخدم من الأزرار'),
+      pay_mode: str('cash نقداً من الصندوق (الافتراضي)، account دين على مورّد القائمة، outside من برّا الصندوق'),
+      note: str('ملاحظة إن ذكرها'),
+    }, ['amount', 'type']),
   },
   propose_debt_payment: {
     description: 'اعرض بطاقة تسديد دين زبون (استلام مبلغ منه) ليؤكدها المستخدم. إن رجع ask_amount فاسأل عن المبلغ وحده واذكر الدين. إن رجع ask_customer فاسأل «أي واحد؟» بجملة والأزرار تظهر له، ثم أعد الاستدعاء بالاسم الذي اختاره. إن رجع no_debt فقل ما عليه دين. إن رجع not_linked فقل إن دينه مسجّل بالاسم بلا بطاقة زبون، يسدّده من شاشة الديون بعد ربطه. لا تقل «جهزت البطاقة» إلا إذا رجع awaiting_confirm. لا تخمّن المبلغ.',

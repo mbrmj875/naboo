@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>فاتورة تبديل زيت 80مم - تذكرة مع قسيمة قص</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&amp;family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body {
+      background-color: #e9edf2;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 16px;
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      color: #0f2c4d;
+    }
+
+    /* 80mm roll simulation container */
+    .receipt-roll {
+      width: 320px;
+      background: #ffffff;
+      box-shadow: 0 16px 36px rgba(15, 44, 77, 0.12), 0 2px 6px rgba(15, 44, 77, 0.06);
+      position: relative;
+      overflow: hidden;
+      border-radius: 4px;
+    }
+
+    /* Subtle clouds/sky pattern top banner */
+    .sky-header {
+      background: linear-gradient(180deg, #185FA5 0%, #2a77c7 55%, #85B7EB 100%);
+      color: #ffffff;
+      padding: 24px 18px 18px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sky-header::after {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      left: 0;
+      right: 0;
+      height: 20px;
+      background: radial-gradient(circle at 10px 0, transparent 10px, #ffffff 11px) repeat-x;
+      background-size: 20px 20px;
+      opacity: 0.15;
+    }
+
+    /* Logo circle with oil drop */
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      border: 2px solid #E6F1FB;
+    }
+
+    .brand-logo svg {
+      width: 24px;
+      height: 24px;
+      fill: #185FA5;
+    }
+
+    .store-name {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+
+    .store-meta {
+      font-size: 11.5px;
+      opacity: 0.92;
+      font-weight: 500;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .phone-number {
+      direction: ltr;
+      unicode-bidi: embed;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 700;
+    }
+
+    /* Title banner badge */
+    .title-pill {
+      margin: -10px auto 14px;
+      background: #E6F1FB;
+      border: 1.5px solid #85B7EB;
+      color: #185FA5;
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 13.5px;
+      width: fit-content;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(24, 95, 165, 0.08);
+      position: relative;
+      z-index: 2;
+    }
+
+    .content-body {
+      padding: 0 16px 14px;
+    }
+
+    /* Metadata table */
+    .info-card {
+      background: #F4F9FD;
+      border: 1px solid #D6E7F8;
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 11.5px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 0;
+      border-bottom: 1px dashed #E1ECF7;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      color: #55799e;
+      font-weight: 600;
+    }
+
+    .info-value {
+      font-weight: 800;
+      color: #0f2c4d;
+    }
+
+    /* Next visit alert card */
+    .next-visit-box {
+      background: linear-gradient(135deg, #E6F1FB 0%, #D8EBFC 100%);
+      border: 1.5px solid #85B7EB;
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .next-visit-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #185FA5;
+    }
+
+    .next-visit-val {
+      font-size: 14px;
+      font-weight: 900;
+      color: #185FA5;
+    }
+
+    /* Items table */
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 11.5px;
+    }
+
+    .items-table th {
+      background: #E6F1FB;
+      color: #185FA5;
+      font-weight: 800;
+      padding: 7px 6px;
+      border-top: 1px solid #C4DDF7;
+      border-bottom: 1.5px solid #85B7EB;
+      text-align: right;
+    }
+
+    .items-table th.col-price {
+      text-align: left;
+    }
+
+    .items-table td {
+      padding: 7px 6px;
+      border-bottom: 1px dashed #E5EDF5;
+      color: #1c3652;
+      font-weight: 600;
+    }
+
+    .items-table td.col-price {
+      text-align: left;
+      font-weight: 800;
+      color: #0f2c4d;
+    }
+
+    /* Totals section */
+    .totals-area {
+      background: #FAFCFE;
+      border: 1px solid #E1EDF7;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      padding: 3px 0;
+      color: #4b6b8c;
+      font-weight: 600;
+    }
+
+    .total-line.discount {
+      color: #c0392b;
+      font-weight: 700;
+    }
+
+    .grand-total {
+      margin-top: 6px;
+      padding-top: 7px;
+      border-top: 1.5px solid #85B7EB;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .grand-total-label {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #185FA5;
+    }
+
+    .grand-total-val {
+      font-size: 17px;
+      font-weight: 900;
+      color: #185FA5;
+    }
+
+    /* Loyalty banner */
+    .loyalty-banner {
+      background: #185FA5;
+      color: #ffffff;
+      text-align: center;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(24, 95, 165, 0.2);
+    }
+
+    /* QR block */
+    .qr-block {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .qr-svg {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 4px;
+      display: block;
+    }
+
+    .qr-text {
+      font-size: 10px;
+      color: #6884a0;
+      font-weight: 700;
+    }
+
+    .footer-greeting {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #185FA5;
+      margin-bottom: 12px;
+    }
+
+    /* --- TICKET STUB / PERFORATION TEAR-OFF LINE --- */
+    .perforated-cut-line {
+      position: relative;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0 6px;
+    }
+
+    .cut-line-dash {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      border-top: 2px dashed #85B7EB;
+    }
+
+    /* Tear cutouts on sides */
+    .perforated-cut-line::before,
+    .perforated-cut-line::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      background-color: #e9edf2;
+      border-radius: 50%;
+      transform: translateY(-50%);
+      z-index: 3;
+    }
+
+    .perforated-cut-line::before {
+      left: -7px;
+    }
+
+    .perforated-cut-line::after {
+      right: -7px;
+    }
+
+    .cut-icon-tag {
+      position: relative;
+      z-index: 4;
+      background: #ffffff;
+      padding: 2px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #185FA5;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .cut-icon-tag svg {
+      width: 14px;
+      height: 14px;
+      fill: #185FA5;
+    }
+
+    /* --- TEAR-OFF TICKET STUB (BOTTOM) --- */
+    .stub-container {
+      background: linear-gradient(180deg, #F0F6FC 0%, #E6F1FB 100%);
+      border-top: 1px solid #D1E4F7;
+      padding: 14px 16px 18px;
+    }
+
+    .stub-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .stub-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #185FA5;
+    }
+
+    .stub-store {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #6385a8;
+    }
+
+    .stub-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.1fr;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #C9E0F6;
+      border-radius: 6px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .stub-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      border-left: 1px dashed #E0ECF7;
+      padding: 0 4px;
+    }
+
+    .stub-col:first-child {
+      border-left: none;
+    }
+
+    .stub-label {
+      font-size: 9.5px;
+      color: #6484a4;
+      font-weight: 700;
+    }
+
+    .stub-val {
+      font-size: 12px;
+      color: #0f2c4d;
+      font-weight: 900;
+    }
+
+    .stub-val.primary {
+      color: #185FA5;
+    }
+
+    /* Bottom saw-tooth paper edge */
+    .sawtooth-bottom {
+      height: 7px;
+      background: radial-gradient(circle at 6px 7px, transparent 6px, #E6F1FB 7px) repeat-x;
+      background-size: 12px 7px;
+      transform: rotate(180deg);
+    }
+  </style>
+</head>
+<body>
+<!-- 80mm Printed Receipt with Ticket Stub -->
+<div class="receipt-roll">
+<!-- Sky Header -->
+<div class="sky-header">
+<div class="brand-logo">
+<!-- Oil Drop in Circle Logo -->
+<svg viewbox="0 0 24 24">
+<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+</svg>
+</div>
+<div class="store-name">مركز البصرة لتبديل الزيوت</div>
+<div class="store-meta">
+<span>البصرة — الجزائر</span>
+<span>•</span>
+<span class="phone-number" dir="ltr">0780 000 0000</span>
+</div>
+</div>
+<!-- Title Badge -->
+<div class="title-pill">فاتورة تبديل زيت</div>
+<!-- Main Content Body -->
+<div class="content-body">
+<!-- Meta Details Card -->
+<div class="info-card">
+<div class="info-row">
+<span class="info-label">رقم الفاتورة:</span>
+<span class="info-value">1024</span>
+</div>
+<div class="info-row">
+<span class="info-label">التاريخ:</span>
+<span class="info-value">27/11/2026</span>
+</div>
+<div class="info-row">
+<span class="info-label">الزبون:</span>
+<span class="info-value">علي حسن</span>
+</div>
+<div class="info-row">
+<span class="info-label">السيارة:</span>
+<span class="info-value">كامري 2019</span>
+</div>
+<div class="info-row">
+<span class="info-label">العداد:</span>
+<span class="info-value">84,200 كم</span>
+</div>
+</div>
+<!-- Next Visit Target -->
+<div class="next-visit-box">
+<span class="next-visit-label">الزيارة القادمة:</span>
+<span class="next-visit-val">89,200 كم</span>
+</div>
+<!-- Items Table -->
+<table class="items-table">
+<thead>
+<tr>
+<th>الصنف والخدمة</th>
+<th class="col-price">المبلغ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>زيت 5W-30 ×4</td>
+<td class="col-price">48,000</td>
+</tr>
+<tr>
+<td>فلتر زيت</td>
+<td class="col-price">7,000</td>
+</tr>
+<tr>
+<td>فلتر هواء</td>
+<td class="col-price">8,000</td>
+</tr>
+<tr>
+<td>غسيل خارجي</td>
+<td class="col-price">10,000</td>
+</tr>
+</tbody>
+</table>
+<!-- Totals Area -->
+<div class="totals-area">
+<div class="total-line">
+<span>المجموع:</span>
+<span>73,000</span>
+</div>
+<div class="total-line discount">
+<span>الخصم:</span>
+<span>- 3,000</span>
+</div>
+<div class="grand-total">
+<span class="grand-total-label">الإجمالي:</span>
+<span class="grand-total-val">70,000 د.ع</span>
+</div>
+</div>
+<!-- Loyalty Banner -->
+<div class="loyalty-banner">
+        الغسلة الخامسة مجاناً — باقي 2
+      </div>
+<!-- QR Code Placeholder -->
+<div class="qr-block">
+<svg class="qr-svg" fill="#378ADD" viewbox="0 0 100 100">
+<!-- Stylized QR Code vector -->
+<rect fill="none" height="28" rx="4" stroke="#378ADD" stroke-width="4" width="28" x="10" y="10"></rect>
+<rect fill="#378ADD" height="12" rx="2" width="12" x="18" y="18"></rect>
+<rect fill="none" height="28" rx="4" stroke="#378ADD" stroke-width="4" width="28" x="62" y="10"></rect>
+<rect fill="#378ADD" height="12" rx="2" width="12" x="70" y="18"></rect>
+<rect fill="none" height="28" rx="4" stroke="#378ADD" stroke-width="4" width="28" x="10" y="62"></rect>
+<rect fill="#378ADD" height="12" rx="2" width="12" x="18" y="70"></rect>
+<rect fill="#378ADD" height="8" width="8" x="46" y="14"></rect>
+<rect fill="#378ADD" height="16" width="8" x="46" y="30"></rect>
+<rect fill="#378ADD" height="8" width="12" x="14" y="46"></rect>
+<rect fill="#378ADD" height="8" width="16" x="34" y="46"></rect>
+<rect fill="#378ADD" height="14" width="8" x="60" y="46"></rect>
+<rect fill="#378ADD" height="8" width="10" x="76" y="46"></rect>
+<rect fill="#378ADD" height="8" width="16" x="46" y="66"></rect>
+<rect fill="#378ADD" height="10" width="8" x="46" y="80"></rect>
+<rect fill="#378ADD" height="18" width="8" x="68" y="68"></rect>
+<rect fill="#378ADD" height="10" width="8" x="82" y="76"></rect>
+</svg>
+<div class="qr-text">امسح لعرض فاتورتك</div>
+</div>
+<!-- Footer Greeting -->
+<div class="footer-greeting">شكراً لزيارتكم</div>
+</div>
+<!-- Perforated Cut Line with Scissors Icon -->
+<div class="perforated-cut-line">
+<div class="cut-line-dash"></div>
+<div class="cut-icon-tag">
+<!-- Scissors Icon -->
+<svg viewbox="0 0 24 24">
+<path d="M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm0 12c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm9.5-8c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1zm3.5-3l3-3V3h-3l-5 5 1.41 1.41L19 9z"></path>
+</svg>
+<span>قص من هنا</span>
+</div>
+</div>
+<!-- Tear-off Ticket Stub -->
+<div class="stub-container">
+<div class="stub-header">
+<span class="stub-title">قسيمة التذكير والمتابعة</span>
+<span class="stub-store">مركز البصرة لتبديل الزيوت</span>
+</div>
+<div class="stub-grid">
+<div class="stub-col">
+<span class="stub-label">رقم الفاتورة</span>
+<span class="stub-val">1024</span>
+</div>
+<div class="stub-col">
+<span class="stub-label">الإجمالي</span>
+<span class="stub-val primary">70,000 د.ع</span>
+</div>
+<div class="stub-col">
+<span class="stub-label">الزيارة القادمة</span>
+<span class="stub-val primary">89,200 كم</span>
+</div>
+</div>
+</div>
+<!-- Sawtooth paper cut bottom edge -->
+<div class="sawtooth-bottom"></div>
+</div>
+</body>
+</html>

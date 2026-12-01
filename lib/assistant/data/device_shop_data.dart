@@ -268,7 +268,12 @@ class DeviceShopData implements AssistantShopData {
     switch (channel) {
       case 'oil':
         final s = await OilChangeReportsRepository.instance.loadSnapshot(period.range);
-        return {'count': s.current.visits, 'total_fils': s.current.revenueFils, 'cost_fils': s.current.costFils};
+        return {
+          'count': s.current.visits,
+          'total_fils': s.current.revenueFils,
+          'cost_fils': s.current.costFils,
+          'profit_fils': s.current.revenueFils - s.current.costFils,
+        };
       case 'direct':
         final s = await DirectSaleReportRepository.instance.loadSnapshot(period.range);
         return {
@@ -276,10 +281,13 @@ class DeviceShopData implements AssistantShopData {
           'total_fils': s.current.salesFils,
           'returns': s.returnCount,
           'returns_fils': s.current.returnsFils,
+          'cost_fils': s.current.costFils,
+          'profit_fils': s.current.profitFils,
         };
       default:
         final s = await CarWashReportRepository.instance.loadSnapshot(period.range);
-        return {'count': s.current.washes, 'total_fils': s.current.revenueFils};
+        // الغسيل خدمة بلا كلفة بضاعة مسجّلة: ربحها قبل المصاريف هو إيرادها.
+        return {'count': s.current.washes, 'total_fils': s.current.revenueFils, 'profit_fils': s.current.revenueFils};
     }
   }
 
@@ -482,7 +490,7 @@ class DeviceShopData implements AssistantShopData {
     final db = await _db;
     final rows = await db.rawQuery(
       """
-      SELECT v.voucherNo, v.voucherDate, v.supplierName, i.qty, i.unitPrice
+      SELECT v.id AS vid, v.voucherNo, v.voucherDate, v.supplierName, i.qty, i.unitPrice
       FROM stock_voucher_items i JOIN stock_vouchers v ON v.id = i.voucherId
       WHERE i.productId = ? AND v.voucherType = 'in'
       ORDER BY v.voucherDate DESC, v.id DESC
@@ -490,6 +498,32 @@ class DeviceShopData implements AssistantShopData {
       """,
       [productId, limit],
     );
+    // الكلفة الواصلة: سعر الشراء + نصيب القطعة من مصاريف قائمة المشتريات
+    // (نقل، تحميل، جمرك…) التي دخلت كلفة البضاعة عند الاستلام.
+    final extraByVoucher = <int, double>{};
+    try {
+      final ids = {for (final r in rows) (r['vid'] as num).toInt()};
+      if (ids.isNotEmpty) {
+        final marks = List.filled(ids.length, '?').join(',');
+        final alloc = await db.rawQuery(
+          """
+          SELECT pl.voucher_id AS vid, SUM(a.capitalized) AS cap
+          FROM purchase_cost_allocations a
+          JOIN purchase_lists pl ON pl.global_id = a.list_global_id
+          WHERE a.product_id = ? AND a.kind = 'receive'
+            AND pl.voucher_id IN ($marks)
+          GROUP BY pl.voucher_id
+          """,
+          [productId, ...ids],
+        );
+        for (final a in alloc) {
+          final v = (a['vid'] as num?)?.toInt();
+          if (v != null) extraByVoucher[v] = (a['cap'] as num?)?.toDouble() ?? 0;
+        }
+      }
+    } catch (_) {
+      // جداول القائمة غير موجودة بعد: السعر وحده.
+    }
     return [
       for (final r in rows)
         {
@@ -498,6 +532,16 @@ class DeviceShopData implements AssistantShopData {
           'qty': r['qty'],
           'unit_price_fils': _fils(r['unitPrice']),
           'voucher_no': r['voucherNo'],
+          ...() {
+            final extra = extraByVoucher[(r['vid'] as num).toInt()] ?? 0;
+            final q = (r['qty'] as num?)?.toDouble() ?? 0;
+            if (extra <= 0 || q <= 0) return const <String, Object?>{};
+            final unit = (r['unitPrice'] as num?)?.toDouble() ?? 0;
+            return <String, Object?>{
+              'landed_unit_fils': _fils(unit + extra / q),
+              'costs_share_fils': _fils(extra),
+            };
+          }(),
         },
     ];
   }

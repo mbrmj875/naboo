@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../../models/invoice.dart';
 import '../../../services/database_helper.dart';
 import '../../../services/service_order_kinds.dart';
 import '../../../utils/app_logger.dart';
@@ -473,7 +474,7 @@ class OwnerOilDashboardRepository {
           : '0 AS wash, 0 AS oil, COUNT(*) AS direct';
       var sql = 'SELECT $select FROM invoices i '
           'WHERE i.tenantId = ? AND i.deleted_at IS NULL '
-          'AND IFNULL(i.isReturned, 0) = 0 '
+          'AND IFNULL(i.isReturned, 0) = 0 AND IFNULL(i.type, 0) != ${InvoiceType.openingDebt.index} '
           'AND i.date >= ? AND i.date < ?';
       final args = <Object?>[tenantId, startIso, endExclusiveIso];
       if (staffName != null && staffName.isNotEmpty) {
@@ -506,7 +507,7 @@ class OwnerOilDashboardRepository {
       FROM invoices
       WHERE tenantId = ?
         AND deleted_at IS NULL
-        AND IFNULL(isReturned, 0) = 0
+        AND IFNULL(isReturned, 0) = 0 AND IFNULL(type, 0) != ${InvoiceType.openingDebt.index}
         AND date >= ?
         AND date < ?
     ''';

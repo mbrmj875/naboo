@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../providers/auth_provider.dart';
+import '../../../services/database_helper.dart';
 import '../../../services/stock/stock_actions_repository.dart';
+import '../../../services/units/product_units.dart';
 import '../../../services/stock/stock_engine.dart';
 import '../../../theme/app_spacing.dart';
 import '../../../theme/design_tokens.dart';
 import '../../../utils/iraqi_currency_format.dart';
 import '../../../utils/stock_qty_format.dart';
 import '../../../verticals/oil_change/widgets/oil_change_form_theme.dart';
+import 'form_select_box.dart';
 
 /// صنف تعمل عليه نوافذ المخزون.
 class StockSheetProduct {
@@ -160,6 +163,61 @@ Widget _placePicker(
   );
 }
 
+/// إطار النقل والجرد بشكل نافذة «إضافة مصروف»: رأس، رصيد المكانين، حقول،
+/// زر ثابت. (نافذة الاستلام باقية على [_StockSheetFrame].)
+Widget _modernFrame(
+  BuildContext context, {
+  required IconData icon,
+  required String title,
+  required StockSheetProduct product,
+  required List<Widget> children,
+  required String primaryLabel,
+  required IconData primaryIcon,
+  required VoidCallback onPrimary,
+  required bool busy,
+  String? error,
+}) =>
+    Theme(
+      data: OilChangeFormTheme.wrap(context, Theme.of(context)),
+      child: FormSheetFrame(
+        icon: icon,
+        title: title,
+        subtitle: product.name,
+        header: _BalancesRow(product: product),
+        primaryLabel: primaryLabel,
+        primaryIcon: primaryIcon,
+        busy: busy,
+        error: error,
+        onPrimary: onPrimary,
+        children: children,
+      ),
+    );
+
+IconData _placeIcon(StockPlace p) =>
+    p == StockPlace.store ? Icons.warehouse_outlined : Icons.storefront_outlined;
+
+Widget _placeSelect(
+  StockPlace value,
+  ValueChanged<StockPlace> onChanged, {
+  required String label,
+  String Function(StockPlace)? hint,
+}) =>
+    FormSelectBox(
+      label: label,
+      icon: _placeIcon(value),
+      value: value.label,
+      options: [
+        for (final p in const [StockPlace.shop, StockPlace.store])
+          FormSelectOption(
+            label: p.label,
+            subtitle: hint?.call(p),
+            icon: _placeIcon(p),
+            selected: p == value,
+            onTap: () => onChanged(p),
+          ),
+      ],
+    );
+
 String _actorOf(BuildContext context) {
   try {
     return context.read<AuthProvider>().displayName;
@@ -177,11 +235,16 @@ bool _isOwnerOf(BuildContext context) {
   }
 }
 
-Future<bool?> _sheet(BuildContext context, Widget child) =>
+Future<bool?> _sheet(
+  BuildContext context,
+  Widget child, {
+  bool handle = false,
+}) =>
     showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      showDragHandle: handle,
       builder: (_) => child,
     );
 
@@ -307,7 +370,11 @@ Future<bool?> showTransferSheet(
   StockPlace from = StockPlace.store,
   double? qty,
 }) =>
-    _sheet(context, _TransferSheet(product: product, from: from, qty: qty));
+    _sheet(
+      context,
+      _TransferSheet(product: product, from: from, qty: qty),
+      handle: true,
+    );
 
 class _TransferSheet extends StatefulWidget {
   const _TransferSheet({required this.product, required this.from, this.qty});
@@ -360,30 +427,47 @@ class _TransferSheetState extends State<_TransferSheet> {
   @override
   Widget build(BuildContext context) {
     final to = _from == StockPlace.shop ? StockPlace.store : StockPlace.shop;
-    return _StockSheetFrame(
-      title: 'تحويل: من ${_from.label} إلى ${to.label}',
+    final gold = OilChangeFormTheme.goldOf(context);
+    return _modernFrame(
+      context,
+      icon: Icons.swap_horiz_rounded,
+      title: 'نقل بين المخزن والمحل',
       product: widget.product,
+      primaryLabel: 'نقل إلى ${to.label}',
+      primaryIcon: Icons.swap_horiz_rounded,
+      busy: _saving,
+      error: _error,
+      onPrimary: _save,
       children: [
-        _placePicker(context, _from, (p) => setState(() => _from = p),
-            label: 'من'),
-        const SizedBox(height: AppSpacing.md),
-        TextField(
-          controller: _qty,
-          autofocus: true,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: OilChangeFormTheme.field(
-            context: context,
-            labelText: 'الكمية',
-          ),
+        // «من» و«إلى» فوق بعض بعرض كامل، وزر العكس بينهما: الاسم لا يُقطع.
+        _placeSelect(
+          _from,
+          (p) => setState(() => _from = p),
+          label: 'من',
         ),
-        if (_error != null) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Text(_error!, style: const TextStyle(color: AppSemanticColors.danger)),
-        ],
-        const SizedBox(height: AppSpacing.lg),
-        FilledButton(
-          onPressed: _saving ? null : _save,
-          child: Text(_saving ? 'جارٍ التحويل…' : 'تحويل'),
+        Row(
+          children: [
+            Expanded(child: Divider(color: gold.withValues(alpha: 0.25))),
+            IconButton.filledTonal(
+              tooltip: 'عكس الاتجاه',
+              onPressed: () => setState(() => _from = to),
+              icon: Icon(Icons.swap_vert_rounded, color: gold),
+            ),
+            Expanded(child: Divider(color: gold.withValues(alpha: 0.25))),
+          ],
+        ),
+        FormSelectBox(
+          label: 'إلى',
+          icon: _placeIcon(to),
+          value: to.label,
+          onTap: () => setState(() => _from = to),
+          trailingIcon: Icons.swap_vert_rounded,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _UnitQtyField(
+          productId: widget.product.id,
+          base: _qty,
+          labelText: 'الكمية',
         ),
       ],
     );
@@ -397,7 +481,7 @@ Future<bool?> showQuickCountSheet(
   StockSheetProduct product, {
   StockPlace place = StockPlace.shop,
 }) =>
-    _sheet(context, _CountSheet(product: product, place: place));
+    _sheet(context, _CountSheet(product: product, place: place), handle: true);
 
 class _CountSheet extends StatefulWidget {
   const _CountSheet({required this.product, required this.place});
@@ -462,36 +546,191 @@ class _CountSheetState extends State<_CountSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return _StockSheetFrame(
+    final owner = _isOwnerOf(context);
+    return _modernFrame(
+      context,
+      icon: Icons.fact_check_outlined,
       title: 'جرد هذا الصنف',
       product: widget.product,
+      primaryLabel: 'حفظ العدّ',
+      primaryIcon: Icons.check_rounded,
+      busy: _saving,
+      error: _error,
+      onPrimary: _save,
       children: [
-        _placePicker(context, _place, (p) => setState(() => _place = p)),
+        _placeSelect(
+          _place,
+          (p) => setState(() => _place = p),
+          label: 'المكان الذي تعدّه',
+        ),
         const SizedBox(height: AppSpacing.md),
-        TextField(
-          controller: _count,
-          autofocus: true,
-          keyboardType: const TextInputType.numberWithOptions(
-            decimal: true,
-            signed: true,
-          ),
-          decoration: OilChangeFormTheme.field(
-            context: context,
-            labelText: 'العدد الموجود على الرف',
-            helperText: _isOwnerOf(context)
-                ? 'الفرق يُطبَّق فوراً ويظهر في «حركات المخزون»'
-                : 'الفرق يُطبَّق بعد موافقة المالك',
+        _UnitQtyField(
+          productId: widget.product.id,
+          base: _count,
+          labelText: 'العدد الموجود على الرف',
+          helperText: owner
+              ? 'الفرق يُطبَّق فوراً ويظهر في «حركات المخزون»'
+              : 'الفرق يُطبَّق بعد موافقة المالك',
+        ),
+      ],
+    );
+  }
+}
+
+/// و5 و7: الكمية بحقلين «كرتون» و«قطعة» للصنف الذي له وحدة كبرى، ويُكتب
+/// الناتج بالوحدة الأساسية في [base]. بلا وحدات: حقل واحد كما كان.
+class _UnitQtyField extends StatefulWidget {
+  const _UnitQtyField({
+    required this.productId,
+    required this.base,
+    required this.labelText,
+    this.helperText,
+  });
+
+  final int productId;
+  final TextEditingController base;
+  final String labelText;
+  final String? helperText;
+
+  @override
+  State<_UnitQtyField> createState() => _UnitQtyFieldState();
+}
+
+class _UnitQtyFieldState extends State<_UnitQtyField> {
+  final _big = TextEditingController();
+  final _loose = TextEditingController();
+  UnitDef? _unit;
+  String _baseName = 'قطعة';
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final db = await DatabaseHelper().database;
+      final units = await ProductUnits.bigUnits(db, widget.productId);
+      final r = await db.query(
+        'products',
+        columns: ['stockBaseKind'],
+        where: 'id = ?',
+        whereArgs: [widget.productId],
+        limit: 1,
+      );
+      if (!mounted || units.isEmpty) return;
+      final kind =
+          r.isEmpty ? 0 : ((r.first['stockBaseKind'] as num?) ?? 0).toInt();
+      final cur = StockQtyFormat.parse(widget.base.text);
+      setState(() {
+        _unit = units.first;
+        _baseName = ProductUnits.baseName(kind);
+        if (cur != null && cur > 0) {
+          final whole = (cur / _unit!.factor + 1e-9).floor();
+          _big.text = whole > 0 ? '$whole' : '';
+          final rest = cur - whole * _unit!.factor;
+          _loose.text = rest > 1e-9 ? StockQtyFormat.format(rest) : '';
+        }
+      });
+    } catch (_) {}
+  }
+
+  @override
+  void dispose() {
+    _big.dispose();
+    _loose.dispose();
+    super.dispose();
+  }
+
+  void _sync() {
+    final u = _unit;
+    if (u == null) return;
+    final b = StockQtyFormat.parse(_big.text) ?? 0;
+    final l = StockQtyFormat.parse(_loose.text) ?? 0;
+    final empty = _big.text.trim().isEmpty && _loose.text.trim().isEmpty;
+    widget.base.text = empty ? '' : StockQtyFormat.format(b * u.factor + l);
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final u = _unit;
+    if (u == null) {
+      return TextField(
+        controller: widget.base,
+        autofocus: true,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        decoration: OilChangeFormTheme.field(
+          context: context,
+          labelText: widget.labelText,
+          helperText: widget.helperText,
+        ),
+      );
+    }
+    final total = StockQtyFormat.parse(widget.base.text);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          widget.labelText,
+          style: TextStyle(
+            color: OilChangeFormTheme.secondaryText(context),
+            fontWeight: FontWeight.w700,
           ),
         ),
-        if (_error != null) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Text(_error!, style: const TextStyle(color: AppSemanticColors.danger)),
+        const SizedBox(height: AppSpacing.xs),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _big,
+                autofocus: true,
+                onChanged: (_) => _sync(),
+                keyboardType: TextInputType.number,
+                decoration: OilChangeFormTheme.field(
+                  context: context,
+                  labelText: u.name,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: TextField(
+                controller: _loose,
+                onChanged: (_) => _sync(),
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: OilChangeFormTheme.field(
+                  context: context,
+                  labelText: '$_baseName مفردة',
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          [
+            '${u.name} = ${StockQtyFormat.format(u.factor)} $_baseName',
+            if (total != null) 'المجموع ${StockQtyFormat.format(total)} $_baseName',
+          ].join(' · '),
+          style: TextStyle(
+            color: OilChangeFormTheme.goldOf(context),
+            fontWeight: FontWeight.w700,
+            fontSize: 12.5,
+          ),
+        ),
+        if (widget.helperText != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            widget.helperText!,
+            style: TextStyle(
+              color: OilChangeFormTheme.secondaryText(context),
+              fontSize: 12,
+            ),
+          ),
         ],
-        const SizedBox(height: AppSpacing.lg),
-        FilledButton(
-          onPressed: _saving ? null : _save,
-          child: Text(_saving ? 'جارٍ الحفظ…' : 'حفظ العدّ'),
-        ),
       ],
     );
   }

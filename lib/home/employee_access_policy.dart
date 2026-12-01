@@ -40,6 +40,8 @@ class EmployeeAccessPolicy {
         return PermissionKeys.inventoryView;
       case AppContentRoutes.cash:
         return PermissionKeys.cashView;
+      case AppContentRoutes.expenses:
+        return PermissionKeys.expensesView;
       case AppContentRoutes.printing:
         return PermissionKeys.printingAccess;
       case AppContentRoutes.users:

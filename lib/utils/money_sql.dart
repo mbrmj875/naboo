@@ -30,6 +30,12 @@ abstract final class MoneySql {
     END
   ''';
 
+  /// ما يُخصم من صافي الربح: المبلغ ناقص ما دخل في كلفة البضاعة
+  /// (مصاريف قائمة المشتريات). يحتاج عمود `capitalized_amount`.
+  static const expenseProfitFils = '''
+    ($expenseAmountFils - ROUND(IFNULL(capitalized_amount, 0) * 1000))
+  ''';
+
   /// إجمالي الفاتورة بالفلس مع alias جدول (مثل `i`).
   static String invoiceTotalFilsOf(String alias) => '''
     CASE

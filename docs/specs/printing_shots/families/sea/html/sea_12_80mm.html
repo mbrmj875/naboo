@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فاتورة تبديل زيت 80مم - Framed Ornate Harbour</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #e9ecef;
+      margin: 0;
+      padding: 32px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      color: #042C53;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* 80mm thermal/colour roll simulation */
+    .receipt-container {
+      width: 380px;
+      background: #ffffff;
+      position: relative;
+      box-shadow: 0 10px 25px -5px rgba(4, 44, 83, 0.15), 0 8px 10px -6px rgba(4, 44, 83, 0.1);
+      border-radius: 4px;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+
+    /* Jagged paper cut edges top & bottom */
+    .receipt-container::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: radial-gradient(circle, transparent, transparent 50%, #ffffff 50%, #ffffff 100%);
+      background-size: 14px 14px;
+    }
+    .receipt-container::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: radial-gradient(circle, transparent, transparent 50%, #ffffff 50%, #ffffff 100%);
+      background-size: 14px 14px;
+    }
+
+    /* Double frame with ornate corners */
+    .outer-ornate-frame {
+      border: 2px solid #042C53;
+      padding: 5px;
+      position: relative;
+      background: #ffffff;
+    }
+
+    .inner-ornate-frame {
+      border: 1px dashed #1D9E75;
+      padding: 14px 12px;
+      position: relative;
+      background-color: #ffffff;
+      background-image: radial-gradient(#E1F5EE 0.75px, transparent 0.75px);
+      background-size: 12px 12px;
+    }
+
+    /* Ornate corner pieces */
+    .corner-decor {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: #D93829; /* Red buoy accent */
+      border-style: solid;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .corner-tl { top: -2px; left: -2px; border-width: 3px 0 0 3px; }
+    .corner-tr { top: -2px; right: -2px; border-width: 3px 3px 0 0; }
+    .corner-bl { bottom: -2px; left: -2px; border-width: 0 0 3px 3px; }
+    .corner-br { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; }
+
+    /* Corner inner dot */
+    .corner-decor::after {
+      content: "";
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background-color: #042C53;
+      border-radius: 50%;
+    }
+    .corner-tl::after { top: 2px; left: 2px; }
+    .corner-tr::after { top: 2px; right: 2px; }
+    .corner-bl::after { bottom: 2px; left: 2px; }
+    .corner-br::after { bottom: 2px; right: 2px; }
+
+    .wave-divider {
+      background-image: url("data:image/svg+xml,%3Csvg width='40' height='8' viewBox='0 0 40 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 4 Q 10 0, 20 4 T 40 4' fill='none' stroke='%231D9E75' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      height: 8px;
+      width: 100%;
+      background-repeat: repeat-x;
+      opacity: 0.65;
+    }
+
+    .wave-divider-red {
+      background-image: url("data:image/svg+xml,%3Csvg width='40' height='8' viewBox='0 0 40 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 4 Q 10 8, 20 4 T 40 4' fill='none' stroke='%23D93829' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      height: 8px;
+      width: 100%;
+      background-repeat: repeat-x;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Receipt wrapper -->
+  <div class="receipt-container">
+    <div class="outer-ornate-frame">
+      <!-- Decorative Ornate Corners in Red Buoy Accent (#D93829) and Deep Navy (#042C53) -->
+      <div class="corner-decor corner-tl"></div>
+      <div class="corner-decor corner-tr"></div>
+      <div class="corner-decor corner-bl"></div>
+      <div class="corner-decor corner-br"></div>
+
+      <div class="inner-ornate-frame">
+
+        <!-- Top Header & Store Logo -->
+        <div class="text-center mb-3">
+          <!-- Logo: oil drop in a circle -->
+          <div class="inline-flex items-center justify-center w-12 h-12 rounded-full border-2 border-[#042C53] bg-[#E1F5EE] shadow-inner mb-2 relative">
+            <!-- Red buoy beacon accent ring around drop -->
+            <span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#D93829] border border-white"></span>
+            <svg class="w-6 h-6 text-[#042C53]" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            </svg>
+          </div>
+
+          <h1 class="text-lg font-black text-[#042C53] tracking-tight leading-tight">مركز البصرة لتبديل الزيوت</h1>
+          <p class="text-xs text-[#1D9E75] font-semibold mt-0.5">البصرة — الجزائر</p>
+          <p class="text-xs text-[#042C53] font-bold mt-0.5 tracking-wider"><span dir="ltr">0780 000 0000</span></p>
+        </div>
+
+        <!-- Wave motif line -->
+        <div class="wave-divider mb-3"></div>
+
+        <!-- Title Badge -->
+        <div class="relative text-center mb-3">
+          <div class="inline-block bg-[#042C53] text-[#ffffff] px-4 py-1 rounded border-y-2 border-[#D93829] shadow-sm">
+            <span class="text-sm font-extrabold tracking-wide">فاتورة تبديل زيت</span>
+          </div>
+        </div>
+
+        <!-- Meta Grid Info -->
+        <div class="bg-[#ffffff] border border-[#1D9E75]/40 rounded p-2.5 mb-3 text-xs leading-relaxed shadow-sm">
+          <div class="grid grid-cols-2 gap-y-1.5 gap-x-2 border-b border-[#E1F5EE] pb-2 mb-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[#042C53]/70 font-medium">رقم الفاتورة:</span>
+              <span class="font-extrabold text-[#D93829] text-sm">1024</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-[#042C53]/70 font-medium">التاريخ:</span>
+              <span class="font-bold text-[#042C53]">27/11/2026</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-[#042C53]/70 font-medium">الزبون:</span>
+              <span class="font-bold text-[#042C53]">علي حسن</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-[#042C53]/70 font-medium">السيارة:</span>
+              <span class="font-bold text-[#042C53]">كامري 2019</span>
+            </div>
+          </div>
+
+          <!-- Odometer readings -->
+          <div class="grid grid-cols-2 gap-2 text-center pt-0.5">
+            <div class="bg-[#E1F5EE] border border-[#1D9E75]/30 rounded py-1 px-1.5">
+              <div class="text-[10px] text-[#1D9E75] font-bold">العداد</div>
+              <div class="text-xs font-black text-[#042C53]">84,200 كم</div>
+            </div>
+            <div class="bg-[#E1F5EE] border border-[#D93829]/30 rounded py-1 px-1.5">
+              <div class="text-[10px] text-[#D93829] font-bold">الزيارة القادمة</div>
+              <div class="text-xs font-black text-[#042C53]">89,200 كم</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Items Table -->
+        <div class="border border-[#042C53] rounded overflow-hidden mb-3">
+          <div class="bg-[#042C53] text-[#ffffff] text-[11px] font-bold px-2.5 py-1 flex justify-between items-center border-b border-[#D93829]">
+            <span>الصنف / الخدمة</span>
+            <span>المبلغ</span>
+          </div>
+
+          <div class="divide-y divide-[#E1F5EE] text-xs bg-white">
+            <div class="px-2.5 py-1.5 flex justify-between items-center hover:bg-[#E1F5EE]/40">
+              <span class="font-bold text-[#042C53]">زيت 5W-30 ×4</span>
+              <span class="font-extrabold text-[#042C53]">48,000</span>
+            </div>
+            <div class="px-2.5 py-1.5 flex justify-between items-center hover:bg-[#E1F5EE]/40">
+              <span class="font-bold text-[#042C53]">فلتر زيت</span>
+              <span class="font-extrabold text-[#042C53]">7,000</span>
+            </div>
+            <div class="px-2.5 py-1.5 flex justify-between items-center hover:bg-[#E1F5EE]/40">
+              <span class="font-bold text-[#042C53]">فلتر هواء</span>
+              <span class="font-extrabold text-[#042C53]">8,000</span>
+            </div>
+            <div class="px-2.5 py-1.5 flex justify-between items-center hover:bg-[#E1F5EE]/40">
+              <span class="font-bold text-[#042C53]">غسيل خارجي</span>
+              <span class="font-extrabold text-[#042C53]">10,000</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Totals Section -->
+        <div class="bg-[#ffffff] border-2 border-[#042C53] rounded p-2.5 mb-3">
+          <div class="flex justify-between items-center text-xs text-[#042C53] font-medium mb-1">
+            <span>المجموع:</span>
+            <span class="font-bold">73,000</span>
+          </div>
+          <div class="flex justify-between items-center text-xs text-[#D93829] font-bold mb-2">
+            <span>الخصم:</span>
+            <span>- 3,000</span>
+          </div>
+
+          <!-- Total Highlight -->
+          <div class="bg-[#042C53] text-white p-2 rounded flex justify-between items-center border-r-4 border-[#D93829]">
+            <span class="font-bold text-xs text-[#E1F5EE]">الإجمالي:</span>
+            <span class="font-black text-base text-white tracking-wide">70,000 د.ع</span>
+          </div>
+        </div>
+
+        <!-- Loyalty Card / Stamp -->
+        <div class="bg-[#E1F5EE] border border-[#1D9E75] rounded p-2 text-center mb-3">
+          <div class="text-[11px] font-bold text-[#042C53] mb-1.5 flex items-center justify-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-[#D93829] inline-block"></span>
+            <span>الغسلة الخامسة مجاناً — باقي 2</span>
+          </div>
+          <!-- 5 stamps row -->
+          <div class="flex justify-center items-center gap-2">
+            <!-- Stamp 1 -->
+            <div class="w-6 h-6 rounded-full bg-[#1D9E75] text-white flex items-center justify-center text-[10px] font-bold shadow-sm">✓</div>
+            <!-- Stamp 2 -->
+            <div class="w-6 h-6 rounded-full bg-[#1D9E75] text-white flex items-center justify-center text-[10px] font-bold shadow-sm">✓</div>
+            <!-- Stamp 3 -->
+            <div class="w-6 h-6 rounded-full bg-[#1D9E75] text-white flex items-center justify-center text-[10px] font-bold shadow-sm">✓</div>
+            <!-- Stamp 4 -->
+            <div class="w-6 h-6 rounded-full border-2 border-dashed border-[#042C53] bg-white text-[#042C53] flex items-center justify-center text-[10px] font-bold">4</div>
+            <!-- Stamp 5 (Gift) -->
+            <div class="w-6 h-6 rounded-full border-2 border-[#D93829] bg-white text-[#D93829] flex items-center justify-center text-[10px] font-extrabold">★</div>
+          </div>
+        </div>
+
+        <!-- Wave motif separator before QR -->
+        <div class="wave-divider-red mb-3"></div>
+
+        <!-- QR Code Placeholder Section -->
+        <div class="text-center mb-2">
+          <div class="inline-flex flex-col items-center justify-center p-2 bg-white border border-[#042C53]/30 rounded">
+            <!-- Stylized SVG QR with Navy & Turquoise & Red accents -->
+            <svg class="w-16 h-16" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Top Left Corner -->
+              <rect x="5" y="5" width="28" height="28" rx="3" stroke="#042C53" stroke-width="6" fill="white"/>
+              <rect x="13" y="13" width="12" height="12" rx="1.5" fill="#D93829"/>
+              <!-- Top Right Corner -->
+              <rect x="67" y="5" width="28" height="28" rx="3" stroke="#042C53" stroke-width="6" fill="white"/>
+              <rect x="75" y="13" width="12" height="12" rx="1.5" fill="#1D9E75"/>
+              <!-- Bottom Left Corner -->
+              <rect x="5" y="67" width="28" height="28" rx="3" stroke="#042C53" stroke-width="6" fill="white"/>
+              <rect x="13" y="75" width="12" height="12" rx="1.5" fill="#1D9E75"/>
+              <!-- Center & Data bits -->
+              <rect x="42" y="10" width="8" height="8" fill="#042C53"/>
+              <rect x="52" y="18" width="6" height="6" fill="#1D9E75"/>
+              <rect x="42" y="42" width="16" height="16" rx="2" fill="#042C53"/>
+              <rect x="46" y="46" width="8" height="8" fill="#E1F5EE"/>
+              <rect x="20" y="44" width="8" height="8" fill="#042C53"/>
+              <rect x="72" y="44" width="8" height="8" fill="#D93829"/>
+              <rect x="42" y="72" width="8" height="8" fill="#1D9E75"/>
+              <rect x="72" y="72" width="14" height="14" fill="#042C53"/>
+              <rect x="88" y="58" width="6" height="6" fill="#1D9E75"/>
+              <rect x="58" y="82" width="8" height="8" fill="#D93829"/>
+            </svg>
+            <span class="text-[10px] font-bold text-[#042C53] mt-1">امسح لعرض فاتورتك</span>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center pt-1 border-t border-[#042C53]/20">
+          <p class="text-xs font-black text-[#042C53] tracking-wide">شكراً لزيارتكم</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

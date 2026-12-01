@@ -37,6 +37,8 @@ String _invoiceTypeAr(InvoiceType t) {
       return 'سند تسديد قسط';
     case InvoiceType.supplierPayment:
       return 'سند دفع مورد';
+    case InvoiceType.openingDebt:
+      return 'رصيد افتتاحي';
   }
 }
 

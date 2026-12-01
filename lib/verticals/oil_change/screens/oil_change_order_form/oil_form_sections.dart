@@ -1898,6 +1898,7 @@ extension _OilFormSections on _OilChangeOrderFormScreenState {
             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: cs.primary),
             textAlign: TextAlign.start,
           ),
+          ?_oilPackHint(cs),
         ],
         if (_warehouses.length > 1) ...[
           const SizedBox(height: 10),
@@ -2314,6 +2315,59 @@ extension _OilFormSections on _OilChangeOrderFormScreenState {
         ),
       ),
     );
+  }
+
+  /// و6: لترات البطاقة عبوة كاملة (علبة 4 لتر…) ولها سعر غير سعر اللترات.
+  /// تلميح فقط، والبائع يقرّر بتعديل «الإجمالي المتفق عليه».
+  Widget? _oilPackHint(ColorScheme cs) {
+    if ((_oilStockProductId ?? 0) <= 0 || _oilPackUnits.isEmpty) return null;
+    final liters = _oilLitersForPricing();
+    final perLiter = _selectedOilSellPerLiterIqd();
+    if (liters <= 1e-9 || perLiter == null || perLiter <= 0) return null;
+    for (final u in _oilPackUnits) {
+      final pack = u.sellPrice ?? 0;
+      if (pack <= 0 || liters + 1e-9 < u.factor) continue;
+      final n = liters / u.factor;
+      if ((n - n.roundToDouble()).abs() > 1e-6) continue;
+      final byPack = n.roundToDouble() * pack;
+      final byLiter = liters * perLiter;
+      if ((byPack - byLiter).abs() < 1) return null;
+      final count = n.round();
+      final name = u.name.trim().isEmpty ? 'عبوة' : u.name.trim();
+      final cheaper = byPack < byLiter;
+      return Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: BoxDecoration(
+            color: OilChangeFormTheme.goldOf(context).withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: OilChangeFormTheme.goldOf(context).withValues(alpha: 0.45),
+            ),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.inventory_2_outlined, size: 18, color: OilChangeFormTheme.goldOf(context)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${formatOilLitersDisplay(liters)} لتر = ${count == 1 ? name : '$count $name'} كاملة. '
+                  'بسعر ال$name: ${IraqiCurrencyFormat.formatIqd(byPack)} '
+                  'بدل ${IraqiCurrencyFormat.formatIqd(byLiter)} باللتر'
+                  '${cheaper ? '' : ' (العبوة أغلى)'}. '
+                  'إن أردته فعدّل «الإجمالي المتفق عليه».',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: OilChangeFormTheme.emphasisText(context)),
+                  textAlign: TextAlign.start,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return null;
   }
 
   Widget _buildOilLiterPriceHint(ColorScheme cs) {

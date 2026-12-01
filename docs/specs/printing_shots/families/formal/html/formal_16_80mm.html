@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فاتورة تبديل زيت 80مم - Dashboard Tiles Navy & Grey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          heading: ['Amiri', 'serif'],
+          sans: ['Tajawal', 'sans-serif'],
+        },
+        colors: {
+          navy: {
+            900: '#0F1E36',
+            800: '#162B4D',
+            700: '#1E3A66',
+            600: '#2A4E85',
+            100: '#E9EFF8',
+            50: '#F4F7FC',
+          },
+          corporate: {
+            border: '#D0D7DE',
+            bg: '#F8FAFC',
+            muted: '#57606A',
+            dark: '#24292F',
+            lightgrey: '#EAEFF5'
+          }
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {
+    background-color: #E2E8F0;
+    margin: 0;
+    padding: 32px 16px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    font-family: 'Tajawal', sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .receipt-roll {
+    width: 380px;
+    background: #FFFFFF;
+    box-shadow: 0 10px 25px -5px rgba(15, 30, 54, 0.15), 0 8px 10px -6px rgba(15, 30, 54, 0.1);
+    position: relative;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .tear-edge-top, .tear-edge-bottom {
+    height: 6px;
+    background-size: 12px 6px;
+    background-repeat: repeat-x;
+  }
+  .tear-edge-top {
+    background-image: radial-gradient(circle at 6px 0px, transparent 4px, #FFFFFF 4.5px);
+  }
+  .tear-edge-bottom {
+    background-image: radial-gradient(circle at 6px 6px, transparent 4px, #FFFFFF 4.5px);
+  }
+  .heading-font {
+    font-family: 'Amiri', serif;
+  }
+  .latin-dir {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+</style>
+</head>
+<body class="bg-slate-300">
+
+  <!-- Receipt Container representing 80mm roll -->
+  <div class="receipt-roll border border-slate-300">
+    <!-- Perforated / Cut Top Pattern -->
+    <div class="tear-edge-top bg-slate-300"></div>
+
+    <div class="px-5 pt-5 pb-6 text-slate-800">
+      
+      <!-- Official Header -->
+      <div class="text-center pb-4 border-b-2 border-navy-900">
+        <!-- Logo: simple oil drop in a circle -->
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full border-2 border-navy-900 bg-navy-50 mb-2">
+          <svg class="w-6 h-6 text-navy-900 fill-current" viewBox="0 0 24 24">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </div>
+        
+        <h1 class="text-xl font-bold heading-font text-navy-900 tracking-wide m-0">مركز البصرة لتبديل الزيوت</h1>
+        <p class="text-xs font-semibold text-slate-600 mt-1">البصرة — الجزائر</p>
+        <p class="text-xs font-bold text-navy-800 mt-0.5 tracking-wider">
+          <span class="latin-dir font-mono">0780 000 0000</span>
+        </p>
+      </div>
+
+      <!-- Receipt Title Bar (Crisp Corporate Banner) -->
+      <div class="mt-3 mb-4 bg-navy-900 text-white text-center py-1.5 px-3 rounded-sm shadow-sm flex items-center justify-between">
+        <span class="text-[11px] font-medium text-slate-300">رسمي ومعتمد</span>
+        <h2 class="text-base font-bold heading-font tracking-wide">فاتورة تبديل زيت</h2>
+        <span class="text-[11px] font-mono text-slate-300">#1024</span>
+      </div>
+
+      <!-- Metadata Box (Formal Table Style) -->
+      <div class="border border-slate-300 rounded bg-slate-50/70 p-2.5 mb-4 text-xs">
+        <div class="grid grid-cols-2 gap-y-2 gap-x-3">
+          <div class="flex justify-between items-center border-b border-slate-200 pb-1">
+            <span class="text-slate-500 font-medium">رقم الفاتورة:</span>
+            <span class="font-bold text-navy-900 font-mono">1024</span>
+          </div>
+          <div class="flex justify-between items-center border-b border-slate-200 pb-1">
+            <span class="text-slate-500 font-medium">التاريخ:</span>
+            <span class="font-bold text-navy-900 font-mono">27/11/2026</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-slate-500 font-medium">الزبون:</span>
+            <span class="font-bold text-navy-900">علي حسن</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-slate-500 font-medium">السيارة:</span>
+            <span class="font-bold text-navy-900">كامري 2019</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layout Architecture: DASHBOARD TILES (2x2 Grid) -->
+      <div class="mb-4">
+        <div class="text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 bg-navy-900 rounded-full inline-block"></span>
+          <span>لوحة بيانات الخدمة</span>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-2">
+          <!-- Tile 1: Total (Navy Accent Tile) -->
+          <div class="border border-navy-900/40 rounded bg-navy-900 text-white p-2.5 flex flex-col justify-between shadow-sm">
+            <span class="text-[11px] text-slate-300 font-medium">الإجمالي المستحق</span>
+            <div class="mt-1 flex items-baseline justify-between">
+              <span class="text-lg font-black font-mono tracking-tight text-white">70,000</span>
+              <span class="text-[10px] text-slate-300 font-bold">د.ع</span>
+            </div>
+          </div>
+
+          <!-- Tile 2: Current KM (Grey Tile) -->
+          <div class="border border-slate-300 rounded bg-slate-100 p-2.5 flex flex-col justify-between">
+            <span class="text-[11px] text-slate-600 font-medium">العداد الحالي</span>
+            <div class="mt-1 flex items-baseline justify-between">
+              <span class="text-base font-bold font-mono text-navy-900">84,200</span>
+              <span class="text-[10px] text-slate-600 font-medium">كم</span>
+            </div>
+          </div>
+
+          <!-- Tile 3: Next Visit KM (Crisp Navy-Border Tile) -->
+          <div class="border-2 border-navy-700/60 rounded bg-navy-50/60 p-2.5 flex flex-col justify-between">
+            <span class="text-[11px] text-navy-900 font-semibold">الزيارة القادمة</span>
+            <div class="mt-1 flex items-baseline justify-between">
+              <span class="text-base font-bold font-mono text-navy-900">89,200</span>
+              <span class="text-[10px] text-navy-700 font-medium">كم</span>
+            </div>
+          </div>
+
+          <!-- Tile 4: Loyalty Points (Formal Status Tile) -->
+          <div class="border border-slate-300 rounded bg-slate-100 p-2.5 flex flex-col justify-between">
+            <span class="text-[11px] text-slate-600 font-medium">برنامج الولاء</span>
+            <div class="mt-1">
+              <span class="text-[11px] font-bold text-navy-900 block leading-tight">الغسلة الخامسة مجاناً</span>
+              <span class="text-[10px] text-slate-500 font-semibold block mt-0.5">المتبقي: 2</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Items List Table -->
+      <div class="mb-4">
+        <table class="w-full text-right border-collapse text-xs">
+          <thead>
+            <tr class="border-b-2 border-navy-900 bg-navy-50/80 text-navy-900">
+              <th class="py-1.5 px-2 font-bold heading-font text-[13px]">الصنف / الخدمة</th>
+              <th class="py-1.5 px-2 font-bold heading-font text-[13px] text-left">المبلغ</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr>
+              <td class="py-2 px-2 text-slate-800 font-medium">زيت 5W-30 ×4</td>
+              <td class="py-2 px-2 text-left font-mono font-semibold text-navy-900">48,000</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-2 text-slate-800 font-medium">فلتر زيت</td>
+              <td class="py-2 px-2 text-left font-mono font-semibold text-navy-900">7,000</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-2 text-slate-800 font-medium">فلتر هواء</td>
+              <td class="py-2 px-2 text-left font-mono font-semibold text-navy-900">8,000</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-2 text-slate-800 font-medium">غسيل خارجي</td>
+              <td class="py-2 px-2 text-left font-mono font-semibold text-navy-900">10,000</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Summary Calculation Box -->
+      <div class="border-t-2 border-slate-300 pt-2 mb-4 text-xs space-y-1.5">
+        <div class="flex justify-between items-center text-slate-600">
+          <span>المجموع</span>
+          <span class="font-mono font-medium">73,000 د.ع</span>
+        </div>
+        <div class="flex justify-between items-center text-slate-600">
+          <span>الخصم</span>
+          <span class="font-mono font-medium text-navy-800">3,000 د.ع</span>
+        </div>
+        <div class="flex justify-between items-center pt-1.5 border-t border-dashed border-slate-300 text-sm font-bold text-navy-900">
+          <span class="heading-font text-base">الإجمالي</span>
+          <span class="font-mono text-base font-extrabold text-navy-900">70,000 د.ع</span>
+        </div>
+      </div>
+
+      <!-- Loyalty Progress Indicator (Formal Conservative Dots) -->
+      <div class="border border-slate-300 rounded p-2.5 mb-4 bg-slate-50 text-center">
+        <p class="text-xs font-bold text-navy-900 m-0 mb-1.5">الغسلة الخامسة مجاناً — باقي 2</p>
+        <div class="flex items-center justify-center gap-2">
+          <!-- 3 completed stamps, 2 empty -->
+          <div class="w-5 h-5 rounded-full bg-navy-900 text-white flex items-center justify-center text-[10px] font-bold">✓</div>
+          <div class="w-5 h-5 rounded-full bg-navy-900 text-white flex items-center justify-center text-[10px] font-bold">✓</div>
+          <div class="w-5 h-5 rounded-full bg-navy-900 text-white flex items-center justify-center text-[10px] font-bold">✓</div>
+          <div class="w-5 h-5 rounded-full border-2 border-dashed border-slate-400 bg-white flex items-center justify-center text-[10px] text-slate-400 font-bold">4</div>
+          <div class="w-5 h-5 rounded-full border-2 border-dashed border-navy-800 bg-white flex items-center justify-center text-[10px] text-navy-800 font-bold">★</div>
+        </div>
+      </div>
+
+      <!-- QR Code Section -->
+      <div class="text-center py-2 border-t border-b border-slate-200 mb-3">
+        <div class="inline-block p-1.5 border border-slate-300 rounded bg-white">
+          <!-- SVG QR Code Placeholder -->
+          <svg class="w-24 h-24 text-navy-900" viewBox="0 0 100 100" fill="currentColor">
+            <!-- QR Pattern Corners -->
+            <rect x="5" y="5" width="28" height="28" fill="none" stroke="currentColor" stroke-width="4"/>
+            <rect x="11" y="11" width="16" height="16"/>
+            
+            <rect x="67" y="5" width="28" height="28" fill="none" stroke="currentColor" stroke-width="4"/>
+            <rect x="73" y="11" width="16" height="16"/>
+            
+            <rect x="5" y="67" width="28" height="28" fill="none" stroke="currentColor" stroke-width="4"/>
+            <rect x="11" y="73" width="16" height="16"/>
+            
+            <!-- Internal Data Blocks -->
+            <rect x="40" y="8" width="6" height="6"/>
+            <rect x="52" y="8" width="6" height="6"/>
+            <rect x="44" y="20" width="8" height="8"/>
+            <rect x="8" y="40" width="6" height="6"/>
+            <rect x="20" y="44" width="8" height="8"/>
+            <rect x="40" y="40" width="8" height="8"/>
+            <rect x="52" y="44" width="6" height="6"/>
+            <rect x="44" y="56" width="6" height="6"/>
+            <rect x="68" y="40" width="8" height="8"/>
+            <rect x="80" y="48" width="6" height="6"/>
+            <rect x="72" y="60" width="6" height="6"/>
+            <rect x="84" y="68" width="8" height="8"/>
+            <rect x="40" y="72" width="6" height="6"/>
+            <rect x="52" y="68" width="8" height="8"/>
+            <rect x="48" y="84" width="6" height="6"/>
+            <rect x="60" y="80" width="6" height="6"/>
+          </svg>
+        </div>
+        <p class="text-[11px] font-semibold text-slate-600 mt-1.5 mb-0">امسح لعرض فاتورتك</p>
+      </div>
+
+      <!-- Formal Footer -->
+      <div class="text-center pt-1">
+        <p class="text-sm font-bold heading-font text-navy-900 m-0">شكراً لزيارتكم</p>
+        <div class="mt-2 flex items-center justify-center gap-1.5 opacity-50">
+          <span class="w-6 h-[1px] bg-navy-900"></span>
+          <span class="w-1.5 h-1.5 rotate-45 border border-navy-900"></span>
+          <span class="w-6 h-[1px] bg-navy-900"></span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Perforated / Cut Bottom Pattern -->
+    <div class="tear-edge-bottom bg-slate-300"></div>
+  </div>
+
+</body>
+</html>

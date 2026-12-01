@@ -19,6 +19,7 @@ import '../utils/app_logger.dart';
 import '../utils/iqd_money.dart';
 import '../utils/sale_grid_search.dart';
 import 'marketplace_sync_service.dart';
+import 'units/product_units.dart';
 
 class ProductRepository {
   final DatabaseHelper _dbHelper = DatabaseHelper();
@@ -224,81 +225,10 @@ class ProductRepository {
   /// يُستخدم لعمل تحديث فوري عند تثبيت/إلغاء تثبيت منتج عبر أي شاشة.
   static final ValueNotifier<int> pinnedVersion = ValueNotifier<int>(0);
 
-  Future<void> seedIfEmpty() async {
-    final db = await _db;
-    final result = await db.rawQuery('SELECT COUNT(*) AS c FROM products');
-    final count = (result.first['c'] as int?) ?? 0;
-    if (count > 0) return;
-
-    final now = DateTime.now().toIso8601String();
-
-    /// لا نُدخل تصنيفات ولا ماركات تجريبية — تُضاف من إعدادات التصنيفات/العلامات.
-
-    Future<void> addProduct({
-      required String name,
-      required String barcode,
-      required String productCode,
-      int? categoryId,
-      int? brandId,
-      required double buyPrice,
-      required double sellPrice,
-      required double qty,
-      required double lowStockThreshold,
-    }) async {
-      final status = qty <= lowStockThreshold ? 'low' : 'instock';
-      await db.insert('products', {
-        'name': name,
-        'barcode': barcode,
-        'productCode': productCode,
-        'categoryId': categoryId,
-        'brandId': brandId,
-        'buyPrice': buyPrice,
-        'sellPrice': sellPrice,
-        'minSellPrice': buyPrice,
-        'qty': qty,
-        'lowStockThreshold': lowStockThreshold,
-        'status': status,
-        'createdAt': now,
-      });
-    }
-
-    await addProduct(
-      name: 'Pringles-1250',
-      barcode: '3666000000036',
-      productCode: 'PR-1250',
-      buyPrice: 1000,
-      sellPrice: 1250,
-      qty: 13,
-      lowStockThreshold: 10,
-    );
-    await addProduct(
-      name: 'Coca-Cola',
-      barcode: '3666000000029',
-      productCode: 'CC-1500',
-      buyPrice: 1000,
-      sellPrice: 1500,
-      qty: 30,
-      lowStockThreshold: 50,
-    );
-    await addProduct(
-      name: 'Pepsi',
-      barcode: '3666000000012',
-      productCode: 'PP-1500',
-      buyPrice: 1000,
-      sellPrice: 1500,
-      qty: 13,
-      lowStockThreshold: 10,
-    );
-    await addProduct(
-      name: 'رز الحياني (Al-Hayani Rice)',
-      barcode: '3666000000043',
-      productCode: 'RC-3500',
-      buyPrice: 3000,
-      sellPrice: 3500,
-      qty: 100,
-      lowStockThreshold: 20,
-    );
-  }
+  /// كانت تضيف 4 مواد تجريبية (Pringles…) لأي جهاز فارغ بلا حساب ولا معرّف
+  /// مزامنة. أُوقفت بقرار المالك 2026-11-30: المحل الجديد يبدأ فارغاً وتظهر
+  /// له بطاقة «هل كنت تستخدم تطبيقاً آخر؟».
+  Future<void> seedIfEmpty() async {}
 
   /// تصنيفات لإدارة الإعدادات (مع اسم الأب إن وُجد).
   Future<List<Map<String, dynamic>>> listCategoriesForSettings() async {
@@ -349,6 +279,7 @@ class ProductRepository {
     
     final gid = const Uuid().v4();
     final row = {
+      'tenantId': _tenant.activeTenantId,
       'name': trimmed,
       'code': 'CAT-${DateTime.now().millisecondsSinceEpoch}',
       'parentId': parentId,
@@ -648,6 +579,7 @@ class ProductRepository {
         p.buyPrice AS buy,
         $effQtyExpr AS qty,
         IFNULL(p.store_qty, 0) AS storeQty,
+        IFNULL(p.stockBaseKind, 0) AS stockBaseKind,
         p.status,
         p.isActive AS isActive,
         p.lowStockThreshold AS lowStockThreshold,
@@ -1191,12 +1123,13 @@ class ProductRepository {
       limit: 1,
     );
     if (existing.isNotEmpty) return existing.first['id'] as int;
-    final now = DateTime.now().toIso8601String();
-    return db.insert('categories', {
-      'name': trimmed,
-      'code': 'CAT-${DateTime.now().millisecondsSinceEpoch}',
-      'createdAt': now,
-    });
+    // جديد: بمعرّف عام وحساب ويُزامن، كما في الاستيراد (كان يُدخل بلا global_id).
+    final created = await getOrCreateCategoryForImport(
+      trimmed,
+      tenantId: _tenant.activeTenantId,
+    );
+    if (created.created) CloudSyncService.instance.scheduleSyncSoon();
+    return created.id!;
   }
 
   /// Returns brand id, creating a row if the name is new.
@@ -1211,12 +1144,29 @@ class ProductRepository {
       limit: 1,
     );
     if (existing.isNotEmpty) return existing.first['id'] as int;
+    // بمعرّف عام ويُزامن كما في [insertBrand] (كان يُدخل بلا global_id).
     final now = DateTime.now().toIso8601String();
-    return db.insert('brands', {
+    final gid = const Uuid().v4();
+    final row = <String, Object?>{
       'name': trimmed,
       'code': 'BR-${DateTime.now().millisecondsSinceEpoch}',
       'createdAt': now,
+      'global_id': gid,
+      'updatedAt': now,
+    };
+    late int id;
+    await db.transaction((txn) async {
+      id = await txn.insert('brands', row);
+      await SyncQueueService.instance.enqueueMutation(
+        txn,
+        entityType: 'brand',
+        operation: 'INSERT',
+        globalId: gid,
+        payload: row,
+      );
     });
+    CloudSyncService.instance.scheduleSyncSoon();
+    return id;
   }
 
   /// تلميح واجهة: رموز المنتج تُولَّد تلقائياً (ليست `MAX(id)+1`) — `N{tenantId}-…` فريد.
@@ -1632,6 +1582,9 @@ class ProductRepository {
     required double lowStockThreshold,
     required bool trackInventory,
     int? stockBaseKind,
+    /// `true` = تُكتب [markupPercent] كما هي (و`null` يمسح النسبة).
+    bool writeMarkupPercent = false,
+    double? markupPercent,
   }) async {
     final db = await _db;
     final oldRows = await db.query(
@@ -1668,6 +1621,7 @@ class ProductRepository {
       patch['stockBaseKind'] =
           stockBaseKind == 3 ? 3 : stockBaseKind.clamp(0, 1);
     }
+    if (writeMarkupPercent) patch['markupPercent'] = markupPercent;
     await db.transaction((txn) async {
       await txn.update(
         'products',
@@ -2109,6 +2063,24 @@ class ProductRepository {
     if (factorToBase != null && !(factorToBase > 0)) {
       throw StateError('bad_unit_factor');
     }
+    if (factorToBase != null) {
+      // و3: حجم الوحدة يُقفل بعد أول حركة. تغييره = وحدة جديدة وإخفاء القديمة.
+      final cur = await db.query(
+        'product_unit_variants',
+        columns: ['factorToBase'],
+        where: 'id = ?',
+        whereArgs: [id],
+        limit: 1,
+      );
+      final old = cur.isEmpty
+          ? null
+          : (cur.first['factorToBase'] as num?)?.toDouble();
+      if (old != null &&
+          (old - factorToBase).abs() > 1e-9 &&
+          await ProductUnits.isUsed(db, id)) {
+        throw StateError('unit_factor_locked');
+      }
+    }
     if (unitName != null) m['unitName'] = unitName.trim();
     if (unitSymbol != null) m['unitSymbol'] = nz(unitSymbol);
     if (factorToBase != null) m['factorToBase'] = factorToBase;
@@ -2358,6 +2330,13 @@ class ProductRepository {
     String? serviceKind,
     int variantKind = 0,
     int? parentProductId,
+
+    /// للاستيراد: الحفظ داخل معاملة المستدعي (دفعة واحدة لمئات الأصناف)
+    /// بنفس القواعد. المستدعي يطلب المزامنة ويسجل الحدث مرة واحدة في النهاية.
+    DatabaseExecutor? inTransaction,
+
+    /// نسبة الربح على الشراء (1-أ). `null` = لا تُحفظ نسبة.
+    double? markupPercent,
   }) async {
     final db = await _db;
     final now = DateTime.now().toIso8601String();
@@ -2414,7 +2393,7 @@ class ProductRepository {
       }
     }
 
-    final newId = await db.transaction<int>((txn) async {
+    Future<int> body(DatabaseExecutor txn) async {
       if (bc != null && extraUnits.any((u) => nzb(u.barcode) == bc)) {
         throw StateError('duplicate_barcode');
       }
@@ -2472,6 +2451,7 @@ class ProductRepository {
         'serviceKind': nz(serviceKind),
         'variantKind': variantKind,
         'parentProductId': parentProductId,
+        if (markupPercent != null) 'markupPercent': markupPercent,
         'isActive': 1,
         'global_id': const Uuid().v4(),
       });
@@ -2537,7 +2517,10 @@ class ProductRepository {
       }
 
       return id;
-    });
+    }
+
+    if (inTransaction != null) return body(inTransaction);
+    final newId = await db.transaction<int>(body);
     CloudSyncService.instance.scheduleSyncSoon();
     await BusinessAuditLogService.instance.record(
       eventType: 'product_create',
@@ -2551,6 +2534,227 @@ class ProductRepository {
       OwnerSectionIds.inventoryShortages,
     ]);
     return newId;
+  }
+
+  // ── الاستيراد من ملف ─────────────────────────────────────────────────────
+
+  /// تصنيف باسم [name] لهذا الحساب، أو يُنشأ بمعرّف عام كما في [insertCategory].
+  ///
+  /// اسم التصنيف فريد على الجدول كله، فإن كان الاسم لحساب آخر على الجهاز
+  /// يرجع null (المادة تدخل بلا تصنيف) بدل ربطها بتصنيف حساب آخر.
+  /// تصنيف محذوف بالاسم نفسه لهذا الحساب يُعاد تفعيله.
+  Future<({int? id, bool created})> getOrCreateCategoryForImport(
+    String name, {
+    required int tenantId,
+  }) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return (id: null, created: false);
+    final db = await _db;
+    final rows = await db.query(
+      'categories',
+      columns: ['id', 'tenantId', 'isActive', 'global_id'],
+      where: 'name = ?',
+      whereArgs: [trimmed],
+      limit: 1,
+    );
+    final now = DateTime.now().toIso8601String();
+    if (rows.isNotEmpty) {
+      final r = rows.first;
+      final owner = (r['tenantId'] as num?)?.toInt() ?? 1;
+      if (owner != tenantId) return (id: null, created: false);
+      final id = (r['id'] as num).toInt();
+      if (((r['isActive'] as num?)?.toInt() ?? 1) != 1) {
+        final gid = r['global_id'] as String?;
+        await db.transaction((txn) async {
+          await txn.update(
+            'categories',
+            {'isActive': 1, 'updatedAt': now},
+            where: 'id = ?',
+            whereArgs: [id],
+          );
+          if (gid != null && gid.trim().isNotEmpty) {
+            final full = await txn.query(
+              'categories',
+              where: 'id = ?',
+              whereArgs: [id],
+              limit: 1,
+            );
+            await SyncQueueService.instance.enqueueMutation(
+              txn,
+              entityType: 'category',
+              operation: 'UPDATE',
+              globalId: gid,
+              payload: Map<String, dynamic>.from(full.first),
+            );
+          }
+        });
+      }
+      return (id: id, created: false);
+    }
+    final gid = const Uuid().v4();
+    final row = <String, Object?>{
+      'tenantId': tenantId,
+      'name': trimmed,
+      'code': 'CAT-${DateTime.now().microsecondsSinceEpoch}',
+      'parentId': null,
+      'description': null,
+      'isActive': 1,
+      'createdAt': now,
+      'global_id': gid,
+      'updatedAt': now,
+      'parent_global_id': null,
+    };
+    late int id;
+    await db.transaction((txn) async {
+      id = await txn.insert('categories', row);
+      await SyncQueueService.instance.enqueueMutation(
+        txn,
+        entityType: 'category',
+        operation: 'INSERT',
+        globalId: gid,
+        payload: row,
+      );
+    });
+    return (id: id, created: true);
+  }
+
+  /// تحديث مادة موجودة من ملف استيراد: الاسم والسعر والتصنيف فقط.
+  ///
+  /// الكمية لا تُمس (تتغير باستلام بضاعة أو جرد، ع-4)، وسعر الشراء لا يُمس
+  /// لأن ملف المصدر لا يحمله.
+  Future<void> updateProductFromImport({
+    required int productId,
+    required int tenantId,
+    required String name,
+    required double sellPrice,
+    required double minSellPrice,
+    int? categoryId,
+    String? buyConversionLabel,
+    DatabaseExecutor? inTransaction,
+  }) async {
+    final sellN = IqdMoney.normalizeDinar(sellPrice);
+    final minN = IqdMoney.normalizeDinar(minSellPrice);
+    Future<void> body(DatabaseExecutor txn) async {
+      await txn.update(
+        'products',
+        {
+          'name': name.trim(),
+          'isActive': 1,
+          'sellPrice': sellN,
+          'minSellPrice': minN,
+          // سطر بلا تصنيف لا يمسح تصنيف المادة.
+          if (categoryId != null) 'categoryId': categoryId,
+          'buyConversionLabel': buyConversionLabel,
+          'updatedAt': DateTime.now().toIso8601String(),
+        },
+        where: 'id = ? AND tenantId = ?',
+        whereArgs: [productId, tenantId],
+      );
+      await _enqueueProductMutation(txn, productId, 'UPDATE');
+    }
+
+    if (inTransaction != null) return body(inTransaction);
+    final db = await _db;
+    await db.transaction(body);
+  }
+
+  /// تراجع الاستيراد: تصنيف أنشأته الدفعة ولم تبق فيه مادة نشطة يُعطَّل
+  /// (لا يُحذف) ويصل التعطيل للأجهزة الأخرى. يعيد true إن عُطِّل.
+  Future<bool> deactivateEmptyCategoryFromImport(
+    int categoryId,
+    DatabaseExecutor txn,
+  ) async {
+    final used = await txn.rawQuery(
+      'SELECT 1 FROM products WHERE categoryId = ? AND isActive = 1 LIMIT 1',
+      [categoryId],
+    );
+    if (used.isNotEmpty) return false;
+    final n = await txn.update(
+      'categories',
+      {'isActive': 0, 'updatedAt': DateTime.now().toIso8601String()},
+      where: 'id = ? AND isActive = 1',
+      whereArgs: [categoryId],
+    );
+    if (n < 1) return false;
+    final full = await txn.query(
+      'categories',
+      where: 'id = ?',
+      whereArgs: [categoryId],
+      limit: 1,
+    );
+    final gid = full.first['global_id'] as String?;
+    if (gid != null && gid.trim().isNotEmpty) {
+      await SyncQueueService.instance.enqueueMutation(
+        txn,
+        entityType: 'category',
+        operation: 'UPDATE',
+        globalId: gid,
+        payload: Map<String, dynamic>.from(full.first),
+      );
+    }
+    return true;
+  }
+
+  /// أعمدة يحق لمعالج الاستيراد تغييرها في مادة موجودة (المرحلة 1).
+  static const importEditableColumns = <String>{
+    'name',
+    'barcode',
+    'sellPrice',
+    'minSellPrice',
+    'buyPrice',
+    'categoryId',
+    'buyConversionLabel',
+    'lowStockThreshold',
+    'supplierName',
+    'isActive',
+  };
+
+  /// يكتب [changes] في مادة موجودة داخل معاملة الاستيراد، ثم يضعها في
+  /// المزامنة. الكمية ليست هنا: تتغير بحركة مخزون لها سجل.
+  ///
+  /// باركود جديد يُفحص في كل المواد والوحدات أولاً ([StateError]
+  /// `duplicate_barcode` إن كان مستعملاً).
+  Future<void> applyImportChanges({
+    required int productId,
+    required int tenantId,
+    required Map<String, Object?> changes,
+    required DatabaseExecutor txn,
+  }) async {
+    final bad = changes.keys.where((k) => !importEditableColumns.contains(k));
+    if (bad.isNotEmpty) throw ArgumentError('not_editable: ${bad.join(',')}');
+    if (changes.isEmpty) return;
+    final row = <String, Object?>{};
+    for (final e in changes.entries) {
+      final v = e.value;
+      switch (e.key) {
+        case 'sellPrice' || 'minSellPrice' || 'buyPrice':
+          row[e.key] = IqdMoney.normalizeDinar((v as num).toDouble());
+        case 'name':
+          row[e.key] = (v as String).trim();
+        case 'barcode':
+          final bc = (v as String?)?.trim() ?? '';
+          if (bc.isNotEmpty &&
+              await isBarcodeTakenAnywhere(
+                bc,
+                excludeProductId: productId,
+                executor: txn,
+              )) {
+            throw StateError('duplicate_barcode');
+          }
+          row[e.key] = bc.isEmpty ? null : bc;
+        default:
+          row[e.key] = v;
+      }
+    }
+    row['updatedAt'] = DateTime.now().toIso8601String();
+    final n = await txn.update(
+      'products',
+      row,
+      where: 'id = ? AND tenantId = ?',
+      whereArgs: [productId, tenantId],
+    );
+    if (n < 1) throw StateError('product_not_found');
+    await _enqueueProductMutation(txn, productId, 'UPDATE');
   }
 
   Future<String> _allocateTenantScopedProductCode(
@@ -2574,6 +2778,45 @@ class ProductRepository {
     }
     throw StateError('تعذر توليد رمز منتج فريد. حاول مجدداً.');
   }
+
+  /// نسبة الربح المحفوظة للصنف (1-أ). `null` = لا نسبة.
+  Future<double?> getMarkupPercent(int productId) async {
+    final db = await _db;
+    final rows = await db.query(
+      'products',
+      columns: ['markupPercent'],
+      where: 'id = ?',
+      whereArgs: [productId],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return (rows.first['markupPercent'] as num?)?.toDouble();
+  }
+
+  /// يحفظ نسبة الربح وحدها (من سطر قائمة المشتريات مثلاً). لا يغيّر الأسعار.
+  Future<void> setMarkupPercent(int productId, double? percent) async {
+    final db = await _db;
+    final old = await getMarkupPercent(productId);
+    if (old == percent) return;
+    if (old != null && percent != null && (old - percent).abs() < 1e-9) return;
+    await db.transaction((txn) async {
+      await txn.update(
+        'products',
+        {
+          'markupPercent': percent,
+          'updatedAt': DateTime.now().toIso8601String(),
+        },
+        where: 'id = ? AND isActive = 1',
+        whereArgs: [productId],
+      );
+      await _enqueueProductMutation(txn, productId, 'UPDATE');
+    });
+    CloudSyncService.instance.scheduleSyncSoon();
+  }
+
+  /// يرفع صف المنتج داخل معاملة مفتوحة (بعد تعديل كلفته مثلاً).
+  Future<void> enqueueProductUpdateIn(DatabaseExecutor txn, int productId) =>
+      _enqueueProductMutation(txn, productId, 'UPDATE');
 
   Future<void> _enqueueProductMutation(DatabaseExecutor txn, int productId, String operation) async {
     final rows = await txn.rawQuery('''

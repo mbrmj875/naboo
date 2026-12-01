@@ -24,6 +24,8 @@ abstract final class NotificationPrefs {
   static const String customerDebt = 'notif_enable_customer_debt';
   /// إشعار عند حفظ بيع بالدين أو بالتقسيط (نقطة البيع).
   static const String financedSale = 'notif_enable_financed_sale';
+  /// مصروف مستحق اليوم أو متأخر (إيجار، راتب، فاتورة كهرباء…).
+  static const String expenseDue = 'notif_enable_expense_due';
   static const String returns = 'notif_enable_returns';
   static const String dailySummary = 'notif_enable_daily_summary';
   /// فتح وإغلاق الوردية (مبالغ، موظف الوردية) في لوحة الإشعارات.
@@ -60,6 +62,8 @@ enum NotificationType {
   debtInvoiceCeiling,
   /// وصل مورد حلّ موعد «يُدفع قبل» وما زال عليه باقٍ.
   supplierBillDue,
+  /// مصروف مستحق اليوم أو متأخر لم يُسجَّل دفعه.
+  expenseDue,
   /// تم تسجيل بيع بالدين أو بالتقسيط من شاشة البيع.
   financedSale,
   systemInfo,
@@ -112,6 +116,8 @@ class AppNotification {
         return Icons.receipt_long_outlined;
       case NotificationType.supplierBillDue:
         return Icons.local_shipping_outlined;
+      case NotificationType.expenseDue:
+        return Icons.request_quote_outlined;
       case NotificationType.financedSale:
         return Icons.point_of_sale_outlined;
       case NotificationType.systemInfo:
@@ -149,6 +155,8 @@ class AppNotification {
         return const Color(0xFFDB2777);
       case NotificationType.supplierBillDue:
         return const Color(0xFFDC2626);
+      case NotificationType.expenseDue:
+        return const Color(0xFFF59E0B);
       case NotificationType.financedSale:
         return const Color(0xFF6366F1);
       case NotificationType.systemInfo:
@@ -186,6 +194,8 @@ class AppNotification {
         return 'سقف فاتورة';
       case NotificationType.supplierBillDue:
         return 'دفع مورد';
+      case NotificationType.expenseDue:
+        return 'مصروف مستحق';
       case NotificationType.financedSale:
         return 'بيع مموّل';
       case NotificationType.systemInfo:
@@ -270,6 +280,7 @@ class NotificationProvider extends ChangeNotifier {
     NotificationType.debtCustomerCeiling,
     NotificationType.debtInvoiceCeiling,
     NotificationType.supplierBillDue,
+    NotificationType.expenseDue,
     NotificationType.financedSale,
   };
 
@@ -876,6 +887,8 @@ class NotificationProvider extends ChangeNotifier {
           await _prefBool(NotificationPrefs.dailySummary, defaultValue: false);
       final debtOn =
           await _prefBool(NotificationPrefs.customerDebt, defaultValue: true);
+      final expenseDueOn =
+          await _prefBool(NotificationPrefs.expenseDue, defaultValue: true);
 
       final tenantId = TenantContextService.instance.activeTenantId;
 
@@ -943,6 +956,45 @@ class NotificationProvider extends ChangeNotifier {
               isRead: _readIds.contains(nid),
             ),
           );
+        }
+      }
+
+      if (expenseDueOn) {
+        try {
+          // يولّد مستحقات المتكررات أولاً فيظهر الإيجار والراتب يوم موعده
+          // ولو لم تُفتح صفحة المصروفات.
+          await _db.generateDueRecurringExpenses(tenantId: tenantId);
+          final due = await _db.getDueExpenses(upTo: now, tenantId: tenantId);
+          for (final row in due) {
+            final id = row['id'];
+            final dueRaw = (row['dueDate'] ?? row['occurredAt'] ?? '').toString();
+            final dueDt = DateTime.tryParse(dueRaw) ?? now;
+            final dueDay = DateTime(dueDt.year, dueDt.month, dueDt.day);
+            final today = DateTime(now.year, now.month, now.day);
+            final late = today.difference(dueDay).inDays;
+            final nid = 'expense_due_${id}_${dueDay.toIso8601String().substring(0, 10)}';
+            final cat = (row['categoryName'] ?? '').toString().trim();
+            final desc = (row['description'] ?? '').toString().trim();
+            final emp = (row['employeeDisplayName'] ?? '').toString().trim();
+            final amt = (row['amount'] as num?)?.toDouble() ?? 0;
+            final who = [cat, if (emp.isNotEmpty) emp, if (desc.isNotEmpty) desc]
+                .join(' — ');
+            built.add(
+              AppNotification(
+                id: nid,
+                title: late <= 0 ? 'مصروف مستحق اليوم' : 'مصروف متأخر',
+                body: '$who — ${numFmt.format(amt)} د.ع '
+                    '${late <= 0 ? '(موعده اليوم)' : '(متأخر $late ${late == 1 ? 'يوماً' : 'أيام'})'}',
+                type: NotificationType.expenseDue,
+                // مستحق اليوم يُؤرَّخ الآن (لا «منذ 19 ساعة» من بداية اليوم)
+                // فيصعد أعلى القائمة؛ المتأخر يبقى بتاريخ موعده.
+                time: late <= 0 ? now : dueDay,
+                isRead: _readIds.contains(nid),
+              ),
+            );
+          }
+        } catch (e, st) {
+          AppLogger.error('Notifications', 'expense due', e, st);
         }
       }
 

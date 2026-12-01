@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فاتورة تبديل زيت 58مم - نمط التبويبات Forest Fern</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background-color: #e5e7eb;
+    font-family: 'Cairo', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 32px 16px;
+    color: #173404;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* 58mm Thermal paper roll container (~220px printable width) */
+  .receipt-container {
+    width: 226px;
+    background: #ffffff;
+    padding: 12px 9px 16px 9px;
+    box-shadow: 0 4px 16px rgba(23, 52, 4, 0.12), 0 1px 3px rgba(0, 0, 0, 0.08);
+    border-radius: 4px;
+    position: relative;
+    border-top: 3px solid #173404;
+  }
+
+  /* Paper roll serrated / cut bottom edge effect */
+  .receipt-container::after {
+    content: "";
+    position: absolute;
+    bottom: -6px;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: radial-gradient(circle, transparent, transparent 3px, #ffffff 3px, #ffffff 4px);
+    background-size: 8px 6px;
+  }
+
+  /* Header Section */
+  .header {
+    text-align: center;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1.5px dashed #C0DD97;
+  }
+  .logo-circle {
+    width: 32px;
+    height: 32px;
+    border: 2px solid #173404;
+    border-radius: 50%;
+    margin: 0 auto 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f4f9ed;
+  }
+  .logo-circle svg {
+    width: 17px;
+    height: 17px;
+    fill: #173404;
+  }
+  .store-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: #173404;
+    line-height: 1.25;
+    margin-bottom: 2px;
+  }
+  .store-address {
+    font-size: 9px;
+    font-weight: 600;
+    color: #4b6b25;
+    margin-bottom: 2px;
+  }
+  .store-phone {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #173404;
+    direction: ltr;
+    display: inline-block;
+    letter-spacing: 0.5px;
+  }
+
+  /* Main Title Badge */
+  .invoice-pill {
+    background: #173404;
+    color: #ffffff;
+    text-align: center;
+    padding: 3px 6px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    margin: 8px 0 12px;
+    letter-spacing: 0.2px;
+    box-shadow: 0 1px 2px rgba(23, 52, 4, 0.2);
+  }
+
+  /* Tabbed Box Architecture */
+  .tabbed-box {
+    position: relative;
+    border: 1.5px solid #173404;
+    border-radius: 6px;
+    background: #ffffff;
+    margin-top: 14px;
+    margin-bottom: 11px;
+    padding: 8px 6px 6px;
+  }
+  /* The Tab sticking out above the box */
+  .tab-title {
+    position: absolute;
+    top: -10px;
+    right: 8px;
+    background: #C0DD97;
+    color: #173404;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 8px;
+    border-radius: 4px 4px 0 0;
+    border: 1.5px solid #173404;
+    border-bottom: 1.5px solid #C0DD97; /* blends into box */
+    line-height: 1.4;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .tab-leaf-icon {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+  }
+
+  /* Key-Value Pair rows */
+  .meta-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 9px;
+    line-height: 1.3;
+  }
+  .meta-label {
+    color: #4b6b25;
+    font-weight: 600;
+  }
+  .meta-val {
+    color: #173404;
+    font-weight: 700;
+  }
+
+  .odometer-subbox {
+    margin-top: 5px;
+    padding-top: 4px;
+    border-top: 1px dashed #C0DD97;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.5px;
+  }
+  .odo-item {
+    text-align: center;
+    flex: 1;
+  }
+  .odo-item:first-child {
+    border-left: 1px solid #dbead0;
+  }
+  .odo-val {
+    font-weight: 800;
+    font-size: 9.5px;
+    color: #173404;
+    display: block;
+  }
+
+  /* Items Table inside tabbed box */
+  .items-list {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5px;
+  }
+  .items-list tr {
+    border-bottom: 1px dotted #dcecc9;
+  }
+  .items-list tr:last-child {
+    border-bottom: none;
+  }
+  .items-list td {
+    padding: 3.5px 1px;
+    vertical-align: middle;
+  }
+  .item-name {
+    font-weight: 700;
+    color: #173404;
+    text-align: right;
+  }
+  .item-price {
+    font-weight: 800;
+    color: #173404;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  /* Totals Tabbed Box */
+  .totals-box {
+    background: #f7fbf2;
+    border-color: #173404;
+  }
+  .totals-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 9px;
+    padding: 1.5px 0;
+  }
+  .totals-row.discount {
+    color: #b91c1c;
+    font-weight: 700;
+  }
+  .totals-row.grand {
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1.5px solid #173404;
+    font-size: 11px;
+    font-weight: 900;
+    color: #173404;
+  }
+  .grand-amount {
+    background: #173404;
+    color: #ffffff;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  /* Loyalty Card in Tabbed Box */
+  .loyalty-box {
+    border: 1px solid #639922;
+    background: #ffffff;
+    margin-top: 12px;
+  }
+  .loyalty-tab {
+    background: #173404;
+    color: #C0DD97;
+    border-color: #173404;
+    border-bottom: 1.5px solid #173404;
+  }
+  .loyalty-text {
+    font-size: 9px;
+    font-weight: 800;
+    color: #173404;
+    text-align: center;
+    margin-bottom: 5px;
+  }
+  .stamps {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    direction: ltr;
+  }
+  .stamp {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    font-weight: bold;
+  }
+  .stamp.done {
+    background: #173404;
+    color: #C0DD97;
+    border: 1px solid #173404;
+  }
+  .stamp.pending {
+    border: 1px dashed #639922;
+    color: #639922;
+    background: #f7fbf2;
+  }
+
+  /* QR Section */
+  .qr-section {
+    text-align: center;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed #C0DD97;
+  }
+  .qr-frame {
+    display: inline-block;
+    padding: 5px;
+    background: #ffffff;
+    border: 1px solid #C0DD97;
+    border-radius: 4px;
+  }
+  .qr-svg {
+    display: block;
+    width: 60px;
+    height: 60px;
+  }
+  .qr-label {
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #4b6b25;
+    margin-top: 3px;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 10px;
+    padding-top: 6px;
+    border-top: 1.5px solid #173404;
+  }
+  .footer-thankyou {
+    font-size: 11px;
+    font-weight: 800;
+    color: #173404;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="receipt-container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-circle">
+      <!-- Simple oil drop logo -->
+      <svg viewBox="0 0 24 24">
+        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+      </svg>
+    </div>
+    <div class="store-name">مركز البصرة لتبديل الزيوت</div>
+    <div class="store-address">البصرة — الجزائر</div>
+    <div class="store-phone" dir="ltr">0780 000 0000</div>
+  </div>
+
+  <!-- Receipt Badge Title -->
+  <div class="invoice-pill">فاتورة تبديل زيت</div>
+
+  <!-- Tabbed Box 1: Customer & Vehicle Info -->
+  <div class="tabbed-box">
+    <div class="tab-title">
+      <svg class="tab-leaf-icon" viewBox="0 0 10 10" fill="currentColor">
+        <path d="M1 9 C 3 4, 7 2, 9 1 C 8 5, 5 8, 1 9 Z"/>
+      </svg>
+      بيانات الفاتورة والمركبة
+    </div>
+    <div class="meta-grid">
+      <div class="meta-row">
+        <span class="meta-label">رقم الفاتورة:</span>
+        <span class="meta-val">1024</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">التاريخ:</span>
+        <span class="meta-val">27/11/2026</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">الزبون:</span>
+        <span class="meta-val">علي حسن</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">السيارة:</span>
+        <span class="meta-val">كامري 2019</span>
+      </div>
+    </div>
+    <div class="odometer-subbox">
+      <div class="odo-item">
+        <span class="meta-label">العداد:</span>
+        <span class="odo-val">84,200 كم</span>
+      </div>
+      <div class="odo-item">
+        <span class="meta-label">الزيارة القادمة:</span>
+        <span class="odo-val">89,200 كم</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabbed Box 2: Services & Items -->
+  <div class="tabbed-box">
+    <div class="tab-title">
+      <svg class="tab-leaf-icon" viewBox="0 0 10 10" fill="currentColor">
+        <path d="M1 9 C 3 4, 7 2, 9 1 C 8 5, 5 8, 1 9 Z"/>
+      </svg>
+      الأصناف والخدمات
+    </div>
+    <table class="items-list">
+      <tr>
+        <td class="item-name">زيت 5W-30 ×4</td>
+        <td class="item-price">48,000</td>
+      </tr>
+      <tr>
+        <td class="item-name">فلتر زيت</td>
+        <td class="item-price">7,000</td>
+      </tr>
+      <tr>
+        <td class="item-name">فلتر هواء</td>
+        <td class="item-price">8,000</td>
+      </tr>
+      <tr>
+        <td class="item-name">غسيل خارجي</td>
+        <td class="item-price">10,000</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Tabbed Box 3: Totals & Calculation -->
+  <div class="tabbed-box totals-box">
+    <div class="tab-title">
+      <svg class="tab-leaf-icon" viewBox="0 0 10 10" fill="currentColor">
+        <path d="M1 9 C 3 4, 7 2, 9 1 C 8 5, 5 8, 1 9 Z"/>
+      </svg>
+      الحساب الإجمالي
+    </div>
+    <div class="totals-row">
+      <span class="meta-label">المجموع:</span>
+      <span class="meta-val">73,000</span>
+    </div>
+    <div class="totals-row discount">
+      <span>الخصم:</span>
+      <span>3,000 -</span>
+    </div>
+    <div class="totals-row grand">
+      <span>الإجمالي:</span>
+      <span class="grand-amount">70,000 د.ع</span>
+    </div>
+  </div>
+
+  <!-- Tabbed Box 4: Loyalty Program -->
+  <div class="tabbed-box loyalty-box">
+    <div class="tab-title loyalty-tab">
+      <svg class="tab-leaf-icon" viewBox="0 0 10 10" fill="currentColor">
+        <path d="M1 9 C 3 4, 7 2, 9 1 C 8 5, 5 8, 1 9 Z"/>
+      </svg>
+      مكافأة الولاء
+    </div>
+    <div class="loyalty-text">الغسلة الخامسة مجاناً — باقي 2</div>
+    <div class="stamps">
+      <div class="stamp done">✓</div>
+      <div class="stamp done">✓</div>
+      <div class="stamp done">✓</div>
+      <div class="stamp pending">4</div>
+      <div class="stamp pending">★</div>
+    </div>
+  </div>
+
+  <!-- QR Section -->
+  <div class="qr-section">
+    <div class="qr-frame">
+      <svg class="qr-svg" viewBox="0 0 100 100" fill="#173404">
+        <!-- QR Code geometric representation with forest green tint -->
+        <!-- Top Left Corner Finder -->
+        <rect x="10" y="10" width="28" height="28" fill="#173404"/>
+        <rect x="15" y="15" width="18" height="18" fill="#ffffff"/>
+        <rect x="19" y="19" width="10" height="10" fill="#173404"/>
+        <!-- Top Right Corner Finder -->
+        <rect x="62" y="10" width="28" height="28" fill="#173404"/>
+        <rect x="67" y="15" width="18" height="18" fill="#ffffff"/>
+        <rect x="71" y="19" width="10" height="10" fill="#173404"/>
+        <!-- Bottom Left Corner Finder -->
+        <rect x="10" y="62" width="28" height="28" fill="#173404"/>
+        <rect x="15" y="67" width="18" height="18" fill="#ffffff"/>
+        <rect x="19" y="71" width="10" height="10" fill="#173404"/>
+        <!-- Data cells -->
+        <rect x="44" y="12" width="7" height="7"/>
+        <rect x="44" y="25" width="7" height="7"/>
+        <rect x="52" y="18" width="6" height="6"/>
+        <rect x="44" y="44" width="12" height="12"/>
+        <rect x="15" y="44" width="7" height="6"/>
+        <rect x="27" y="46" width="6" height="8"/>
+        <rect x="62" y="44" width="8" height="8"/>
+        <rect x="76" y="44" width="14" height="6"/>
+        <rect x="62" y="58" width="6" height="8"/>
+        <rect x="76" y="56" width="8" height="8"/>
+        <rect x="44" y="66" width="8" height="14"/>
+        <rect x="58" y="72" width="10" height="8"/>
+        <rect x="74" y="72" width="16" height="8"/>
+        <rect x="58" y="86" width="18" height="6"/>
+        <rect x="82" y="84" width="8" height="8"/>
+        <rect x="44" y="86" width="8" height="6"/>
+      </svg>
+    </div>
+    <div class="qr-label">امسح لعرض فاتورتك</div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="footer-thankyou">
+      <span>🌿</span>
+      <span>شكراً لزيارتكم</span>
+      <span>🌿</span>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

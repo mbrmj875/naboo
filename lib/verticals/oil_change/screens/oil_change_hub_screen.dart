@@ -37,6 +37,7 @@ import '../widgets/oil_change_log_stitch.dart';
 import '../widgets/oil_change_owner_pin_confirm_dialog.dart';
 import '../services/oil_change_whatsapp_outbox.dart';
 import '../services/oil_change_whatsapp_gateway_repository.dart';
+import '../../../screens/expenses/expenses_due_banner.dart';
 import 'oil_change_direct_sale_screen.dart';
 import 'oil_change_form_screen.dart';
 import 'oil_change_whatsapp_messages_screen.dart';
@@ -1529,6 +1530,9 @@ class _OilChangeHubScreenState extends State<OilChangeHubScreen>
                     padding: EdgeInsetsDirectional.fromSTEB(pagePad, 8, pagePad, 8),
                     child: _buildActionButtons(cs, layout),
                   ),
+                ExpensesDueBanner(
+                  padding: EdgeInsetsDirectional.fromSTEB(pagePad, 0, pagePad, 8),
+                ),
                 if (!_loading && _error == null && _logs.isNotEmpty)
                   Padding(
                     padding: const EdgeInsetsDirectional.fromSTEB(
@@ -1775,6 +1779,9 @@ class _OilChangeHubScreenState extends State<OilChangeHubScreen>
                     children: [
                       _buildDesktopToolbar(),
                       const SizedBox(height: 8),
+                      const ExpensesDueBanner(
+                        padding: EdgeInsets.only(bottom: 8),
+                      ),
                       _buildLogTabBar(),
                       const SizedBox(height: 12),
                       if (_loading)

@@ -20,6 +20,7 @@ Future<bool> _confirmDismissImportant(
     NotificationType.debtCustomerCeiling,
     NotificationType.debtInvoiceCeiling,
     NotificationType.supplierBillDue,
+    NotificationType.expenseDue,
     NotificationType.installmentDue,
     NotificationType.installmentLate,
     NotificationType.negativeStockSale,

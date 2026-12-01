@@ -113,6 +113,7 @@ import '../services/cloud_sync_service.dart';
 import '../services/permission_service.dart';
 import '../providers/global_barcode_route_bridge.dart';
 import '../utils/invoice_barcode.dart';
+import '../import/ui/import_first_run_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -3319,6 +3320,8 @@ class _HomeScreenState extends State<HomeScreen>
         return 'تسديد قسط';
       case InvoiceType.supplierPayment:
         return 'دفع مورد';
+      case InvoiceType.openingDebt:
+        return 'رصيد افتتاحي';
     }
   }
 
@@ -3976,6 +3979,7 @@ class _HomeScreenState extends State<HomeScreen>
             );
           },
         ),
+        const ImportFirstRunCard(),
         Expanded(child: dashboard),
       ],
     );

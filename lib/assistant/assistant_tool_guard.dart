@@ -16,6 +16,25 @@ class AssistantToolGuard {
   const AssistantToolGuard({this.timeout = const Duration(seconds: 4), this.maxRows = 20});
 
   final Duration timeout;
+
+  /// أدوات تبني تقريراً كاملاً من القاعدة المحلية (مبيعات شهر، مقارنة فترتين،
+  /// تدقيق). على محل فيه بيانات حقيقية تتجاوز 4 ثوانٍ، فكانت «مبيعات الشهر»
+  /// و«الأسبوع» ترجع timeout في كل مرة على هاتف المالك (2026-11-28).
+  static const slowTools = {
+    'sales_summary',
+    'top_products',
+    'compare_periods',
+    'day_summary',
+    'account_audit',
+    'my_performance',
+    'reorder_suggest',
+    'purchase_history',
+    'cash_summary',
+    'expenses_summary',
+    'debts_summary',
+    'due_customers',
+  };
+  static const slowTimeout = Duration(seconds: 20);
   final int maxRows;
 
   /// أسماء الصلاحيات كما يفهمها صاحب المحل (ق49).
@@ -66,7 +85,7 @@ class AssistantToolGuard {
     // 4) التنفيذ بمهلة.
     AssistantToolResult raw;
     try {
-      raw = await tool.run(args, ctx).timeout(timeout);
+      raw = await tool.run(args, ctx).timeout(slowTools.contains(tool.name) ? slowTimeout : timeout);
     } on TimeoutException {
       return AssistantToolResult.failure(tool.name, 'timeout');
     } catch (_) {

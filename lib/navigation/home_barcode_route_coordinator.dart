@@ -491,6 +491,8 @@ abstract final class HomeBarcodeRouteCoordinator {
         return 'تسديد قسط';
       case InvoiceType.supplierPayment:
         return 'دفع مورد';
+      case InvoiceType.openingDebt:
+        return 'رصيد افتتاحي';
     }
   }
 }

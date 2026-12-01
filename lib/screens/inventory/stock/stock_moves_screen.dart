@@ -48,6 +48,8 @@ class _StockMovesScreenState extends State<StockMovesScreen> {
     StockMoveKind.voucherIn: 'إذن وارد',
     StockMoveKind.voucherOut: 'إذن صادر',
     StockMoveKind.edit: 'تعديل',
+    StockMoveKind.importIn: 'استيراد',
+    StockMoveKind.importUndo: 'تراجع عن استيراد',
   };
 
   @override

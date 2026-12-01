@@ -61,6 +61,8 @@ class ReportsSnapshot {
     required this.topCustomers,
     required this.topProducts,
     required this.debtors,
+    this.debtTotalFils = 0,
+    this.debtorCount = 0,
     required this.installmentPlansInRange,
     required this.installmentTotals,
     required this.staffSales,
@@ -87,6 +89,10 @@ class ReportsSnapshot {
   final List<NamedAmountRow> topCustomers;
   final List<ProductSalesRow> topProducts;
   final List<DebtorRow> debtors;
+
+  /// إجمالي الديون المفتوحة وعدد المدينين كاملاً (القائمة أعلاه أول 100 فقط).
+  final int debtTotalFils;
+  final int debtorCount;
   final List<InstallmentPlanRow> installmentPlansInRange;
   final InstallmentTotals installmentTotals;
   final List<StaffSalesRow> staffSales;
@@ -175,8 +181,7 @@ class ProductMarginRow {
   final double revenue;
   final double cost;
   double get margin => revenue - cost;
-  double? get marginPct =>
-      revenue > 0 ? (margin / revenue) * 100.0 : null;
+  double? get marginPct => revenue > 0 ? (margin / revenue) * 100.0 : null;
   int get revenueFils => _toFils(revenue);
   int get costFils => _toFils(cost);
   int get marginFils => revenueFils - costFils;
@@ -341,7 +346,8 @@ class StaffSalesRow {
 class ReportsSqlOps {
   ReportsSqlOps._();
 
-  /// Total expenses for the active tenant inside `[from, to]`.
+  /// Total *paid* expenses for the active tenant inside `[from, to]`.
+  /// A pending (due, unpaid) expense does not reduce profit until it is paid.
   ///
   /// Replaces the previous hardcoded fixed-tenant filter, which was the most
   /// dangerous bug in the file: it returned tenant one's expenses to every
@@ -354,10 +360,11 @@ class ReportsSqlOps {
   ) async {
     final rows = await db.rawQuery(
       '''
-      SELECT COALESCE(SUM(${MoneySql.expenseAmountFils}), 0) AS s_fils
+      SELECT COALESCE(SUM(${MoneySql.expenseProfitFils}), 0) AS s_fils
       FROM expenses
       WHERE tenantId = ?
         AND deleted_at IS NULL
+        AND IFNULL(status, 'paid') = 'paid'
         AND occurredAt >= ? AND occurredAt <= ?
       ''',
       [tenantId, from, to],
@@ -439,9 +446,7 @@ class ReportsSqlOps {
     String to,
   ) async {
     final filsMap = await salesByTypeFils(db, tenantId, from, to);
-    return {
-      for (final e in filsMap.entries) e.key: e.value / 1000.0,
-    };
+    return {for (final e in filsMap.entries) e.key: e.value / 1000.0};
   }
 
   /// Sum of *returned* sales invoices for the active tenant.
@@ -505,23 +510,16 @@ class ReportsSqlOps {
     DatabaseExecutor db,
     int tenantId,
   ) async {
-    final rows = await db.query(
-      'customers',
-      columns: ['id', 'name', 'balance'],
-      where: 'tenantId = ? AND ROUND(balance * 1000) > 0',
-      whereArgs: [tenantId],
-      orderBy: 'balance DESC',
-      limit: 100,
-    );
-    return rows
-        .map(
-          (r) => DebtorRow(
-            customerId: r['id'] as int,
-            name: r['name']?.toString() ?? '',
-            balance: (r['balance'] as num?)?.toDouble() ?? 0,
-          ),
-        )
-        .toList();
+    // من الفواتير المفتوحة كشاشة الديون؛ customers.balance لا يحدّثه شيء.
+    final rows = await OpenCreditDebtQueries.topDebtors(db, tenantId);
+    return [
+      for (final r in rows)
+        DebtorRow(
+          customerId: r.customerId,
+          name: r.name,
+          balance: r.openFils / 1000.0,
+        ),
+    ];
   }
 }
 
@@ -538,6 +536,18 @@ class ReportsRepository {
       await t.load();
     }
     return t.requireActiveTenantId();
+  }
+
+  /// صافي المبيعات بين يومين (شاملين) — لنسبة المصاريف من المبيعات.
+  Future<double> netSalesBetween(DateTime from, DateTime to) async {
+    final db = await DatabaseHelper().database;
+    final tid = await _tenantId();
+    return ReportsSqlOps.sumSalesNet(
+      db,
+      tid,
+      DateTime(from.year, from.month, from.day).toIso8601String(),
+      DateTime(to.year, to.month, to.day, 23, 59, 59).toIso8601String(),
+    );
   }
 
   /// SQL fragment for the sales-only filter, mirrored on the class for
@@ -596,6 +606,7 @@ class ReportsRepository {
     final topCust = await _topCustomers(db, tid, from, to);
     final topProd = await _topProducts(db, tid, from, to);
     final debtors = await ReportsSqlOps.debtors(db, tid);
+    final debtSummary = await OpenCreditDebtQueries.summary(db, tid);
     final inst = await _installmentsInRange(db, tid, from, to);
     final staff = await _staffSales(db, tid, from, to);
     final dailyStaff = await _dailySalesByStaff(db, tid, from, to);
@@ -631,10 +642,14 @@ class ReportsRepository {
       topCustomers: topCust,
       topProducts: topProd,
       debtors: debtors,
+      debtTotalFils: (debtSummary.totalOpen * 1000).round(),
+      debtorCount: debtSummary.debtorCount,
       installmentPlansInRange: inst.plans,
       installmentTotals: inst.totals,
       staffSales: staff,
-      estimatedGrossMargin: marginStats.available ? marginStats.grossMargin : null,
+      estimatedGrossMargin: marginStats.available
+          ? marginStats.grossMargin
+          : null,
       marginStats: marginStats,
       loyaltyRedeemedInRange: loyalty.$1,
       loyaltyEarnedInRange: loyalty.$2,
@@ -650,10 +665,11 @@ class ReportsRepository {
     final rows = await db.rawQuery(
       '''
       SELECT substr(occurredAt, 1, 10) AS d,
-             COALESCE(SUM(${MoneySql.expenseAmountFils}), 0) AS s_fils
+             COALESCE(SUM(${MoneySql.expenseProfitFils}), 0) AS s_fils
       FROM expenses
       WHERE tenantId = ?
         AND deleted_at IS NULL
+        AND IFNULL(status, 'paid') = 'paid'
         AND occurredAt >= ? AND occurredAt <= ?
       GROUP BY substr(occurredAt, 1, 10)
       ORDER BY d ASC

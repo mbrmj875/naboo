@@ -8,7 +8,7 @@ import 'invoice_receipt_screen.dart';
 import 'receipt_builders.dart';
 
 /// يفتح إيصال فاتورة محفوظة بالقالب المختار، كما يُطبع بعد الحفظ:
-/// غيار زيت أو غسيل أو بيع مباشر أو استرجاع بإيصال نوع العمل، وغير ذلك
+/// غيار زيت أو غسيل أو بيع مباشر أو استرجاع أو سند بإيصال نوع العمل، وغير ذلك
 /// بإيصال البيع (PDF). منه يطبع المالك أو يشارك صورة أو PDF أو رابطاً.
 ///
 /// يُستدعى من نافذة تفاصيل الفاتورة، فتصير إعادة طباعة أي فاتورة قديمة
@@ -39,7 +39,9 @@ Future<void> openInvoiceReceipt(
   // من الإيصال تُفتح التفاصيل بلا زر «الإيصال» حتى لا تتكدّس الصفحات.
   void details(BuildContext c) =>
       showInvoiceDetailSheet(c, db, invoiceId, showReceiptButton: false);
-  if (ReceiptBuilders.kindOf(full, order: order).isWorkSpecific) {
+  // السندات (دفع مورد، تحصيل دين، تسديد قسط) بقالبها وعنوانها، لا «إيصال بيع».
+  if (ReceiptBuilders.kindOf(full, order: order).isWorkSpecific ||
+      ReceiptBuilders.isVoucher(full)) {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => InvoiceReceiptScreen(

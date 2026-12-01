@@ -69,6 +69,13 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDi
 Root: HKCU; Subkey: "Software\Classes\io.supabase.naboo"; ValueType: string; ValueName: ""; ValueData: "URL:NABOO"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\io.supabase.naboo"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
 Root: HKCU; Subkey: "Software\Classes\io.supabase.naboo\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
+; خطة الاستيراد (المرحلة 5): نابو في قائمة «فتح بواسطة» لملفات الجداول، بلا تغيير البرنامج الافتراضي.
+Root: HKCU; Subkey: "Software\Classes\Naboo.ImportFile"; ValueType: string; ValueName: ""; ValueData: "Import to NABOO"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Naboo.ImportFile\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName},0"
+Root: HKCU; Subkey: "Software\Classes\Naboo.ImportFile\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
+Root: HKCU; Subkey: "Software\Classes\.xlsx\OpenWithProgids"; ValueType: none; ValueName: "Naboo.ImportFile"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.xls\OpenWithProgids"; ValueType: none; ValueName: "Naboo.ImportFile"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.csv\OpenWithProgids"; ValueType: none; ValueName: "Naboo.ImportFile"; Flags: uninsdeletevalue
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent

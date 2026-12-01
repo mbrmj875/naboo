@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فاتورة تبديل زيت A5 - مسار الخدمات (Raspberry & Mint)</title>
+  <!-- Google Fonts: Changa -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      font-family: 'Changa', sans-serif;
+      box-sizing: border-box;
+    }
+    /* A5 aspect ratio sheet styling */
+    .a5-sheet {
+      width: 148mm;
+      min-height: 210mm;
+      max-width: 590px;
+    }
+    @media print {
+      body {
+        background: transparent !important;
+        padding: 0 !important;
+      }
+      .a5-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        width: 100% !important;
+        min-height: 100vh !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#e9ecef] min-h-screen py-10 px-4 flex items-center justify-center text-slate-800 antialiased selection:bg-[#2dd4bf] selection:text-white">
+
+  <!-- A5 Printed Receipt Sheet -->
+  <div class="a5-sheet bg-white rounded-2xl shadow-2xl p-7 mx-auto relative flex flex-col justify-between overflow-hidden border border-slate-200/80">
+    
+    <!-- Top Decorative Vivid Bar -->
+    <div class="absolute top-0 right-0 left-0 h-3 bg-gradient-to-r from-[#e11d48] via-[#fb7185] via-[#2dd4bf] to-[#0d9488]"></div>
+
+    <!-- Header Section -->
+    <div class="pt-2">
+      <div class="flex items-center justify-between pb-5 border-b-2 border-slate-100">
+        <!-- Brand Info -->
+        <div class="flex items-center gap-3.5">
+          <!-- Logo: Simple oil drop in a circle -->
+          <div class="w-14 h-14 rounded-full bg-[#fff1f2] border-2 border-[#e11d48] flex items-center justify-center shadow-inner">
+            <svg class="w-7 h-7 text-[#e11d48]" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-extrabold text-slate-900 leading-tight">مركز البصرة لتبديل الزيوت</h1>
+            <p class="text-xs text-slate-500 font-medium mt-0.5">البصرة — الجزائر</p>
+            <p class="text-xs font-semibold text-[#e11d48] mt-0.5" dir="ltr">0780 000 0000</p>
+          </div>
+        </div>
+
+        <!-- Receipt Badge -->
+        <div class="text-left flex flex-col items-end">
+          <div class="bg-[#0f766e] text-white px-3.5 py-1.5 rounded-lg text-sm font-bold shadow-sm">
+            فاتورة تبديل زيت
+          </div>
+          <div class="flex items-center gap-2 mt-2 text-xs font-bold text-slate-600">
+            <span>رقم الفاتورة:</span>
+            <span class="text-sm font-extrabold text-[#e11d48]">#1024</span>
+          </div>
+          <div class="text-[11px] text-slate-500 font-semibold mt-0.5">
+            27/11/2026
+          </div>
+        </div>
+      </div>
+
+      <!-- Customer & Vehicle Info Cards -->
+      <div class="grid grid-cols-2 gap-3 mt-4">
+        <!-- Customer & Car Card -->
+        <div class="bg-gradient-to-br from-[#f8fafc] to-[#f1f5f9] border border-slate-200/90 rounded-xl p-3">
+          <div class="flex justify-between items-center text-xs mb-1.5">
+            <span class="text-slate-500 font-semibold">الزبون:</span>
+            <span class="font-bold text-slate-900 text-sm">علي حسن</span>
+          </div>
+          <div class="flex justify-between items-center text-xs">
+            <span class="text-slate-500 font-semibold">السيارة:</span>
+            <span class="font-bold text-[#0f766e] text-xs">كامري 2019</span>
+          </div>
+        </div>
+
+        <!-- Odometer Readings Card -->
+        <div class="bg-gradient-to-br from-[#f0fdfa] to-[#ccfbf1] border border-[#99f6e4] rounded-xl p-3">
+          <div class="flex justify-between items-center text-xs mb-1.5">
+            <span class="text-[#0f766e] font-semibold">العداد الحالي:</span>
+            <span class="font-extrabold text-slate-900 text-xs">84,200 كم</span>
+          </div>
+          <div class="flex justify-between items-center text-xs">
+            <span class="text-[#e11d48] font-bold">الزيارة القادمة:</span>
+            <span class="font-extrabold text-[#e11d48] text-xs bg-[#ffe4e6] px-1.5 py-0.5 rounded">89,200 كم</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Service Timeline Architecture -->
+    <div class="my-5">
+      <div class="relative pr-6">
+        <!-- Connecting Vertical Line -->
+        <div class="absolute right-[11px] top-4 bottom-4 w-1 bg-gradient-to-b from-[#e11d48] via-[#2dd4bf] to-[#0f766e] rounded-full"></div>
+
+        <!-- Timeline Items -->
+        <div class="space-y-3 relative">
+          
+          <!-- Item 1 -->
+          <div class="flex items-center justify-between group">
+            <div class="flex items-center gap-3">
+              <!-- Dot Indicator -->
+              <div class="w-6 h-6 rounded-full bg-white border-4 border-[#e11d48] flex items-center justify-center z-10 shadow-sm">
+                <div class="w-1.5 h-1.5 rounded-full bg-[#e11d48]"></div>
+              </div>
+              <div class="bg-[#fff1f2] border border-[#fecdd3] px-3 py-1.5 rounded-xl">
+                <span class="text-sm font-bold text-slate-900">زيت 5W-30 ×4</span>
+              </div>
+            </div>
+            <div class="text-sm font-extrabold text-[#e11d48] bg-white border border-[#fecdd3] px-3 py-1.5 rounded-xl shadow-xs">
+              48,000
+            </div>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="flex items-center justify-between group">
+            <div class="flex items-center gap-3">
+              <!-- Dot Indicator -->
+              <div class="w-6 h-6 rounded-full bg-white border-4 border-[#f43f5e] flex items-center justify-center z-10 shadow-sm">
+                <div class="w-1.5 h-1.5 rounded-full bg-[#f43f5e]"></div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
+                <span class="text-sm font-bold text-slate-900">فلتر زيت</span>
+              </div>
+            </div>
+            <div class="text-sm font-extrabold text-slate-800 bg-white border border-slate-200 px-3 py-1.5 rounded-xl shadow-xs">
+              7,000
+            </div>
+          </div>
+
+          <!-- Item 3 -->
+          <div class="flex items-center justify-between group">
+            <div class="flex items-center gap-3">
+              <!-- Dot Indicator -->
+              <div class="w-6 h-6 rounded-full bg-white border-4 border-[#14b8a6] flex items-center justify-center z-10 shadow-sm">
+                <div class="w-1.5 h-1.5 rounded-full bg-[#14b8a6]"></div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
+                <span class="text-sm font-bold text-slate-900">فلتر هواء</span>
+              </div>
+            </div>
+            <div class="text-sm font-extrabold text-slate-800 bg-white border border-slate-200 px-3 py-1.5 rounded-xl shadow-xs">
+              8,000
+            </div>
+          </div>
+
+          <!-- Item 4 -->
+          <div class="flex items-center justify-between group">
+            <div class="flex items-center gap-3">
+              <!-- Dot Indicator -->
+              <div class="w-6 h-6 rounded-full bg-white border-4 border-[#0f766e] flex items-center justify-center z-10 shadow-sm">
+                <div class="w-1.5 h-1.5 rounded-full bg-[#0f766e]"></div>
+              </div>
+              <div class="bg-[#f0fdfa] border border-[#a7f3d0] px-3 py-1.5 rounded-xl">
+                <span class="text-sm font-bold text-slate-900">غسيل خارجي</span>
+              </div>
+            </div>
+            <div class="text-sm font-extrabold text-[#0f766e] bg-white border border-[#a7f3d0] px-3 py-1.5 rounded-xl shadow-xs">
+              10,000
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Calculations Section -->
+    <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-4">
+      <div class="flex justify-between items-center text-xs pb-2 border-b border-dashed border-slate-200 text-slate-600 font-semibold">
+        <span>المجموع</span>
+        <span class="font-bold text-slate-900 text-sm">73,000</span>
+      </div>
+      <div class="flex justify-between items-center text-xs py-2 border-b border-dashed border-slate-200 text-[#e11d48] font-bold">
+        <span>الخصم</span>
+        <span class="text-sm">- 3,000</span>
+      </div>
+      <div class="flex justify-between items-center pt-2.5">
+        <div class="flex items-baseline gap-1">
+          <span class="text-sm font-bold text-slate-900">الإجمالي:</span>
+          <span class="text-xs font-bold text-[#e11d48]">د.ع</span>
+        </div>
+        <div class="bg-gradient-to-r from-[#e11d48] to-[#be123c] text-white px-4 py-1.5 rounded-xl shadow-md text-xl font-extrabold tracking-wide">
+          70,000 <span class="text-xs font-bold">د.ع</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loyalty Rewards Tracker -->
+    <div class="mt-4 bg-[#f0fdfa] border border-[#5eead4] rounded-xl p-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-[#2dd4bf] text-white flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+        </div>
+        <span class="text-xs font-bold text-[#0f766e]">الغسلة الخامسة مجاناً — باقي 2</span>
+      </div>
+      
+      <!-- 5 stamps dots -->
+      <div class="flex items-center gap-1.5" dir="ltr">
+        <span class="w-5 h-5 rounded-full bg-[#0d9488] text-white text-[10px] flex items-center justify-center font-bold">✓</span>
+        <span class="w-5 h-5 rounded-full bg-[#0d9488] text-white text-[10px] flex items-center justify-center font-bold">✓</span>
+        <span class="w-5 h-5 rounded-full bg-[#0d9488] text-white text-[10px] flex items-center justify-center font-bold">✓</span>
+        <span class="w-5 h-5 rounded-full border-2 border-dashed border-[#0d9488] text-[#0d9488] text-[10px] flex items-center justify-center font-bold">4</span>
+        <span class="w-5 h-5 rounded-full border-2 border-dashed border-[#e11d48] text-[#e11d48] text-[10px] flex items-center justify-center font-bold">★</span>
+      </div>
+    </div>
+
+    <!-- Footer & QR Section -->
+    <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between">
+      <!-- QR Placeholder -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-12 h-12 bg-white border-2 border-slate-800 rounded-lg p-1 flex items-center justify-center shadow-xs">
+          <!-- Stylized QR SVG -->
+          <svg class="w-full h-full text-slate-800" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm10-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm14 0h4v4h-4v-4zm-4-2h2v2h-2v-2zm-2 2h2v2h-2v-2zm2 2h2v2h-2v-2zm2-2h2v2h-2v-2zm2 2h2v2h-2v-2zm-6 2h2v2h-2v-2z"/>
+          </svg>
+        </div>
+        <div class="text-[11px] font-bold text-slate-600">
+          امسح لعرض فاتورتك
+        </div>
+      </div>
+
+      <!-- Footer Thank you -->
+      <div class="text-left">
+        <div class="text-sm font-extrabold text-[#e11d48] flex items-center gap-1.5">
+          <span>شكراً لزيارتكم</span>
+          <span class="inline-block w-2 h-2 rounded-full bg-[#2dd4bf]"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Decorative Vivid Bar -->
+    <div class="absolute bottom-0 right-0 left-0 h-1.5 bg-gradient-to-r from-[#0d9488] via-[#2dd4bf] to-[#e11d48]"></div>
+
+  </div>
+
+</body>
+</html>

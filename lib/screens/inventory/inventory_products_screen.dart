@@ -1,6 +1,8 @@
 import 'dart:async' show Timer, unawaited;
 
 import 'package:flutter/material.dart';
+import '../../services/database_helper.dart';
+import '../../services/units/product_units.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -1977,10 +1979,37 @@ class _ProductCardState extends State<_ProductCard> {
   int? _variantSumQty;
   bool _variantSumLoading = false;
 
+  /// و5: «17 كرتون و17 قطعة» للصنف الذي له وحدة كبرى.
+  String? _unitsText;
+
   @override
   void initState() {
     super.initState();
     _maybeLoadVariantSum();
+    _loadUnitsText();
+  }
+
+  Future<void> _loadUnitsText() async {
+    final p = widget.product;
+    final pid = (p['id'] as num?)?.toInt();
+    if (pid == null) return;
+    try {
+      final all = await ProductUnits.allBigUnits(await DatabaseHelper().database);
+      final units = all[pid];
+      if (!mounted || units == null || units.isEmpty) {
+        if (mounted && _unitsText != null) setState(() => _unitsText = null);
+        return;
+      }
+      final qty = (p['qty'] as num?)?.toDouble() ?? 0;
+      if (qty.abs() < 1e-9) return;
+      final t = ProductUnits.breakdown(
+        qty,
+        units: units,
+        base: ProductUnits.baseName(
+            ((p['stockBaseKind'] as num?) ?? 0).toInt()),
+      );
+      if (mounted) setState(() => _unitsText = t);
+    } catch (_) {}
   }
 
   @override
@@ -1991,6 +2020,8 @@ class _ProductCardState extends State<_ProductCard> {
       _variantSumQty = null;
       _variantSumLoading = false;
       _maybeLoadVariantSum();
+      _unitsText = null;
+      _loadUnitsText();
     }
   }
 
@@ -2343,8 +2374,8 @@ class _ProductCardState extends State<_ProductCard> {
                                             )
                                           : Text(
                                               storeQty > 1e-9
-                                                  ? 'الكمية المتاحة: $stock\n(منها في المخزن ${StockQtyFormat.format(storeQty)})'
-                                                  : 'الكمية المتاحة: $stock',
+                                                  ? 'الكمية المتاحة: ${_unitsText ?? stock}\n(منها في المخزن ${StockQtyFormat.format(storeQty)})'
+                                                  : 'الكمية المتاحة: ${_unitsText ?? stock}',
                                               maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
                                               textAlign: TextAlign.center,

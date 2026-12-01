@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فاتورة تبديل زيت A5 - كلاسيك مركزي Black & Red</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body {
+    background-color: #e5e7eb;
+    font-family: 'Tajawal', sans-serif;
+    margin: 0;
+    padding: 32px 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .heading-font {
+    font-family: 'Amiri', serif;
+  }
+  /* A5 portrait paper aspect ratio and dimensions */
+  .a5-sheet {
+    width: 148mm;
+    min-height: 210mm;
+    background: #ffffff;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    box-sizing: border-box;
+    position: relative;
+    padding: 12mm 14mm 10mm 14mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  @media print {
+    body {
+      background: none;
+      padding: 0;
+    }
+    .a5-sheet {
+      box-shadow: none;
+      width: 148mm;
+      height: 210mm;
+      margin: 0;
+      padding: 10mm 12mm;
+    }
+  }
+  .classic-double-border {
+    border: 2px solid #111827;
+    outline: 1px solid #dc2626;
+    outline-offset: -5px;
+  }
+</style>
+</head>
+<body>
+
+<div class="a5-sheet classic-double-border text-gray-900 text-center">
+  
+  <!-- Header Section -->
+  <div class="flex flex-col items-center">
+    <!-- Store Logo: simple oil drop in a circle -->
+    <div class="w-14 h-14 rounded-full border-2 border-gray-900 flex items-center justify-center mb-2 bg-white shadow-sm">
+      <svg class="w-7 h-7 text-gray-900" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+      </svg>
+    </div>
+
+    <!-- Store Name -->
+    <h1 class="heading-font text-2xl font-bold text-gray-900 tracking-wide mb-1">
+      مركز البصرة لتبديل الزيوت
+    </h1>
+
+    <!-- Address & Phone -->
+    <div class="text-xs text-gray-700 flex items-center justify-center gap-3 font-medium">
+      <span>البصرة — الجزائر</span>
+      <span class="inline-block w-1 h-1 rounded-full bg-red-600"></span>
+      <span dir="ltr" class="font-bold tracking-wider text-gray-900">0780 000 0000</span>
+    </div>
+
+    <!-- Ornamental Section Divider -->
+    <div class="w-full flex items-center justify-center gap-2 my-3">
+      <div class="h-px bg-gray-300 flex-1"></div>
+      <div class="flex items-center gap-1.5 text-red-600">
+        <span class="text-[10px]">◆</span>
+        <span class="text-xs">❖</span>
+        <span class="text-[10px]">◆</span>
+      </div>
+      <div class="h-px bg-gray-300 flex-1"></div>
+    </div>
+
+    <!-- Title Badge -->
+    <div class="inline-flex items-center justify-center px-6 py-1 border-y border-gray-900 bg-gray-50 mb-1">
+      <h2 class="heading-font text-lg font-bold text-gray-900 tracking-wider">
+        فاتورة تبديل زيت
+      </h2>
+    </div>
+  </div>
+
+  <!-- Invoice Meta Details (Centered Grid / Classic Centred) -->
+  <div class="my-2 border border-gray-200 rounded-sm p-3 bg-white">
+    <div class="grid grid-cols-3 gap-y-2.5 gap-x-2 text-center text-xs">
+      <div class="flex flex-col items-center">
+        <span class="text-gray-500 text-[11px] mb-0.5">رقم الفاتورة</span>
+        <span class="font-bold text-gray-900 text-sm">1024</span>
+      </div>
+      <div class="flex flex-col items-center border-x border-gray-200">
+        <span class="text-gray-500 text-[11px] mb-0.5">التاريخ</span>
+        <span class="font-bold text-gray-900">27/11/2026</span>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="text-gray-500 text-[11px] mb-0.5">الزبون</span>
+        <span class="font-bold text-gray-900">علي حسن</span>
+      </div>
+
+      <div class="col-span-3 h-px bg-gray-100 my-0.5"></div>
+
+      <div class="flex flex-col items-center">
+        <span class="text-gray-500 text-[11px] mb-0.5">السيارة</span>
+        <span class="font-bold text-gray-900">كامري 2019</span>
+      </div>
+      <div class="flex flex-col items-center border-x border-gray-200">
+        <span class="text-gray-500 text-[11px] mb-0.5">العداد</span>
+        <span class="font-bold text-gray-900">84,200 كم</span>
+      </div>
+      <div class="flex flex-col items-center bg-red-50/50 rounded py-0.5">
+        <span class="text-red-700 text-[11px] font-medium mb-0.5">الزيارة القادمة</span>
+        <span class="font-bold text-red-600">89,200 كم</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ornamental Divider -->
+  <div class="w-full flex items-center justify-center gap-2 my-1">
+    <div class="h-px bg-gray-200 flex-1"></div>
+    <span class="text-gray-400 text-xs">✦</span>
+    <div class="h-px bg-gray-200 flex-1"></div>
+  </div>
+
+  <!-- Items Table (Classic Crisp Centered Table) -->
+  <div class="my-2 border border-gray-900">
+    <table class="w-full text-center border-collapse text-xs">
+      <thead>
+        <tr class="bg-gray-900 text-white heading-font text-[13px]">
+          <th class="py-1.5 px-3 font-bold border-l border-gray-700 text-right pr-4">الصنف / الخدمة</th>
+          <th class="py-1.5 px-4 font-bold w-28 text-left pl-4">المبلغ</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-200 font-medium">
+        <tr class="hover:bg-gray-50">
+          <td class="py-2 px-3 text-right pr-4 text-gray-900">زيت 5W-30 ×4</td>
+          <td class="py-2 px-4 text-left pl-4 font-bold text-gray-900">48,000</td>
+        </tr>
+        <tr class="bg-gray-50/50 hover:bg-gray-50">
+          <td class="py-2 px-3 text-right pr-4 text-gray-900">فلتر زيت</td>
+          <td class="py-2 px-4 text-left pl-4 font-bold text-gray-900">7,000</td>
+        </tr>
+        <tr class="hover:bg-gray-50">
+          <td class="py-2 px-3 text-right pr-4 text-gray-900">فلتر هواء</td>
+          <td class="py-2 px-4 text-left pl-4 font-bold text-gray-900">8,000</td>
+        </tr>
+        <tr class="bg-gray-50/50 hover:bg-gray-50">
+          <td class="py-2 px-3 text-right pr-4 text-gray-900">غسيل خارجي</td>
+          <td class="py-2 px-4 text-left pl-4 font-bold text-gray-900">10,000</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Financial Summary Section -->
+  <div class="my-2 border border-gray-300 rounded-sm bg-gray-50/70 p-3">
+    <div class="flex flex-col gap-1.5 max-w-xs mx-auto text-xs">
+      <div class="flex justify-between items-center text-gray-600">
+        <span>المجموع</span>
+        <span class="font-bold text-gray-900">73,000</span>
+      </div>
+      <div class="flex justify-between items-center text-red-600 font-medium">
+        <span>الخصم</span>
+        <span class="font-bold">- 3,000</span>
+      </div>
+      <div class="h-px bg-gray-300 my-1"></div>
+      <div class="flex justify-between items-center bg-gray-900 text-white px-3 py-2 rounded-sm border-r-4 border-red-600 shadow-sm">
+        <span class="heading-font text-base font-bold">الإجمالي</span>
+        <div class="flex items-baseline gap-1">
+          <span class="text-lg font-bold tracking-tight">70,000</span>
+          <span class="text-[11px] text-gray-300">د.ع</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loyalty Section -->
+  <div class="my-2 py-2 px-4 border border-dashed border-gray-400 rounded bg-white flex flex-col items-center justify-center">
+    <div class="text-xs font-bold text-gray-900 mb-1.5 flex items-center gap-1.5">
+      <span class="text-red-600">★</span>
+      <span>الغسلة الخامسة مجاناً — باقي 2</span>
+      <span class="text-red-600">★</span>
+    </div>
+    <!-- Centered Visual Stamped Badges -->
+    <div class="flex items-center gap-2 mt-0.5">
+      <div class="w-6 h-6 rounded-full border border-gray-900 bg-gray-900 text-white text-[10px] flex items-center justify-center font-bold">✓</div>
+      <div class="w-6 h-6 rounded-full border border-gray-900 bg-gray-900 text-white text-[10px] flex items-center justify-center font-bold">✓</div>
+      <div class="w-6 h-6 rounded-full border border-gray-900 bg-gray-900 text-white text-[10px] flex items-center justify-center font-bold">✓</div>
+      <div class="w-6 h-6 rounded-full border-2 border-red-600 text-red-600 text-[10px] flex items-center justify-center font-bold bg-red-50">4</div>
+      <div class="w-6 h-6 rounded-full border border-dashed border-gray-400 text-gray-400 text-[10px] flex items-center justify-center font-bold">5</div>
+    </div>
+  </div>
+
+  <!-- QR Code & Verification -->
+  <div class="flex flex-col items-center justify-center mt-2 mb-1">
+    <!-- Clean Crisp Centered SVG QR Code placeholder -->
+    <div class="p-1.5 border border-gray-300 rounded bg-white shadow-sm mb-1">
+      <svg class="w-16 h-16 text-gray-900" viewBox="0 0 100 100" fill="currentColor">
+        <!-- Top Left Corner -->
+        <rect x="10" y="10" width="24" height="24" rx="2" fill="#111827"/>
+        <rect x="15" y="15" width="14" height="14" fill="#ffffff"/>
+        <rect x="18" y="18" width="8" height="8" fill="#dc2626"/>
+        
+        <!-- Top Right Corner -->
+        <rect x="66" y="10" width="24" height="24" rx="2" fill="#111827"/>
+        <rect x="71" y="15" width="14" height="14" fill="#ffffff"/>
+        <rect x="74" y="18" width="8" height="8" fill="#111827"/>
+        
+        <!-- Bottom Left Corner -->
+        <rect x="10" y="66" width="24" height="24" rx="2" fill="#111827"/>
+        <rect x="15" y="71" width="14" height="14" fill="#ffffff"/>
+        <rect x="18" y="74" width="8" height="8" fill="#111827"/>
+        
+        <!-- QR Data Blocks -->
+        <rect x="38" y="12" width="6" height="6" fill="#111827"/>
+        <rect x="48" y="12" width="6" height="6" fill="#dc2626"/>
+        <rect x="56" y="12" width="6" height="6" fill="#111827"/>
+        <rect x="38" y="22" width="6" height="6" fill="#111827"/>
+        <rect x="48" y="28" width="6" height="6" fill="#111827"/>
+        <rect x="38" y="38" width="6" height="6" fill="#dc2626"/>
+        <rect x="48" y="38" width="6" height="6" fill="#111827"/>
+        <rect x="58" y="38" width="6" height="6" fill="#111827"/>
+        <rect x="68" y="38" width="6" height="6" fill="#111827"/>
+        <rect x="78" y="38" width="6" height="6" fill="#dc2626"/>
+        <rect x="12" y="48" width="6" height="6" fill="#111827"/>
+        <rect x="22" y="48" width="6" height="6" fill="#111827"/>
+        <rect x="38" y="48" width="6" height="6" fill="#111827"/>
+        <rect x="58" y="48" width="6" height="6" fill="#dc2626"/>
+        <rect x="78" y="48" width="6" height="6" fill="#111827"/>
+        <rect x="38" y="58" width="6" height="6" fill="#111827"/>
+        <rect x="48" y="58" width="6" height="6" fill="#111827"/>
+        <rect x="68" y="58" width="6" height="6" fill="#111827"/>
+        <rect x="38" y="68" width="6" height="6" fill="#dc2626"/>
+        <rect x="58" y="68" width="6" height="6" fill="#111827"/>
+        <rect x="78" y="68" width="6" height="6" fill="#111827"/>
+        <rect x="48" y="78" width="6" height="6" fill="#111827"/>
+        <rect x="68" y="78" width="6" height="6" fill="#111827"/>
+        <rect x="58" y="84" width="6" height="6" fill="#111827"/>
+        <rect x="78" y="84" width="6" height="6" fill="#dc2626"/>
+      </svg>
+    </div>
+    <span class="text-[11px] text-gray-500 font-medium">امسح لعرض فاتورتك</span>
+  </div>
+
+  <!-- Bottom Section / Footer -->
+  <div class="mt-2 pt-2 border-t border-gray-200">
+    <div class="flex items-center justify-center gap-2 mb-1 text-red-600">
+      <span class="text-[9px]">◆</span>
+      <span class="heading-font text-base font-bold text-gray-900 tracking-wide">شكراً لزيارتكم</span>
+      <span class="text-[9px]">◆</span>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

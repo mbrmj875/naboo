@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فاتورة تبديل زيت A4 - أشرطة العناوين الرسمية Black & White</title>
+  <!-- Google Fonts: Amiri for Headings, Tajawal for Body -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #e5e7eb;
+      margin: 0;
+      padding: 40px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #111827;
+    }
+
+    .heading-amiri {
+      font-family: 'Amiri', serif;
+    }
+
+    /* A4 Portrait Sheet Styling */
+    .a4-sheet {
+      width: 794px; /* Standard 96 DPI A4 width ~ 210mm */
+      min-height: 1123px; /* Standard 96 DPI A4 height ~ 297mm */
+      background: #ffffff;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      padding: 48px 56px;
+      box-sizing: border-box;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid #d1d5db;
+    }
+
+    /* Outer official crisp double border */
+    .formal-frame {
+      position: absolute;
+      inset: 16px;
+      border: 2px solid #000000;
+      pointer-events: none;
+    }
+    .formal-frame-inner {
+      position: absolute;
+      inset: 20px;
+      border: 1px solid #000000;
+      pointer-events: none;
+    }
+
+    /* Corner ornamental crisp geometric marks */
+    .corner-mark {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: #000000;
+    }
+    .corner-tl { top: 12px; left: 12px; border-top: 3px solid #000; border-left: 3px solid #000; }
+    .corner-tr { top: 12px; right: 12px; border-top: 3px solid #000; border-right: 3px solid #000; }
+    .corner-bl { bottom: 12px; left: 12px; border-bottom: 3px solid #000; border-left: 3px solid #000; }
+    .corner-br { bottom: 12px; right: 12px; border-bottom: 3px solid #000; border-right: 3px solid #000; }
+
+    /* Ribbon notched design */
+    .ribbon-container {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+
+    .ribbon-bar {
+      position: relative;
+      background: #000000;
+      color: #ffffff;
+      padding: 6px 42px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+      z-index: 2;
+    }
+
+    /* Notched Ends for Ribbon */
+    .ribbon-notch-left, .ribbon-notch-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 22px;
+      background: #000000;
+      z-index: 1;
+    }
+
+    .ribbon-notch-left {
+      left: -14px;
+      clip-path: polygon(100% 0, 100% 100%, 0 100%, 45% 50%, 0 0);
+    }
+
+    .ribbon-notch-right {
+      right: -14px;
+      clip-path: polygon(0 0, 0 100%, 100% 100%, 55% 50%, 100% 0);
+    }
+
+    /* Inverted Ribbon (Outline style for sub-headings or variation) */
+    .ribbon-outline .ribbon-bar {
+      background: #ffffff;
+      color: #000000;
+      border-top: 2px solid #000;
+      border-bottom: 2px solid #000;
+    }
+    .ribbon-outline .ribbon-notch-left {
+      background: #000000;
+      left: -14px;
+    }
+    .ribbon-outline .ribbon-notch-right {
+      background: #000000;
+      right: -14px;
+    }
+
+    /* Official Table styling */
+    .formal-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    .formal-table th {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Amiri', serif;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 8px 14px;
+      border: 1px solid #000000;
+    }
+    .formal-table td {
+      padding: 9px 14px;
+      border: 1px solid #000000;
+      font-size: 14px;
+    }
+    .formal-table tr:nth-child(even) {
+      background-color: #f9fafb;
+    }
+
+    /* Official Grid Lines */
+    .data-grid {
+      border: 1.5px solid #000000;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #000000;
+      gap: 1px;
+    }
+    .data-cell {
+      background: #ffffff;
+      padding: 8px 12px;
+    }
+
+    .loyalty-stamp {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      border: 2px solid #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .loyalty-stamp.active {
+      background: #000000;
+      color: #ffffff;
+    }
+    .loyalty-stamp.pending {
+      border: 2px dashed #000000;
+      color: #000000;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Single A4 Sheet in Plain Grey Background -->
+  <div class="a4-sheet">
+    
+    <!-- Outer Formal Crisp Borders -->
+    <div class="formal-frame"></div>
+    <div class="formal-frame-inner"></div>
+    <div class="corner-mark corner-tl"></div>
+    <div class="corner-mark corner-tr"></div>
+    <div class="corner-mark corner-bl"></div>
+    <div class="corner-mark corner-br"></div>
+
+    <!-- MAIN INVOICE CONTENT -->
+    <div class="relative z-10 flex flex-col space-y-5">
+      
+      <!-- HEADER SECTION -->
+      <div class="border-b-2 border-black pb-4">
+        <div class="flex items-center justify-between">
+          
+          <!-- Logo & Brand Info -->
+          <div class="flex items-center space-x-4 space-x-reverse">
+            <!-- Simple oil drop logo inside a clean crisp circle -->
+            <div class="w-16 h-16 rounded-full border-2 border-black flex items-center justify-center p-2 bg-white shadow-sm">
+              <svg viewBox="0 0 24 24" class="w-10 h-10 fill-black stroke-black" stroke-width="0.5">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-2xl font-bold heading-amiri tracking-wide text-black leading-tight">مركز البصرة لتبديل الزيوت</h1>
+              <p class="text-xs text-neutral-800 mt-1 font-medium">سند رسمي لخدمات وصيانة المركبات الدورية</p>
+            </div>
+          </div>
+
+          <!-- Document Title & Header Meta -->
+          <div class="text-left flex flex-col items-end">
+            <!-- Big Ribbon Title for Invoice Title -->
+            <div class="ribbon-container mb-2">
+              <div class="ribbon-notch-right"></div>
+              <div class="ribbon-bar heading-amiri text-lg px-6 py-1">فاتورة تبديل زيت</div>
+              <div class="ribbon-notch-left"></div>
+            </div>
+            
+            <div class="flex items-center gap-3 text-xs text-neutral-800 font-semibold mt-1">
+              <span>البصرة — الجزائر</span>
+              <span class="text-neutral-400">|</span>
+              <span class="inline-block" dir="ltr">0780 000 0000</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 1: CLIENT & VEHICLE DETAILS -->
+      <div>
+        <div class="flex justify-center mb-2">
+          <div class="ribbon-container">
+            <div class="ribbon-notch-right"></div>
+            <div class="ribbon-bar heading-amiri text-sm py-1 px-8">بيانات الفاتورة والعميل</div>
+            <div class="ribbon-notch-left"></div>
+          </div>
+        </div>
+
+        <div class="border border-black">
+          <div class="grid grid-cols-4 divide-x divide-x-reverse divide-black bg-neutral-100 border-b border-black text-xs font-bold py-1.5 px-3">
+            <div>رقم الفاتورة</div>
+            <div class="pr-3">التاريخ</div>
+            <div class="pr-3">الزبون</div>
+            <div class="pr-3">السيارة</div>
+          </div>
+          <div class="grid grid-cols-4 divide-x divide-x-reverse divide-black bg-white text-sm py-2 px-3 font-semibold">
+            <div class="font-bold text-base">1024</div>
+            <div class="pr-3">27/11/2026</div>
+            <div class="pr-3">علي حسن</div>
+            <div class="pr-3">كامري 2019</div>
+          </div>
+
+          <div class="grid grid-cols-2 divide-x divide-x-reverse divide-black bg-neutral-50 border-t border-black text-xs py-2 px-3 font-medium">
+            <div class="flex items-center justify-between pl-4">
+              <span class="font-bold">العداد الحالي:</span>
+              <span class="font-mono text-sm font-bold">84,200 كم</span>
+            </div>
+            <div class="flex items-center justify-between pr-4">
+              <span class="font-bold">الزيارة القادمة:</span>
+              <span class="font-mono text-sm font-bold">89,200 كم</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: ITEMS & SERVICES -->
+      <div>
+        <div class="flex justify-center mb-2">
+          <div class="ribbon-container">
+            <div class="ribbon-notch-right"></div>
+            <div class="ribbon-bar heading-amiri text-sm py-1 px-8">تفاصيل المواد والخدمات المنفذة</div>
+            <div class="ribbon-notch-left"></div>
+          </div>
+        </div>
+
+        <table class="formal-table">
+          <thead>
+            <tr>
+              <th class="w-12 text-center">#</th>
+              <th class="text-right">الصنف / الخدمة</th>
+              <th class="w-36 text-center">المبلغ (د.ع)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-center font-bold">1</td>
+              <td class="font-medium">زيت 5W-30 ×4</td>
+              <td class="text-center font-mono font-bold">48,000</td>
+            </tr>
+            <tr>
+              <td class="text-center font-bold">2</td>
+              <td class="font-medium">فلتر زيت</td>
+              <td class="text-center font-mono font-bold">7,000</td>
+            </tr>
+            <tr>
+              <td class="text-center font-bold">3</td>
+              <td class="font-medium">فلتر هواء</td>
+              <td class="text-center font-mono font-bold">8,000</td>
+            </tr>
+            <tr>
+              <td class="text-center font-bold">4</td>
+              <td class="font-medium">غسيل خارجي</td>
+              <td class="text-center font-mono font-bold">10,000</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SECTION 3: TOTALS & SUMMARY -->
+      <div>
+        <div class="flex justify-center mb-2">
+          <div class="ribbon-container">
+            <div class="ribbon-notch-right"></div>
+            <div class="ribbon-bar heading-amiri text-sm py-1 px-8">الحساب الإجمالي والمدفوعات</div>
+            <div class="ribbon-notch-left"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-12 gap-4">
+          <!-- Summary Box -->
+          <div class="col-span-7 border border-black p-4 flex flex-col justify-between bg-white">
+            <div class="space-y-2.5">
+              <div class="flex justify-between items-center text-sm border-b border-dashed border-neutral-300 pb-2">
+                <span class="font-bold">المجموع:</span>
+                <span class="font-mono text-base font-bold">73,000 د.ع</span>
+              </div>
+              <div class="flex justify-between items-center text-sm border-b border-dashed border-neutral-300 pb-2">
+                <span class="font-bold">الخصم:</span>
+                <span class="font-mono text-base font-bold">3,000 د.ع</span>
+              </div>
+            </div>
+
+            <div class="mt-3 border-2 border-black bg-black text-white p-3 flex justify-between items-center">
+              <span class="heading-amiri text-lg font-bold">الإجمالي النهائي المستحق:</span>
+              <span class="font-mono text-2xl font-black">70,000 د.ع</span>
+            </div>
+          </div>
+
+          <!-- Official Stamp & Sign Area -->
+          <div class="col-span-5 border border-black p-3 flex flex-col justify-between items-center text-center bg-neutral-50">
+            <span class="text-xs font-bold heading-amiri">الختم والتوقيع الرسمي</span>
+            
+            <!-- Circular Official Center Stamp -->
+            <div class="w-24 h-24 rounded-full border-2 border-black border-dashed flex flex-col items-center justify-center p-2 my-1">
+              <svg viewBox="0 0 24 24" class="w-6 h-6 fill-black mb-1">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+              </svg>
+              <span class="text-[9px] font-bold">مركز البصرة</span>
+              <span class="text-[8px] tracking-tighter">معتمد وموثق</span>
+            </div>
+
+            <div class="w-full border-t border-black pt-1">
+              <div class="text-[11px] text-neutral-600">توقيع المسؤول</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 4: LOYALTY PROGRAM -->
+      <div>
+        <div class="flex justify-center mb-2">
+          <div class="ribbon-container">
+            <div class="ribbon-notch-right"></div>
+            <div class="ribbon-bar heading-amiri text-sm py-1 px-8">برنامج مكافآت الصيانة</div>
+            <div class="ribbon-notch-left"></div>
+          </div>
+        </div>
+
+        <div class="border border-black p-3.5 bg-white flex items-center justify-between">
+          <div class="flex items-center space-x-3 space-x-reverse">
+            <div class="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm">
+              ★
+            </div>
+            <div>
+              <div class="font-bold text-sm leading-tight">الغسلة الخامسة مجاناً — باقي 2</div>
+              <div class="text-xs text-neutral-600 mt-0.5">سجل زيارات منتظم لغسيل وتشحيم المركبة</div>
+            </div>
+          </div>
+
+          <!-- 5-stamp loyalty track in pure Black & White -->
+          <div class="flex items-center space-x-2 space-x-reverse">
+            <div class="loyalty-stamp active" title="زيارة 1">✓</div>
+            <div class="loyalty-stamp active" title="زيارة 2">✓</div>
+            <div class="loyalty-stamp active" title="زيارة 3">✓</div>
+            <div class="loyalty-stamp pending text-xs font-bold" title="زيارة 4">4</div>
+            <div class="loyalty-stamp pending text-sm font-bold" title="زيارة 5 مجاناً">★</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- FOOTER & QR VERIFICATION -->
+    <div class="relative z-10 mt-6 pt-4 border-t-2 border-black">
+      <div class="flex items-center justify-between">
+        
+        <!-- Thanks Notice -->
+        <div>
+          <div class="text-lg font-bold heading-amiri text-black">شكراً لزيارتكم</div>
+          <div class="text-xs text-neutral-600 font-medium">نتمنى لكم قيادة آمنة ومريحة دائماً</div>
+        </div>
+
+        <!-- QR Code Block -->
+        <div class="flex items-center space-x-3 space-x-reverse border border-black p-2 bg-white">
+          <div class="text-right">
+            <div class="text-xs font-bold text-black">امسح لعرض فاتورتك</div>
+            <div class="text-[10px] text-neutral-600">التحقق الإلكتروني السريع</div>
+          </div>
+          <!-- Crisp SVG QR Placeholder -->
+          <svg class="w-14 h-14" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100" height="100" fill="white"/>
+            <!-- Top Right Corner Box -->
+            <rect x="10" y="10" width="24" height="24" stroke="black" stroke-width="5" fill="white"/>
+            <rect x="17" y="17" width="10" height="10" fill="black"/>
+            <!-- Top Left Corner Box -->
+            <rect x="66" y="10" width="24" height="24" stroke="black" stroke-width="5" fill="white"/>
+            <rect x="73" y="17" width="10" height="10" fill="black"/>
+            <!-- Bottom Right Corner Box -->
+            <rect x="10" y="66" width="24" height="24" stroke="black" stroke-width="5" fill="white"/>
+            <rect x="17" y="73" width="10" height="10" fill="black"/>
+            <!-- Data dots -->
+            <rect x="42" y="12" width="6" height="6" fill="black"/>
+            <rect x="52" y="12" width="6" height="6" fill="black"/>
+            <rect x="42" y="24" width="6" height="6" fill="black"/>
+            <rect x="52" y="28" width="6" height="6" fill="black"/>
+            <rect x="42" y="42" width="16" height="16" fill="black"/>
+            <rect x="12" y="45" width="8" height="8" fill="black"/>
+            <rect x="25" y="45" width="8" height="8" fill="black"/>
+            <rect x="66" y="45" width="10" height="6" fill="black"/>
+            <rect x="80" y="45" width="8" height="8" fill="black"/>
+            <rect x="66" y="66" width="8" height="8" fill="black"/>
+            <rect x="78" y="66" width="10" height="10" fill="black"/>
+            <rect x="66" y="78" width="12" height="10" fill="black"/>
+            <rect x="45" y="68" width="10" height="6" fill="black"/>
+            <rect x="45" y="80" width="8" height="8" fill="black"/>
+          </svg>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

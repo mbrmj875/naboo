@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فاتورة تبديل زيت 58مم - نمط شهادة رسمية Dark Teal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Tajawal', sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body {
+    background-color: #e5e7eb;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 30px 10px;
+  }
+  /* 58mm thermal receipt paper simulation (approx 220px to 240px wide compact) */
+  .receipt-container {
+    width: 236px;
+    background: #04342c;
+    color: #e6f4f1;
+    padding: 10px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    position: relative;
+    border-radius: 2px;
+  }
+  /* Certificate decorative double border */
+  .cert-border-outer {
+    border: 2px solid #5eead4;
+    padding: 3px;
+    position: relative;
+  }
+  .cert-border-inner {
+    border: 1px solid rgba(94, 234, 212, 0.45);
+    padding: 8px 6px;
+    position: relative;
+  }
+  /* Corner decorative accents for certificate style */
+  .corner-tl, .corner-tr, .corner-bl, .corner-br {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-color: #5eead4;
+  }
+  .corner-tl { top: 2px; right: 2px; border-top: 2px solid #5eead4; border-right: 2px solid #5eead4; }
+  .corner-tr { top: 2px; left: 2px; border-top: 2px solid #5eead4; border-left: 2px solid #5eead4; }
+  .corner-bl { bottom: 2px; right: 2px; border-bottom: 2px solid #5eead4; border-right: 2px solid #5eead4; }
+  .corner-br { bottom: 2px; left: 2px; border-bottom: 2px solid #5eead4; border-left: 2px solid #5eead4; }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .logo-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 4px;
+  }
+  .logo-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1.5px solid #5eead4;
+    background: rgba(94, 234, 212, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .logo-circle svg {
+    width: 16px;
+    height: 16px;
+    fill: #5eead4;
+  }
+  .store-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.25;
+    letter-spacing: -0.2px;
+  }
+  .store-sub {
+    font-size: 9.5px;
+    color: #99f6e4;
+    margin-top: 2px;
+    font-weight: 500;
+  }
+  .store-phone {
+    font-size: 10px;
+    color: #a7f3d0;
+    margin-top: 2px;
+    font-weight: 700;
+    display: inline-block;
+  }
+
+  /* Ribbon / Title badge */
+  .cert-ribbon {
+    text-align: center;
+    margin: 7px 0;
+    position: relative;
+  }
+  .cert-ribbon-text {
+    display: inline-block;
+    background: #0d5649;
+    border: 1px solid #5eead4;
+    color: #5eead4;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2.5px 12px;
+    border-radius: 12px;
+    letter-spacing: 0.2px;
+  }
+
+  /* Info Grid */
+  .meta-box {
+    background: rgba(2, 33, 27, 0.7);
+    border: 1px dashed rgba(94, 234, 212, 0.4);
+    padding: 6px;
+    margin-bottom: 8px;
+    font-size: 9px;
+    line-height: 1.45;
+  }
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 2px;
+  }
+  .meta-row:last-child {
+    margin-bottom: 0;
+  }
+  .meta-label {
+    color: #99f6e4;
+    font-weight: 500;
+  }
+  .meta-val {
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  /* Items Table */
+  .items-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+    font-size: 9px;
+  }
+  .items-table th {
+    border-bottom: 1px solid #5eead4;
+    padding: 3px 2px;
+    font-weight: 800;
+    color: #5eead4;
+  }
+  .items-table td {
+    padding: 4px 2px;
+    border-bottom: 1px solid rgba(94, 234, 212, 0.15);
+    color: #f0fdfa;
+    font-weight: 500;
+  }
+  .items-table td.col-price {
+    text-align: left;
+    font-weight: 700;
+    white-space: nowrap;
+    color: #ffffff;
+  }
+
+  /* Totals */
+  .totals-box {
+    background: #02241e;
+    border: 1px solid #2dd4bf;
+    padding: 5px 6px;
+    margin-bottom: 8px;
+    border-radius: 2px;
+  }
+  .tot-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    margin-bottom: 2.5px;
+    color: #ccfbf1;
+  }
+  .tot-row.grand {
+    margin-top: 3px;
+    padding-top: 3px;
+    border-top: 1px solid rgba(94, 234, 212, 0.35);
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #5eead4;
+  }
+
+  /* Loyalty */
+  .loyalty-box {
+    background: rgba(94, 234, 212, 0.08);
+    border: 1px solid rgba(94, 234, 212, 0.3);
+    padding: 4px 5px;
+    text-align: center;
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #a7f3d0;
+    margin-bottom: 8px;
+  }
+
+  /* Certificate Seal */
+  .seal-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 7px 0 8px 0;
+  }
+  .seal {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px dashed #5eead4;
+    padding: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, #0d5649 0%, #04342c 70%);
+    box-shadow: 0 0 6px rgba(94, 234, 212, 0.25);
+  }
+  .seal-inner {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid #5eead4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .seal-inner svg {
+    width: 14px;
+    height: 14px;
+    fill: #5eead4;
+  }
+  .seal-stars {
+    font-size: 6px;
+    color: #5eead4;
+    letter-spacing: 1px;
+    margin-top: -1px;
+  }
+
+  /* QR Section */
+  .qr-section {
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .qr-code {
+    width: 58px;
+    height: 58px;
+    background: #ffffff;
+    padding: 4px;
+    border-radius: 2px;
+    margin: 0 auto 3px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qr-code svg {
+    width: 100%;
+    height: 100%;
+  }
+  .qr-text {
+    font-size: 8px;
+    color: #99f6e4;
+    font-weight: 700;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    border-top: 1px solid rgba(94, 234, 212, 0.3);
+    padding-top: 5px;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #5eead4;
+  }
+</style>
+</head>
+<body>
+
+<div class="receipt-container">
+  <div class="cert-border-outer">
+    <div class="corner-tl"></div>
+    <div class="corner-tr"></div>
+    <div class="corner-bl"></div>
+    <div class="corner-br"></div>
+    <div class="cert-border-inner">
+      
+      <!-- Header -->
+      <div class="header">
+        <div class="logo-wrap">
+          <div class="logo-circle">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            </svg>
+          </div>
+        </div>
+        <div class="store-title">مركز البصرة لتبديل الزيوت</div>
+        <div class="store-sub">البصرة — الجزائر</div>
+        <div>
+          <span class="store-phone" dir="ltr">0780 000 0000</span>
+        </div>
+      </div>
+
+      <!-- Badge Title -->
+      <div class="cert-ribbon">
+        <div class="cert-ribbon-text">فاتورة تبديل زيت</div>
+      </div>
+
+      <!-- Meta Info Box -->
+      <div class="meta-box">
+        <div class="meta-row">
+          <span class="meta-label">رقم الفاتورة:</span>
+          <span class="meta-val">1024</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">التاريخ:</span>
+          <span class="meta-val">27/11/2026</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">الزبون:</span>
+          <span class="meta-val">علي حسن</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">السيارة:</span>
+          <span class="meta-val">كامري 2019</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">العداد:</span>
+          <span class="meta-val">84,200 كم</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">الزيارة القادمة:</span>
+          <span class="meta-val">89,200 كم</span>
+        </div>
+      </div>
+
+      <!-- Items Table -->
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th style="text-align: right;">الخدمة / المادة</th>
+            <th style="text-align: left;">المبلغ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>زيت 5W-30 ×4</td>
+            <td class="col-price">48,000</td>
+          </tr>
+          <tr>
+            <td>فلتر زيت</td>
+            <td class="col-price">7,000</td>
+          </tr>
+          <tr>
+            <td>فلتر هواء</td>
+            <td class="col-price">8,000</td>
+          </tr>
+          <tr>
+            <td>غسيل خارجي</td>
+            <td class="col-price">10,000</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Totals -->
+      <div class="totals-box">
+        <div class="tot-row">
+          <span>المجموع</span>
+          <span>73,000</span>
+        </div>
+        <div class="tot-row">
+          <span>الخصم</span>
+          <span>3,000</span>
+        </div>
+        <div class="tot-row grand">
+          <span>الإجمالي</span>
+          <span>70,000 د.ع</span>
+        </div>
+      </div>
+
+      <!-- Loyalty -->
+      <div class="loyalty-box">
+        الغسلة الخامسة مجاناً — باقي 2
+      </div>
+
+      <!-- Certificate Seal Stamp -->
+      <div class="seal-wrap">
+        <div class="seal">
+          <div class="seal-inner">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            </svg>
+            <div class="seal-stars">★ ★ ★</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QR Code -->
+      <div class="qr-section">
+        <div class="qr-code">
+          <!-- Stylized High-contrast QR representation in mint/dark teal -->
+          <svg viewBox="0 0 29 29" shape-rendering="crispEdges">
+            <path fill="#04342c" d="M0,0 h7 v7 h-7 z M1,1 h5 v5 h-5 z M2,2 h3 v3 h-3 z"/>
+            <path fill="#04342c" d="M22,0 h7 v7 h-7 z M23,1 h5 v5 h-5 z M24,2 h3 v3 h-3 z"/>
+            <path fill="#04342c" d="M0,22 h7 v7 h-7 z M1,23 h5 v5 h-5 z M2,24 h3 v3 h-3 z"/>
+            <path fill="#04342c" d="M9,2 h2 v2 h-2 z M13,1 h3 v2 h-3 z M17,2 h2 v2 h-2 z"/>
+            <path fill="#04342c" d="M10,5 h4 v2 h-4 z M16,4 h2 v3 h-2 z"/>
+            <path fill="#04342c" d="M2,9 h4 v2 h-4 z M8,9 h2 v2 h-2 z M12,9 h2 v2 h-2 z M15,9 h3 v2 h-3 z M20,9 h2 v2 h-2 z M24,9 h3 v2 h-3 z"/>
+            <path fill="#04342c" d="M9,13 h2 v3 h-2 z M13,12 h3 v3 h-3 z M18,13 h2 v3 h-2 z M22,12 h2 v2 h-2 z M26,13 h2 v3 h-2 z"/>
+            <path fill="#04342c" d="M10,18 h3 v2 h-3 z M15,17 h2 v2 h-2 z M20,17 h4 v2 h-4 z"/>
+            <path fill="#04342c" d="M9,22 h3 v2 h-3 z M14,21 h2 v3 h-2 z M18,22 h3 v2 h-3 z M23,21 h2 v2 h-2 z M26,22 h2 v3 h-2 z"/>
+            <path fill="#04342c" d="M10,25 h2 v2 h-2 z M14,25 h3 v3 h-3 z M20,25 h2 v2 h-2 z M24,25 h3 v2 h-3 z"/>
+          </svg>
+        </div>
+        <div class="qr-text">امسح لعرض فاتورتك</div>
+      </div>
+
+      <!-- Footer -->
+      <div class="footer">
+        شكراً لزيارتكم
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

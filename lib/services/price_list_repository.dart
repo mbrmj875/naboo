@@ -1,4 +1,7 @@
+import 'package:sqflite/sqflite.dart';
+
 import 'database_helper.dart';
+import 'units/product_units.dart';
 import 'tenant_context_service.dart';
 import 'inventory_product_settings.dart';
 import 'app_settings_repository.dart';
@@ -86,6 +89,12 @@ class PriceListRepository {
     await db.delete(
       'price_lists',
       where: 'id = ? AND tenantId = ?',
+      whereArgs: [id, tenantId],
+    );
+    await ensureUnitSchema(db);
+    await db.delete(
+      unitTable,
+      where: 'priceListId = ? AND tenantId = ?',
       whereArgs: [id, tenantId],
     );
 
@@ -358,5 +367,115 @@ class PriceListRepository {
       }
     }
     return (price: cardSellPrice, source: 'card', priceListId: null);
+  }
+
+  // ── و6: سعر كل وحدة في القائمة (الكرتون بسعر للزبون غير سعر القطعة) ──
+
+  static const unitTable = 'price_list_unit_items';
+
+  /// جدول على الجهاز يُنقل مع النسخة الكاملة كباقي جداول القوائم (المعرّفات
+  /// أرقام محلية). صف لكل (قائمة، وحدة).
+  static Future<void> ensureUnitSchema(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS $unitTable (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        tenantId INTEGER NOT NULL DEFAULT 1,
+        priceListId INTEGER NOT NULL,
+        productId INTEGER NOT NULL,
+        unitVariantId INTEGER NOT NULL,
+        price REAL NOT NULL DEFAULT 0,
+        isActive INTEGER NOT NULL DEFAULT 1,
+        updatedAt TEXT,
+        UNIQUE(tenantId, priceListId, unitVariantId)
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_price_list_unit_items_product '
+      'ON $unitTable(priceListId, productId)',
+    );
+  }
+
+  Future<Database> _unitDb() async {
+    final db = await dbHelper.database;
+    await ensureUnitSchema(db);
+    return db;
+  }
+
+  /// الوحدات الكبرى للصنف وسعر كل منها في القائمة (null = لم يُخصَّص).
+  Future<List<({UnitDef unit, double? price})>> unitPricesFor(
+    int priceListId,
+    int productId,
+  ) async {
+    final db = await _unitDb();
+    final tenantId = TenantContextService.instance.activeTenantId;
+    final units = await ProductUnits.bigUnits(db, productId);
+    if (units.isEmpty) return const [];
+    final rows = await db.query(
+      unitTable,
+      columns: ['unitVariantId', 'price'],
+      where: 'priceListId = ? AND productId = ? AND tenantId = ? AND isActive = 1',
+      whereArgs: [priceListId, productId, tenantId],
+    );
+    final byUnit = {
+      for (final r in rows)
+        (r['unitVariantId'] as num).toInt(): (r['price'] as num?)?.toDouble(),
+    };
+    return [for (final u in units) (unit: u, price: byUnit[u.id])];
+  }
+
+  /// يحفظ سعر الوحدة في القائمة. [price] فارغ أو صفر = يرجع للافتراضي.
+  Future<void> saveUnitPrice({
+    required int priceListId,
+    required int productId,
+    required int unitVariantId,
+    required double? price,
+  }) async {
+    final db = await _unitDb();
+    final tenantId = TenantContextService.instance.activeTenantId;
+    if (price == null || price <= 0) {
+      await db.delete(
+        unitTable,
+        where: 'priceListId = ? AND unitVariantId = ? AND tenantId = ?',
+        whereArgs: [priceListId, unitVariantId, tenantId],
+      );
+      return;
+    }
+    await db.insert(
+      unitTable,
+      {
+        'tenantId': tenantId,
+        'priceListId': priceListId,
+        'productId': productId,
+        'unitVariantId': unitVariantId,
+        'price': price,
+        'isActive': 1,
+        'updatedAt': DateTime.now().toUtc().toIso8601String(),
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  /// سعر وحدة من قائمة الزبون ثم الافتراضية. null = لا سعر مخصّص لها.
+  Future<({double price, int priceListId})?> resolveUnitVariantPrice({
+    required int unitVariantId,
+    int? customerPriceListId,
+    int? defaultPriceListId,
+  }) async {
+    final db = await _unitDb();
+    final tenantId = TenantContextService.instance.activeTenantId;
+    for (final id in [customerPriceListId, defaultPriceListId]) {
+      if (id == null || id <= 0) continue;
+      final rows = await db.query(
+        unitTable,
+        columns: ['price'],
+        where: 'priceListId = ? AND unitVariantId = ? AND tenantId = ? '
+            'AND isActive = 1',
+        whereArgs: [id, unitVariantId, tenantId],
+        limit: 1,
+      );
+      final p = rows.isEmpty ? null : (rows.first['price'] as num?)?.toDouble();
+      if (p != null && p > 0) return (price: p, priceListId: id);
+    }
+    return null;
   }
 }

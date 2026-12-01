@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فاتورة تبديل زيت A4 - Full Grid Walnut & Gold</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background-color: #e5e7eb;
+    font-family: 'Cairo', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 24px;
+    color: #2b1d0c;
+  }
+
+  /* Sheet A4 dimensions: 210mm x 297mm proportion */
+  .a4-sheet {
+    width: 210mm;
+    min-height: 297mm;
+    background: #ffffff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    padding: 16mm 14mm 14mm 14mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  /* Full Grid Spreadsheet Architecture */
+  .grid-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 2px solid #3c2415; /* Walnut brown outer border */
+  }
+
+  .grid-table td, .grid-table th {
+    border: 1.5px solid #3c2415;
+    padding: 7px 10px;
+    font-size: 13.5px;
+    vertical-align: middle;
+  }
+
+  /* Header row styling */
+  .header-banner-right {
+    background: #3c2415;
+    color: #ffffff;
+    text-align: center;
+    width: 25%;
+    padding: 18px 12px;
+  }
+  .header-banner-right .title-tag {
+    display: inline-block;
+    background: #bfa15f;
+    color: #2b180a;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-top: 6px;
+  }
+  .header-banner-left {
+    background: #fdfbf7;
+    width: 75%;
+    padding: 14px 18px;
+  }
+
+  .store-header-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .store-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .store-name {
+    font-size: 21px;
+    font-weight: 900;
+    color: #3c2415;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .leaf-icon {
+    display: inline-block;
+    color: #8c733e;
+    font-size: 18px;
+  }
+  .store-sub {
+    font-size: 12.5px;
+    color: #634832;
+    font-weight: 600;
+  }
+  .phone-wrap {
+    font-size: 14px;
+    font-weight: 700;
+    color: #3c2415;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .phone-num {
+    direction: ltr;
+    display: inline-block;
+    font-family: 'Cairo', sans-serif;
+  }
+
+  .logo-circle {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 2px solid #bfa15f;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(60, 36, 21, 0.08);
+  }
+  .logo-drop {
+    width: 24px;
+    height: 32px;
+    fill: #3c2415;
+  }
+
+  /* Shaded Label Cells in Spreadsheet style */
+  .cell-label {
+    background: #f4eee2;
+    color: #3c2415;
+    font-weight: 700;
+    text-align: center;
+    width: 15%;
+    font-size: 13px;
+  }
+  .cell-val {
+    background: #ffffff;
+    color: #1e1308;
+    font-weight: 600;
+    text-align: center;
+    font-size: 13.5px;
+  }
+  .cell-val-bold {
+    font-weight: 800;
+    color: #8c6a28;
+  }
+
+  /* Items Table Header Rows */
+  .th-header {
+    background: #3c2415;
+    color: #f7eedb;
+    font-weight: 700;
+    font-size: 13px;
+    text-align: center;
+    padding: 8px 6px;
+  }
+  .row-item td {
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .row-item td.item-name {
+    text-align: right;
+    font-weight: 700;
+    color: #2b180a;
+    padding-right: 14px;
+  }
+
+  /* Total & Loyalty section inside Grid */
+  .loyalty-cell {
+    background: #fdfcf9;
+    padding: 12px 16px;
+    vertical-align: top;
+  }
+  .loyalty-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #3c2415;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .badge-tag {
+    background: #eadeb8;
+    color: #4a3413;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .loyalty-steps {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .step-circle {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .step-done {
+    background: #3c2415;
+    color: #f7eedb;
+  }
+  .step-active {
+    border: 2px dashed #bfa15f;
+    color: #8c6a28;
+    background: #ffffff;
+  }
+  .step-pending {
+    border: 1.5px solid #d4c8b2;
+    color: #a89a80;
+    background: #ffffff;
+  }
+
+  .summary-label {
+    background: #f4eee2;
+    font-weight: 700;
+    text-align: center;
+    font-size: 13.5px;
+    color: #3c2415;
+  }
+  .summary-val {
+    text-align: center;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .summary-total-label {
+    background: #3c2415;
+    color: #f7eedb;
+    font-weight: 800;
+    font-size: 15px;
+    text-align: center;
+  }
+  .summary-total-val {
+    background: #bfa15f;
+    color: #2b180a;
+    font-weight: 900;
+    font-size: 18px;
+    text-align: center;
+  }
+
+  /* Bottom Stamp & Signature Cells */
+  .sign-cell {
+    padding: 12px;
+    text-align: center;
+    vertical-align: top;
+    background: #fdfcf9;
+  }
+  .stamp-box {
+    display: inline-block;
+    border: 2px dashed #bfa15f;
+    border-radius: 50%;
+    width: 72px;
+    height: 72px;
+    padding: 8px 4px;
+    color: #5d4022;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin: 4px auto;
+  }
+  .signature-line {
+    margin-top: 42px;
+    border-bottom: 1.5px dashed #baa47e;
+    width: 70%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .qr-cell {
+    text-align: center;
+    padding: 10px;
+    background: #fdfcf9;
+  }
+  .qr-code {
+    width: 74px;
+    height: 74px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Footer decoration */
+  .footer-bar {
+    margin-top: 14mm;
+    text-align: center;
+    position: relative;
+    padding-top: 10px;
+  }
+  .footer-decor {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  .footer-line {
+    height: 1.5px;
+    background: #3c2415;
+    flex-grow: 1;
+    max-width: 140px;
+  }
+  .footer-text {
+    font-size: 15px;
+    font-weight: 800;
+    color: #3c2415;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="a4-sheet">
+  <div>
+    <!-- Continuous Bordered Spreadsheet Grid -->
+    <table class="grid-table">
+      <!-- Top Header Row -->
+      <tr>
+        <td class="header-banner-right">
+          <div style="display:flex; justify-content:center; gap:6px; color:#bfa15f; font-size:12px; margin-bottom:4px;">
+            <span>🌿</span>
+            <span>—</span>
+            <span>🌿</span>
+          </div>
+          <div style="font-size:22px; font-weight:900; line-height:1.2;">فاتورة تبديل زيت</div>
+          <div class="title-tag">سند خدمة صيانة</div>
+        </td>
+        <td class="header-banner-left" colspan="3">
+          <div class="store-header-wrap">
+            <div class="store-info">
+              <div class="store-name">
+                <span class="leaf-icon">🍂</span>
+                <span>مركز البصرة لتبديل الزيوت</span>
+              </div>
+              <div class="store-sub">البصرة — الجزائر</div>
+              <div class="phone-wrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8c733e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+                <span class="phone-num" dir="ltr">0780 000 0000</span>
+              </div>
+            </div>
+            <div class="logo-circle">
+              <!-- Oil drop inside circle with small leaf motif -->
+              <svg class="logo-drop" viewBox="0 0 24 32">
+                <path d="M12 2 C12 2, 3 14, 3 21 A9 9 0 0 0 21 21 C21 14, 12 2, 12 2 Z" fill="#3c2415"/>
+                <ellipse cx="9" cy="20" rx="2" ry="4" fill="#bfa15f" transform="rotate(-25 9 20)"/>
+              </svg>
+            </div>
+          </div>
+        </td>
+      </tr>
+
+      <!-- Meta Grid Rows -->
+      <tr>
+        <td class="cell-label">رقم الفاتورة</td>
+        <td class="cell-val">1024</td>
+        <td class="cell-label">التاريخ</td>
+        <td class="cell-val">27/11/2026</td>
+      </tr>
+      <tr>
+        <td class="cell-label">الزبون</td>
+        <td class="cell-val" style="font-weight:700;">علي حسن</td>
+        <td class="cell-label">السيارة</td>
+        <td class="cell-val">كامري 2019</td>
+      </tr>
+      <tr>
+        <td class="cell-label">العداد الحالي</td>
+        <td class="cell-val">84,200 كم</td>
+        <td class="cell-label">الزيارة القادمة</td>
+        <td class="cell-val cell-val-bold">89,200 كم</td>
+      </tr>
+
+      <!-- Divider / Section Header Row -->
+      <tr>
+        <th class="th-header" style="width: 8%;">ت</th>
+        <th class="th-header" style="width: 52%; text-align: right; padding-right: 14px;">الخدمة / المادة</th>
+        <th class="th-header" style="width: 18%;">الكمية</th>
+        <th class="th-header" style="width: 22%;">المبلغ (د.ع)</th>
+      </tr>
+
+      <!-- Service Items -->
+      <tr class="row-item">
+        <td style="font-weight:700; color:#6b5235;">1</td>
+        <td class="item-name">زيت 5W-30 ×4</td>
+        <td style="font-weight:600; color:#4a3413;">4 عبوات</td>
+        <td style="font-weight:800; color:#2b180a;">48,000</td>
+      </tr>
+      <tr class="row-item" style="background: #faf7f2;">
+        <td style="font-weight:700; color:#6b5235;">2</td>
+        <td class="item-name">فلتر زيت</td>
+        <td style="font-weight:600; color:#4a3413;">1</td>
+        <td style="font-weight:800; color:#2b180a;">7,000</td>
+      </tr>
+      <tr class="row-item">
+        <td style="font-weight:700; color:#6b5235;">3</td>
+        <td class="item-name">فلتر هواء</td>
+        <td style="font-weight:600; color:#4a3413;">1</td>
+        <td style="font-weight:800; color:#2b180a;">8,000</td>
+      </tr>
+      <tr class="row-item" style="background: #faf7f2;">
+        <td style="font-weight:700; color:#6b5235;">4</td>
+        <td class="item-name">غسيل خارجي</td>
+        <td style="font-weight:600; color:#4a3413;">1</td>
+        <td style="font-weight:800; color:#2b180a;">10,000</td>
+      </tr>
+
+      <!-- Summary & Loyalty Row -->
+      <tr>
+        <td colspan="2" rowspan="3" class="loyalty-cell">
+          <div class="loyalty-title">
+            <span style="color:#bfa15f; font-size:16px;">★</span>
+            <span>برنامج الولاء للغسيل الدوري</span>
+          </div>
+          <div style="font-size:13.5px; font-weight:800; color:#3c2415; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
+            <span>الغسلة الخامسة مجاناً — باقي 2</span>
+            <span class="badge-tag">3 من 5</span>
+          </div>
+          <div class="loyalty-steps">
+            <div class="step-circle step-done">✓</div>
+            <div class="step-circle step-done">✓</div>
+            <div class="step-circle step-done">✓</div>
+            <div class="step-circle step-active">4</div>
+            <div class="step-circle step-pending">★5</div>
+          </div>
+          <div style="margin-top:10px; font-size:11px; color:#786043; display:flex; align-items:center; gap:4px;">
+            <span>🌿</span>
+            <span>خدمة صيانة دورية معتمدة وفق أدق المعايير</span>
+          </div>
+        </td>
+        <td class="summary-label">المجموع</td>
+        <td class="summary-val" style="color:#3c2415;">73,000</td>
+      </tr>
+      <tr>
+        <td class="summary-label" style="color: #9c2718;">الخصم</td>
+        <td class="summary-val" style="color: #a62315; font-weight:800;">- 3,000</td>
+      </tr>
+      <tr>
+        <td class="summary-total-label">الإجمالي</td>
+        <td class="summary-total-val">70,000 <span style="font-size:13px; font-weight:700;">د.ع</span></td>
+      </tr>
+
+      <!-- Verification, Signatures, QR Row -->
+      <tr>
+        <td colspan="2" class="qr-cell">
+          <div style="display:flex; align-items:center; justify-content:space-around;">
+            <div class="qr-code">
+              <!-- Geometric QR representation -->
+              <svg width="74" height="74" viewBox="0 0 100 100" fill="#3c2415">
+                <rect x="5" y="5" width="28" height="28" rx="3" fill="none" stroke="#3c2415" stroke-width="6"/>
+                <rect x="13" y="13" width="12" height="12" fill="#bfa15f"/>
+                <rect x="67" y="5" width="28" height="28" rx="3" fill="none" stroke="#3c2415" stroke-width="6"/>
+                <rect x="75" y="13" width="12" height="12" fill="#3c2415"/>
+                <rect x="5" y="67" width="28" height="28" rx="3" fill="none" stroke="#3c2415" stroke-width="6"/>
+                <rect x="13" y="75" width="12" height="12" fill="#3c2415"/>
+                <rect x="42" y="10" width="8" height="16" fill="#bfa15f"/>
+                <rect x="42" y="34" width="16" height="8" fill="#3c2415"/>
+                <rect x="10" y="42" width="12" height="8" fill="#3c2415"/>
+                <rect x="42" y="50" width="12" height="12" fill="#bfa15f"/>
+                <rect x="60" y="46" width="10" height="18" fill="#3c2415"/>
+                <rect x="80" y="42" width="14" height="8" fill="#bfa15f"/>
+                <rect x="72" y="68" width="10" height="10" fill="#3c2415"/>
+                <rect x="44" y="74" width="14" height="14" fill="#3c2415"/>
+                <rect x="64" y="84" width="26" height="8" fill="#bfa15f"/>
+              </svg>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:13px; font-weight:800; color:#3c2415;">امسح لعرض فاتورتك</div>
+              <div style="font-size:11px; color:#786043; margin-top:2px;">رمز التحقق الإلكتروني المعتمد</div>
+            </div>
+          </div>
+        </td>
+        <td class="sign-cell" style="width: 20%;">
+          <div style="font-size:11.5px; font-weight:700; color:#6b5235;">توقيع الزبون المستلم</div>
+          <div class="signature-line"></div>
+          <div style="font-size:10px; color:#9c8567; margin-top:5px;">علي حسن</div>
+        </td>
+        <td class="sign-cell" style="width: 22%;">
+          <div style="font-size:11.5px; font-weight:700; color:#6b5235; margin-bottom:2px;">ختم واعتماد المركز</div>
+          <div class="stamp-box">
+            <div style="margin-top:4px;">مركز البصرة</div>
+            <div style="color:#bfa15f; font-size:9px;">معتمد ✓</div>
+            <div style="font-size:8px; margin-top:2px;">27/11/2026</div>
+          </div>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Bottom Thank You Bar with Leaf Motifs -->
+  <div class="footer-bar">
+    <div class="footer-decor">
+      <span class="leaf-icon">🍃</span>
+      <div class="footer-line"></div>
+      <div class="footer-text">
+        <span>شكراً لزيارتكم</span>
+      </div>
+      <div class="footer-line"></div>
+      <span class="leaf-icon">🍃</span>
+    </div>
+    <div style="font-size:11px; color:#786043; font-weight:600; margin-top:4px;">
+      مركز البصرة لتبديل الزيوت — نسعد بخدمتكم دائماً
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

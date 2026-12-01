@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فاتورة تبديل زيت A4 - Full Grid Dusty Blue & Cream</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Arabic"', 'sans-serif'],
+          },
+          colors: {
+            dusty: {
+              DEFAULT: '#4A6B82',
+              dark: '#354E60',
+              deep: '#233440',
+              light: '#EAF0F4',
+              muted: '#7A98AE',
+              soft: '#D5E2EC',
+            },
+            cream: {
+              DEFAULT: '#F7F4EE',
+              light: '#FAF8F5',
+              border: '#DDD5C7',
+              dark: '#E8E2D5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @media print {
+      body {
+        background: transparent !important;
+        padding: 0 !important;
+      }
+      .a4-sheet {
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 100% !important;
+        min-height: 100% !important;
+      }
+    }
+    .grid-border-all {
+      border: 1.5px solid #354E60;
+    }
+    .grid-border-all td, .grid-border-all th {
+      border: 1px solid #354E60;
+    }
+  </style>
+</head>
+<body class="bg-neutral-200 text-neutral-800 font-sans min-h-screen py-10 px-4 flex items-center justify-center">
+
+  <!-- ورقة A4 بالأبعاد القياسية 210x297 مم -->
+  <div class="a4-sheet bg-[#FAF8F5] text-neutral-900 w-[210mm] min-h-[297mm] p-[12mm] mx-auto shadow-2xl relative flex flex-col justify-between box-border">
+
+    <div class="flex-1 flex flex-col">
+      <!-- العنوان والترويسة بتصميم جدول كامل متصل Full Grid Spreadsheet -->
+      <table class="w-full border-collapse grid-border-all text-sm leading-relaxed mb-0">
+        <!-- صف الترويسة الرئيسي: الشعار وبيانات المركز وعنوان الفاتورة -->
+        <tbody>
+          <tr>
+            <!-- الشعار -->
+            <td class="w-[20%] p-4 text-center bg-[#EAF0F4] align-middle">
+              <div class="inline-flex items-center justify-center w-14 h-14 rounded-full border-2 border-[#354E60] bg-white text-[#354E60] shadow-sm">
+                <!-- قطرة زيت بسيطة في دائرة -->
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#354E60" class="w-7 h-7">
+                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                </svg>
+              </div>
+            </td>
+            <!-- اسم المركز والبيانات -->
+            <td class="w-[50%] p-4 align-middle bg-[#F7F4EE]">
+              <h1 class="text-xl font-bold text-[#233440] mb-1">مركز البصرة لتبديل الزيوت</h1>
+              <p class="text-xs text-neutral-600 mb-0.5">البصرة — الجزائر</p>
+              <p class="text-xs font-semibold text-[#354E60] tracking-wide">
+                <span dir="ltr">0780 000 0000</span>
+              </p>
+            </td>
+            <!-- عنوان الفاتورة البارز -->
+            <td class="w-[30%] p-4 text-center align-middle bg-[#354E60] text-white">
+              <div class="text-xs font-medium tracking-wider text-dusty-soft mb-1">سند معتمد</div>
+              <div class="text-lg font-bold">فاتورة تبديل زيت</div>
+            </td>
+          </tr>
+
+          <!-- ترويسة معلومات الفاتورة والعميل (جدول منسق كخلايا جدولية مستمرة) -->
+          <tr class="bg-[#4A6B82] text-white font-semibold text-xs text-center">
+            <td colspan="3" class="py-1 px-3 text-right bg-[#354E60] text-dusty-soft border-t-2 border-[#233440]">
+              بيانات الفاتورة والمركبة
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- جدول تفاصيل الفاتورة والزبون مدمج شبكياً -->
+      <table class="w-full border-collapse grid-border-all text-xs leading-normal -mt-[1px]">
+        <tbody>
+          <tr>
+            <td class="bg-[#EAF0F4] font-semibold text-[#233440] p-2.5 w-[16%]">رقم الفاتورة</td>
+            <td class="bg-white p-2.5 w-[34%] font-bold text-neutral-800">1024</td>
+            <td class="bg-[#EAF0F4] font-semibold text-[#233440] p-2.5 w-[16%]">التاريخ</td>
+            <td class="bg-white p-2.5 w-[34%] font-medium text-neutral-800">27/11/2026</td>
+          </tr>
+          <tr>
+            <td class="bg-[#EAF0F4] font-semibold text-[#233440] p-2.5">الزبون</td>
+            <td class="bg-white p-2.5 font-bold text-neutral-900">علي حسن</td>
+            <td class="bg-[#EAF0F4] font-semibold text-[#233440] p-2.5">السيارة</td>
+            <td class="bg-white p-2.5 font-medium text-neutral-800">كامري 2019</td>
+          </tr>
+          <tr>
+            <td class="bg-[#EAF0F4] font-semibold text-[#233440] p-2.5">العداد الحالي</td>
+            <td class="bg-white p-2.5 font-bold text-[#354E60] text-sm">84,200 كم</td>
+            <td class="bg-[#EAF0F4] font-semibold text-[#233440] p-2.5">الزيارة القادمة</td>
+            <td class="bg-[#FAF8F5] p-2.5 font-bold text-[#4A6B82] text-sm">89,200 كم</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- جدول المواد والخدمات - Full Spreadsheet Grid -->
+      <table class="w-full border-collapse grid-border-all text-xs leading-normal -mt-[1px] mt-4">
+        <thead>
+          <tr class="bg-[#354E60] text-white text-center font-semibold">
+            <th class="p-2.5 w-[10%]">ت</th>
+            <th class="p-2.5 w-[65%] text-right pr-4">بيان الخدمة / المواد</th>
+            <th class="p-2.5 w-[25%] text-left pl-4">المبلغ (د.ع)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#354E60]">
+          <tr class="bg-white hover:bg-neutral-50">
+            <td class="p-3 text-center font-medium text-neutral-500 bg-[#FAF8F5]">01</td>
+            <td class="p-3 font-semibold text-neutral-800 pr-4">زيت 5W-30 ×4</td>
+            <td class="p-3 text-left pl-4 font-bold text-neutral-900">48,000</td>
+          </tr>
+          <tr class="bg-[#FAF8F5] hover:bg-neutral-50">
+            <td class="p-3 text-center font-medium text-neutral-500 bg-[#FAF8F5]">02</td>
+            <td class="p-3 font-semibold text-neutral-800 pr-4">فلتر زيت</td>
+            <td class="p-3 text-left pl-4 font-bold text-neutral-900">7,000</td>
+          </tr>
+          <tr class="bg-white hover:bg-neutral-50">
+            <td class="p-3 text-center font-medium text-neutral-500 bg-[#FAF8F5]">03</td>
+            <td class="p-3 font-semibold text-neutral-800 pr-4">فلتر هواء</td>
+            <td class="p-3 text-left pl-4 font-bold text-neutral-900">8,000</td>
+          </tr>
+          <tr class="bg-[#FAF8F5] hover:bg-neutral-50">
+            <td class="p-3 text-center font-medium text-neutral-500 bg-[#FAF8F5]">04</td>
+            <td class="p-3 font-semibold text-neutral-800 pr-4">غسيل خارجي</td>
+            <td class="p-3 text-left pl-4 font-bold text-neutral-900">10,000</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- جدول الحسابات والإجماليات المتصل بالشبكة -->
+      <table class="w-full border-collapse grid-border-all text-xs leading-normal -mt-[1px]">
+        <tbody>
+          <tr>
+            <td rowspan="3" class="w-[50%] p-4 bg-[#F7F4EE] align-middle">
+              <!-- كتلة برنامج المكافآت داخل الشبكة -->
+              <div class="border border-[#4A6B82] bg-white p-3 rounded-none">
+                <div class="font-bold text-[#354E60] text-xs mb-2 flex items-center justify-between">
+                  <span>برنامج الصيانة الدورية</span>
+                  <span class="text-[11px] bg-[#EAF0F4] text-[#354E60] px-2 py-0.5 font-bold">5 زيارات</span>
+                </div>
+                <div class="text-xs font-semibold text-[#233440] mb-3">
+                  الغسلة الخامسة مجاناً — باقي 2
+                </div>
+                <!-- مؤشرات الختم الدائرية المكتملة -->
+                <div class="flex items-center gap-2">
+                  <div class="w-7 h-7 rounded-full bg-[#354E60] text-white flex items-center justify-center text-[10px] font-bold">✓</div>
+                  <div class="w-7 h-7 rounded-full bg-[#354E60] text-white flex items-center justify-center text-[10px] font-bold">✓</div>
+                  <div class="w-7 h-7 rounded-full bg-[#354E60] text-white flex items-center justify-center text-[10px] font-bold">✓</div>
+                  <div class="w-7 h-7 rounded-full border-2 border-dashed border-[#4A6B82] bg-[#EAF0F4] text-[#354E60] flex items-center justify-center text-[10px] font-bold">4</div>
+                  <div class="w-7 h-7 rounded-full border-2 border-dashed border-neutral-300 bg-white text-neutral-400 flex items-center justify-center text-[10px]">★</div>
+                </div>
+              </div>
+            </td>
+            <td class="w-[25%] p-3 font-semibold text-[#354E60] bg-[#EAF0F4]">المجموع</td>
+            <td class="w-[25%] p-3 text-left pl-4 font-bold text-neutral-800 bg-white">73,000 د.ع</td>
+          </tr>
+          <tr>
+            <td class="p-3 font-semibold text-rose-700 bg-[#EAF0F4]">الخصم</td>
+            <td class="p-3 text-left pl-4 font-bold text-rose-600 bg-white">- 3,000 د.ع</td>
+          </tr>
+          <tr class="bg-[#354E60] text-white">
+            <td class="p-3.5 font-bold text-sm bg-[#354E60] text-dusty-soft">الإجمالي</td>
+            <td class="p-3.5 text-left pl-4 font-bold text-base bg-[#233440] text-white">70,000 د.ع</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- صف التحقق ومربع الباركود المتصل -->
+      <table class="w-full border-collapse grid-border-all text-xs leading-normal -mt-[1px] mt-4">
+        <tbody>
+          <tr>
+            <td class="w-[70%] p-4 bg-white align-middle">
+              <div class="text-xs font-semibold text-[#354E60] mb-1">التحقق والمطابقة الإلكترونية</div>
+              <div class="text-[11px] text-neutral-600">امسح لعرض فاتورتك وتأكيد سجل الصيانة الدورية لمركبتك عبر النظام الإلكتروني المعتمد.</div>
+            </td>
+            <td class="w-[30%] p-3 bg-[#FAF8F5] text-center align-middle">
+              <div class="flex flex-col items-center justify-center">
+                <!-- رمز الاستجابة السريعة QR منظم ومصمم هندسياً -->
+                <div class="w-16 h-16 bg-white border border-[#354E60] p-1 flex items-center justify-center mb-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-14 h-14" fill="#354E60">
+                    <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm-2 10h8v8H2v-8zm2 2v4h4v-4H4zm10-14h8v8h-8V2zm2 2v4h4V4h-4zm-1 8h3v2h-3v-2zm4 0h3v5h-2v-3h-1v-2zm-3 4h2v2h-2v-2zm-1 2h2v2h-2v-2zm4 0h3v2h-3v-2zm2-4h1v2h-1v-2zM5 5h2v2H5V5zm0 12h2v2H5v-2zm12-12h2v2h-2V5z"/>
+                  </svg>
+                </div>
+                <span class="text-[10px] font-bold text-[#354E60]">امسح لعرض فاتورتك</span>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- التذييل النهائي المتصل -->
+    <div class="mt-8 pt-4 border-t-2 border-[#354E60] flex items-center justify-between text-xs text-[#354E60]">
+      <span class="font-bold">شكراً لزيارتكم</span>
+      <span class="text-[11px] text-neutral-500">مركز البصرة لتبديل الزيوت • سند صيانة معتمد</span>
+    </div>
+
+  </div>
+
+</body>
+</html>

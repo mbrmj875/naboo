@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فاتورة تبديل زيت 58مم - Diagonal Banner Coral Reef</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Tajawal', sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    background-color: #e9ecef;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 10px;
+  }
+
+  /* 58mm thermal receipt paper roll representation (~220px wide) */
+  .receipt {
+    width: 220px;
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+    position: relative;
+    overflow: hidden;
+    color: #1e293b;
+    border-radius: 2px;
+  }
+
+  /* Diagonal Banner Header */
+  .diagonal-header {
+    background: linear-gradient(135deg, #D85A30 0%, #e06d46 100%);
+    color: #ffffff;
+    padding: 14px 10px 24px 10px;
+    position: relative;
+    clip-path: polygon(0 0, 100% 0, 100% 84%, 0 100%);
+    text-align: center;
+  }
+
+  /* Sea wave motif subtle decoration overlay in header */
+  .wave-bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0.12;
+    pointer-events: none;
+    background-image: radial-gradient(circle at 10px 10px, #ffffff 1.5px, transparent 0);
+    background-size: 10px 10px;
+  }
+
+  .logo-wrapper {
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .logo-circle {
+    width: 34px;
+    height: 34px;
+    background: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+  }
+
+  .oil-drop {
+    width: 14px;
+    height: 19px;
+    fill: #D85A30;
+  }
+
+  .store-name {
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 2px;
+    letter-spacing: -0.2px;
+  }
+
+  .store-address {
+    font-size: 9px;
+    font-weight: 500;
+    opacity: 0.95;
+    margin-bottom: 2px;
+  }
+
+  .store-phone {
+    font-size: 9.5px;
+    font-weight: 700;
+    direction: ltr;
+    display: inline-block;
+    letter-spacing: 0.3px;
+    opacity: 0.95;
+  }
+
+  /* Content body */
+  .content {
+    padding: 8px 9px 12px 9px;
+  }
+
+  /* Receipt Title badge */
+  .title-tag {
+    text-align: center;
+    margin: 2px 0 8px 0;
+  }
+
+  .title-tag span {
+    display: inline-block;
+    background: #E1F5EE;
+    color: #0d766e; /* Aqua deep */
+    border: 1px solid #1D9E75;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 10px;
+    border-radius: 12px;
+  }
+
+  /* Meta info grid */
+  .meta-box {
+    background: #fdfaf9;
+    border: 1px dashed #e2dcd7;
+    border-radius: 4px;
+    padding: 6px 7px;
+    font-size: 8.5px;
+    margin-bottom: 8px;
+  }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3px;
+    line-height: 1.3;
+  }
+
+  .meta-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .meta-label {
+    color: #64748b;
+    font-weight: 500;
+  }
+
+  .meta-val {
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .meta-counter {
+    background: #effaf6;
+    border-radius: 3px;
+    padding: 3px 5px;
+    margin-top: 4px;
+    border: 1px solid #c7ece0;
+  }
+
+  /* Items Table */
+  .table-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8px;
+    font-weight: 700;
+    color: #1D9E75;
+    border-bottom: 1.5px solid #1D9E75;
+    padding-bottom: 3px;
+    margin-bottom: 4px;
+  }
+
+  .item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 8.5px;
+    padding: 3px 0;
+    border-bottom: 1px dashed #f0e6e2;
+  }
+
+  .item-name {
+    font-weight: 600;
+    color: #334155;
+    max-width: 140px;
+  }
+
+  .item-price {
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  /* Totals block */
+  .totals-section {
+    margin-top: 6px;
+    background: #fafaf9;
+    border-radius: 4px;
+    padding: 5px 6px;
+    border: 1px solid #f1ece7;
+  }
+
+  .calc-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.5px;
+    margin-bottom: 2px;
+  }
+
+  .calc-label {
+    color: #64748b;
+  }
+
+  .calc-val {
+    font-weight: 700;
+    color: #334155;
+  }
+
+  .calc-val.discount {
+    color: #D85A30;
+  }
+
+  .grand-total-banner {
+    background: linear-gradient(90deg, #D85A30, #e2673d);
+    color: #ffffff;
+    border-radius: 3px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 8px;
+    margin-top: 4px;
+  }
+
+  .grand-label {
+    font-size: 9.5px;
+    font-weight: 800;
+  }
+
+  .grand-amount {
+    font-size: 11.5px;
+    font-weight: 900;
+    letter-spacing: -0.2px;
+  }
+
+  /* Loyalty Section */
+  .loyalty-card {
+    margin-top: 8px;
+    background: #effaf6;
+    border: 1px solid #a7e3d0;
+    border-radius: 4px;
+    padding: 5px 6px;
+    text-align: center;
+  }
+
+  .loyalty-title {
+    font-size: 8px;
+    font-weight: 800;
+    color: #0d766e;
+    margin-bottom: 4px;
+  }
+
+  .stamps-row {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .stamp {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    font-weight: 700;
+  }
+
+  .stamp.active {
+    background: #1D9E75;
+    color: #ffffff;
+  }
+
+  .stamp.pending {
+    background: #ffffff;
+    border: 1px dashed #1D9E75;
+    color: #1D9E75;
+  }
+
+  .stamp.reward {
+    background: #D85A30;
+    color: #ffffff;
+    font-size: 9px;
+  }
+
+  /* QR code section */
+  .qr-section {
+    margin-top: 8px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .qr-frame {
+    padding: 4px;
+    background: #ffffff;
+    border: 1px solid #d5ece4;
+    border-radius: 4px;
+    display: inline-block;
+  }
+
+  .qr-text {
+    font-size: 7.5px;
+    font-weight: 600;
+    color: #0d766e;
+    margin-top: 3px;
+  }
+
+  /* Footer */
+  .footer-msg {
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px dashed #d1d5db;
+    text-align: center;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #D85A30;
+  }
+
+  /* Tear zigzag edge effect at bottom of roll */
+  .tear-edge {
+    width: 100%;
+    height: 6px;
+    background: repeating-linear-gradient(
+      -45deg,
+      #ffffff,
+      #ffffff 3px,
+      transparent 3px,
+      transparent 6px
+    );
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="receipt">
+  <!-- Diagonal Banner Header -->
+  <div class="diagonal-header">
+    <div class="wave-bg"></div>
+    <div class="logo-wrapper">
+      <div class="logo-circle">
+        <!-- Oil drop in a circle -->
+        <svg class="oil-drop" viewBox="0 0 24 32">
+          <path d="M12 2 C12 2, 2 15, 2 21 C2 26.5 6.5 31 12 31 C17.5 31 22 26.5 22 21 C22 15, 12 2, 12 2 Z M10 22 C9 22, 7 20, 7 18 C7 17.4 7.4 17 8 17 C8.6 17 9 17.4 9 18 C9 19, 10 20, 11 20 C11.6 20 12 20.4 12 21 C12 21.6 11.6 22 10 22 Z"/>
+        </svg>
+      </div>
+    </div>
+    <h1 class="store-name">مركز البصرة لتبديل الزيوت</h1>
+    <div class="store-address">البصرة — الجزائر</div>
+    <div class="store-phone" dir="ltr">0780 000 0000</div>
+  </div>
+
+  <div class="content">
+    <!-- Receipt Title -->
+    <div class="title-tag">
+      <span>فاتورة تبديل زيت</span>
+    </div>
+
+    <!-- Metadata -->
+    <div class="meta-box">
+      <div class="meta-row">
+        <span class="meta-label">رقم الفاتورة:</span>
+        <span class="meta-val">1024</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">التاريخ:</span>
+        <span class="meta-val">27/11/2026</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">الزبون:</span>
+        <span class="meta-val">علي حسن</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">السيارة:</span>
+        <span class="meta-val">كامري 2019</span>
+      </div>
+
+      <div class="meta-counter">
+        <div class="meta-row">
+          <span class="meta-label">العداد:</span>
+          <span class="meta-val">84,200 كم</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">الزيارة القادمة:</span>
+          <span class="meta-val" style="color: #D85A30;">89,200 كم</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Items Table -->
+    <div class="table-header">
+      <span>الصنف / الخدمة</span>
+      <span>المبلغ</span>
+    </div>
+
+    <div class="item-row">
+      <span class="item-name">زيت 5W-30 ×4</span>
+      <span class="item-price">48,000</span>
+    </div>
+
+    <div class="item-row">
+      <span class="item-name">فلتر زيت</span>
+      <span class="item-price">7,000</span>
+    </div>
+
+    <div class="item-row">
+      <span class="item-name">فلتر هواء</span>
+      <span class="item-price">8,000</span>
+    </div>
+
+    <div class="item-row">
+      <span class="item-name">غسيل خارجي</span>
+      <span class="item-price">10,000</span>
+    </div>
+
+    <!-- Totals -->
+    <div class="totals-section">
+      <div class="calc-row">
+        <span class="calc-label">المجموع:</span>
+        <span class="calc-val">73,000</span>
+      </div>
+      <div class="calc-row">
+        <span class="calc-label">الخصم:</span>
+        <span class="calc-val discount">- 3,000</span>
+      </div>
+      <div class="grand-total-banner">
+        <span class="grand-label">الإجمالي:</span>
+        <span class="grand-amount">70,000 د.ع</span>
+      </div>
+    </div>
+
+    <!-- Loyalty -->
+    <div class="loyalty-card">
+      <div class="loyalty-title">الغسلة الخامسة مجاناً — باقي 2</div>
+      <div class="stamps-row">
+        <div class="stamp active">✓</div>
+        <div class="stamp active">✓</div>
+        <div class="stamp active">✓</div>
+        <div class="stamp pending">4</div>
+        <div class="stamp reward">★</div>
+      </div>
+    </div>
+
+    <!-- QR Code -->
+    <div class="qr-section">
+      <div class="qr-frame">
+        <svg width="44" height="44" viewBox="0 0 33 33" fill="none">
+          <!-- Geometric stylized QR in Sea/Coral colors -->
+          <!-- Corners -->
+          <rect x="2" y="2" width="9" height="9" rx="1.5" stroke="#1D9E75" stroke-width="2"/>
+          <rect x="4.5" y="4.5" width="4" height="4" fill="#D85A30"/>
+          
+          <rect x="22" y="2" width="9" height="9" rx="1.5" stroke="#1D9E75" stroke-width="2"/>
+          <rect x="24.5" y="4.5" width="4" height="4" fill="#D85A30"/>
+          
+          <rect x="2" y="22" width="9" height="9" rx="1.5" stroke="#1D9E75" stroke-width="2"/>
+          <rect x="4.5" y="24.5" width="4" height="4" fill="#D85A30"/>
+          
+          <!-- Inner Data Bits -->
+          <rect x="14" y="3" width="2" height="4" fill="#1D9E75"/>
+          <rect x="18" y="5" width="2" height="2" fill="#042C53"/>
+          <rect x="14" y="9" width="5" height="2" fill="#D85A30"/>
+          
+          <rect x="3" y="14" width="3" height="2" fill="#042C53"/>
+          <rect x="8" y="14" width="2" height="4" fill="#1D9E75"/>
+          <rect x="12" y="14" width="3" height="3" fill="#D85A30"/>
+          <rect x="17" y="13" width="4" height="2" fill="#1D9E75"/>
+          <rect x="23" y="14" width="2" height="3" fill="#042C53"/>
+          <rect x="27" y="13" width="3" height="2" fill="#1D9E75"/>
+
+          <rect x="13" y="19" width="3" height="4" fill="#1D9E75"/>
+          <rect x="18" y="17" width="2" height="5" fill="#D85A30"/>
+          <rect x="22" y="19" width="4" height="2" fill="#1D9E75"/>
+          <rect x="28" y="18" width="2" height="3" fill="#042C53"/>
+
+          <rect x="14" y="25" width="4" height="2" fill="#042C53"/>
+          <rect x="15" y="28" width="5" height="2.5" fill="#1D9E75"/>
+          <rect x="22" y="24" width="3" height="4" fill="#D85A30"/>
+          <rect x="27" y="25" width="3" height="3" fill="#1D9E75"/>
+        </svg>
+      </div>
+      <div class="qr-text">امسح لعرض فاتورتك</div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer-msg">
+      شكراً لزيارتكم
+    </div>
+
+    <div class="tear-edge"></div>
+  </div>
+</div>
+
+</body>
+</html>

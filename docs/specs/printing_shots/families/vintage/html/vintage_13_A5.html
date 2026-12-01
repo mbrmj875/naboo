@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فاتورة تبديل زيت A5 - تبويبات Vintage Antique Green & Gold</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Reem+Kufi:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    background-color: #e5e5e5;
+    font-family: 'Amiri', serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 24px;
+    color: #1f3325;
+  }
+
+  /* A5 Sheet: 148mm x 210mm in standard screen dpi proportions (~560px x 794px) */
+  .receipt-sheet {
+    width: 560px;
+    height: 794px;
+    background-color: #f7f3e8; /* aged parchment / vintage paper tone */
+    background-image: 
+      radial-gradient(#d8cca8 0.75px, transparent 0.75px),
+      linear-gradient(to bottom, rgba(214, 198, 160, 0.15), rgba(247, 243, 232, 0.8));
+    background-size: 16px 16px, 100% 100%;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.1);
+    position: relative;
+    border: 1px solid #d4c8a5;
+  }
+
+  /* Vintage Double Border Frame */
+  .receipt-inner-frame {
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    border: 2px solid #234832; /* Antique Deep Green */
+    outline: 1px dashed #b89742; /* Antique Gold */
+    outline-offset: -5px;
+    pointer-events: none;
+  }
+
+  /* Corner Ornaments */
+  .corner-ornament {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: 2px solid #b89742;
+    z-index: 2;
+  }
+  .corner-tl { top: 7px; left: 7px; border-right: none; border-bottom: none; }
+  .corner-tr { top: 7px; right: 7px; border-left: none; border-bottom: none; }
+  .corner-bl { bottom: 7px; left: 7px; border-right: none; border-top: none; }
+  .corner-br { bottom: 7px; right: 7px; border-left: none; border-top: none; }
+
+  /* Header Section */
+  .header {
+    text-align: center;
+    position: relative;
+    padding-bottom: 8px;
+    border-bottom: 1.5px solid #234832;
+  }
+
+  .logo-container {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 44px;
+    height: 44px;
+    border: 2px solid #234832;
+    border-radius: 50%;
+    background: #f1ebd8;
+    box-shadow: inset 0 0 0 2px #b89742;
+    margin-bottom: 4px;
+  }
+
+  .logo-svg {
+    width: 22px;
+    height: 22px;
+    fill: #234832;
+  }
+
+  .store-title {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #1b3b27;
+    letter-spacing: 0.5px;
+  }
+
+  .store-meta {
+    font-size: 13px;
+    color: #3b5341;
+    margin-top: 2px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .store-meta span.phone {
+    font-family: 'Amiri', serif;
+    font-weight: 700;
+    color: #8c6d23;
+  }
+
+  .receipt-heading-badge {
+    display: inline-block;
+    background: #234832;
+    color: #f7f3e8;
+    border: 1px solid #b89742;
+    padding: 2px 18px;
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 5px;
+    letter-spacing: 0.5px;
+  }
+
+  /* TABBED SECTION ARCHITECTURE */
+  .tabbed-box {
+    position: relative;
+    margin-top: 15px;
+    border: 1.5px solid #234832;
+    background: rgba(255, 255, 255, 0.45);
+    padding: 10px 12px 8px 12px;
+  }
+
+  .tab-label {
+    position: absolute;
+    top: -13px;
+    right: 14px;
+    background: #234832;
+    color: #f7f3e8;
+    padding: 1px 12px 2px 12px;
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    border-radius: 4px 4px 0 0;
+    border: 1.5px solid #234832;
+    border-bottom: none;
+    box-shadow: 0 -1px 2px rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .tab-label::before {
+    content: "◆";
+    font-size: 7px;
+    color: #b89742;
+  }
+
+  /* Info Grid */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 5px;
+    column-gap: 10px;
+    font-size: 12.5px;
+  }
+
+  .info-item {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+
+  .info-title {
+    color: #556b5c;
+    font-weight: 400;
+    font-size: 11.5px;
+  }
+
+  .info-val {
+    font-weight: 700;
+    color: #173322;
+  }
+
+  .info-val.gold {
+    color: #8c6d23;
+  }
+
+  /* Items Table */
+  .items-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 2px;
+  }
+
+  .items-table th {
+    background-color: #ebe2ca;
+    color: #234832;
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 6px;
+    border-bottom: 1.5px solid #234832;
+    text-align: right;
+  }
+
+  .items-table th.th-amt {
+    text-align: left;
+  }
+
+  .items-table td {
+    padding: 4px 6px;
+    border-bottom: 1px dashed #d1c5a2;
+    color: #1e3626;
+  }
+
+  .items-table td.amt {
+    text-align: left;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .items-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* Financial Summary & Loyalty Split */
+  .totals-loyalty-container {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 12px;
+  }
+
+  .summary-table {
+    width: 100%;
+    font-size: 12px;
+    border-collapse: collapse;
+  }
+
+  .summary-table td {
+    padding: 2px 4px;
+  }
+
+  .summary-table td.amt {
+    text-align: left;
+    font-weight: 700;
+  }
+
+  .grand-total-row {
+    background: #234832;
+    color: #f7f3e8;
+  }
+
+  .grand-total-row td {
+    padding: 5px 8px;
+    font-family: 'Reem Kufi', sans-serif;
+    font-weight: 700;
+    font-size: 13.5px;
+    border: 1px solid #b89742;
+  }
+
+  .grand-total-row td.amt {
+    color: #f3e5be;
+    font-size: 14.5px;
+  }
+
+  /* Loyalty card inside tabbed box */
+  .loyalty-inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    text-align: center;
+    padding: 2px 0;
+  }
+
+  .loyalty-text {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #234832;
+    margin-bottom: 6px;
+  }
+
+  .stamps-row {
+    display: flex;
+    gap: 5px;
+    direction: rtl;
+  }
+
+  .stamp {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid #234832;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    background: #fbf9f1;
+  }
+
+  .stamp.active {
+    background: #234832;
+    color: #f7f3e8;
+    border-color: #234832;
+  }
+
+  .stamp.active svg {
+    width: 11px;
+    height: 11px;
+    stroke: #b89742;
+    fill: none;
+    stroke-width: 2.5;
+  }
+
+  .stamp.target {
+    border: 1.5px dashed #b89742;
+    color: #8c6d23;
+    font-weight: bold;
+    background: #f5eedb;
+  }
+
+  /* Footer & QR */
+  .footer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 6px;
+    border-top: 1.5px solid #234832;
+    margin-top: 6px;
+  }
+
+  .qr-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .qr-box {
+    width: 44px;
+    height: 44px;
+    background: #ffffff;
+    border: 1.5px solid #234832;
+    padding: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .qr-box svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .qr-desc {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #234832;
+    font-family: 'Reem Kufi', sans-serif;
+  }
+
+  .classic-footer-note {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #234832;
+    letter-spacing: 0.5px;
+    position: relative;
+    padding: 0 16px;
+  }
+
+  .classic-footer-note::before,
+  .classic-footer-note::after {
+    content: "❧";
+    font-size: 14px;
+    color: #b89742;
+    margin: 0 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="receipt-sheet">
+  <!-- Decorative Frame Lines -->
+  <div class="receipt-inner-frame"></div>
+  <div class="corner-ornament corner-tl"></div>
+  <div class="corner-ornament corner-tr"></div>
+  <div class="corner-ornament corner-bl"></div>
+  <div class="corner-ornament corner-br"></div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-container">
+      <svg class="logo-svg" viewBox="0 0 24 24">
+        <path d="M12 2.5C12 2.5 5 11 5 16C5 19.866 8.134 23 12 23C15.866 23 19 19.866 19 16C19 11 12 2.5 12 2.5Z"/>
+      </svg>
+    </div>
+    <h1 class="store-title">مركز البصرة لتبديل الزيوت</h1>
+    <div class="store-meta">
+      <span>البصرة — الجزائر</span>
+      <span>•</span>
+      <span class="phone" dir="ltr">0780 000 0000</span>
+    </div>
+    <div class="receipt-heading-badge">فاتورة تبديل زيت</div>
+  </div>
+
+  <!-- Tabbed Box 1: بيانات الفاتورة والمركبة -->
+  <div class="tabbed-box">
+    <div class="tab-label">بيانات الفاتورة والمركبة</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-title">رقم الفاتورة:</span>
+        <span class="info-val">1024</span>
+      </div>
+      <div class="info-item">
+        <span class="info-title">التاريخ:</span>
+        <span class="info-val">27/11/2026</span>
+      </div>
+      <div class="info-item">
+        <span class="info-title">الزبون:</span>
+        <span class="info-val">علي حسن</span>
+      </div>
+      <div class="info-item">
+        <span class="info-title">السيارة:</span>
+        <span class="info-val">كامري 2019</span>
+      </div>
+      <div class="info-item">
+        <span class="info-title">العداد:</span>
+        <span class="info-val">84,200 كم</span>
+      </div>
+      <div class="info-item">
+        <span class="info-title">الزيارة القادمة:</span>
+        <span class="info-val gold">89,200 كم</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabbed Box 2: بيان المواد والخدمات -->
+  <div class="tabbed-box">
+    <div class="tab-label">بيان المواد والخدمات</div>
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th>المادة / الخدمة</th>
+          <th class="th-amt">المبلغ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>زيت 5W-30 ×4</td>
+          <td class="amt">48,000</td>
+        </tr>
+        <tr>
+          <td>فلتر زيت</td>
+          <td class="amt">7,000</td>
+        </tr>
+        <tr>
+          <td>فلتر هواء</td>
+          <td class="amt">8,000</td>
+        </tr>
+        <tr>
+          <td>غسيل خارجي</td>
+          <td class="amt">10,000</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Two Tabbed Boxes in Grid: الحساب & الولاء -->
+  <div class="totals-loyalty-container">
+    <!-- Tabbed Box 3: الحساب الإجمالي -->
+    <div class="tabbed-box">
+      <div class="tab-label">الحساب الإجمالي</div>
+      <table class="summary-table">
+        <tr>
+          <td>المجموع:</td>
+          <td class="amt">73,000</td>
+        </tr>
+        <tr>
+          <td>الخصم:</td>
+          <td class="amt" style="color: #942b2b;">- 3,000</td>
+        </tr>
+        <tr class="grand-total-row">
+          <td>الإجمالي:</td>
+          <td class="amt">70,000 د.ع</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Tabbed Box 4: برنامج الولاء -->
+    <div class="tabbed-box">
+      <div class="tab-label">برنامج المكافآت</div>
+      <div class="loyalty-inner">
+        <div class="loyalty-text">الغسلة الخامسة مجاناً — باقي 2</div>
+        <div class="stamps-row">
+          <div class="stamp active">
+            <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div class="stamp active">
+            <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div class="stamp active">
+            <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div class="stamp target">4</div>
+          <div class="stamp target">★</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer with QR and Vintage Thank You -->
+  <div class="footer-row">
+    <div class="qr-group">
+      <div class="qr-box">
+        <!-- Crisp vector QR placeholder matching vintage green tone -->
+        <svg viewBox="0 0 33 33" fill="#234832">
+          <rect x="2" y="2" width="9" height="9" fill="none" stroke="#234832" stroke-width="2"/>
+          <rect x="5" y="5" width="3" height="3"/>
+          <rect x="22" y="2" width="9" height="9" fill="none" stroke="#234832" stroke-width="2"/>
+          <rect x="25" y="5" width="3" height="3"/>
+          <rect x="2" y="22" width="9" height="9" fill="none" stroke="#234832" stroke-width="2"/>
+          <rect x="5" y="25" width="3" height="3"/>
+          <rect x="15" y="3" width="3" height="3"/>
+          <rect x="15" y="9" width="3" height="3"/>
+          <rect x="15" y="15" width="3" height="3"/>
+          <rect x="9" y="15" width="3" height="3"/>
+          <rect x="21" y="15" width="3" height="3"/>
+          <rect x="3" y="15" width="3" height="3"/>
+          <rect x="27" y="15" width="3" height="3"/>
+          <rect x="15" y="21" width="3" height="3"/>
+          <rect x="21" y="21" width="3" height="3"/>
+          <rect x="27" y="21" width="3" height="3"/>
+          <rect x="15" y="27" width="3" height="3"/>
+          <rect x="21" y="27" width="3" height="3"/>
+          <rect x="27" y="27" width="3" height="3"/>
+        </svg>
+      </div>
+      <div class="qr-desc">امسح لعرض فاتورتك</div>
+    </div>
+
+    <div class="classic-footer-note">شكراً لزيارتكم</div>
+  </div>
+</div>
+
+</body>
+</html>

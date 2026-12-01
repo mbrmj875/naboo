@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>فاتورة تبديل زيت 80مم - Tabbed Sections Sky</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&amp;family=Changa:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #e5e7eb;
+    }
+    .font-changa {
+      font-family: 'Changa', sans-serif;
+    }
+    .receipt-container {
+      width: 380px;
+      box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04);
+    }
+    /* Zigzag paper edge */
+    .receipt-edge-top {
+      background: linear-gradient(135deg, #185FA5 5px, transparent 0),
+                  linear-gradient(-135deg, #185FA5 5px, transparent 0);
+      background-size: 14px 10px;
+    }
+    .receipt-edge-bottom {
+      background: linear-gradient(45deg, #ffffff 5px, transparent 0),
+                  linear-gradient(-45deg, #ffffff 5px, transparent 0);
+      background-size: 14px 10px;
+    }
+    /* Tab shape helper */
+    .folder-tab {
+      position: relative;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+  </style>
+</head>
+<body class="min-h-screen py-10 flex items-center justify-center" style="font-family: 'Tajawal', sans-serif; background-color: #EEF3F8;">
+<!-- 80mm Receipt Strip -->
+<div class="receipt-container bg-white rounded-2xl overflow-hidden relative border border-sky-100 flex flex-col" style="border: 1px solid #D6E4F0; box-shadow: 0 10px 30px -5px rgba(24, 95, 165, 0.12), 0 0 0 1px rgba(24, 95, 165, 0.05);">
+<!-- Top Header Sky Banner -->
+<div class="bg-gradient-to-b from-[#185FA5] to-[#2575c0] text-white pt-7 pb-6 px-5 text-center relative">
+<!-- Soft cloud/glow background accent -->
+<div class="absolute -top-10 -right-10 w-32 h-32 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
+<div class="absolute -bottom-8 -left-8 w-28 h-28 bg-[#85B7EB]/20 rounded-full blur-lg pointer-events-none"></div>
+<!-- Oil Drop Logo in Circle -->
+<div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white text-[#185FA5] shadow-md mb-3 border-2 border-[#E6F1FB]">
+<svg class="w-8 h-8" fill="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+</svg>
+</div>
+<h1 class="text-xl font-bold tracking-tight text-white mb-1 font-changa">مركز البصرة لتبديل الزيوت</h1>
+<p class="text-xs text-sky-100 font-medium">البصرة — الجزائر</p>
+<p class="text-xs text-sky-100 tracking-wider mt-0.5" dir="ltr" style="direction: ltr; unicode-bidi: embed; color: #E0EEF9;">0780 000 0000</p>
+<!-- Pill Badge: Title -->
+<div class="mt-4 inline-block bg-[#E6F1FB] text-[#185FA5] font-bold text-sm px-5 py-1.5 rounded-full shadow-sm border border-white/60" style="background-color: #FFFFFF; color: #185FA5; border: 1px solid #C5A059;">
+        فاتورة تبديل زيت
+      </div>
+</div>
+<!-- Body Content Area with Light Sky tint background -->
+<div class="p-4 space-y-5 bg-[#F6FAFE]" style="background-color: #F0F6FC;">
+<!-- TABBED SECTION 1: بيانات الفاتورة والمركبة -->
+<div class="relative pt-3">
+<!-- Floating Tab -->
+<div class="absolute top-0 right-4 z-10 bg-[#85B7EB] text-[#0f3d6b] text-xs font-bold px-3 py-1 folder-tab shadow-sm border-t border-x border-[#6fa6de] flex items-center gap-1.5" style="background-color: #185FA5; color: #FFFFFF; border: 1px solid #C5A059; border-bottom: none;">
+<span class="w-1.5 h-1.5 rounded-full bg-[#185FA5]" style="background-color: #D4AF37;"></span>
+          بيانات الفاتورة والمركبة
+        </div>
+<!-- Card Body -->
+<div class="bg-white rounded-xl rounded-tr-none border border-[#85B7EB]/50 p-3.5 shadow-sm space-y-2.5" style="border: 1px solid #D6E4F0; border-top: 2px solid #C5A059;">
+<!-- Row 1: رقم وتاريخ -->
+<div class="grid grid-cols-2 gap-2 pb-2 border-b border-sky-100 text-xs">
+<div>
+<span class="text-slate-400 block text-[11px]">رقم الفاتورة</span>
+<span class="font-bold text-slate-800 text-sm">1024</span>
+</div>
+<div>
+<span class="text-slate-400 block text-[11px]">التاريخ</span>
+<span class="font-bold text-slate-800 text-xs">27/11/2026</span>
+</div>
+</div>
+<!-- Row 2: الزبون والسيارة -->
+<div class="grid grid-cols-2 gap-2 pb-2 border-b border-sky-100 text-xs">
+<div>
+<span class="text-slate-400 block text-[11px]">الزبون</span>
+<span class="font-bold text-slate-800">علي حسن</span>
+</div>
+<div>
+<span class="text-slate-400 block text-[11px]">السيارة</span>
+<span class="font-bold text-slate-800">كامري 2019</span>
+</div>
+</div>
+<!-- Row 3: العداد والزيارة القادمة (Highlighted) -->
+<div class="grid grid-cols-2 gap-2 bg-[#E6F1FB] p-2.5 rounded-lg border border-[#85B7EB]/40" style="background-color: #F0F6FC; border: 1px solid #C5A059;">
+<div>
+<span class="text-[#185FA5] block text-[11px] font-medium">العداد الحالي</span>
+<span class="font-bold text-slate-900 text-xs">84,200 كم</span>
+</div>
+<div>
+<span class="text-[#185FA5] block text-[11px] font-bold">الزيارة القادمة</span>
+<span class="font-extrabold text-[#185FA5] text-xs">89,200 كم</span>
+</div>
+</div>
+</div>
+</div>
+<!-- TABBED SECTION 2: الأصناف والخدمات -->
+<div class="relative pt-3">
+<!-- Floating Tab -->
+<div class="absolute top-0 right-4 z-10 bg-[#85B7EB] text-[#0f3d6b] text-xs font-bold px-3 py-1 folder-tab shadow-sm border-t border-x border-[#6fa6de] flex items-center gap-1.5" style="background-color: #185FA5; color: #FFFFFF; border: 1px solid #C5A059; border-bottom: none;">
+<span class="w-1.5 h-1.5 rounded-full bg-[#185FA5]" style="background-color: #D4AF37;"></span>
+          الأصناف والخدمات
+        </div>
+<!-- Card Body -->
+<div class="bg-white rounded-xl rounded-tr-none border border-[#85B7EB]/50 p-3 shadow-sm" style="border: 1px solid #D6E4F0; border-top: 2px solid #C5A059;">
+<table class="w-full text-xs">
+<thead>
+<tr class="text-slate-400 border-b border-sky-100 text-[11px]">
+<th class="py-1 text-right font-medium">الصنف / الخدمة</th>
+<th class="py-1 text-left font-medium">المبلغ</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-sky-50 text-slate-700">
+<tr>
+<td class="py-2 font-medium">زيت 5W-30 ×4</td>
+<td class="py-2 text-left font-bold text-slate-800">48,000</td>
+</tr>
+<tr>
+<td class="py-2 font-medium">فلتر زيت</td>
+<td class="py-2 text-left font-bold text-slate-800">7,000</td>
+</tr>
+<tr>
+<td class="py-2 font-medium">فلتر هواء</td>
+<td class="py-2 text-left font-bold text-slate-800">8,000</td>
+</tr>
+<tr>
+<td class="py-2 font-medium">غسيل خارجي</td>
+<td class="py-2 text-left font-bold text-slate-800">10,000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- TABBED SECTION 3: تفاصيل الحساب والإجمالي -->
+<div class="relative pt-3">
+<!-- Floating Tab -->
+<div class="absolute top-0 right-4 z-10 bg-[#185FA5] text-white text-xs font-bold px-3 py-1 folder-tab shadow-sm border-t border-x border-[#124b82] flex items-center gap-1.5" style="background-color: #185FA5; color: #FFFFFF; border: 1px solid #C5A059; border-bottom: none;">
+<span class="w-1.5 h-1.5 rounded-full bg-white" style="background-color: #D4AF37;"></span>
+          الحساب الإجمالي
+        </div>
+<!-- Card Body -->
+<div class="bg-white rounded-xl rounded-tr-none border-2 border-[#185FA5] p-3.5 shadow-sm space-y-2" style="border: 2px solid #185FA5; border-top: 2px solid #C5A059;">
+<div class="flex justify-between items-center text-xs text-slate-600">
+<span>المجموع:</span>
+<span class="font-bold text-slate-800">73,000 د.ع</span>
+</div>
+<div class="flex justify-between items-center text-xs text-rose-600 font-medium">
+<span>الخصم:</span>
+<span class="font-bold">3,000 - د.ع</span>
+</div>
+<div class="pt-2 border-t border-dashed border-sky-200 flex justify-between items-baseline" style="border-top: 1px dashed #C5A059;">
+<span class="text-sm font-bold text-[#185FA5]">الإجمالي:</span>
+<span class="text-xl font-black text-[#185FA5] font-changa">70,000 <span class="text-xs font-bold font-sans">د.ع</span></span>
+</div>
+</div>
+</div>
+<!-- TABBED SECTION 4: برنامج المكافآت -->
+<div class="relative pt-3">
+<!-- Floating Tab -->
+<div class="absolute top-0 right-4 z-10 bg-[#E6F1FB] text-[#185FA5] text-xs font-bold px-3 py-1 folder-tab shadow-sm border-t border-x border-[#b9d7f5] flex items-center gap-1" style="background-color: #185FA5; color: #FFFFFF; border: 1px solid #C5A059; border-bottom: none;">
+<svg class="w-3 h-3 text-[#185FA5]" fill="currentColor" style="color: #D4AF37;" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+<path clip-rule="evenodd" d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401z" fill-rule="evenodd"></path>
+</svg>
+          مكافأة الولاء
+        </div>
+<!-- Card Body -->
+<div class="bg-gradient-to-r from-[#E6F1FB] to-white rounded-xl rounded-tr-none border border-[#85B7EB]/60 p-3 text-center shadow-sm" style="background: linear-gradient(to left, #FFFFFF, #F0F6FC); border: 1px solid #D6E4F0; border-top: 2px solid #C5A059;">
+<p class="text-xs font-bold text-[#185FA5]">الغسلة الخامسة مجاناً — باقي 2</p>
+<!-- Loyalty stamps / dots representation -->
+<div class="flex justify-center items-center gap-2 mt-2">
+<span class="w-6 h-6 rounded-full bg-[#185FA5] text-white text-[10px] flex items-center justify-center font-bold">✓</span>
+<span class="w-6 h-6 rounded-full bg-[#185FA5] text-white text-[10px] flex items-center justify-center font-bold">✓</span>
+<span class="w-6 h-6 rounded-full bg-[#185FA5] text-white text-[10px] flex items-center justify-center font-bold">✓</span>
+<span class="w-6 h-6 rounded-full border border-dashed border-[#185FA5] text-[#185FA5] text-[10px] flex items-center justify-center font-bold">4</span>
+<span class="w-6 h-6 rounded-full border-2 border-[#185FA5] bg-white text-[#185FA5] text-[10px] flex items-center justify-center font-bold">🎁</span>
+</div>
+</div>
+</div>
+<!-- QR & Scan Section -->
+<div class="bg-white rounded-xl border border-sky-100 p-3 text-center space-y-2 shadow-sm" style="border: 1px solid #D6E4F0; border-top: 2px solid #C5A059;">
+<div class="inline-block p-2 bg-white rounded-lg border border-sky-100 shadow-inner">
+<!-- Vector styled QR placeholder -->
+<svg class="w-24 h-24 mx-auto text-[#185FA5]" fill="currentColor" viewbox="0 0 100 100">
+<!-- Position markers -->
+<path d="M10,10 h25 v25 h-25 z M15,15 v15 h15 v-15 z M19,19 h7 v7 h-7 z"></path>
+<path d="M65,10 h25 v25 h-25 z M70,15 v15 h15 v-15 z M74,19 h7 v7 h-7 z"></path>
+<path d="M10,65 h25 v25 h-25 z M15,70 v15 h15 v-15 z M19,74 h7 v7 h-7 z"></path>
+<!-- Inner pattern data dots -->
+<rect height="6" width="6" x="42" y="12"></rect>
+<rect height="6" width="6" x="52" y="18"></rect>
+<rect height="6" width="6" x="42" y="28"></rect>
+<rect height="6" width="16" x="42" y="42"></rect>
+<rect height="16" width="6" x="12" y="42"></rect>
+<rect height="8" width="8" x="24" y="48"></rect>
+<rect height="12" width="6" x="42" y="54"></rect>
+<rect height="18" width="6" x="54" y="48"></rect>
+<rect height="6" width="18" x="68" y="42"></rect>
+<rect height="8" width="8" x="65" y="54"></rect>
+<rect height="6" width="12" x="78" y="54"></rect>
+<rect height="10" width="10" x="65" y="70"></rect>
+<rect height="18" width="10" x="80" y="72"></rect>
+<rect height="6" width="16" x="42" y="76"></rect>
+<rect height="6" width="6" x="52" y="86"></rect>
+</svg>
+</div>
+<p class="text-xs text-slate-500 font-medium">امسح لعرض فاتورتك</p>
+</div>
+</div>
+<!-- Receipt Footer -->
+<div class="bg-white pt-2 pb-5 text-center border-t border-sky-100">
+<p class="text-sm font-bold text-[#185FA5] tracking-wide">شكراً لزيارتكم</p>
+<!-- Perforated cut edge look -->
+<div class="mt-4 border-t border-dashed border-slate-300 w-full relative" style="border-top: 1px dashed #C5A059;">
+<span class="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-white px-2 text-[10px] text-slate-400">✄ قص من هنا</span>
+</div>
+</div>
+</div>
+</body>
+</html>

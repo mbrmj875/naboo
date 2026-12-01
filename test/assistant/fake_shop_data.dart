@@ -76,9 +76,9 @@ class FakeShopData implements AssistantShopData {
   ];
   @override
   Future<Map<String, Object?>> sales(AssistantPeriod period, String channel) async => switch (channel) {
-    'oil' => {'count': 10, 'total_fils': 500000000, 'cost_fils': 300000000},
-    'direct' => {'count': 4, 'total_fils': 100000000, 'returns': 1, 'returns_fils': 5000000},
-    _ => {'count': 6, 'total_fils': 60000000},
+    'oil' => {'count': 10, 'total_fils': 500000000, 'cost_fils': 300000000, 'profit_fils': 200000000},
+    'direct' => {'count': 4, 'total_fils': 100000000, 'returns': 1, 'returns_fils': 5000000, 'cost_fils': 70000000, 'profit_fils': 25000000},
+    _ => {'count': 6, 'total_fils': 60000000, 'profit_fils': 60000000},
   };
   @override
   Future<List<Map<String, Object?>>> productSales(AssistantPeriod period) async {

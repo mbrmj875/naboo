@@ -1,6 +1,7 @@
 import '../../assistant/exec/assistant_prefill.dart';
 import 'dart:async' show Timer, unawaited;
 import 'dart:math';
+import '../../services/pricing/markup_pricing.dart';
 
 import 'package:barcode_widget/barcode_widget.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -41,7 +42,6 @@ import '../../utils/barcode_prefill.dart';
 import '../../utils/color_name_ar.dart';
 import '../../utils/iraqi_currency_format.dart';
 import '../../utils/iqd_money.dart';
-import '../../utils/numeric_format.dart';
 import '../../utils/screen_layout.dart';
 import '../../widgets/inputs/app_input.dart';
 import '../../guides/guide_anchor.dart';
@@ -182,6 +182,10 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
   final _minSellPriceCtrl = TextEditingController();
   final _discountCtrl = TextEditingController();
   final _customTaxCtrl = TextEditingController();
+  /// نسبة الربح على الشراء لهذا الصنف (1-أ)، مربوطة بسعر البيع بالاتجاهين.
+  final _markupCtrl = TextEditingController();
+  final FocusNode _focusMarkup = FocusNode();
+  bool _applyingMarkup = false;
 
   final _qtyCtrl = TextEditingController();
   final _lowStockCtrl = TextEditingController(text: '0');
@@ -430,13 +434,6 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
   InventoryProductSettingsData _uiSettings =
       InventoryProductSettingsData.fromRaw(const <String, String?>{});
 
-  double get _profitMarginPct {
-    final b = IraqiCurrencyFormat.parseIqdInt(_buyPriceCtrl.text).toDouble();
-    final s = IraqiCurrencyFormat.parseIqdInt(_sellPriceCtrl.text).toDouble();
-    if (b <= 0) return 0;
-    return (s - b) / b * 100;
-  }
-
   /// سعر البيع أقل من تكلفة الشراء — للتحذير المرئي.
   bool get _sellBelowBuy {
     final b = IraqiCurrencyFormat.parseIqdInt(_buyPriceCtrl.text);
@@ -457,8 +454,70 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
   bool _applyingSuggestedPrices = false;
   Timer? _costSuggestDebounce;
 
+  /// النسبة المكتوبة في الحقل، أو `null` إن كان فارغاً.
+  double? get _markupPercent => MarkupPricing.parsePercent(_markupCtrl.text);
+
+  /// الشخص كتب النسبة: سعر البيع = الشراء × (1 + النسبة)، لأقرب 250 للأعلى.
+  void _onMarkupTyped(String _) {
+    final p = _markupPercent;
+    final buy = IraqiCurrencyFormat.parseIqdInt(_buyPriceCtrl.text);
+    if (p == null || buy <= 0) {
+      setState(() {});
+      return;
+    }
+    final sell = MarkupPricing.sellFromMarkup(buy, p);
+    if (sell == null) return;
+    _setSellFromMarkup(sell);
+    setState(() {});
+  }
+
+  /// يضع البيع من النسبة، و«أقل سعر بيع» يتبعه بنسبته (قرار صاحب المحل).
+  void _setSellFromMarkup(int sell) {
+    final oldSell = IraqiCurrencyFormat.parseIqdInt(_sellPriceCtrl.text);
+    final oldMin = IraqiCurrencyFormat.parseIqdInt(_minSellPriceCtrl.text);
+    final min = MarkupPricing.minSellFollowing(
+      oldSell: oldSell,
+      oldMin: oldMin,
+      newSell: sell,
+    );
+    _applyingMarkup = true;
+    _sellPriceCtrl.text = IraqiCurrencyFormat.formatInt(sell);
+    if (min != null) _minSellPriceCtrl.text = IraqiCurrencyFormat.formatInt(min);
+    _applyingMarkup = false;
+  }
+
+  /// تغيّر سعر البيع (كتابة أو اقتراح): تُحدَّث النسبة لتطابقه.
+  void _syncMarkupFromSell() {
+    if (_applyingMarkup) return;
+    final buy = IraqiCurrencyFormat.parseIqdInt(_buyPriceCtrl.text);
+    final sell = IraqiCurrencyFormat.parseIqdInt(_sellPriceCtrl.text);
+    final m = MarkupPricing.markupFromPrices(buy, sell);
+    if (m == null || sell <= 0 || m < 0) return;
+    final t = MarkupPricing.format(m);
+    if (_markupCtrl.text == t) return;
+    _applyingMarkup = true;
+    _markupCtrl.text = t;
+    _applyingMarkup = false;
+  }
+
+  /// تغيّر سعر الشراء والنسبة محفوظة: يُعاد سعر البيع منها.
+  /// يرجع `true` إن تولّت النسبة الأمر.
+  bool _applyMarkupAfterBuyChange() {
+    final p = _markupPercent;
+    final buy = IraqiCurrencyFormat.parseIqdInt(_buyPriceCtrl.text);
+    if (p == null || buy <= 0) return false;
+    final sell = MarkupPricing.sellFromMarkup(buy, p);
+    if (sell == null) return false;
+    _setSellFromMarkup(sell);
+    return true;
+  }
+
   void _onBuyPriceChangedForCostSuggest() {
     if (!mounted) return;
+    if (_applyMarkupAfterBuyChange()) {
+      setState(() {});
+      return;
+    }
     if (!_uiSettings.advancedPricing || !_costDrivesSuggestedPrices) {
       setState(() {});
       return;
@@ -472,7 +531,9 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
   }
 
   void _onSellOrMinManualEdit() {
-    if (_applyingSuggestedPrices || !mounted) return;
+    if (!mounted) return;
+    _syncMarkupFromSell();
+    if (_applyingSuggestedPrices || _applyingMarkup) return;
     if (_costDrivesSuggestedPrices) {
       setState(() => _costDrivesSuggestedPrices = false);
       return;
@@ -483,17 +544,11 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
   void _applySuggestedPricesFromCost() {
     if (!_uiSettings.advancedPricing || !_costDrivesSuggestedPrices) return;
     final buy = _parseIqdMoney(_buyPriceCtrl.text);
-    if (buy <= 0) return;
-    final marginPct = _uiSettings.suggestedMarginPercent;
-    final sellD = buy * (1.0 + marginPct / 100.0);
-    if (!sellD.isFinite || sellD <= 0) return;
-    final sell = sellD.round();
-    final minPct = _uiSettings.minSellPercentOfSell.clamp(1.0, 100.0);
-    final minD = sell * (minPct / 100.0);
-    final minS = minD.isFinite ? minD.round().clamp(0, sell) : sell;
+    final p = _uiSettings.suggestedPricesFor(buy);
+    if (p == null) return;
     _applyingSuggestedPrices = true;
-    _sellPriceCtrl.text = IraqiCurrencyFormat.formatInt(sell);
-    _minSellPriceCtrl.text = IraqiCurrencyFormat.formatInt(minS);
+    _sellPriceCtrl.text = IraqiCurrencyFormat.formatInt(p.sell);
+    _minSellPriceCtrl.text = IraqiCurrencyFormat.formatInt(p.minSell);
     _applyingSuggestedPrices = false;
   }
 
@@ -764,6 +819,7 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
         'min_sell': _minSellPriceCtrl,
         'discount': _discountCtrl,
         'custom_tax': _customTaxCtrl,
+        'markup': _markupCtrl,
         'qty': _qtyCtrl,
         'low': _lowStockCtrl,
         'notes': _internalNotesCtrl,
@@ -803,6 +859,7 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
                 'qty': g.qtyCtrl.text,
                 'buy': g.buyCtrl.text,
                 'sell': g.sellCtrl.text,
+                'markup': g.markupCtrl.text,
                 'barcode': g.barcodeCtrl.text,
                 'low': g.lowCtrl.text,
                 'packs': [
@@ -848,6 +905,7 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
           buy: t(raw['buy']),
           sell: t(raw['sell']),
           low: t(raw['low']).isEmpty ? '0' : t(raw['low']),
+          markup: t(raw['markup']),
         );
         gd.barcodeCtrl.text = t(raw['barcode']);
         for (final pk in (raw['packs'] as List? ?? const [])) {
@@ -949,6 +1007,7 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
               'qty': g.openingQtyLiters,
               'buy': g.buyPrice,
               'sell': g.sellPrice,
+              'markup': g.markupPercent,
               'min_sell': g.minSellPrice,
               'barcode': g.barcode,
               'low_stock': g.lowStockThreshold,
@@ -984,6 +1043,7 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
           'brand_name': brand.isEmpty ? null : brand,
           'sell_price': sell,
           'min_sell_price': minSell,
+          'markup_percent': _markupPercent,
           'low_stock': low,
           'description': _descCtrl.text.trim().isEmpty ? null : _descCtrl.text,
           'image_path': _uiSettings.addShowImageField ? _imagePath : null,
@@ -1325,6 +1385,8 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
     _sellPriceCtrl.removeListener(_onSellOrMinManualEdit);
     _minSellPriceCtrl.removeListener(_onSellOrMinManualEdit);
     _costSuggestDebounce?.cancel();
+    _markupCtrl.dispose();
+    _focusMarkup.dispose();
     _focusName.dispose();
     _focusDesc.dispose();
     _focusCategory.dispose();
@@ -1509,44 +1571,16 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
             ? _parseDiscountValue()
             : 0.0;
 
-    if (_uiSettings.addShowBarcodeField &&
-        _uiSettings.addRequireBarcode &&
-        barcode.isEmpty) {
+    final requiredError = _uiSettings.requiredFieldError(
+      barcode: barcode,
+      supplier: supplier,
+      hasWarehouse: _warehouseId != null,
+      hasImage: _imagePath != null && _imagePath!.trim().isNotEmpty,
+    );
+    if (requiredError != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('حقل الباركود إلزامي حسب الإعدادات.'),
-          backgroundColor: Colors.red.shade700,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      return;
-    }
-    if (_uiSettings.addRequireSupplier && supplier.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('حقل المورد إلزامي حسب الإعدادات.'),
-          backgroundColor: Colors.red.shade700,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      return;
-    }
-    if (_uiSettings.addRequireWarehouse && _warehouseId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('اختيار المخزن إلزامي حسب الإعدادات.'),
-          backgroundColor: Colors.red.shade700,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      return;
-    }
-    if (_uiSettings.addShowImageField &&
-        _uiSettings.addRequireImage &&
-        (_imagePath == null || _imagePath!.trim().isEmpty)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('صورة المنتج إلزامية حسب الإعدادات.'),
+          content: Text(requiredError),
           backgroundColor: Colors.red.shade700,
           behavior: SnackBarBehavior.floating,
         ),
@@ -1859,6 +1893,7 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
           buyPrice: buy,
           sellPrice: sell,
           minSellPrice: minSell,
+          markupPercent: _markupPercent,
           qty: 0.0,
           lowStockThreshold: 0.0,
           warehouseId: _warehouseId,
@@ -1949,6 +1984,7 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
           buyPrice: buy,
           sellPrice: sell,
           minSellPrice: minSell,
+          markupPercent: _markupPercent,
           qty: qty,
           lowStockThreshold: low,
           warehouseId: _warehouseId,
@@ -2006,6 +2042,7 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
           buyPrice: buy,
           sellPrice: sell,
           minSellPrice: minSell,
+          markupPercent: _markupPercent,
           qty: qty,
           lowStockThreshold: low,
           warehouseId: _warehouseId,
@@ -3971,35 +4008,34 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
     );
   }
 
-  Widget _buildProfitMarginReadout(BuildContext context) {
-    final buyN = NumericFormat.parseNumber(_buyPriceCtrl.text);
-    final cs2 = Theme.of(context).colorScheme;
-    Color tone;
-    if (buyN <= 0) {
-      tone = cs2.onSurfaceVariant;
-    } else if (_profitMarginPct < 0) {
-      tone = Colors.red.shade700;
-    } else if (_profitMarginPct < 5) {
-      tone = const Color(0xFFF59E0B);
-    } else {
-      tone = _kGreen;
-    }
-    return Container(
-      height: 42,
-      alignment: AlignmentDirectional.centerEnd,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        color: cs2.surfaceContainerHighest.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: cs2.outlineVariant),
-      ),
-      child: Text(
-        buyN > 0 ? '${_profitMarginPct.toStringAsFixed(1)}٪' : '—',
-        style: TextStyle(
-          fontWeight: FontWeight.w700,
-          fontSize: 14,
-          color: tone,
-        ),
+  /// حقل «نسبة الربح ٪» (1-أ): كتابته تضع سعر البيع، وكتابة البيع تضعه.
+  Widget _buildMarkupField(BuildContext context) {
+    final buyN = IraqiCurrencyFormat.parseIqdInt(_buyPriceCtrl.text);
+    final m = _markupPercent;
+    String? note;
+    if (m != null && buyN <= 0) note = 'اكتب سعر الشراء ليُحسب البيع';
+    return _labeledField(
+      context,
+      label: 'نسبة الربح',
+      subtitle: note,
+      child: AppInput(
+        label: '',
+        showLabel: false,
+        controller: _markupCtrl,
+        focusNode: _focusMarkup,
+        textAlign: TextAlign.end,
+        textDirection: TextDirection.ltr,
+        textInputAction: TextInputAction.next,
+        selectAllOnFocus: true,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: [
+          FilteringTextInputFormatter.allow(RegExp(r'[0-9.٠-٩٫]')),
+        ],
+        hint: 'مثال: 20',
+        suffixText: '٪',
+        onChanged: _onMarkupTyped,
+        onFieldSubmitted: (_) => _focusSell.requestFocus(),
+        warningText: m != null && m < 5 && buyN > 0 ? 'ربح قليل' : null,
       ),
     );
   }
@@ -4092,11 +4128,6 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
         onFieldSubmitted: (_) => _goAfterMin(),
         onParsedChanged: (_) => setState(() {}),
       ),
-    );
-    final profitMargin = _labeledField(
-      context,
-      label: 'هامش الربح',
-      child: _buildProfitMarginReadout(context),
     );
 
     return Column(
@@ -4198,10 +4229,10 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
           ],
         ],
         const SizedBox(height: 12),
-        if (_uiSettings.addShowAdvancedPricing)
-          _pricingFieldsRow(context, fields: [minSell, profitMargin])
-        else
-          minSell,
+        _pricingFieldsRow(
+          context,
+          fields: [minSell, _buildMarkupField(context)],
+        ),
       ],
     );
   }
@@ -4592,47 +4623,8 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
               );
             },
           ),
-          if (_uiSettings.addShowAdvancedPricing) ...[
-            const SizedBox(height: 14),
-            _labeledField(
-              context,
-              label: 'هامش الربح (سعر البيع مقابل الشراء)',
-              child: Builder(
-                builder: (context) {
-                  final buyN = NumericFormat.parseNumber(_buyPriceCtrl.text);
-                  final cs2 = Theme.of(context).colorScheme;
-                  Color tone;
-                  if (buyN <= 0) {
-                    tone = cs2.onSurfaceVariant;
-                  } else if (_profitMarginPct < 0) {
-                    tone = Colors.red.shade700;
-                  } else if (_profitMarginPct < 5) {
-                    tone = const Color(0xFFF59E0B);
-                  } else {
-                    tone = _kGreen;
-                  }
-                  return Container(
-                    height: 42,
-                    alignment: AlignmentDirectional.centerEnd,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(
-                      color: cs2.surfaceContainerHighest.withValues(alpha: 0.45),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: cs2.outlineVariant),
-                    ),
-                    child: Text(
-                      buyN > 0 ? '${_profitMarginPct.toStringAsFixed(1)}٪' : '—',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14,
-                        color: tone,
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
+          const SizedBox(height: 14),
+          _buildMarkupField(context),
         ],
       ),
       ),

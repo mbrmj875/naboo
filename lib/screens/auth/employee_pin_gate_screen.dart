@@ -24,6 +24,7 @@ import '../users/user_form_screen.dart';
 import 'email_pin_reauth_otp_screen.dart';
 import '../../services/auth/web_url_cleanup.dart';
 import '../../services/auth/web_auth_history_guard.dart';
+import '../../utils/qa_build.dart';
 
 class EmployeePinGateScreen extends StatefulWidget {
   const EmployeePinGateScreen({super.key});
@@ -248,6 +249,31 @@ class _EmployeePinGateScreenState extends State<EmployeePinGateScreen> {
     if (preselect != null) {
       unawaited(_refreshGuardLock());
     }
+    unawaited(_qaAutoEnterAsOwner());
+  }
+
+  bool _qaAutoEntered = false;
+
+  /// نسخة الاختبار على المحاكي وحدها: يدخل المالك مباشرة على بيانات حسابه
+  /// دون شاشة الرمز (بطلب المالك). في غيرها لا يفعل شيئاً.
+  Future<void> _qaAutoEnterAsOwner() async {
+    if (_qaAutoEntered || _verifying) return;
+    if (!await QaBuild.skipPin()) return;
+    if (!mounted) return;
+    Map<String, dynamic>? owner;
+    for (final u in _users) {
+      if ((u['role'] as String?) == 'owner') {
+        owner = u;
+        break;
+      }
+    }
+    if (owner == null) return;
+    _qaAutoEntered = true;
+    setState(() {
+      _selectedUser = owner;
+      _verifying = true;
+    });
+    await _activateUser((owner['id'] as num).toInt());
   }
 
   void _onUserTap(Map<String, dynamic> user) {

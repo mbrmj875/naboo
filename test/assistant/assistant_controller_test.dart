@@ -18,6 +18,7 @@ void main() {
         toolContext: () => ctxFor(owner: true),
         api: api,
         isOnline: () async => online,
+        retryDelay: Duration.zero,
         v2Enabled: () => enabled,
         onUiAction: onUi,
       );
@@ -138,11 +139,12 @@ void main() {
   });
 
   test('بلا إنترنت: المطابِق المحلي يجيب ويقترح جولة', () async {
-    final api = FakeApi((_, __) => throw StateError('no'));
+    final api = FakeApi((_, __) => const [AssistantErrorEvent('network')]);
     final c = make(api: api, online: false);
     await c.ask('شلون اسجل غيار زيت');
     final m = c.messages.last;
-    expect(api.requests, isEmpty);
+    // يحاول فعلاً (مرة ثم 3 إعادات) قبل أن يقول «ماكو إنترنت».
+    expect(api.requests.length, 1 + AssistantController.maxNetworkRetries);
     expect(m.errorCode, 'offline');
     expect(m.suggestedTourId, isNotNull);
     expect(m.text, contains('ماكو إنترنت'));
@@ -190,5 +192,25 @@ void main() {
     await c.ask('سؤال ما يعرفه المطابق نهائياً xyz');
     expect(api.requests, isEmpty);
     expect(c.messages.last.text, contains('غير مفعّل'));
+  });
+
+  test('فحص الاتصال يقول «لا شبكة» والخادم يجيب: لا «ماكو إنترنت»', () async {
+    final api = FakeApi((_, __) => const [AssistantTextEvent('تمام'), AssistantDoneEvent(finish: 'stop')]);
+    final c = make(api: api, online: false);
+    await c.ask('لا خلي موبيل 1 5W-30 بدل الكاسترول');
+    expect(api.requests.length, 1);
+    expect(c.messages.last.text, contains('تمام'));
+    expect(c.messages.last.errorCode, isNull);
+  });
+
+  test('انقطاع أول خطوة قبل أي رد: إعادة واحدة ثم الجواب', () async {
+    var n = 0;
+    final api = FakeApi((_, __) => n++ < 2
+        ? const [AssistantErrorEvent('network')]
+        : const [AssistantTextEvent('جاهز'), AssistantDoneEvent(finish: 'stop')]);
+    final c = make(api: api);
+    await c.ask('لا خلي موبيل 1 5W-30 بدل الكاسترول');
+    expect(api.requests.length, 3);
+    expect(c.messages.last.text, contains('جاهز'));
   });
 }

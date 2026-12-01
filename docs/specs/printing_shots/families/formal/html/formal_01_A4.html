@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فاتورة تبديل زيت A4 - Ticket Stub Charcoal & Grey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          heading: ['Amiri', 'serif'],
+          body: ['Tajawal', 'sans-serif'],
+        },
+        colors: {
+          charcoal: {
+            900: '#1e2022',
+            800: '#2d3134',
+            700: '#3f4448',
+          },
+          silver: {
+            50: '#f8f9fa',
+            100: '#f1f3f5',
+            200: '#e5e7eb',
+            300: '#d1d5db',
+            400: '#9ca3af',
+          }
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {
+    background-color: #e5e7eb;
+    font-family: 'Tajawal', sans-serif;
+    color: #1e2022;
+    margin: 0;
+    padding: 32px 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  /* Standard A4 Portrait Aspect Ratio (210mm x 297mm) */
+  .a4-sheet {
+    width: 210mm;
+    min-height: 297mm;
+    height: 297mm;
+    background: #ffffff;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 14mm 16mm;
+  }
+
+  .font-amiri {
+    font-family: 'Amiri', serif;
+  }
+
+  .ticket-perforation {
+    position: relative;
+  }
+
+  .ticket-cut-notch-right {
+    position: absolute;
+    right: -16mm;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 24px;
+    background-color: #e5e7eb;
+    border-top-left-radius: 20px;
+    border-bottom-left-radius: 20px;
+  }
+
+  .ticket-cut-notch-left {
+    position: absolute;
+    left: -16mm;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 24px;
+    background-color: #e5e7eb;
+    border-top-right-radius: 20px;
+    border-bottom-right-radius: 20px;
+  }
+
+  @media print {
+    body {
+      background: none;
+      padding: 0;
+    }
+    .a4-sheet {
+      box-shadow: none;
+      width: 210mm;
+      height: 297mm;
+      margin: 0;
+      padding: 12mm 14mm;
+    }
+    .ticket-cut-notch-right, .ticket-cut-notch-left {
+      background-color: #ffffff;
+      border: 1px solid #d1d5db;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="a4-sheet">
+
+  <!-- Main Receipt Container (Top Section) -->
+  <div class="flex-1 flex flex-col justify-between">
+    
+    <!-- Header Section -->
+    <div>
+      <div class="flex items-center justify-between border-b-2 border-charcoal-900 pb-5">
+        <!-- Brand & Center Info -->
+        <div class="flex items-center gap-4">
+          <!-- Logo: Simple oil drop in a circle -->
+          <div class="w-16 h-16 rounded-full border-2 border-charcoal-900 flex items-center justify-center bg-silver-50">
+            <svg class="w-9 h-9 text-charcoal-900" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-2xl font-bold font-amiri text-charcoal-900 tracking-wide">مركز البصرة لتبديل الزيوت</h1>
+            <p class="text-sm font-medium text-charcoal-700 mt-1">البصرة — الجزائر</p>
+            <p class="text-sm font-bold text-charcoal-800 tracking-wider mt-0.5"><span dir="ltr">0780 000 0000</span></p>
+          </div>
+        </div>
+
+        <!-- Document Badge / Title -->
+        <div class="text-left border-r-2 border-silver-300 pr-6">
+          <div class="inline-block bg-charcoal-900 text-white font-amiri text-xl font-bold px-6 py-2 rounded-sm shadow-sm">
+            فاتورة تبديل زيت
+          </div>
+          <div class="mt-2 text-xs font-bold text-charcoal-700 tracking-widest text-right">
+            سند استلام وخدمة معتمد
+          </div>
+        </div>
+      </div>
+
+      <!-- Formal Metadata Grid -->
+      <div class="grid grid-cols-4 gap-3 my-5 bg-silver-50 border border-silver-300 p-3.5 rounded-sm">
+        <div class="border-l border-silver-300 pl-3">
+          <span class="block text-xs font-bold text-charcoal-700">رقم الفاتورة:</span>
+          <span class="text-base font-black text-charcoal-900">#1024</span>
+        </div>
+        <div class="border-l border-silver-300 pl-3">
+          <span class="block text-xs font-bold text-charcoal-700">التاريخ:</span>
+          <span class="text-sm font-bold text-charcoal-900">27/11/2026</span>
+        </div>
+        <div class="border-l border-silver-300 pl-3">
+          <span class="block text-xs font-bold text-charcoal-700">الزبون:</span>
+          <span class="text-sm font-bold text-charcoal-900">علي حسن</span>
+        </div>
+        <div>
+          <span class="block text-xs font-bold text-charcoal-700">السيارة:</span>
+          <span class="text-sm font-bold text-charcoal-900">كامري 2019</span>
+        </div>
+      </div>
+
+      <!-- Odometer Readings Bar (Formal Box) -->
+      <div class="grid grid-cols-2 gap-4 mb-5">
+        <div class="flex items-center justify-between border border-charcoal-800 bg-white px-4 py-2.5 rounded-sm">
+          <span class="text-xs font-bold text-charcoal-700">قراءة العداد الحالي:</span>
+          <span class="text-base font-black text-charcoal-900 font-mono tracking-wider">84,200 كم</span>
+        </div>
+        <div class="flex items-center justify-between border-2 border-charcoal-900 bg-silver-100 px-4 py-2.5 rounded-sm">
+          <span class="text-xs font-bold text-charcoal-900">موعد الزيارة القادمة:</span>
+          <span class="text-base font-black text-charcoal-900 font-mono tracking-wider">89,200 كم</span>
+        </div>
+      </div>
+
+      <!-- Formal Items Table -->
+      <table class="w-full text-right border-collapse border border-charcoal-900 mb-5">
+        <thead>
+          <tr class="bg-charcoal-900 text-white font-amiri text-base">
+            <th class="py-2 px-3 border border-charcoal-900 w-12 text-center">#</th>
+            <th class="py-2 px-4 border border-charcoal-900">بيان الصنف والخدمة</th>
+            <th class="py-2 px-4 border border-charcoal-900 w-44 text-left">المبلغ (د.ع)</th>
+          </tr>
+        </thead>
+        <tbody class="text-sm divide-y divide-silver-300 font-medium text-charcoal-900">
+          <tr class="hover:bg-silver-50">
+            <td class="py-2.5 px-3 border-x border-silver-300 text-center font-bold text-charcoal-700">01</td>
+            <td class="py-2.5 px-4 border-x border-silver-300 font-bold">زيت 5W-30 ×4</td>
+            <td class="py-2.5 px-4 border-x border-silver-300 text-left font-bold font-mono">48,000</td>
+          </tr>
+          <tr class="bg-silver-50/50 hover:bg-silver-50">
+            <td class="py-2.5 px-3 border-x border-silver-300 text-center font-bold text-charcoal-700">02</td>
+            <td class="py-2.5 px-4 border-x border-silver-300 font-bold">فلتر زيت</td>
+            <td class="py-2.5 px-4 border-x border-silver-300 text-left font-bold font-mono">7,000</td>
+          </tr>
+          <tr class="hover:bg-silver-50">
+            <td class="py-2.5 px-3 border-x border-silver-300 text-center font-bold text-charcoal-700">03</td>
+            <td class="py-2.5 px-4 border-x border-silver-300 font-bold">فلتر هواء</td>
+            <td class="py-2.5 px-4 border-x border-silver-300 text-left font-bold font-mono">8,000</td>
+          </tr>
+          <tr class="bg-silver-50/50 hover:bg-silver-50">
+            <td class="py-2.5 px-3 border-x border-silver-300 text-center font-bold text-charcoal-700">04</td>
+            <td class="py-2.5 px-4 border-x border-silver-300 font-bold">غسيل خارجي</td>
+            <td class="py-2.5 px-4 border-x border-silver-300 text-left font-bold font-mono">10,000</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Calculations and Summary -->
+      <div class="flex justify-between items-start gap-5">
+        <!-- Loyalty Card (Formal Box) -->
+        <div class="flex-1 border border-silver-300 bg-silver-50 p-3.5 rounded-sm">
+          <div class="flex items-center justify-between mb-2 pb-2 border-b border-silver-200">
+            <span class="text-xs font-bold text-charcoal-700">برنامج مكافآت الصيانة الدورية</span>
+            <span class="text-xs font-bold text-charcoal-900 bg-silver-200 px-2 py-0.5 rounded">معتمد</span>
+          </div>
+          <p class="text-sm font-black text-charcoal-900 mb-2.5">الغسلة الخامسة مجاناً — باقي 2</p>
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-full bg-charcoal-900 text-white flex items-center justify-center text-xs font-bold">✓</div>
+            <div class="w-7 h-7 rounded-full bg-charcoal-900 text-white flex items-center justify-center text-xs font-bold">✓</div>
+            <div class="w-7 h-7 rounded-full bg-charcoal-900 text-white flex items-center justify-center text-xs font-bold">✓</div>
+            <div class="w-7 h-7 rounded-full border-2 border-dashed border-charcoal-800 text-charcoal-900 flex items-center justify-center text-xs font-black">4</div>
+            <div class="w-7 h-7 rounded-full border border-silver-300 text-silver-400 flex items-center justify-center text-xs font-bold">★</div>
+          </div>
+        </div>
+
+        <!-- Financial Breakdown -->
+        <div class="w-72 border border-charcoal-900 rounded-sm overflow-hidden bg-white">
+          <div class="flex justify-between items-center px-4 py-2 border-b border-silver-200 text-sm">
+            <span class="font-bold text-charcoal-700">المجموع:</span>
+            <span class="font-black text-charcoal-900 font-mono">73,000 د.ع</span>
+          </div>
+          <div class="flex justify-between items-center px-4 py-2 border-b border-silver-200 text-sm bg-silver-50">
+            <span class="font-bold text-charcoal-700">الخصم:</span>
+            <span class="font-black text-charcoal-900 font-mono">3,000 د.ع</span>
+          </div>
+          <div class="flex justify-between items-center px-4 py-2.5 bg-charcoal-900 text-white">
+            <span class="font-amiri text-lg font-bold">الإجمالي:</span>
+            <span class="text-lg font-black font-mono">70,000 د.ع</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Middle Info & Verification (QR & Thanks) -->
+    <div class="mt-4 pt-4 border-t border-silver-200 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <!-- QR Code placeholder -->
+        <div class="w-16 h-16 border border-charcoal-800 p-1 bg-white rounded-sm flex flex-col items-center justify-center">
+          <svg class="w-14 h-14 text-charcoal-900" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm8-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm11-2h1v2h-1v-2zm3 0h1v2h-1v-2zm-3 3h2v1h-2v-1zm4-1h2v3h-1v-1h-1v-2zm-1 3h3v1h-3v-1zm-4 1h2v2h-2v-2zm4 1h1v1h-1v-1z"/>
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-bold text-charcoal-800">امسح لعرض فاتورتك</p>
+          <p class="text-[11px] text-charcoal-700 mt-0.5">رمز التحقق الرقمي السريع والفحص الدوري</p>
+        </div>
+      </div>
+
+      <div class="text-center">
+        <p class="font-amiri text-xl font-bold text-charcoal-900">شكراً لزيارتكم</p>
+        <p class="text-xs text-charcoal-700 mt-0.5">خدمة صيانة دورية موثوقة لمركبتكم</p>
+      </div>
+
+      <!-- Formal Stamps / Signatures Placeholder -->
+      <div class="flex gap-8 text-center text-xs text-charcoal-700 font-bold border-r border-silver-300 pr-6">
+        <div>
+          <div class="w-24 border-b border-dashed border-charcoal-700 mb-1 h-6"></div>
+          <span>توقيع المستلم</span>
+        </div>
+        <div>
+          <div class="w-24 border-b border-dashed border-charcoal-700 mb-1 h-6"></div>
+          <span>ختم واعتماد المركز</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Ticket Perforation / Cut Line Section -->
+  <div class="ticket-perforation my-4">
+    <div class="ticket-cut-notch-right"></div>
+    <div class="ticket-cut-notch-left"></div>
+    <div class="relative flex items-center justify-center">
+      <div class="border-t-2 border-dashed border-charcoal-700 w-full"></div>
+      <div class="absolute bg-white px-3 flex items-center gap-1.5 text-xs font-bold text-charcoal-800">
+        <svg class="w-4 h-4 text-charcoal-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="6" cy="6" r="3"/>
+          <circle cx="6" cy="18" r="3"/>
+          <line x1="20" y1="4" x2="8.12" y2="15.88"/>
+          <line x1="14.47" y1="14.48" x2="20" y2="20"/>
+          <line x1="8.12" y1="8.12" x2="12" y2="12"/>
+        </svg>
+        <span>قص من هنا (قسيمة التذكير ومتابعة المركبة)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Perforated Tear-off Stub (Bottom Section) -->
+  <div class="bg-silver-50 border-2 border-charcoal-900 rounded-sm p-4">
+    <div class="flex items-center justify-between pb-3 border-b border-silver-300">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full border border-charcoal-900 flex items-center justify-center bg-white">
+          <svg class="w-5 h-5 text-charcoal-900" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="font-amiri font-bold text-base text-charcoal-900 leading-tight">مركز البصرة لتبديل الزيوت</h2>
+          <p class="text-[11px] text-charcoal-700 font-medium">البصرة — الجزائر | هاتف: <span dir="ltr">0780 000 0000</span></p>
+        </div>
+      </div>
+      <div class="text-left">
+        <span class="inline-block bg-charcoal-900 text-white font-amiri text-xs font-bold px-3 py-1 rounded-sm">
+          قسيمة تذكير الصيانة
+        </span>
+      </div>
+    </div>
+
+    <!-- Stub Info Columns: Invoice, Total, Next-Visit KM, Customer -->
+    <div class="grid grid-cols-4 gap-3 mt-3 pt-1 text-center">
+      <div class="bg-white border border-silver-300 py-2 px-3 rounded-sm">
+        <span class="block text-[11px] font-bold text-charcoal-700">رقم الفاتورة</span>
+        <span class="text-sm font-black text-charcoal-900 font-mono">1024</span>
+      </div>
+      <div class="bg-white border border-silver-300 py-2 px-3 rounded-sm">
+        <span class="block text-[11px] font-bold text-charcoal-700">الزبون / السيارة</span>
+        <span class="text-xs font-bold text-charcoal-900 block truncate">علي حسن — كامري 2019</span>
+      </div>
+      <div class="bg-white border border-charcoal-900 py-2 px-3 rounded-sm bg-silver-100">
+        <span class="block text-[11px] font-bold text-charcoal-800">الإجمالي المسدد</span>
+        <span class="text-sm font-black text-charcoal-900 font-mono">70,000 د.ع</span>
+      </div>
+      <div class="bg-charcoal-900 text-white py-2 px-3 rounded-sm">
+        <span class="block text-[11px] font-medium text-silver-300">الزيارة القادمة</span>
+        <span class="text-sm font-black text-white font-mono tracking-wider">89,200 كم</span>
+      </div>
+    </div>
+
+    <div class="mt-2.5 flex items-center justify-between text-[11px] text-charcoal-700 px-1">
+      <span>تاريخ الخدمة: 27/11/2026</span>
+      <span class="font-bold">يرجى الاحتفاظ بهذه القسيمة في المركبة لمتابعة موعد تبديل الزيت القادم</span>
+      <span>شكراً لزيارتكم</span>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

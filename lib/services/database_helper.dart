@@ -1,4 +1,5 @@
 import 'oil_pack_names.dart';
+import '../import/staging_store.dart';
 import '../verticals/oil_change/utils/oil_change_lookup_normalize.dart';
 import '../verticals/oil_change/services/vehicle_registry.dart';
 import 'shared_db_transaction.dart';
@@ -20,6 +21,9 @@ import 'stock/stock_metrics.dart';
 import 'stock/purchase_list_repository.dart';
 import 'stock/stock_actions_repository.dart';
 import 'stock/negative_stock_alerts.dart';
+import 'price_list_repository.dart';
+import 'stock/negative_stock_policy.dart';
+import 'units/product_units.dart';
 import 'local_device.dart';
 import 'cloud_sync_service.dart';
 import 'db_file_parking.dart';
@@ -52,6 +56,7 @@ import '../owner/services/business_audit_log_service.dart';
 import '../verticals/pharmacy/services/pharmacy_db_schema.dart';
 import '../verticals/restaurant/services/restaurant_db_schema.dart';
 import 'returns/returns_offers_db_schema.dart';
+import '../utils/qa_build.dart';
 
 part 'db_settings.dart';
 part 'db_stock.dart';
@@ -135,10 +140,12 @@ class DatabaseHelper {
     await StockLedger.ensureSchema(db);
     await StockActionsRepository.ensureSchema(db);
     await PurchaseListRepository.ensureSchema(db);
+    await PriceListRepository.ensureUnitSchema(db);
     await ensureInvoicesGlobalIdSchema(db);
     await ensureFinancialGlobalIdSchema(db);
     await ensureUserDirectoryGlobalIdSchema(db);
     await ensureBusinessAuditEventsTable(db);
+    await ImportStagingStore.ensureSchema(db);
     await ensureServiceOrdersReadRepair();
     await ensureOwnerDashboardQueryIndexes(db);
     await renameLegacyOilPackNames(db);
@@ -762,6 +769,7 @@ class DatabaseHelper {
     await StockLedger.ensureSchema(db);
     await StockActionsRepository.ensureSchema(db);
     await PurchaseListRepository.ensureSchema(db);
+    await PriceListRepository.ensureUnitSchema(db);
     await ensureInvoicesGlobalIdSchema(db);
     await _ensureInvoiceItemsUnitCost(db);
     await _ensureProductUnitVariantsSchema(db);
@@ -2912,6 +2920,8 @@ class DatabaseHelper {
       'batchNumber': 'TEXT',
       'expiryAlertDaysBefore': 'INTEGER',
       'imageUrl': 'TEXT',
+      // نسبة الربح على الشراء لكل صنف (1-أ). فارغ = لا نسبة محفوظة.
+      'markupPercent': 'REAL',
     };
     for (final e in cols.entries) {
       if (!await _tableHasColumn(db, 'products', e.key)) {

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../services/pricing/markup_pricing.dart';
+import '../../utils/iraqi_currency_format.dart';
+
 /// عبوة بيع لزوجة (علبة / كوارت / …).
 class OilGradePackDraft {
   OilGradePackDraft({
@@ -35,9 +38,11 @@ class OilGradeDraft {
     String buy = '0',
     String sell = '0',
     String low = '0',
+    String markup = '',
     this.gradeRowId,
     this.linkedProductId,
   })  : viscosityCtrl = TextEditingController(text: viscosity),
+        markupCtrl = TextEditingController(text: markup),
         lowCtrl = TextEditingController(text: low),
         qtyCtrl = TextEditingController(text: qtyLiters),
         buyCtrl = TextEditingController(text: buy),
@@ -61,7 +66,51 @@ class OilGradeDraft {
   final TextEditingController lowCtrl;
   final List<OilGradePackDraft> packs;
 
+  /// نسبة الربح على شراء اللتر (1-أ)، مربوطة بسعر بيع اللتر بالاتجاهين.
+  final TextEditingController markupCtrl;
+  bool _applyingMarkup = false;
+
+  double? get markupPercent => MarkupPricing.parsePercent(markupCtrl.text);
+
+  int get _buy => IraqiCurrencyFormat.parseIqdInt(buyCtrl.text);
+  int get _sell => IraqiCurrencyFormat.parseIqdInt(sellCtrl.text);
+
+  void _set(TextEditingController c, String v) {
+    if (c.text == v) return;
+    _applyingMarkup = true;
+    c.text = v;
+    _applyingMarkup = false;
+  }
+
+  /// كُتبت النسبة: بيع اللتر = الشراء × (1 + النسبة) لأقرب 250 للأعلى.
+  void onMarkupEdited() {
+    if (_applyingMarkup) return;
+    final p = markupPercent;
+    final sell = p == null ? null : MarkupPricing.sellFromMarkup(_buy, p);
+    if (sell != null) _set(sellCtrl, IraqiCurrencyFormat.formatInt(sell));
+  }
+
+  /// كُتب بيع اللتر: تُحدَّث النسبة.
+  void onSellEdited() {
+    if (_applyingMarkup) return;
+    final m = MarkupPricing.markupFromPrices(_buy, _sell);
+    if (m != null && m >= 0 && _sell > 0) _set(markupCtrl, MarkupPricing.format(m));
+  }
+
+  /// تغيّر شراء اللتر: البيع من النسبة إن كُتبت، وإلا تُحدَّث النسبة.
+  void onBuyEdited() {
+    if (_applyingMarkup) return;
+    final p = markupPercent;
+    if (p == null) {
+      onSellEdited();
+      return;
+    }
+    final sell = MarkupPricing.sellFromMarkup(_buy, p);
+    if (sell != null) _set(sellCtrl, IraqiCurrencyFormat.formatInt(sell));
+  }
+
   void dispose() {
+    markupCtrl.dispose();
     viscosityCtrl.dispose();
     qtyCtrl.dispose();
     buyCtrl.dispose();

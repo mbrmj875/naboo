@@ -53,6 +53,11 @@ class ChangeCapture {
   static const cursorTable = 'sync_cursor';
   static const _triggerPrefix = 'trg_cap_';
 
+  /// جداول إعدادات بسطر واحد رقمه 1 على كل جهاز (`CHECK (id = 1)`)، فرقمه
+  /// مفتاح مشترك. تُلتقط بـ `id`، والحذف الوارد لها لا يُطبَّق أبداً.
+  /// الولاء والدين والتقسيط مثلها، وتُضاف بعد التحقق من هذا.
+  static const singletonTables = <String>{'print_settings'};
+
   /// حد السجل في وضع الظل: الأقدم يُحذف، فلا يكبر بلا حد ما دام لا يُرسل.
   static const shadowLimit = 20000;
 
@@ -103,9 +108,13 @@ class ChangeCapture {
   ///
   /// الرقم المحلي `id` لا يُقبل: يختلف بين الأجهزة، فحذف بـ id=7 على جهاز آخر
   /// يحذف سطراً آخر. جداوله تبقى على النسخة الكاملة حتى تأخذ معرّفاً عاماً.
+  /// الاستثناء [singletonTables]: سطر واحد `CHECK (id = 1)` على كل جهاز.
   static Future<String?> keyColumn(DatabaseExecutor db, String table) async {
     final cols = await db.rawQuery('PRAGMA table_info($table)');
     if (cols.any((c) => c['name'] == 'global_id')) return 'global_id';
+    if (singletonTables.contains(table) && cols.any((c) => c['name'] == 'id')) {
+      return 'id';
+    }
     final pk = cols.where((c) => ((c['pk'] as num?)?.toInt() ?? 0) > 0);
     if (pk.length != 1) return null;
     final name = pk.first['name'].toString();

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فاتورة تبديل زيت A5 - Full Grid Lime & Black</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body {
+    font-family: 'Changa', sans-serif;
+    background-color: #e5e7eb;
+    margin: 0;
+    padding: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* A5 portrait proportions: 148mm x 210mm (~1:1.414) */
+  .a5-sheet {
+    width: 560px;
+    min-height: 792px;
+    background: #ffffff;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    padding: 22px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Full continuous grid spreadsheet */
+  .grid-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 2px solid #000000;
+  }
+
+  .grid-table th, 
+  .grid-table td {
+    border: 1.5px solid #000000;
+    padding: 6px 8px;
+    text-align: right;
+    vertical-align: middle;
+  }
+
+  /* Shaded label cells */
+  .label-cell {
+    background-color: #d9f99d; /* Bright soft lime / tinted lime accent */
+    font-weight: 700;
+    color: #000000;
+    white-space: nowrap;
+  }
+
+  /* Filled header rows */
+  .header-lime {
+    background-color: #84cc16; /* Vivid punchy lime */
+    color: #000000;
+    font-weight: 800;
+  }
+
+  .header-black {
+    background-color: #000000;
+    color: #84cc16;
+    font-weight: 800;
+  }
+
+  .data-cell {
+    background-color: #ffffff;
+    color: #000000;
+    font-weight: 600;
+  }
+
+  .number-cell {
+    font-feature-settings: "tnum";
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+
+<div class="a5-sheet">
+
+  <!-- Header Branding Grid -->
+  <div class="w-full">
+    <table class="grid-table mb-[-1.5px]">
+      <tbody>
+        <tr>
+          <!-- Store Logo -->
+          <td class="w-[88px] text-center bg-black p-3 border-b-0" style="border-width: 2px 2px 1.5px 2px;">
+            <div class="w-14 h-14 mx-auto rounded-full border-2 border-[#84cc16] flex items-center justify-center bg-black">
+              <svg width="24" height="28" viewBox="0 0 24 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 1.5C12 1.5 3 12.8 3 18.2C3 23.2 7.03 27 12 27C16.97 27 21 23.2 21 18.2C21 12.8 12 1.5 12 1.5Z" fill="#84cc16" stroke="#000000" stroke-width="1.5"/>
+              </svg>
+            </div>
+          </td>
+          <!-- Store Name & Info -->
+          <td class="bg-black text-right p-3 border-b-0" style="border-width: 2px 2px 1.5px 1.5px;">
+            <div class="text-[#84cc16] text-xl font-extrabold tracking-tight leading-tight">مركز البصرة لتبديل الزيوت</div>
+            <div class="text-white text-xs font-medium mt-1">البصرة — الجزائر</div>
+            <div class="text-[#d9f99d] text-xs font-bold mt-0.5"><span dir="ltr">0780 000 0000</span></div>
+          </td>
+          <!-- Title Badge -->
+          <td class="w-[145px] bg-[#84cc16] text-center p-2 border-b-0" style="border-width: 2px 2px 1.5px 1.5px;">
+            <div class="text-black text-xs font-bold leading-tight">سند صيانة معتمد</div>
+            <div class="text-black text-base font-extrabold mt-0.5 leading-snug">فاتورة تبديل زيت</div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Main Spreadsheet Grid: Continuous Bordered Layout -->
+    <table class="grid-table">
+      <!-- Invoice & Vehicle Metadata -->
+      <tbody>
+        <tr>
+          <td class="label-cell w-[18%]">رقم الفاتورة</td>
+          <td class="data-cell number-cell w-[32%] font-extrabold text-[#000000]">1024</td>
+          <td class="label-cell w-[18%]">التاريخ</td>
+          <td class="data-cell number-cell w-[32%]">27/11/2026</td>
+        </tr>
+        <tr>
+          <td class="label-cell">الزبون</td>
+          <td class="data-cell font-bold">علي حسن</td>
+          <td class="label-cell">السيارة</td>
+          <td class="data-cell font-bold">كامري 2019</td>
+        </tr>
+        <tr>
+          <td class="label-cell">العداد</td>
+          <td class="data-cell number-cell font-bold">84,200 كم</td>
+          <td class="label-cell bg-[#bef264]">الزيارة القادمة</td>
+          <td class="data-cell number-cell font-extrabold text-black bg-[#f7fee7]">89,200 كم</td>
+        </tr>
+      </tbody>
+
+      <!-- Items Section Header -->
+      <thead>
+        <tr class="header-lime">
+          <th class="text-center w-[10%] py-1.5" style="border-top: 2px solid #000000;">ت</th>
+          <th class="text-right py-1.5" style="border-top: 2px solid #000000;" colspan="2">الصنف والخدمة</th>
+          <th class="text-left w-[32%] py-1.5" style="border-top: 2px solid #000000;">المبلغ (د.ع)</th>
+        </tr>
+      </thead>
+
+      <!-- Items Rows -->
+      <tbody>
+        <tr>
+          <td class="text-center font-bold text-xs">1</td>
+          <td class="data-cell font-bold" colspan="2">زيت 5W-30 ×4</td>
+          <td class="text-left data-cell number-cell font-extrabold">48,000</td>
+        </tr>
+        <tr>
+          <td class="text-center font-bold text-xs">2</td>
+          <td class="data-cell font-bold" colspan="2">فلتر زيت</td>
+          <td class="text-left data-cell number-cell font-extrabold">7,000</td>
+        </tr>
+        <tr>
+          <td class="text-center font-bold text-xs">3</td>
+          <td class="data-cell font-bold" colspan="2">فلتر هواء</td>
+          <td class="text-left data-cell number-cell font-extrabold">8,000</td>
+        </tr>
+        <tr>
+          <td class="text-center font-bold text-xs">4</td>
+          <td class="data-cell font-bold" colspan="2">غسيل خارجي</td>
+          <td class="text-left data-cell number-cell font-extrabold">10,000</td>
+        </tr>
+      </tbody>
+
+      <!-- Totals Block -->
+      <tbody>
+        <tr>
+          <td rowspan="3" colspan="2" class="p-3 bg-white align-middle text-center" style="border-top: 2px solid #000000;">
+            <!-- Loyalty Status Box inside grid -->
+            <div class="border-2 border-black rounded-lg p-2.5 bg-[#f7fee7]">
+              <div class="text-black font-extrabold text-sm mb-1.5">الغسلة الخامسة مجاناً — باقي 2</div>
+              <div class="flex items-center justify-center gap-1.5">
+                <span class="w-6 h-6 rounded-full bg-[#84cc16] border border-black flex items-center justify-center text-black font-bold text-xs">✓</span>
+                <span class="w-6 h-6 rounded-full bg-[#84cc16] border border-black flex items-center justify-center text-black font-bold text-xs">✓</span>
+                <span class="w-6 h-6 rounded-full bg-[#84cc16] border border-black flex items-center justify-center text-black font-bold text-xs">✓</span>
+                <span class="w-6 h-6 rounded-full bg-white border-2 border-dashed border-black flex items-center justify-center text-black font-bold text-xs">4</span>
+                <span class="w-6 h-6 rounded-full bg-white border border-black flex items-center justify-center text-black font-bold text-xs">★</span>
+              </div>
+            </div>
+          </td>
+          <td class="label-cell text-right" style="border-top: 2px solid #000000;">المجموع</td>
+          <td class="text-left data-cell number-cell font-bold" style="border-top: 2px solid #000000;">73,000</td>
+        </tr>
+        <tr>
+          <td class="label-cell text-right text-red-700 bg-red-50">الخصم</td>
+          <td class="text-left data-cell number-cell font-bold text-red-600 bg-red-50">- 3,000</td>
+        </tr>
+        <tr class="header-black">
+          <td class="text-right text-[#84cc16] font-extrabold text-base">الإجمالي</td>
+          <td class="text-left text-[#84cc16] font-extrabold text-lg number-cell">70,000 د.ع</td>
+        </tr>
+      </tbody>
+
+      <!-- QR & Verification Row -->
+      <tbody>
+        <tr>
+          <td colspan="4" class="p-3 bg-white" style="border-top: 2px solid #000000;">
+            <div class="flex items-center justify-between px-4">
+              <div class="flex items-center gap-3">
+                <!-- Simple SVG QR Pattern -->
+                <div class="w-14 h-14 border-2 border-black p-1 bg-[#d9f99d] flex items-center justify-center">
+                  <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="square">
+                    <rect x="2" y="2" width="6" height="6" fill="#000000" />
+                    <rect x="16" y="2" width="6" height="6" fill="#000000" />
+                    <rect x="2" y="16" width="6" height="6" fill="#000000" />
+                    <rect x="10" y="4" width="2" height="4" fill="#000000" />
+                    <rect x="10" y="10" width="4" height="4" fill="#000000" />
+                    <rect x="16" y="12" width="4" height="2" fill="#000000" />
+                    <rect x="12" y="18" width="4" height="4" fill="#000000" />
+                    <rect x="18" y="18" width="4" height="4" fill="#000000" />
+                  </svg>
+                </div>
+                <div class="text-right">
+                  <div class="text-black font-extrabold text-sm">امسح لعرض فاتورتك</div>
+                  <div class="text-neutral-500 text-xs font-medium mt-0.5">الرمز الإلكتروني المعتمد</div>
+                </div>
+              </div>
+              <div class="text-left">
+                <div class="inline-block px-3 py-1 bg-black text-[#84cc16] text-xs font-bold rounded">
+                  مركز البصرة المعتمد
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Sheet Footer -->
+  <div class="w-full pt-4 text-center border-t-2 border-black mt-3">
+    <div class="inline-flex items-center justify-center gap-2">
+      <span class="w-3 h-0.5 bg-[#84cc16]"></span>
+      <span class="text-black font-extrabold text-base tracking-wide">شكراً لزيارتكم</span>
+      <span class="w-3 h-0.5 bg-[#84cc16]"></span>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

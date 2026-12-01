@@ -32,6 +32,17 @@ abstract class PermissionKeys {
   static const cashView = 'cash.view';
   static const cashManual = 'cash.manual';
 
+  // المصروفات
+  static const expensesView = 'expenses.view';
+  static const expensesManage = 'expenses.manage';
+
+  /// مفتاح قديم يُستعار حكمه لمفتاح جديد لم يُحفظ له قرار بعد، فلا يخسر
+  /// موظف ما كان يملكه قبل إضافة المفتاح (ولا يكسب ما لم يكن يملكه).
+  static const Map<String, String> legacyFallback = {
+    expensesView: cashView,
+    expensesManage: cashManual,
+  };
+
   // ── ديون ──
   static const debtsPanel = 'debts.panel';
   static const debtsSettings = 'debts.settings';
@@ -90,6 +101,8 @@ abstract class PermissionKeys {
     inventoryPoliciesManage,
     cashView,
     cashManual,
+    expensesView,
+    expensesManage,
     debtsPanel,
     debtsSettings,
     installmentsPlans,
@@ -126,6 +139,7 @@ class PermissionService {
     PermissionKeys.customersView,
     PermissionKeys.salesPos,
     PermissionKeys.cashView,
+    PermissionKeys.expensesView,
     PermissionKeys.inventoryView,
     PermissionKeys.inventoryVoucherIn,
     PermissionKeys.inventoryVoucherOut,
@@ -226,6 +240,11 @@ class PermissionService {
       return ((roleRows.first['isAllowed'] as num?)?.toInt() ?? 0) == 1;
     }
 
+    final legacy = PermissionKeys.legacyFallback[permissionKey];
+    if (legacy != null) {
+      return can(userId: userId, roleKey: roleKey, permissionKey: legacy);
+    }
+
     final fallback = _defaultsForRole(roleKey);
     return fallback.contains(permissionKey);
   }
@@ -252,10 +271,14 @@ class PermissionService {
             ((r['isAllowed'] as num?)?.toInt() ?? 0) == 1,
     };
     final defaults = _defaultsForRole(roleKey);
-    return {
-      for (final k in PermissionKeys.allKeys)
-        k: byKey.containsKey(k) ? byKey[k]! : defaults.contains(k),
-    };
+    bool valueFor(String k) {
+      if (byKey.containsKey(k)) return byKey[k]!;
+      final legacy = PermissionKeys.legacyFallback[k];
+      if (legacy != null && byKey.containsKey(legacy)) return byKey[legacy]!;
+      return defaults.contains(k);
+    }
+
+    return {for (final k in PermissionKeys.allKeys) k: valueFor(k)};
   }
 
   /// افتراضات الموظف لحساب جديد (قبل إدراج صفوف).

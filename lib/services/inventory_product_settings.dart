@@ -487,6 +487,40 @@ class InventoryProductSettingsData {
     );
   }
 
+  /// و2: الحقول الإلزامية في «إضافة منتج». يرجع رسالة أول حقل ناقص.
+  String? requiredFieldError({
+    required String barcode,
+    required String supplier,
+    required bool hasWarehouse,
+    required bool hasImage,
+  }) {
+    if (addShowBarcodeField && addRequireBarcode && barcode.trim().isEmpty) {
+      return 'حقل الباركود إلزامي حسب الإعدادات.';
+    }
+    if (addRequireSupplier && supplier.trim().isEmpty) {
+      return 'حقل المورد إلزامي حسب الإعدادات.';
+    }
+    if (addRequireWarehouse && !hasWarehouse) {
+      return 'اختيار المخزن إلزامي حسب الإعدادات.';
+    }
+    if (addShowImageField && addRequireImage && !hasImage) {
+      return 'صورة المنتج إلزامية حسب الإعدادات.';
+    }
+    return null;
+  }
+
+  /// و2: «التسعير المتقدم»: البيع وأقل سعر من الشراء بالهامش المقترح.
+  ({int sell, int minSell})? suggestedPricesFor(double buy) {
+    if (!advancedPricing || buy <= 0) return null;
+    final sellD = buy * (1.0 + suggestedMarginPercent / 100.0);
+    if (!sellD.isFinite || sellD <= 0) return null;
+    final sell = sellD.round();
+    final minPct = minSellPercentOfSell.clamp(1.0, 100.0);
+    final minD = sell * (minPct / 100.0);
+    final minS = minD.isFinite ? minD.round().clamp(0, sell) : sell;
+    return (sell: sell, minSell: minS);
+  }
+
   InventoryProductSettingsData copyWith({
     String? nextSkuText,
     String? skuPrefix,

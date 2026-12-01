@@ -1049,6 +1049,8 @@ extension DbUsers on DatabaseHelper {
       limit: 1,
     );
     if (rows.isEmpty) return false;
+    // نسخة الاختبار على المحاكي وحدها: لا رمز (بطلب المالك).
+    if (await QaBuild.skipPin()) return true;
     final row = rows.first;
     final salt = (row['passwordSalt'] as String?)?.trim() ?? '';
     final hash = (row['passwordHash'] as String?)?.trim() ?? '';

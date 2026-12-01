@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فاتورة تبديل زيت 58مم - Ticket Stub Oak & Amber</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      background-color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 10px;
+      min-height: 100vh;
+      color: #3e2723;
+    }
+    /* 58mm thermal paper simulation container: ~220px to 240px wide */
+    .receipt-container {
+      width: 236px;
+      background: #fffcf7;
+      border-radius: 8px;
+      box-shadow: 0 4px 18px rgba(78, 52, 46, 0.15);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #ebd7bc;
+    }
+    
+    /* Top decorative header / wood forest oak */
+    .receipt-header {
+      background: #5d4037;
+      color: #fff9f0;
+      text-align: center;
+      padding: 14px 10px 10px;
+      position: relative;
+    }
+    .leaf-decor {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      opacity: 0.18;
+      fill: #ffb300;
+    }
+    .leaf-left { top: 6px; left: 8px; transform: rotate(-25deg); }
+    .leaf-right { top: 6px; right: 8px; transform: rotate(25deg); }
+
+    .logo-circle {
+      width: 32px;
+      height: 32px;
+      background: #ffb300;
+      border-radius: 50%;
+      margin: 0 auto 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff9f0;
+    }
+    .oil-drop {
+      width: 14px;
+      height: 18px;
+      fill: #4e342e;
+    }
+    .store-name {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.2px;
+      color: #ffffff;
+    }
+    .store-address {
+      font-size: 9.5px;
+      color: #ffecb3;
+      margin-top: 2px;
+    }
+    .store-phone {
+      font-size: 9.5px;
+      color: #ffecb3;
+      margin-top: 1px;
+      direction: ltr;
+      display: inline-block;
+      font-weight: 600;
+    }
+    .receipt-badge {
+      display: inline-block;
+      background: #d97706;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 12px;
+      border-radius: 12px;
+      margin-top: 6px;
+      border: 1px solid #fbbf24;
+    }
+
+    /* Meta details section */
+    .receipt-meta {
+      padding: 8px 10px;
+      background: #fff8e1;
+      border-bottom: 1px solid #ffe082;
+      font-size: 9.5px;
+      line-height: 1.5;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+    .meta-row:last-child {
+      margin-bottom: 0;
+    }
+    .meta-label {
+      color: #795548;
+      font-weight: 600;
+    }
+    .meta-value {
+      font-weight: 700;
+      color: #3e2723;
+    }
+    .next-visit-highlight {
+      background: #ffecb3;
+      border-radius: 4px;
+      padding: 2px 4px;
+      margin-top: 3px;
+      border: 1px solid #ffd54f;
+      display: flex;
+      justify-content: space-between;
+      color: #b45309;
+      font-weight: 800;
+    }
+
+    /* Items table */
+    .items-section {
+      padding: 8px 10px;
+    }
+    .items-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      font-weight: 800;
+      color: #8d6e63;
+      border-bottom: 1px solid #d7ccc8;
+      padding-bottom: 3px;
+      margin-bottom: 4px;
+    }
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      padding: 3px 0;
+      border-bottom: 1px dashed #efebe9;
+    }
+    .item-name {
+      font-weight: 600;
+      color: #4e342e;
+    }
+    .item-price {
+      font-weight: 700;
+      color: #3e2723;
+    }
+
+    /* Totals section */
+    .totals-box {
+      margin: 6px 10px;
+      padding: 6px 8px;
+      background: #faf7f2;
+      border: 1px solid #e0d5c1;
+      border-radius: 5px;
+      font-size: 9.5px;
+    }
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+    .total-line.discount {
+      color: #c62828;
+      font-weight: 700;
+    }
+    .grand-total {
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px solid #d7ccc8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #b45309;
+      color: #ffffff;
+      padding: 5px 6px;
+      border-radius: 4px;
+      font-weight: 800;
+      font-size: 11px;
+    }
+
+    /* Loyalty program */
+    .loyalty-banner {
+      margin: 6px 10px;
+      padding: 5px 6px;
+      background: #fff8e1;
+      border: 1px dashed #f59e0b;
+      border-radius: 4px;
+      text-align: center;
+      font-size: 9px;
+      font-weight: 700;
+      color: #92400e;
+    }
+    .stamp-icons {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .stamp-icon {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      font-weight: 900;
+    }
+    .stamp-checked {
+      background: #d97706;
+      color: white;
+    }
+    .stamp-empty {
+      border: 1px dashed #d97706;
+      color: #d97706;
+    }
+
+    /* QR Code Placeholder */
+    .qr-container {
+      text-align: center;
+      padding: 8px 10px 4px;
+    }
+    .qr-box {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #d7ccc8;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-caption {
+      font-size: 8.5px;
+      font-weight: 600;
+      color: #6d4c41;
+      margin-top: 4px;
+    }
+    .main-footer {
+      text-align: center;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #4e342e;
+      padding-bottom: 8px;
+    }
+
+    /* PERFORATED TEAR-OFF LINE WITH SCISSORS */
+    .tear-off-divider {
+      position: relative;
+      margin: 10px 0 8px;
+      text-align: center;
+    }
+    .perforation-line {
+      border-top: 1.5px dashed #b45309;
+      width: 100%;
+      position: absolute;
+      top: 50%;
+      left: 0;
+      z-index: 1;
+    }
+    .scissors-badge {
+      position: relative;
+      z-index: 2;
+      background: #fffcf7;
+      padding: 0 6px;
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #b45309;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .scissors-badge svg {
+      width: 11px;
+      height: 11px;
+      fill: #b45309;
+    }
+
+    /* TICKET STUB (TEAR-OFF PART) */
+    .stub-section {
+      background: #fbf5eb;
+      padding: 8px 10px 10px;
+      border-top: 1px dotted #ebd7bc;
+    }
+    .stub-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+    .stub-title {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #4e342e;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .stub-badge {
+      font-size: 7.5px;
+      background: #5d4037;
+      color: #ffecb3;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+    .stub-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 3px;
+      background: #ffffff;
+      border: 1px solid #e6d7c3;
+      border-radius: 4px;
+      padding: 5px 6px;
+      font-size: 9px;
+    }
+    .stub-item {
+      display: flex;
+      justify-content: space-between;
+    }
+    .stub-label {
+      color: #795548;
+      font-weight: 600;
+    }
+    .stub-val {
+      font-weight: 800;
+      color: #b45309;
+    }
+    .stub-footer-note {
+      text-align: center;
+      font-size: 8px;
+      color: #8d6e63;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="receipt-container">
+    
+    <!-- Header -->
+    <div class="receipt-header">
+      <!-- Oak leaf SVG motifs -->
+      <svg class="leaf-decor leaf-left" viewBox="0 0 24 24">
+        <path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/>
+      </svg>
+      <svg class="leaf-decor leaf-right" viewBox="0 0 24 24">
+        <path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/>
+      </svg>
+
+      <!-- Store Logo: simple oil drop in a circle -->
+      <div class="logo-circle">
+        <svg class="oil-drop" viewBox="0 0 24 24">
+          <path d="M12,2C12,2 6,10 6,14.5C6,17.8 8.7,20.5 12,20.5C15.3,20.5 18,17.8 18,14.5C18,10 12,2 12,2Z"/>
+        </svg>
+      </div>
+
+      <div class="store-name">مركز البصرة لتبديل الزيوت</div>
+      <div class="store-address">البصرة — الجزائر</div>
+      <div><span class="store-phone" dir="ltr">0780 000 0000</span></div>
+      <div class="receipt-badge">فاتورة تبديل زيت</div>
+    </div>
+
+    <!-- Metadata Section -->
+    <div class="receipt-meta">
+      <div class="meta-row">
+        <span class="meta-label">رقم الفاتورة:</span>
+        <span class="meta-value">1024</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">التاريخ:</span>
+        <span class="meta-value">27/11/2026</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">الزبون:</span>
+        <span class="meta-value">علي حسن</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">السيارة:</span>
+        <span class="meta-value">كامري 2019</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">العداد:</span>
+        <span class="meta-value">84,200 كم</span>
+      </div>
+      <div class="next-visit-highlight">
+        <span>الزيارة القادمة:</span>
+        <span>89,200 كم</span>
+      </div>
+    </div>
+
+    <!-- Services / Items Section -->
+    <div class="items-section">
+      <div class="items-header">
+        <span>الصنف / الخدمة</span>
+        <span>المبلغ</span>
+      </div>
+
+      <div class="item-row">
+        <span class="item-name">زيت 5W-30 ×4</span>
+        <span class="item-price">48,000</span>
+      </div>
+      <div class="item-row">
+        <span class="item-name">فلتر زيت</span>
+        <span class="item-price">7,000</span>
+      </div>
+      <div class="item-row">
+        <span class="item-name">فلتر هواء</span>
+        <span class="item-price">8,000</span>
+      </div>
+      <div class="item-row">
+        <span class="item-name">غسيل خارجي</span>
+        <span class="item-price">10,000</span>
+      </div>
+    </div>
+
+    <!-- Totals -->
+    <div class="totals-box">
+      <div class="total-line">
+        <span>المجموع:</span>
+        <span>73,000</span>
+      </div>
+      <div class="total-line discount">
+        <span>الخصم:</span>
+        <span>- 3,000</span>
+      </div>
+      <div class="grand-total">
+        <span>الإجمالي:</span>
+        <span>70,000 د.ع</span>
+      </div>
+    </div>
+
+    <!-- Loyalty Banner -->
+    <div class="loyalty-banner">
+      <div>الغسلة الخامسة مجاناً — باقي 2</div>
+      <div class="stamp-icons">
+        <span class="stamp-icon stamp-checked">✓</span>
+        <span class="stamp-icon stamp-checked">✓</span>
+        <span class="stamp-icon stamp-checked">✓</span>
+        <span class="stamp-icon stamp-empty">4</span>
+        <span class="stamp-icon stamp-empty">★</span>
+      </div>
+    </div>
+
+    <!-- QR Code Section -->
+    <div class="qr-container">
+      <div class="qr-box">
+        <!-- Crisp Vector QR pattern -->
+        <svg viewBox="0 0 29 29" width="100%" height="100%" shape-rendering="crispEdges">
+          <path fill="#5d4037" d="M0,0 h7 v7 h-7 z M2,2 h3 v3 h-3 z M22,0 h7 v7 h-7 z M24,2 h3 v3 h-3 z M0,22 h7 v7 h-7 z M2,24 h3 v3 h-3 z M9,1 h2 v2 h-2 z M13,0 h2 v3 h-2 z M16,1 h2 v2 h-2 z M10,4 h4 v2 h-4 z M1,9 h2 v3 h-2 z M4,11 h2 v3 h-2 z M8,8 h3 v3 h-3 z M12,9 h2 v2 h-2 z M15,8 h3 v2 h-3 z M20,9 h3 v3 h-3 z M25,9 h3 v2 h-3 z M9,13 h2 v4 h-2 z M12,12 h5 v2 h-5 z M19,13 h3 v2 h-3 z M24,13 h4 v3 h-4 z M1,15 h2 v4 h-2 z M5,16 h3 v2 h-3 z M13,16 h3 v3 h-3 z M18,17 h4 v2 h-4 z M9,19 h2 v2 h-2 z M12,20 h2 v3 h-2 z M16,21 h2 v2 h-2 z M20,20 h3 v2 h-3 z M24,19 h4 v3 h-4 z M9,23 h4 v2 h-4 z M15,24 h3 v3 h-3 z M20,24 h2 v4 h-2 z M24,24 h4 v4 h-4 z"/>
+          <rect x="10" y="10" width="3" height="3" fill="#d97706" />
+          <rect x="16" y="16" width="3" height="3" fill="#d97706" />
+        </svg>
+      </div>
+      <div class="qr-caption">امسح لعرض فاتورتك</div>
+    </div>
+
+    <div class="main-footer">
+      شكراً لزيارتكم
+    </div>
+
+    <!-- Perforated Tear-off Cut Line with Scissors -->
+    <div class="tear-off-divider">
+      <div class="perforation-line"></div>
+      <span class="scissors-badge">
+        <svg viewBox="0 0 24 24">
+          <path d="M19,3L13,9L15,11L22,4V3M12,12.5A2.5,2.5 0 0,1 9.5,15A2.5,2.5 0 0,1 7,12.5A2.5,2.5 0 0,1 9.5,10A2.5,2.5 0 0,1 12,12.5M6,20A2,2 0 0,1 4,18A2,2 0 0,1 6,16A2,2 0 0,1 8,18A2,2 0 0,1 6,20M6,8A2,2 0 0,1 4,6A2,2 0 0,1 6,4A2,2 0 0,1 8,6A2,2 0 0,1 6,8M9.64,7.64C9.87,7.14 10,6.59 10,6A4,4 0 0,0 6,2A4,4 0 0,0 2,6A4,4 0 0,0 6,10C6.59,10 7.14,9.87 7.64,9.64L10,12L7.64,14.36C7.14,14.13 6.59,14 6,14A4,4 0 0,0 2,18A4,4 0 0,0 6,22A4,4 0 0,0 10,18C10,17.41 9.87,16.86 9.64,16.36L12,14L19,21H22V20L9.64,7.64Z"/>
+        </svg>
+        قص من هنا
+      </span>
+    </div>
+
+    <!-- Stub Section (Repeats Invoice No, Total, Next Visit KM) -->
+    <div class="stub-section">
+      <div class="stub-header">
+        <div class="stub-title">
+          <span>مركز البصرة لتبديل الزيوت</span>
+        </div>
+        <span class="stub-badge">قسيمة المتابعة</span>
+      </div>
+
+      <div class="stub-grid">
+        <div class="stub-item">
+          <span class="stub-label">رقم الفاتورة:</span>
+          <span class="stub-val">1024</span>
+        </div>
+        <div class="stub-item">
+          <span class="stub-label">الإجمالي:</span>
+          <span class="stub-val">70,000 د.ع</span>
+        </div>
+        <div class="stub-item">
+          <span class="stub-label">الزيارة القادمة:</span>
+          <span class="stub-val">89,200 كم</span>
+        </div>
+      </div>
+      <div class="stub-footer-note">
+        يرجى الاحتفاظ بهذه القسيمة في المركبة
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

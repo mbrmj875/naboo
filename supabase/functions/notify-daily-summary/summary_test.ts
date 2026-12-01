@@ -59,3 +59,16 @@ Deno.test('no activity today', () => {
   const s = computeDailySummary({ invoices: [{ id: 6, date: '2026-11-24', type: 0, totalFils: 1 }] }, 1, NOW);
   assertEquals(s.hasActivity, false);
 });
+
+Deno.test('opening debt (type 7) is neither a sale nor new debt', () => {
+  const s = computeDailySummary({
+    invoices: [
+      { id: 20, date: '2026-11-25T09:00:00', type: 7, totalFils: 250000000, isReturned: 0 },
+      { id: 21, date: '2026-11-25T09:00:00', type: 'openingDebt', totalFils: 1000, isReturned: 0 },
+    ],
+  }, 1, NOW);
+  assertEquals(s.salesFils, 0);
+  assertEquals(s.invoiceCount, 0);
+  assertEquals(s.debtFils, 0);
+  assertEquals(s.hasActivity, false);
+});

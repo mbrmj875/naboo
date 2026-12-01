@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فاتورة تبديل زيت A4 - مسار الخدمات (Greige & Teal)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    background-color: #e5e7eb;
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    color: #2b2d2f;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 30px 15px;
+  }
+
+  /* A4 Portrait Sheet Dimensions */
+  .a4-sheet {
+    background: #ffffff;
+    width: 210mm;
+    min-height: 297mm;
+    height: 297mm;
+    margin: 0 auto;
+    padding: 22mm 20mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Palette: Contemporary Greige + Teal
+     Teal Primary: #14746f / #0f5b57
+     Teal Accent / Glow: #2a9d8f
+     Teal Light Tint: #e6f4f2
+     Greige Base: #d8d3cd / #c7c1b8
+     Greige Surface / Container: #f5f3f0
+     Greige Deep: #484542 / #353331
+  */
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #e2ded8;
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .logo-box {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 2px solid #14746f;
+    background: #e6f4f2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .logo-box svg {
+    width: 28px;
+    height: 28px;
+    fill: #14746f;
+  }
+
+  .brand-text h1 {
+    font-size: 23px;
+    font-weight: 700;
+    color: #14746f;
+    letter-spacing: -0.3px;
+    margin-bottom: 4px;
+  }
+
+  .brand-details {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: #6b6660;
+  }
+
+  .brand-details .phone {
+    direction: ltr;
+    display: inline-block;
+    font-weight: 600;
+    color: #2b2d2f;
+  }
+
+  .invoice-badge-block {
+    text-align: left;
+  }
+
+  .invoice-title {
+    background-color: #14746f;
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 600;
+    padding: 7px 22px;
+    border-radius: 6px;
+    display: inline-block;
+  }
+
+  /* Metadata Cards in Greige */
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .meta-card {
+    background-color: #f5f3f0;
+    border: 1px solid #e7e3dd;
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .meta-card.highlight {
+    background-color: #e6f4f2;
+    border-color: #bfe5e1;
+  }
+
+  .meta-label {
+    font-size: 11.5px;
+    color: #79746e;
+    font-weight: 500;
+    margin-bottom: 3px;
+  }
+
+  .meta-card.highlight .meta-label {
+    color: #14746f;
+  }
+
+  .meta-value {
+    font-size: 15px;
+    font-weight: 600;
+    color: #2b2d2f;
+  }
+
+  .meta-card.highlight .meta-value {
+    color: #0f5b57;
+  }
+
+  /* Service Timeline Section */
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #14746f;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::before {
+    content: '';
+    width: 6px;
+    height: 16px;
+    background-color: #14746f;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .timeline-container {
+    position: relative;
+    padding-right: 28px;
+    margin-bottom: 22px;
+  }
+
+  /* Vertical Connecting Line */
+  .timeline-container::before {
+    content: '';
+    position: absolute;
+    top: 24px;
+    bottom: 24px;
+    right: 9px;
+    width: 2.5px;
+    background: #d8d3cd;
+  }
+
+  .timeline-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #faf9f7;
+    border: 1px solid #eae6e1;
+    border-radius: 8px;
+    padding: 14px 20px;
+    margin-bottom: 12px;
+    transition: all 0.2s ease;
+  }
+
+  .timeline-item:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Timeline Dot */
+  .timeline-item::after {
+    content: '';
+    position: absolute;
+    right: -28px;
+    top: 50%;
+    transform: translate(50%, -50%);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    border: 3.5px solid #14746f;
+    box-shadow: 0 0 0 3px #e6f4f2;
+    z-index: 2;
+  }
+
+  .service-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: #2b2d2f;
+  }
+
+  .service-price {
+    font-size: 16px;
+    font-weight: 700;
+    color: #14746f;
+    font-feature-settings: "tnum";
+  }
+
+  /* Summary & Loyalty Bottom Section */
+  .bottom-split {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  /* Loyalty Card in Greige-Contemporary style */
+  .loyalty-card {
+    background: #f5f3f0;
+    border: 1px solid #e2ded8;
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .loyalty-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .loyalty-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #353331;
+  }
+
+  .loyalty-stamp-container {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-start;
+    align-items: center;
+  }
+
+  .loyalty-stamp {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px dashed #c7c1b8;
+    background: #ffffff;
+    color: #8c857e;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .loyalty-stamp.completed {
+    background: #14746f;
+    border-style: solid;
+    border-color: #14746f;
+    color: #ffffff;
+  }
+
+  .loyalty-stamp.free-gift {
+    border-color: #2a9d8f;
+    background: #e6f4f2;
+    color: #14746f;
+    border-style: solid;
+  }
+
+  /* Totals Section */
+  .totals-card {
+    background: #faf9f7;
+    border: 1px solid #eae6e1;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .totals-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 16px;
+    font-size: 14px;
+    color: #55514c;
+    border-bottom: 1px dashed #e5e1db;
+  }
+
+  .totals-row.discount {
+    color: #c0392b;
+  }
+
+  .totals-row.grand-total {
+    background: #14746f;
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 700;
+    padding: 12px 16px;
+    border-bottom: none;
+  }
+
+  .totals-row.grand-total .total-amount {
+    font-size: 19px;
+    font-feature-settings: "tnum";
+  }
+
+  /* Footer & QR Section */
+  .footer-block {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1.5px solid #eae6e1;
+    padding-top: 16px;
+  }
+
+  .qr-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .qr-code-box {
+    width: 58px;
+    height: 58px;
+    background: #ffffff;
+    border: 1px solid #d8d3cd;
+    border-radius: 6px;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .qr-code-box svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .qr-text {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #484542;
+  }
+
+  .footer-gratitude {
+    font-size: 16px;
+    font-weight: 600;
+    color: #14746f;
+    letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+
+<div class="a4-sheet">
+  <!-- Top Header -->
+  <div>
+    <header class="header">
+      <div class="brand-group">
+        <div class="logo-box">
+          <!-- Oil drop in a circle -->
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>مركز البصرة لتبديل الزيوت</h1>
+          <div class="brand-details">
+            <span>البصرة — الجزائر</span>
+            <span>•</span>
+            <span class="phone" dir="ltr">0780 000 0000</span>
+          </div>
+        </div>
+      </div>
+      <div class="invoice-badge-block">
+        <div class="invoice-title">فاتورة تبديل زيت</div>
+      </div>
+    </header>
+
+    <!-- Meta Details Grid -->
+    <div class="meta-grid">
+      <div class="meta-card">
+        <div class="meta-label">رقم الفاتورة</div>
+        <div class="meta-value">1024</div>
+      </div>
+      <div class="meta-card">
+        <div class="meta-label">التاريخ</div>
+        <div class="meta-value">27/11/2026</div>
+      </div>
+      <div class="meta-card">
+        <div class="meta-label">الزبون</div>
+        <div class="meta-value">علي حسن</div>
+      </div>
+      <div class="meta-card">
+        <div class="meta-label">السيارة</div>
+        <div class="meta-value">كامري 2019</div>
+      </div>
+      <div class="meta-card highlight">
+        <div class="meta-label">العداد الحالي</div>
+        <div class="meta-value">84,200 كم</div>
+      </div>
+      <div class="meta-card highlight">
+        <div class="meta-label">الزيارة القادمة</div>
+        <div class="meta-value">89,200 كم</div>
+      </div>
+    </div>
+
+    <!-- Service Timeline Section -->
+    <div class="section-title">مسار الخدمات والزيوت</div>
+    <div class="timeline-container">
+      <div class="timeline-item">
+        <div class="service-name">زيت 5W-30 ×4</div>
+        <div class="service-price">48,000 د.ع</div>
+      </div>
+      <div class="timeline-item">
+        <div class="service-name">فلتر زيت</div>
+        <div class="service-price">7,000 د.ع</div>
+      </div>
+      <div class="timeline-item">
+        <div class="service-name">فلتر هواء</div>
+        <div class="service-price">8,000 د.ع</div>
+      </div>
+      <div class="timeline-item">
+        <div class="service-name">غسيل خارجي</div>
+        <div class="service-price">10,000 د.ع</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Details: Totals & Loyalty -->
+  <div>
+    <div class="bottom-split">
+      <!-- Loyalty -->
+      <div class="loyalty-card">
+        <div class="loyalty-header">
+          <div class="loyalty-title">الغسلة الخامسة مجاناً — باقي 2</div>
+        </div>
+        <div class="loyalty-stamp-container">
+          <div class="loyalty-stamp completed">✓</div>
+          <div class="loyalty-stamp completed">✓</div>
+          <div class="loyalty-stamp completed">✓</div>
+          <div class="loyalty-stamp">4</div>
+          <div class="loyalty-stamp free-gift">★</div>
+        </div>
+      </div>
+
+      <!-- Totals -->
+      <div class="totals-card">
+        <div class="totals-row">
+          <span>المجموع</span>
+          <span>73,000 د.ع</span>
+        </div>
+        <div class="totals-row discount">
+          <span>الخصم</span>
+          <span>- 3,000 د.ع</span>
+        </div>
+        <div class="totals-row grand-total">
+          <span>الإجمالي</span>
+          <span class="total-amount">70,000 د.ع</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Area -->
+    <footer class="footer-block">
+      <div class="qr-group">
+        <div class="qr-code-box">
+          <!-- Simplified geometric clean QR representation -->
+          <svg viewBox="0 0 24 24" fill="#14746f">
+            <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm10-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm13-2h3v3h-3v-3zm0 5h5v3h-5v-3zm3-2h2v2h-2v-2zm-6-1h2v5h-2v-5zm0-2h3v2h-3v-2zM6 6h2v2H6V6zm12 0h2v2h-2V6zM6 18h2v2H6v-2z"/>
+          </svg>
+        </div>
+        <span class="qr-text">امسح لعرض فاتورتك</span>
+      </div>
+
+      <div class="footer-gratitude">شكراً لزيارتكم</div>
+    </footer>
+  </div>
+</div>
+
+</body>
+</html>

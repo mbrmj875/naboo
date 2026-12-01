@@ -79,6 +79,9 @@ class DeviceExecPort implements AssistantExecPort {
     await WidgetsBinding.instance.endOfFrame;
   }
 
+  /// آخر نموذج فتحه المساعد وما زال مفتوحاً.
+  Route<void>? _lastForm;
+
   Future<bool> _push(Route<void> route) async {
     if (await guide.pushRoute(route)) return true;
     final nav = appRootNavigatorKey.currentState;
@@ -129,14 +132,20 @@ class DeviceExecPort implements AssistantExecPort {
       ),
     };
     await _minimize();
+    // تصحيح من المستخدم («لا، خلي كاسترول») يفتح النموذج من جديد: النموذج
+    // السابق الذي فتحه المساعد ولم يُحفظ يُغلق، وإلا تتكدّس بطاقتان فوق بعض.
+    // مسودته تبقى على الجهاز كالعادة.
+    final prev = _lastForm;
+    if (prev != null && prev.isActive) prev.navigator?.removeRoute(prev);
     final since = DateTime.now().toIso8601String();
-    final ok = await _push(
-      contentMaterialRoute<void>(
-        routeId: routeId,
-        breadcrumbTitle: title,
-        builder: builder,
-      ),
+    final route = contentMaterialRoute<void>(
+      routeId: routeId,
+      breadcrumbTitle: title,
+      builder: builder,
     );
+    _lastForm = route;
+    final ok = await _push(route);
+    if (identical(_lastForm, route)) _lastForm = null;
     if (!ok) return const AssistantFormOutcome.closed();
     // الحفظ بزر النموذج نفسه؛ نعرفه من صف جديد بعد لحظة الفتح.
     final id = await _createdSince(table, since);

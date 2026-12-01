@@ -23,6 +23,9 @@ abstract final class VehicleRegistry {
 
   static const table = 'vehicles';
 
+  /// قيمة `source` لسيارة دخلت من الاستيراد (لها وجود بلا بطاقات).
+  static const sourceImport = 'import';
+
   static const _kinds = [
     ServiceOrderKinds.oilChange,
     ServiceOrderKinds.carWash,
@@ -68,6 +71,11 @@ abstract final class VehicleRegistry {
       await db.execute(
         'ALTER TABLE vehicles ADD COLUMN last_odometer_unit TEXT',
       );
+    }
+    // سيارة مسجّلة بلا بطاقة (من الاستيراد): [sourceImport]. إعادة الحساب
+    // لا تحذفها، وتكمل من قيمها ما لا تعرفه البطاقات.
+    if (!vcols.any((c) => c['name'] == 'source')) {
+      await db.execute('ALTER TABLE vehicles ADD COLUMN source TEXT');
     }
     final cols = await db.rawQuery('PRAGMA table_info(service_orders)');
     if (cols.isEmpty) return;
@@ -361,7 +369,10 @@ abstract final class VehicleRegistry {
         ordersRaw.where((o) => !OilChangeOrderStatus.isCancelled(o)).toList()
           ..sort(_byTime);
 
+    final imported = cur != null && cur['source'] == sourceImport;
     if (orders.isEmpty) {
+      // المستوردة تبقى بقيمها كما هي.
+      if (imported) return;
       if (cur != null && cur['deletedAt'] == null) {
         await db.update(
           table,
@@ -448,6 +459,32 @@ abstract final class VehicleRegistry {
       'visits_count': visits.length,
       'deletedAt': null,
     };
+    if (imported) {
+      // ما لا تعرفه البطاقات يبقى من الاستيراد، وآخر زيارة الأحدث بينهما.
+      for (final k in const [
+        'name',
+        'model',
+        'engine_size',
+        'customer_global_id',
+        'customer_id',
+        'customer_name',
+        'customer_phone',
+        'last_odometer',
+        'last_odometer_unit',
+      ]) {
+        final v = values[k];
+        if (v == null || (v is String && v.isEmpty)) values[k] = cur[k];
+      }
+      final a = _s(values['last_visit_at']);
+      final b = _s(cur['last_visit_at']);
+      if (b.isNotEmpty && (a.isEmpty || b.compareTo(a) > 0)) {
+        values['last_visit_at'] = b;
+        if (cur['last_odometer'] != null) {
+          values['last_odometer'] = cur['last_odometer'];
+          values['last_odometer_unit'] = cur['last_odometer_unit'];
+        }
+      }
+    }
 
     if (cur == null) {
       await db.insert(table, {

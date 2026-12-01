@@ -955,8 +955,47 @@ extension _OilFormSave on _OilChangeOrderFormScreenState {
 
   /// ق-6: نقص الرصيد لا يمنع البيع ولا يطلب رمز المالك. الموظف يرى التنبيه
   /// ويتابع، والرصيد يصير سالباً، ويُسجَّل الحدث باسمه ويصل إشعار للمالك.
+  ///
+  /// و1: إن كان البيع بلا رصيد ممنوعاً (الافتراضي) يظهر المنع ولا متابعة.
   Future<bool> _approveStockShortages(List<OilStockShortage> shortages) async {
     final cs = Theme.of(context).colorScheme;
+    if (await NegativeStockPolicy.load()) {
+      if (!mounted) return false;
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('الرصيد غير كافٍ'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final s in shortages)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(s.blockText, textAlign: TextAlign.start),
+                  ),
+                const SizedBox(height: 4),
+                Text(
+                  'البيع بلا رصيد ممنوع. سجّل البضاعة أولاً بـ«استلام بضاعة» '
+                  'أو «تحويل» من المخزن، أو يغيّر المالك الإعداد من إعدادات المخزون.',
+                  style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12.5),
+                  textAlign: TextAlign.start,
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('رجوع'),
+            ),
+          ],
+        ),
+      );
+      return false;
+    }
+    if (!mounted) return false;
     final go = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(

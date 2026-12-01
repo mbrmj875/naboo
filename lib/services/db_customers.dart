@@ -145,7 +145,7 @@ final String customerOpenDebtFilsSql = '''
  FROM invoices dbt
  WHERE dbt.customerId = customers.id
    AND dbt.tenantId = customers.tenantId
-   AND dbt.type = ${InvoiceType.credit.index}
+   AND dbt.type IN ($debtInvoiceTypesSql)
    AND IFNULL(dbt.isReturned, 0) = 0
    AND dbt.deleted_at IS NULL)''';
 
@@ -879,7 +879,7 @@ LEFT JOIN (
              COALESCE(SUM($rem), 0) AS remFils
       FROM invoices
       WHERE customerId IN ($placeholders)
-        AND type = ?
+        AND type IN (?, ${InvoiceType.openingDebt.index})
         AND IFNULL(isReturned, 0) = 0
         AND deleted_at IS NULL
         AND ($rem) > 0
@@ -946,7 +946,7 @@ LEFT JOIN (
       WHERE tenantId = ?
         AND customerId IS NOT NULL
         AND customerId > 0
-        AND type = ?
+        AND type IN (?, ${InvoiceType.openingDebt.index})
         AND IFNULL(isReturned, 0) = 0
         AND deleted_at IS NULL
         AND ($rem) > 0
@@ -966,7 +966,7 @@ LEFT JOIN (
       SELECT DISTINCT LOWER(TRIM(i.customerName)) AS nk
       FROM invoices i
       WHERE i.tenantId = ?
-        AND i.type = ?
+        AND i.type IN (?, ${InvoiceType.openingDebt.index})
         AND IFNULL(i.isReturned, 0) = 0
         AND i.deleted_at IS NULL
         AND (i.customerId IS NULL OR i.customerId <= 0)

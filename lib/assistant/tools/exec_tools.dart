@@ -1,6 +1,9 @@
 import '../../home/employee_access_policy.dart';
 import '../../navigation/content_navigation.dart';
 import '../../services/permission_service.dart';
+import '../../verticals/oil_change/models/oil_change_oil_catalog_entry.dart';
+import '../../verticals/oil_change/services/oil_change_oil_catalog_repository.dart';
+import '../../verticals/oil_change/utils/assistant_oil_match.dart';
 import '../assistant_tool.dart';
 import '../assistant_tool_guard.dart';
 import '../assistant_tool_result.dart';
@@ -325,6 +328,7 @@ class PrepareOilCardTool extends _ExecTool {
   Map<String, AssistantArgSpec> get args => const {
     'plate': AssistantArgSpec(AssistantArgType.string),
     'customer': AssistantArgSpec(AssistantArgType.string),
+    'car': AssistantArgSpec(AssistantArgType.string),
     'oil': AssistantArgSpec(AssistantArgType.string),
     'liters': AssistantArgSpec(AssistantArgType.number),
     'odometer': AssistantArgSpec(AssistantArgType.integer),
@@ -347,6 +351,7 @@ class PrepareOilCardTool extends _ExecTool {
       values: {
         'plate': _ExecTool.s(args['plate']),
         'customer': _ExecTool.s(args['customer']),
+        'car': _ExecTool.s(args['car']),
         'oil': _ExecTool.s(args['oil']),
         if (liters != null && liters > 0 && liters <= 60) 'liters': liters,
         if (odo != null && odo >= 0 && odo < 5000000) 'odometer': odo.toInt(),
@@ -354,6 +359,7 @@ class PrepareOilCardTool extends _ExecTool {
       },
     );
     final stock = await _stockCheck(p.str('oil'), liters?.toDouble());
+    final cardOil = await _cardOilCheck(p.str('oil'));
     return prepared(
       p,
       route: AppContentRoutes.oilChangeCreate,
@@ -361,16 +367,62 @@ class PrepareOilCardTool extends _ExecTool {
       ctx: ctx,
       fieldRows: _ExecTool.fields(
         p,
-        const ['plate', 'customer', 'oil', 'liters', 'odometer', 'extras'],
+        const ['plate', 'customer', 'car', 'oil', 'liters', 'odometer', 'extras'],
         required: const {'plate', 'odometer'},
       ),
-      more: {'stock': ?stock},
+      more: {'stock': ?stock, 'card_oil': ?cardOil},
       withChoice: (p, choice) => AssistantPrefill(
         tool: p.tool,
         turnId: p.turnId,
         values: {...p.values, 'oil': choice},
       ),
     );
+  }
+
+  /// «اسم الزيت» في البطاقة يُختار من قائمة أسعار الزيوت، لا من المخزون.
+  /// زيت ليس فيها يبقى حقله فارغاً، فيعرف المساعد ذلك ويقوله بدل السكوت.
+  static Future<Map<String, Object?>?> _cardOilCheck(String? oil) async {
+    if (oil == null || oil.trim().isEmpty) return null;
+    try {
+      final catalog = await OilChangeOilCatalogRepository.instance.listActive();
+      return cardOilNote(oil, catalog);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Map<String, Object?>? cardOilNote(String oil, List<OilChangeOilCatalogEntry> catalog) {
+    if (catalog.isEmpty) return null;
+    final e = matchAssistantOil(oil, catalog);
+    if (e != null) return {'in_card_list': true, 'brand': e.brandName, 'viscosity': e.viscosity};
+    return {
+      'in_card_list': false,
+      'note': 'هذا الزيت غير موجود في قائمة زيوت البطاقة (أسعار الزيت باللتر)، فبقي «اسم الزيت» فارغاً. '
+          'قل ذلك للمستخدم: يختاره من القائمة بيده أو يضيفه لقائمة الزيوت.',
+      'card_brands': [for (final b in OilChangeOilCatalogRepository.brandNamesFrom(catalog).take(30)) b],
+    };
+  }
+
+  /// اللترات المتوفرة من صنف: صنف باللتر كما هو، وصنف بالقطعة (عبوة) يُضرب
+  /// عدده بحجم العبوة من اسمه («زيت توتال 5W-30 4 لتر»). حجم غير معروف: null.
+  static double? litersInStock(Map<String, Object?> item) {
+    final qty = (item['qty'] as num?)?.toDouble() ?? 0;
+    if (item['unit'] == 'لتر') return qty;
+    final per = packLiters('${item['name'] ?? ''}');
+    return per == null ? null : qty * per;
+  }
+
+  static final _packSize = RegExp(
+    r'(?<![\d.,\-wW])(\d+(?:[.,]\d+)?)\s*(?:لتر|ليتر|لترات|litres?|liters?|lt?)(?![a-z])',
+    caseSensitive: false,
+  );
+
+  /// حجم العبوة باللتر من اسم الصنف، أو null.
+  static double? packLiters(String name) {
+    final m = _packSize.firstMatch(name);
+    if (m == null) return null;
+    final v = double.tryParse(m.group(1)!.replaceAll(',', '.'));
+    return v == null || v <= 0 || v > 220 ? null : v;
   }
 
   /// م4-12: قبل فتح البطاقة، هل الزيت المطلوب يكفي؟ إن نقص: المتوفر والبدائل
@@ -388,7 +440,9 @@ class PrepareOilCardTool extends _ExecTool {
         (m.candidates.length == 1 ? m.candidates.first.$1 : null);
     if (pid == null) return null;
     final item = items.firstWhere((x) => x['id'] == pid);
-    final have = (item['qty'] as num?)?.toDouble() ?? 0;
+    final have = litersInStock(item);
+    // عبوة لا يُعرف حجمها: لا نقارن عبوات بلترات فنقول «ناقص» خطأً.
+    if (have == null) return null;
     final need = liters ?? 0.0001;
     if (have >= need) return null;
     final visc = '${item['viscosity'] ?? ''}'.trim().isNotEmpty
@@ -398,7 +452,7 @@ class PrepareOilCardTool extends _ExecTool {
         [
           for (final x in items)
             if (x['id'] != pid &&
-                ((x['qty'] as num?)?.toDouble() ?? 0) >= need &&
+                (litersInStock(x) ?? 0) >= need &&
                 visc != null &&
                 ('${x['viscosity'] ?? ''}' == visc ||
                     OilQueryNormalize.viscosityOf('${x['name']}') == visc))
@@ -411,7 +465,8 @@ class PrepareOilCardTool extends _ExecTool {
       'requested': item['name'],
       'available': have,
       'needed': ?liters,
-      'unit': item['unit'],
+      'unit': 'لتر',
+      'pieces': ?(item['unit'] == 'لتر' ? null : item['qty']),
       'short': true,
       'alternatives': alternatives.take(4).toList(),
     };
@@ -691,13 +746,34 @@ class PrepareExpenseTool extends _ExecTool {
   String get name => 'prepare_expense';
 
   @override
-  List<String> get requiredPermissions => const [PermissionKeys.cashManual];
+  List<String> get requiredPermissions => const [PermissionKeys.expensesView];
 
   @override
   Map<String, AssistantArgSpec> get args => const {
     'amount': AssistantArgSpec(AssistantArgType.integer, required: true),
     'category': AssistantArgSpec(AssistantArgType.string),
     'note': AssistantArgSpec(AssistantArgType.string),
+    'status': AssistantArgSpec(
+      AssistantArgType.string,
+      allowed: {'paid', 'pending'},
+    ),
+    'pay_source': AssistantArgSpec(
+      AssistantArgType.string,
+      allowed: {'cash', 'outside', 'supplier'},
+    ),
+    'supplier': AssistantArgSpec(AssistantArgType.string),
+    'employee': AssistantArgSpec(AssistantArgType.string),
+    'salary_kind': AssistantArgSpec(
+      AssistantArgType.string,
+      allowed: {'salary', 'advance', 'bonus'},
+    ),
+    'due_date': AssistantArgSpec(AssistantArgType.string),
+    'date': AssistantArgSpec(AssistantArgType.string),
+    'invoice_ref': AssistantArgSpec(AssistantArgType.string),
+    'repeat': AssistantArgSpec(
+      AssistantArgType.string,
+      allowed: {'daily', 'weekly', 'monthly', 'yearly'},
+    ),
   };
 
   @override
@@ -717,6 +793,18 @@ class PrepareExpenseTool extends _ExecTool {
         'amount': amount.toInt(),
         'category': _ExecTool.s(args['category']),
         'note': _ExecTool.s(args['note']),
+        for (final k in const [
+          'status',
+          'pay_source',
+          'supplier',
+          'employee',
+          'salary_kind',
+          'due_date',
+          'date',
+          'invoice_ref',
+          'repeat',
+        ])
+          if (_ExecTool.s(args[k]) != null) k: _ExecTool.s(args[k]),
       },
     );
     return prepared(
@@ -726,7 +814,15 @@ class PrepareExpenseTool extends _ExecTool {
       ctx: ctx,
       fieldRows: _ExecTool.fields(
         p,
-        const ['amount', 'category', 'note'],
+        const [
+          'amount',
+          'category',
+          'note',
+          'supplier',
+          'employee',
+          'due_date',
+          'invoice_ref',
+        ],
         required: const {'category'},
       ),
     );

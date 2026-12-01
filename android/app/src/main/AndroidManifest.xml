@@ -92,6 +92,41 @@
                 <data android:scheme="io.supabase.naboo" android:host="whatsapp-es-complete"/>
             </intent-filter>
         </activity>
+        <!-- خطة الاستيراد (المرحلة 5): «مشاركة» و«فتح بواسطة» لملفات الجداول من
+             واتساب ومدير الملفات. يصل الملف إلى MainActivity فينسخه ويفتح الاستيراد. -->
+        <activity-alias
+            android:name=".ImportFiles"
+            android:targetActivity=".MainActivity"
+            android:label="استيراد إلى نابو"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>
+                <data android:mimeType="application/vnd.ms-excel"/>
+                <data android:mimeType="application/vnd.ms-excel.sheet.macroEnabled.12"/>
+                <data android:mimeType="text/csv"/>
+                <data android:mimeType="text/comma-separated-values"/>
+                <data android:mimeType="text/tab-separated-values"/>
+                <data android:mimeType="application/csv"/>
+                <data android:mimeType="application/vnd.sqlite3"/>
+                <data android:mimeType="application/x-sqlite3"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>
+                <data android:mimeType="application/vnd.ms-excel"/>
+                <data android:mimeType="application/vnd.ms-excel.sheet.macroEnabled.12"/>
+                <data android:mimeType="text/csv"/>
+                <data android:mimeType="text/comma-separated-values"/>
+                <data android:mimeType="text/tab-separated-values"/>
+                <data android:mimeType="application/csv"/>
+                <data android:mimeType="application/vnd.sqlite3"/>
+                <data android:mimeType="application/x-sqlite3"/>
+            </intent-filter>
+        </activity-alias>
         <!-- مدخل الاختبار النهائي (م7-1): naboo-qa://assistant/... يُسجَّل في نسخة
              الاختبار فقط (-Pnaboo.qa=true). في نسخة المتجر الاسم المستعار معطّل
              فلا يستقبل النظام هذا الرابط أصلاً. -->

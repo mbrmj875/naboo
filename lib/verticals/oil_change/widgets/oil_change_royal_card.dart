@@ -66,14 +66,17 @@ abstract final class OilChangeRoyalCard {
               children: [
                 Icon(icon, color: gold, size: 20),
                 const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 14.5,
-                    color: gold,
+                // عنوان طويل (أو خط كبير) يلتف بدل أن يتجاوز البطاقة.
+                Flexible(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 14.5,
+                      color: gold,
+                    ),
+                    textAlign: TextAlign.start,
                   ),
-                  textAlign: TextAlign.start,
                 ),
               ],
             ),

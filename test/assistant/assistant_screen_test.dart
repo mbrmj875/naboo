@@ -12,7 +12,6 @@ import 'package:naboo/assistant/ui/assistant_controller.dart';
 import 'package:naboo/assistant/ui/assistant_screen.dart';
 import 'package:naboo/assistant/ui/assistant_session.dart';
 import 'package:naboo/guides/guide_controller.dart';
-import 'package:naboo/guides/widgets/guide_chat_sheet.dart';
 import 'package:naboo/providers/auth_provider.dart';
 import 'package:naboo/providers/business_features_provider.dart';
 import 'package:naboo/providers/permissions_provider.dart';
@@ -314,11 +313,11 @@ void main() {
     expect(find.text('شاهد الشرح'), findsOneWidget);
   });
 
-  testWidgets('المفتاح مطفأ: يفتح الشات القديم', (tester) async {
+  testWidgets('مفتاح الطوارئ مطفئ للذكاء: الصفحة الجديدة تُفتح نفسها، لا الشات القديم', (tester) async {
     AssistantRollout.instance.debugForceV2 = false;
     await pumpHost(tester);
-    expect(find.byType(GuideChatSheet), findsOneWidget);
-    expect(find.byType(AssistantScreen), findsNothing);
+    expect(find.byType(AssistantScreen), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
   });
 
   for (final dark in [false, true]) {

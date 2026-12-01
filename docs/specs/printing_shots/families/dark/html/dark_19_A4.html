@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فاتورة تبديل زيت A4 - نمط المجلة Black & White Mono</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #e5e7eb;
+      margin: 0;
+      padding: 40px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      color: #000000;
+    }
+    .sheet-a4 {
+      width: 794px;
+      height: 1123px;
+      position: relative;
+      background: #ffffff;
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.25);
+      box-sizing: border-box;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    @media print {
+      body {
+        background: transparent;
+        padding: 0;
+      }
+      .sheet-a4 {
+        box-shadow: none;
+        width: 100%;
+        height: 100vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- A4 Sheet Container (210mm x 297mm proportion ~ 794x1123px) -->
+  <div class="sheet-a4 relative bg-white flex flex-col justify-between">
+    
+    <!-- Editorial Header Section with Magazine Asymmetry & Dark Corner Block -->
+    <div>
+      <div class="relative w-full flex min-h-[220px]">
+        <!-- Right Main Title & Store Info Area -->
+        <div class="flex-1 pt-12 pr-12 pb-6 flex flex-col justify-between z-10">
+          <div>
+            <!-- Oversized Editorial Title -->
+            <div class="flex items-center gap-4 mb-2">
+              <span class="inline-block w-4 h-4 bg-black"></span>
+              <h1 class="text-5xl font-black tracking-tight text-black leading-none">فاتورة تبديل زيت</h1>
+            </div>
+            <p class="text-sm font-bold text-neutral-500 uppercase tracking-widest mt-1">سند صيانة معتمد</p>
+          </div>
+
+          <!-- Store Metadata -->
+          <div class="mt-6 border-r-4 border-black pr-4">
+            <h2 class="text-2xl font-black text-black">مركز البصرة لتبديل الزيوت</h2>
+            <div class="flex items-center gap-6 mt-1 text-sm font-bold text-neutral-700">
+              <span>البصرة — الجزائر</span>
+              <span class="text-neutral-300">•</span>
+              <span dir="ltr" class="font-extrabold tracking-wider text-black">0780 000 0000</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top-Left Dark Color Block (Asymmetric Magazine Corner) -->
+        <div class="w-[280px] bg-black text-white p-8 flex flex-col justify-between items-center relative">
+          <!-- Geometric Accent -->
+          <div class="w-full flex justify-between items-start">
+            <!-- Simple Oil Drop Logo inside a Circle -->
+            <div class="w-16 h-16 rounded-full border-2 border-white flex items-center justify-center bg-black">
+              <svg viewBox="0 0 24 24" class="w-8 h-8 fill-white">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+              </svg>
+            </div>
+            <div class="text-left">
+              <span class="text-xs font-bold text-neutral-400 block">رقم الفاتورة</span>
+              <span class="text-2xl font-black tracking-wider text-white">#1024</span>
+            </div>
+          </div>
+
+          <!-- Meta Date & Accent -->
+          <div class="w-full text-right border-t border-neutral-700 pt-3 mt-4 flex justify-between items-end">
+            <span class="text-xs font-bold text-neutral-400">تاريخ الإصدار</span>
+            <span class="text-base font-extrabold text-white">27/11/2026</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Black Rule Divider -->
+      <div class="h-1.5 bg-black w-full"></div>
+
+      <!-- Customer & Vehicle Info Panel: Asymmetric Editorial Cards -->
+      <div class="px-12 pt-8">
+        <div class="grid grid-cols-12 gap-4">
+          <!-- Customer & Car (Dark Card) -->
+          <div class="col-span-6 bg-black text-white p-5 flex flex-col justify-between">
+            <div class="flex justify-between items-center border-b border-neutral-800 pb-3">
+              <span class="text-xs font-bold text-neutral-400">الزبون</span>
+              <span class="text-lg font-black text-white">علي حسن</span>
+            </div>
+            <div class="flex justify-between items-center pt-3">
+              <span class="text-xs font-bold text-neutral-400">السيارة</span>
+              <span class="text-base font-extrabold text-white">كامري 2019</span>
+            </div>
+          </div>
+
+          <!-- Mileage / Odometers (High Contrast White Outline Card) -->
+          <div class="col-span-3 border-2 border-black p-5 flex flex-col justify-between bg-white">
+            <span class="text-xs font-bold text-neutral-500">العداد الحالي</span>
+            <div>
+              <span class="text-2xl font-black text-black">84,200</span>
+              <span class="text-xs font-bold text-neutral-500 mr-1">كم</span>
+            </div>
+          </div>
+
+          <!-- Next Visit (Striped / Accent Mono Card) -->
+          <div class="col-span-3 border-2 border-black bg-neutral-100 p-5 flex flex-col justify-between">
+            <span class="text-xs font-bold text-neutral-700">الزيارة القادمة</span>
+            <div>
+              <span class="text-2xl font-black text-black">89,200</span>
+              <span class="text-xs font-bold text-neutral-600 mr-1">كم</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Items Section (Editorial Table Layout) -->
+      <div class="px-12 pt-8">
+        <table class="w-full text-right border-collapse">
+          <thead>
+            <tr class="bg-black text-white text-sm font-bold">
+              <th class="py-3 px-4 w-12 text-center">#</th>
+              <th class="py-3 px-4">الخدمة / المادة</th>
+              <th class="py-3 px-4 w-36 text-left">المبلغ (د.ع)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y-2 divide-neutral-200 text-base font-bold">
+            <!-- Row 1 -->
+            <tr class="hover:bg-neutral-50">
+              <td class="py-4 px-4 text-center font-extrabold text-neutral-400">01</td>
+              <td class="py-4 px-4 text-black font-extrabold text-lg">زيت 5W-30 ×4</td>
+              <td class="py-4 px-4 text-left font-black text-lg">48,000</td>
+            </tr>
+            <!-- Row 2 -->
+            <tr class="hover:bg-neutral-50">
+              <td class="py-4 px-4 text-center font-extrabold text-neutral-400">02</td>
+              <td class="py-4 px-4 text-black font-extrabold text-lg">فلتر زيت</td>
+              <td class="py-4 px-4 text-left font-black text-lg">7,000</td>
+            </tr>
+            <!-- Row 3 -->
+            <tr class="hover:bg-neutral-50">
+              <td class="py-4 px-4 text-center font-extrabold text-neutral-400">03</td>
+              <td class="py-4 px-4 text-black font-extrabold text-lg">فلتر هواء</td>
+              <td class="py-4 px-4 text-left font-black text-lg">8,000</td>
+            </tr>
+            <!-- Row 4 -->
+            <tr class="hover:bg-neutral-50">
+              <td class="py-4 px-4 text-center font-extrabold text-neutral-400">04</td>
+              <td class="py-4 px-4 text-black font-extrabold text-lg">غسيل خارجي</td>
+              <td class="py-4 px-4 text-left font-black text-lg">10,000</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="h-0.5 bg-black w-full"></div>
+      </div>
+
+      <!-- Financial Calculation Block & Loyalty Program -->
+      <div class="px-12 pt-6 grid grid-cols-12 gap-6">
+        <!-- Loyalty Card (Mono Stylized Stamps) -->
+        <div class="col-span-6 border-2 border-black p-5 flex flex-col justify-between bg-white">
+          <div class="flex items-center justify-between border-b-2 border-black pb-2 mb-3">
+            <span class="text-sm font-black text-black">برنامج المكافآت</span>
+            <span class="text-xs font-extrabold px-2 py-0.5 bg-black text-white">خدمة العملاء</span>
+          </div>
+          <div class="text-base font-extrabold text-black mb-4">
+            الغسلة الخامسة مجاناً — باقي 2
+          </div>
+          <!-- 5 Stamp Badges in High Contrast Mono -->
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 bg-black text-white rounded-full flex items-center justify-center font-black text-sm">✓</div>
+            <div class="w-10 h-10 bg-black text-white rounded-full flex items-center justify-center font-black text-sm">✓</div>
+            <div class="w-10 h-10 bg-black text-white rounded-full flex items-center justify-center font-black text-sm">✓</div>
+            <div class="w-10 h-10 border-2 border-dashed border-black text-black rounded-full flex items-center justify-center font-black text-sm">4</div>
+            <div class="w-10 h-10 border-2 border-black text-neutral-400 rounded-full flex items-center justify-center font-black text-sm">★</div>
+          </div>
+        </div>
+
+        <!-- Subtotal, Discount & Massive Total Area -->
+        <div class="col-span-6 bg-black text-white p-5 flex flex-col justify-between">
+          <div class="space-y-2 border-b border-neutral-700 pb-3">
+            <div class="flex justify-between items-center text-sm font-bold text-neutral-300">
+              <span>المجموع</span>
+              <span class="text-white font-extrabold text-base">73,000 د.ع</span>
+            </div>
+            <div class="flex justify-between items-center text-sm font-bold text-neutral-300">
+              <span>الخصم</span>
+              <span class="text-white font-extrabold text-base">- 3,000 د.ع</span>
+            </div>
+          </div>
+
+          <div class="pt-3 flex justify-between items-baseline">
+            <span class="text-lg font-black text-neutral-200">الإجمالي:</span>
+            <div class="text-left">
+              <span class="text-4xl font-black text-white tracking-tight">70,000</span>
+              <span class="text-sm font-bold text-neutral-300 mr-1.5">د.ع</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Editorial Bottom Bar with QR and Footer -->
+    <div class="px-12 pb-10 pt-4">
+      <div class="border-t-2 border-black pt-6 flex items-center justify-between">
+        <!-- QR Code Block -->
+        <div class="flex items-center gap-4">
+          <!-- High-Contrast Geometric QR Code Placeholder -->
+          <div class="w-14 h-14 border-2 border-black p-1 bg-white flex flex-wrap gap-0.5 items-center justify-center">
+            <svg viewBox="0 0 33 33" class="w-full h-full fill-black">
+              <!-- Top Left finder -->
+              <rect x="2" y="2" width="9" height="9" fill="black"/>
+              <rect x="4" y="4" width="5" height="5" fill="white"/>
+              <rect x="5.5" y="5.5" width="2" height="2" fill="black"/>
+              <!-- Top Right finder -->
+              <rect x="22" y="2" width="9" height="9" fill="black"/>
+              <rect x="24" y="4" width="5" height="5" fill="white"/>
+              <rect x="25.5" y="5.5" width="2" height="2" fill="black"/>
+              <!-- Bottom Left finder -->
+              <rect x="2" y="22" width="9" height="9" fill="black"/>
+              <rect x="4" y="24" width="5" height="5" fill="white"/>
+              <rect x="5.5" y="25.5" width="2" height="2" fill="black"/>
+              <!-- Random pattern blocks -->
+              <rect x="14" y="4" width="3" height="3" fill="black"/>
+              <rect x="14" y="10" width="3" height="3" fill="black"/>
+              <rect x="4" y="14" width="3" height="3" fill="black"/>
+              <rect x="10" y="14" width="3" height="3" fill="black"/>
+              <rect x="14" y="15" width="5" height="4" fill="black"/>
+              <rect x="22" y="14" width="4" height="3" fill="black"/>
+              <rect x="27" y="18" width="4" height="4" fill="black"/>
+              <rect x="14" y="22" width="3" height="5" fill="black"/>
+              <rect x="19" y="24" width="4" height="3" fill="black"/>
+              <rect x="25" y="25" width="5" height="4" fill="black"/>
+            </svg>
+          </div>
+          <div>
+            <span class="text-sm font-extrabold text-black block">امسح لعرض فاتورتك</span>
+            <span class="text-xs font-bold text-neutral-500">رمز التحقق الإلكتروني المعتمد</span>
+          </div>
+        </div>
+
+        <!-- Signature Lines & Stamp Placeholder -->
+        <div class="flex items-center gap-10">
+          <div class="text-center">
+            <div class="w-32 border-b-2 border-black mb-1"></div>
+            <span class="text-xs font-bold text-neutral-600">توقيع المستلم</span>
+          </div>
+          <div class="text-center">
+            <div class="w-32 border-b-2 border-black mb-1"></div>
+            <span class="text-xs font-bold text-neutral-600">ختم المركز</span>
+          </div>
+        </div>
+
+        <!-- Footer Greeting -->
+        <div class="text-left">
+          <p class="text-xl font-black text-black">شكراً لزيارتكم</p>
+          <span class="text-xs font-bold text-neutral-500">نتمنى لكم قيادة آمنة دائماً</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

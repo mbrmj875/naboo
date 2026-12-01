@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فاتورة تبديل زيت A4 - Typographic Minimal Charcoal & Silver</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          tajawal: ['Tajawal', 'sans-serif'],
+        },
+        colors: {
+          charcoal: {
+            950: '#121316',
+            900: '#1a1c20',
+            850: '#22252a',
+            800: '#2a2e35',
+            700: '#3a3f49',
+          },
+          silver: {
+            100: '#f1f3f5',
+            200: '#e2e6ea',
+            300: '#cfd4dc',
+            400: '#9aa0a6',
+            500: '#7e868f',
+          }
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background-color: #d1d5db;
+    margin: 0;
+    padding: 30px 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .a4-sheet {
+    width: 210mm;
+    min-height: 297mm;
+    background-color: #16181c;
+    color: #e2e6ea;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+    padding: 16mm 18mm;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+  .hairline-b {
+    border-bottom: 1px solid rgba(207, 212, 220, 0.18);
+  }
+  .hairline-t {
+    border-top: 1px solid rgba(207, 212, 220, 0.18);
+  }
+  .hairline-silver {
+    border-color: rgba(207, 212, 220, 0.22);
+  }
+</style>
+</head>
+<body>
+
+<div class="a4-sheet text-silver-200 selection:bg-silver-400 selection:text-charcoal-950">
+  
+  <!-- Header Section: Store Branding & Huge Title / Invoice Number -->
+  <div>
+    <header class="flex justify-between items-start pb-8 hairline-b">
+      <!-- Right: Store Info & Logo -->
+      <div class="flex items-start gap-5">
+        <div class="w-14 h-14 rounded-full border border-silver-300/40 flex items-center justify-center shrink-0 mt-1">
+          <!-- Oil Drop SVG -->
+          <svg class="w-7 h-7 text-silver-200 fill-current" viewBox="0 0 24 24">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl font-black tracking-tight text-white mb-1.5">مركز البصرة لتبديل الزيوت</h1>
+          <p class="text-silver-400 font-medium text-sm mb-1">البصرة — الجزائر</p>
+          <p class="text-silver-300 font-bold text-sm tracking-wide" dir="ltr">0780 000 0000</p>
+        </div>
+      </div>
+
+      <!-- Left: Massive Invoice Typography -->
+      <div class="text-left flex flex-col items-end">
+        <span class="text-xs uppercase tracking-widest text-silver-400 font-bold mb-1">فاتورة تبديل زيت</span>
+        <div class="text-6xl font-black tracking-tighter text-white leading-none">
+          1024
+        </div>
+        <div class="text-sm font-semibold text-silver-400 mt-2">
+          التاريخ: <span class="text-silver-200 font-bold">27/11/2026</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Metadata Section: Typographic Grid, Hairline only -->
+    <section class="py-7 hairline-b grid grid-cols-4 gap-6">
+      <div>
+        <div class="text-xs font-medium text-silver-500 uppercase tracking-wider mb-1">الزبون</div>
+        <div class="text-lg font-bold text-white tracking-tight">علي حسن</div>
+      </div>
+      <div>
+        <div class="text-xs font-medium text-silver-500 uppercase tracking-wider mb-1">السيارة</div>
+        <div class="text-lg font-bold text-white tracking-tight">كامري 2019</div>
+      </div>
+      <div>
+        <div class="text-xs font-medium text-silver-500 uppercase tracking-wider mb-1">العداد</div>
+        <div class="text-lg font-bold text-silver-200">84,200 كم</div>
+      </div>
+      <div class="text-left">
+        <div class="text-xs font-medium text-silver-500 uppercase tracking-wider mb-1">الزيارة القادمة</div>
+        <div class="text-lg font-extrabold text-white">89,200 كم</div>
+      </div>
+    </section>
+
+    <!-- Services & Items Table: Typographic Minimal, No Boxed Cells -->
+    <section class="mt-8">
+      <div class="flex justify-between items-center pb-3 text-xs font-bold text-silver-400 uppercase tracking-wider hairline-b">
+        <span class="w-12">#</span>
+        <span class="flex-1 text-right pr-2">الصنف والخدمة</span>
+        <span class="text-left w-32">المبلغ (د.ع)</span>
+      </div>
+
+      <div class="divide-y divide-silver-300/10">
+        <!-- Item 1 -->
+        <div class="flex items-center justify-between py-4 text-base">
+          <span class="w-12 text-silver-500 font-semibold text-sm">01</span>
+          <span class="flex-1 text-right font-bold text-white pr-2">زيت 5W-30 ×4</span>
+          <span class="text-left w-32 font-bold text-silver-100 text-lg tracking-tight">48,000</span>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="flex items-center justify-between py-4 text-base">
+          <span class="w-12 text-silver-500 font-semibold text-sm">02</span>
+          <span class="flex-1 text-right font-bold text-white pr-2">فلتر زيت</span>
+          <span class="text-left w-32 font-bold text-silver-100 text-lg tracking-tight">7,000</span>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="flex items-center justify-between py-4 text-base">
+          <span class="w-12 text-silver-500 font-semibold text-sm">03</span>
+          <span class="flex-1 text-right font-bold text-white pr-2">فلتر هواء</span>
+          <span class="text-left w-32 font-bold text-silver-100 text-lg tracking-tight">8,000</span>
+        </div>
+
+        <!-- Item 4 -->
+        <div class="flex items-center justify-between py-4 text-base">
+          <span class="w-12 text-silver-500 font-semibold text-sm">04</span>
+          <span class="flex-1 text-right font-bold text-white pr-2">غسيل خارجي</span>
+          <span class="text-left w-32 font-bold text-silver-100 text-lg tracking-tight">10,000</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calculation & Massive Total Section: Huge Numerals -->
+    <section class="mt-8 pt-6 hairline-t flex justify-between items-start">
+      <!-- Loyalty section -->
+      <div class="pt-2">
+        <div class="text-xs uppercase tracking-wider text-silver-500 font-bold mb-2">برنامج الولاء</div>
+        <div class="text-base font-extrabold text-silver-200 flex items-center gap-3">
+          <span>الغسلة الخامسة مجاناً — باقي 2</span>
+        </div>
+        <div class="flex gap-2 mt-3">
+          <span class="w-6 h-6 rounded-full border border-silver-300 bg-silver-300 text-charcoal-950 flex items-center justify-center text-xs font-black">✓</span>
+          <span class="w-6 h-6 rounded-full border border-silver-300 bg-silver-300 text-charcoal-950 flex items-center justify-center text-xs font-black">✓</span>
+          <span class="w-6 h-6 rounded-full border border-silver-300 bg-silver-300 text-charcoal-950 flex items-center justify-center text-xs font-black">✓</span>
+          <span class="w-6 h-6 rounded-full border border-silver-400 text-silver-300 flex items-center justify-center text-xs font-bold">4</span>
+          <span class="w-6 h-6 rounded-full border border-silver-500 text-silver-500 flex items-center justify-center text-xs">★</span>
+        </div>
+      </div>
+
+      <!-- Financial Breakdown & Massive Total -->
+      <div class="w-80 text-left flex flex-col items-end">
+        <div class="w-full flex justify-between text-sm py-1 font-semibold text-silver-400">
+          <span>73,000</span>
+          <span>المجموع</span>
+        </div>
+        <div class="w-full flex justify-between text-sm py-1 font-semibold text-silver-300">
+          <span>- 3,000</span>
+          <span>الخصم</span>
+        </div>
+        
+        <div class="w-full pt-4 mt-2 hairline-t flex flex-col items-end">
+          <span class="text-xs font-bold text-silver-400 uppercase tracking-widest mb-1">الإجمالي</span>
+          <div class="text-6xl font-black text-white tracking-tighter leading-none flex items-baseline gap-2">
+            <span>70,000</span>
+            <span class="text-xl font-bold text-silver-300">د.ع</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Footer Section: QR Code & Courtesy -->
+  <footer class="pt-8 hairline-t mt-12 flex justify-between items-end">
+    <!-- Right / Courtesy -->
+    <div class="text-right">
+      <div class="text-2xl font-black text-white tracking-tight mb-1">شكراً لزيارتكم</div>
+      <p class="text-xs text-silver-500 font-medium">سند رسمي مطبوع لمتابعة الصيانة الدورية لمحرك مركبتكم</p>
+    </div>
+
+    <!-- Left / Minimal QR Placeholder -->
+    <div class="flex items-center gap-4 text-left">
+      <div class="text-right">
+        <div class="text-sm font-bold text-silver-200">امسح لعرض فاتورتك</div>
+        <div class="text-xs text-silver-500">التحقق السريع المعتمد</div>
+      </div>
+      <div class="w-16 h-16 p-1.5 border border-silver-300/40 rounded flex items-center justify-center bg-charcoal-900">
+        <!-- Clean QR SVG -->
+        <svg class="w-full h-full text-white fill-current" viewBox="0 0 24 24">
+          <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm10-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm14 2h2v4h-2v-4zm-4-4h2v2h-2v-2zm4 0h4v2h-4v-2zm-4 4h2v4h-2v-4zm4 0h2v2h-2v-2zM5 5h2v2H5V5zm12 0h2v2h-2V5zM5 17h2v2H5v-2z"/>
+        </svg>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+</body>
+</html>

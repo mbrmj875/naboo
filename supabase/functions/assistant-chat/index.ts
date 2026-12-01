@@ -505,6 +505,19 @@ Deno.serve(async (req) => {
           closed = true;
         }
       };
+      // نبضة تعليق SSE فوراً ثم كل 5 ثوانٍ: خطوة أدوات بلا نص (مثل car_spec مع بحث)
+      // كانت تبقى صامتة أكثر من 20 ثانية، فيظن الهاتف أن الاتصال انقطع («ماكو إنترنت»).
+      // الهاتف يتجاهل أسطر «:» أصلاً، فهذا يعمل مع النسخ القديمة أيضاً.
+      const ping = () => {
+        if (closed) return;
+        try {
+          ctrl.enqueue(new TextEncoder().encode(': ping\n\n'));
+        } catch {
+          closed = true;
+        }
+      };
+      ping();
+      const beat = setInterval(ping, 5000);
       try {
         const r = await chatStream(opts, (delta) => {
           const out = filter.push(delta);
@@ -523,6 +536,7 @@ Deno.serve(async (req) => {
         send('error', { code });
         await finalize(null, 'error');
       } finally {
+        clearInterval(beat);
         closed = true;
         try {
           ctrl.close();

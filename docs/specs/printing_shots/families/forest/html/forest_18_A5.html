@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فاتورة تبديل زيت A5 - Inverted Body Evergreen & Red Berry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            evergreen: '#0b291e',
+            'evergreen-card': '#12382b',
+            'evergreen-light': '#1c4d3b',
+            berry: '#d62246',
+            'berry-dark': '#b11635',
+            snow: '#ffffff',
+            cream: '#f9faf8',
+            'soft-border': 'rgba(255, 255, 255, 0.14)',
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #e5e7eb;
+      margin: 0;
+      padding: 32px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* A5 sheet dimensions proportion: 148mm x 210mm (~ 560px x 794px) */
+    .receipt-sheet {
+      width: 560px;
+      min-height: 794px;
+      background: #ffffff;
+      box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.05);
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .ltr-text {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ورقة الفاتورة المطبوعة A5 -->
+  <div class="receipt-sheet flex flex-col justify-between">
+    
+    <!-- 1. Header (Light Zone / Snow White) -->
+    <header class="bg-white px-8 pt-7 pb-5 border-b border-gray-100 flex items-center justify-between relative">
+      <!-- الزينة الطبيعية بأوراق الشجر -->
+      <div class="flex items-center gap-4">
+        <!-- شعار المتجر: قطرة زيت داخل دائرة بنمط طبيعي أنيق -->
+        <div class="relative w-14 h-14 rounded-full border-2 border-emerald-900/20 bg-emerald-50/60 flex items-center justify-center text-emerald-900 shadow-sm">
+          <svg class="w-8 h-8 fill-current text-emerald-950" viewBox="0 0 24 24">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+          <!-- لمسة ورقة نباتية صغيرة عند زاوية الشعار -->
+          <span class="absolute -top-1 -right-1 text-emerald-700">
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+              <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z"/>
+            </svg>
+          </span>
+        </div>
+
+        <div>
+          <h1 class="text-2xl font-black text-emerald-950 tracking-tight leading-none mb-1">مركز البصرة لتبديل الزيوت</h1>
+          <p class="text-sm font-semibold text-gray-500 flex items-center gap-2">
+            <span>البصرة — الجزائر</span>
+            <span class="text-emerald-700 font-bold">•</span>
+            <span class="ltr-text text-gray-700 font-bold tracking-wide">0780 000 0000</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- وسم عنوان الفاتورة -->
+      <div class="text-left flex flex-col items-end">
+        <div class="inline-flex items-center gap-1.5 bg-emerald-950 text-white px-4 py-1.5 rounded-full text-sm font-extrabold shadow-sm">
+          <svg class="w-4 h-4 fill-emerald-400" viewBox="0 0 24 24">
+            <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z"/>
+          </svg>
+          <span>فاتورة تبديل زيت</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. Body (Inverted Body: Evergreen Dark Filled with Snow White text and Berry Accents) -->
+    <main class="bg-evergreen text-snow flex-1 px-8 py-5 flex flex-col justify-between relative overflow-hidden">
+      <!-- نقش ورقي نباتي شفاف في الخلفية -->
+      <div class="absolute -left-10 -bottom-10 opacity-5 pointer-events-none">
+        <svg class="w-80 h-80 fill-white" viewBox="0 0 24 24">
+          <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z"/>
+        </svg>
+      </div>
+
+      <!-- بطاقة بيانات الفاتورة والعميل والسيارة -->
+      <div class="bg-evergreen-card border border-soft-border rounded-xl p-4 shadow-md mb-4">
+        <div class="grid grid-cols-3 gap-3 pb-3 border-b border-soft-border">
+          <div>
+            <span class="block text-xs font-semibold text-emerald-300 mb-0.5">رقم الفاتورة</span>
+            <span class="text-base font-extrabold text-white">1024</span>
+          </div>
+          <div>
+            <span class="block text-xs font-semibold text-emerald-300 mb-0.5">التاريخ</span>
+            <span class="text-sm font-bold text-white">27/11/2026</span>
+          </div>
+          <div>
+            <span class="block text-xs font-semibold text-emerald-300 mb-0.5">الزبون</span>
+            <span class="text-sm font-bold text-white">علي حسن</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 pt-3">
+          <div>
+            <span class="block text-xs font-semibold text-emerald-300 mb-0.5">السيارة</span>
+            <span class="text-sm font-bold text-white">كامري 2019</span>
+          </div>
+          <div>
+            <span class="block text-xs font-semibold text-emerald-300 mb-0.5">العداد الحالي</span>
+            <span class="text-sm font-bold text-white">84,200 كم</span>
+          </div>
+          <div>
+            <span class="block text-xs font-semibold text-emerald-300 mb-0.5">الزيارة القادمة</span>
+            <span class="text-sm font-bold text-emerald-400 font-extrabold">89,200 كم</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- جدول تفاصيل المواد والخدمات -->
+      <div class="mb-4">
+        <div class="border-b border-soft-border pb-1.5 mb-2 flex justify-between text-xs font-bold text-emerald-300 uppercase tracking-wider">
+          <span>الخدمة / المادة</span>
+          <span>المبلغ</span>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between text-sm py-1 border-b border-white/5">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-berry"></span>
+              <span class="font-bold text-white">زيت 5W-30 ×4</span>
+            </div>
+            <span class="font-bold text-snow">48,000</span>
+          </div>
+
+          <div class="flex items-center justify-between text-sm py-1 border-b border-white/5">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-berry"></span>
+              <span class="font-bold text-white">فلتر زيت</span>
+            </div>
+            <span class="font-bold text-snow">7,000</span>
+          </div>
+
+          <div class="flex items-center justify-between text-sm py-1 border-b border-white/5">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-berry"></span>
+              <span class="font-bold text-white">فلتر هواء</span>
+            </div>
+            <span class="font-bold text-snow">8,000</span>
+          </div>
+
+          <div class="flex items-center justify-between text-sm py-1">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-berry"></span>
+              <span class="font-bold text-white">غسيل خارجي</span>
+            </div>
+            <span class="font-bold text-snow">10,000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ملخص الحساب والإجمالي (مع لمسة Berry Red المميزة) -->
+      <div class="bg-evergreen-card border border-soft-border rounded-xl p-3.5 mb-4 shadow-sm">
+        <div class="flex justify-between items-center text-xs font-semibold text-gray-300 mb-1.5">
+          <span>المجموع</span>
+          <span class="text-sm font-bold text-white">73,000</span>
+        </div>
+        <div class="flex justify-between items-center text-xs font-semibold text-rose-300 mb-2">
+          <span>الخصم</span>
+          <span class="text-sm font-bold text-rose-400">3,000 -</span>
+        </div>
+        
+        <!-- مستطيل الإجمالي النهائي باللون التوتي المميز Berry Red -->
+        <div class="bg-berry rounded-lg px-4 py-2 flex items-center justify-between text-white shadow-inner">
+          <span class="text-sm font-extrabold">الإجمالي</span>
+          <div class="text-lg font-black tracking-tight flex items-baseline gap-1">
+            <span>70,000</span>
+            <span class="text-xs font-bold text-rose-100">د.ع</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- بطاقة برنامج الولاء (Loyalty Block) -->
+      <div class="bg-evergreen-light/70 border border-emerald-500/20 rounded-xl px-4 py-2.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-emerald-400">
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+              <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2L9.19 8.63L2 9.24l5.46 4.73L5.82 21z"/>
+            </svg>
+          </span>
+          <span class="text-xs font-extrabold text-white">الغسلة الخامسة مجاناً — باقي 2</span>
+        </div>
+        <!-- دوائر مؤشر الزيارات -->
+        <div class="flex items-center gap-1.5">
+          <div class="w-5 h-5 rounded-full bg-emerald-400 text-evergreen flex items-center justify-center text-[10px] font-black">✓</div>
+          <div class="w-5 h-5 rounded-full bg-emerald-400 text-evergreen flex items-center justify-center text-[10px] font-black">✓</div>
+          <div class="w-5 h-5 rounded-full bg-emerald-400 text-evergreen flex items-center justify-center text-[10px] font-black">✓</div>
+          <div class="w-5 h-5 rounded-full border border-dashed border-emerald-300 text-emerald-300 flex items-center justify-center text-[10px] font-bold">4</div>
+          <div class="w-5 h-5 rounded-full border border-dashed border-rose-300 text-rose-300 flex items-center justify-center text-[10px] font-bold">★</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 3. Footer (Light Zone / Snow White) -->
+    <footer class="bg-white px-8 py-5 border-t border-gray-100 flex items-center justify-between">
+      <!-- رمز الاستجابة السريعة QR placeholder -->
+      <div class="flex items-center gap-3">
+        <div class="w-14 h-14 bg-white border border-gray-200 rounded-lg p-1.5 flex items-center justify-center shadow-xs">
+          <!-- QR SVG Pattern -->
+          <svg class="w-full h-full text-emerald-950" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm10-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm14-2h4v2h-4v-2zm-4 0h2v4h-2v-4zm2 4h4v4h-4v-4zm2-2h2v2h-2v-2zm-6 2h2v2h-2v-2zm0-4h2v2h-2v-2zm6 4v2h2v-2h-2z"/>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-xs font-extrabold text-emerald-950">امسح لعرض فاتورتك</span>
+          <span class="text-[10px] font-medium text-gray-400">التحقق الإلكتروني السريع</span>
+        </div>
+      </div>
+
+      <!-- عبارة الختام وزخرفة الشكر -->
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 fill-emerald-800" viewBox="0 0 24 24">
+          <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z"/>
+        </svg>
+        <span class="text-base font-black text-emerald-950">شكراً لزيارتكم</span>
+        <svg class="w-4 h-4 fill-emerald-800 scale-x-[-1]" viewBox="0 0 24 24">
+          <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z"/>
+        </svg>
+      </div>
+    </footer>
+
+  </div>
+
+</body>
+</html>

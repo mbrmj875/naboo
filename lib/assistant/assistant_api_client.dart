@@ -304,8 +304,10 @@ class AssistantApiClient {
         ..body = jsonEncode(req.toJson(stream: streaming));
       final http.StreamedResponse res;
       try {
-        res = await client.send(r).timeout(const Duration(seconds: 20));
-      } catch (_) {
+        // 45 ثانية: خطوة بعد أدوات قد تتأخر رؤوسها عبر البوابة، و20 كانت تقطعها («ماكو إنترنت»).
+        res = await client.send(r).timeout(const Duration(seconds: 45));
+      } catch (e) {
+        debugPrint('NABOO_QA assistant send failed: ${e.runtimeType}: $e');
         if (cancel?.isCancelled ?? false) return;
         yield const AssistantErrorEvent('network');
         return;
@@ -348,7 +350,8 @@ class AssistantApiClient {
           yield tail;
           ended = tail is AssistantDoneEvent || tail is AssistantErrorEvent;
         }
-      } catch (_) {
+      } catch (e) {
+        debugPrint('NABOO_QA assistant stream failed: ${e.runtimeType}: $e');
         if (cancel?.isCancelled ?? false) return;
         yield const AssistantErrorEvent('network');
         return;

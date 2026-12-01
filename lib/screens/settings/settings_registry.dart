@@ -453,10 +453,10 @@ final List<SettingsEntry> kSettingsEntries = [
   const SettingsEntry(
     id: SettingsEntryIds.import,
     group: SettingsGroupId.data,
-    title: 'استيراد مواد وأسعار',
-    subtitle: 'من ملف أو من Market',
+    title: 'الانتقال إلى نابو',
+    subtitle: 'المواد والزبائن والديون والموردون من ملف أو برنامج قديم',
     icon: Icons.upload_file_rounded,
-    keywords: ['استيراد', 'ملف', 'أسعار', 'استعادة'],
+    keywords: ['استيراد', 'ملف', 'أسعار', 'استعادة', 'زبائن', 'ديون', 'Excel', 'برنامج قديم'],
     routeId: AppContentRoutes.settingsRestore,
     isVisible: _canImport,
   ),

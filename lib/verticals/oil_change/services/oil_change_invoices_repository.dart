@@ -87,8 +87,8 @@ class OilChangeInvoicesRepository {
         break;
       case 2:
         where.add('i.isReturned = 0');
-        where.add('i.type = ?');
-        args.add(InvoiceType.credit.index);
+        where.add('i.type IN (?, ?)');
+        args.addAll([InvoiceType.credit.index, InvoiceType.openingDebt.index]);
         break;
       case 3:
         where.add('i.isReturned = 1');

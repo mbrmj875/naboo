@@ -863,14 +863,22 @@ const List<AppScreenSpec> oilScreenMap = [
   ),
   AppScreenSpec(
     routeId: AppContentRoutes.settingsRestore,
-    title: 'استيراد مواد وأسعار',
+    title: 'الانتقال إلى نابو',
     group: ScreenGroup.settings,
-    purpose: 'إدخال المنتجات وأسعارها دفعة واحدة من ملف أو من Market',
-    howToReach: 'الإعدادات ← استيراد مواد وأسعار',
+    purpose:
+        'نقل المواد والأسعار، والزبائن وديونهم القديمة، والموردين، والسيارات '
+        'من ملف Excel أو من برنامج قديم أو من Market، مع معاينة وتراجع. '
+        'الملف يُرسل من الكمبيوتر برمز، أو يُشارك من واتساب إلى نابو، أو '
+        'يُرفق في المساعد (زر الصورة ← ملف Excel)',
+    howToReach: 'الإعدادات ← الانتقال إلى نابو',
     parentRouteId: AppContentRoutes.settings,
     entryAnchor: '$_e${SettingsEntryIds.import}',
     direct: false,
-    tasks: ['إدخال منتجات كثيرة مرة وحدة'],
+    tasks: [
+      'إدخال منتجات كثيرة مرة وحدة',
+      'نقل الزبائن والديون من البرنامج القديم',
+      'كنت أستخدم برنامج ثاني',
+    ],
   ),
   AppScreenSpec(
     routeId: AppContentRoutes.settingsHelp,

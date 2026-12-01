@@ -95,7 +95,7 @@ Deno.test('every eval-case tool is defined', () => {
     'prepare_oil_card', 'prepare_car_wash', 'prepare_customer', 'prepare_product', 'prepare_expense', 'prepare_direct_sale',
     'propose_price_change', 'propose_stock_adjust', 'reorder_suggest', 'ui_describe', 'ui_navigate', 'ui_highlight',
     'ui_guide', 'ui_start_tour', 'my_performance', 'setup_status',
-    'propose_product_deactivate', 'propose_stock_transfer', 'propose_debt_payment',
+    'propose_product_deactivate', 'propose_stock_transfer', 'propose_debt_payment', 'propose_purchase_cost',
     'propose_product_edit', 'propose_product_reactivate', 'undo_last_action', 'settings_get', 'propose_setting_change', 'open_entity']) {
     assert(n in TOOL_DEFS, n);
   }

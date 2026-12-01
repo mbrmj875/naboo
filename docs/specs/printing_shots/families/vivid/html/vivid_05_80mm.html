@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فاتورة تبديل زيت 80مم - عمودين وردي وأزرق سماوي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  * {
+    font-family: 'Changa', sans-serif;
+    box-sizing: border-box;
+  }
+  @media print {
+    body {
+      background: transparent !important;
+      padding: 0 !important;
+    }
+    .receipt-container {
+      box-shadow: none !important;
+      margin: 0 !important;
+      width: 80mm !important;
+    }
+  }
+  .receipt-edge {
+    background-image: radial-gradient(circle, transparent 4px, #ffffff 4px);
+    background-size: 10px 10px;
+    background-position: -5px -5px;
+  }
+  .zigzag-edge-top {
+    background: linear-gradient(135deg, #fce7f3 5px, transparent 0), linear-gradient(-135deg, #fce7f3 5px, transparent 0);
+    background-size: 12px 10px;
+  }
+  .zigzag-edge-bottom {
+    background: linear-gradient(45deg, #0284c7 5px, transparent 0), linear-gradient(-45deg, #0284c7 5px, transparent 0);
+    background-size: 12px 10px;
+  }
+</style>
+</head>
+<body class="bg-slate-200 min-h-screen py-8 px-2 flex justify-center items-start text-slate-800 antialiased selection:bg-pink-200">
+
+  <!-- 80mm Roll Container (~320px - 340px width representation for standard 80mm thermal receipt) -->
+  <div class="receipt-container w-[350px] bg-white shadow-2xl rounded-2xl overflow-hidden border border-slate-300 relative">
+    
+    <!-- Top decorative paper cut accent -->
+    <div class="h-2 w-full bg-gradient-to-r from-pink-500 via-sky-400 to-pink-500"></div>
+
+    <!-- Header Section (Vivid Pink + Sky Blue) -->
+    <div class="p-5 bg-gradient-to-b from-pink-50 via-pink-100/40 to-white text-center border-b border-pink-100 relative">
+      
+      <!-- Store Logo: Oil drop in circle -->
+      <div class="flex justify-center mb-2.5">
+        <div class="w-13 h-13 p-2 bg-gradient-to-br from-pink-500 to-sky-500 rounded-full flex items-center justify-center shadow-md shadow-pink-200 ring-4 ring-pink-100">
+          <svg class="w-7 h-7 text-white fill-current" viewBox="0 0 24 24">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Store Name -->
+      <h1 class="text-xl font-extrabold text-slate-900 tracking-tight leading-tight">مركز البصرة لتبديل الزيوت</h1>
+      <p class="text-xs font-semibold text-pink-600 mt-0.5">البصرة — الجزائر</p>
+      
+      <!-- Phone LTR -->
+      <div class="mt-1">
+        <span class="inline-block text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200" dir="ltr">0780 000 0000</span>
+      </div>
+
+      <!-- Receipt Badge -->
+      <div class="mt-3.5 inline-flex items-center gap-1.5 px-4 py-1 bg-gradient-to-r from-pink-500 to-sky-500 text-white rounded-full text-xs font-bold shadow-sm shadow-sky-200">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        </svg>
+        <span>فاتورة تبديل زيت</span>
+      </div>
+    </div>
+
+    <!-- Main Content Area: Two-Column Architecture for 80mm roll -->
+    <div class="p-3.5 space-y-3">
+
+      <!-- TOP INFO GRID (Narrow Metadata Column + Wider Customer/Car Details) -->
+      <div class="grid grid-cols-12 gap-2 text-xs">
+        
+        <!-- Narrow Column: Invoice & Date Meta (5 cols) -->
+        <div class="col-span-5 bg-pink-50/70 p-2.5 rounded-xl border border-pink-200 flex flex-col justify-between">
+          <div>
+            <span class="text-[10px] font-bold text-pink-500 block">رقم الفاتورة</span>
+            <span class="text-sm font-extrabold text-pink-700">#1024</span>
+          </div>
+          <div class="mt-2 pt-2 border-t border-pink-200/60">
+            <span class="text-[10px] font-bold text-pink-500 block">التاريخ</span>
+            <span class="text-[11px] font-bold text-slate-700">27/11/2026</span>
+          </div>
+        </div>
+
+        <!-- Wide Column: Customer & Vehicle Profile (7 cols) -->
+        <div class="col-span-7 bg-sky-50/80 p-2.5 rounded-xl border border-sky-200 flex flex-col justify-between">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-[10px] font-bold text-sky-600 block">الزبون</span>
+              <span class="text-xs font-bold text-slate-800">علي حسن</span>
+            </div>
+            <div class="text-left">
+              <span class="text-[10px] font-bold text-sky-600 block">السيارة</span>
+              <span class="text-xs font-bold text-slate-800">كامري 2019</span>
+            </div>
+          </div>
+          
+          <!-- Odometer block inside detail col -->
+          <div class="mt-2 pt-1.5 border-t border-sky-200/70 grid grid-cols-2 gap-1 text-center">
+            <div class="bg-white/80 rounded p-1 border border-sky-100">
+              <span class="text-[9px] font-bold text-slate-500 block">العداد</span>
+              <span class="text-[10px] font-extrabold text-slate-800">84,200 كم</span>
+            </div>
+            <div class="bg-sky-600 text-white rounded p-1 shadow-xs">
+              <span class="text-[9px] font-bold text-sky-100 block">الزيارة القادمة</span>
+              <span class="text-[10px] font-extrabold text-white">89,200 كم</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ITEMS & TOTALS SECTION (Two-Column Layout: Narrow category tags + Wide items table & totals) -->
+      <div class="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-xs">
+        
+        <!-- Table Header -->
+        <div class="bg-gradient-to-r from-pink-500 to-sky-500 text-white px-3 py-1.5 flex justify-between items-center text-xs font-bold">
+          <span>الخدمة / المادة</span>
+          <span>المبلغ (د.ع)</span>
+        </div>
+
+        <!-- Items Rows -->
+        <div class="divide-y divide-slate-100 text-xs">
+          
+          <div class="px-3 py-2 flex justify-between items-center bg-white hover:bg-slate-50 transition-colors">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-pink-500"></span>
+              <span class="font-bold text-slate-800">زيت 5W-30 ×4</span>
+            </div>
+            <span class="font-extrabold text-slate-900">48,000</span>
+          </div>
+
+          <div class="px-3 py-2 flex justify-between items-center bg-slate-50/50 hover:bg-slate-50 transition-colors">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+              <span class="font-bold text-slate-800">فلتر زيت</span>
+            </div>
+            <span class="font-extrabold text-slate-900">7,000</span>
+          </div>
+
+          <div class="px-3 py-2 flex justify-between items-center bg-white hover:bg-slate-50 transition-colors">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-pink-400"></span>
+              <span class="font-bold text-slate-800">فلتر هواء</span>
+            </div>
+            <span class="font-extrabold text-slate-900">8,000</span>
+          </div>
+
+          <div class="px-3 py-2 flex justify-between items-center bg-slate-50/50 hover:bg-slate-50 transition-colors">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+              <span class="font-bold text-slate-800">غسيل خارجي</span>
+            </div>
+            <span class="font-extrabold text-slate-900">10,000</span>
+          </div>
+
+        </div>
+
+        <!-- Totals Breakdown & Grand Total Block -->
+        <div class="bg-gradient-to-b from-slate-50 to-pink-50/50 p-2.5 border-t border-slate-200 space-y-1.5">
+          
+          <div class="flex justify-between items-center text-xs text-slate-600 px-1 font-medium">
+            <span>المجموع</span>
+            <span class="font-bold text-slate-800">73,000</span>
+          </div>
+
+          <div class="flex justify-between items-center text-xs text-pink-600 px-1 font-medium">
+            <span class="flex items-center gap-1">
+              <span>الخصم</span>
+            </span>
+            <span class="font-extrabold bg-pink-100 text-pink-700 px-1.5 py-0.2 rounded text-[11px]">- 3,000</span>
+          </div>
+
+          <!-- Vivid Big Total Box (Pink & Sky Blue) -->
+          <div class="mt-2 p-2.5 bg-gradient-to-r from-pink-500 to-sky-600 text-white rounded-lg shadow-sm flex justify-between items-center">
+            <div class="flex flex-col">
+              <span class="text-[10px] font-semibold text-pink-100 leading-none">المبلغ المستحق</span>
+              <span class="text-sm font-extrabold">الإجمالي</span>
+            </div>
+            <div class="text-left">
+              <span class="text-xl font-extrabold tracking-tight">70,000</span>
+              <span class="text-xs font-bold text-sky-100 mr-1">د.ع</span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- LOYALTY CARD SECTION (Vivid Punch Card: Pink / Sky Blue) -->
+      <div class="p-2.5 bg-gradient-to-br from-pink-50 via-white to-sky-50 rounded-xl border-2 border-dashed border-pink-300 relative overflow-hidden">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-pink-500 animate-pulse"></span>
+            <span class="text-xs font-extrabold text-slate-900">الغسلة الخامسة مجاناً — باقي 2</span>
+          </div>
+          <span class="text-[10px] font-bold text-pink-600 bg-pink-100 px-1.5 py-0.5 rounded">3 من 5</span>
+        </div>
+
+        <!-- Punch Stamps -->
+        <div class="flex justify-between items-center px-1">
+          <!-- 1 completed -->
+          <div class="w-8 h-8 rounded-full bg-pink-500 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+            ✓
+          </div>
+          <!-- 2 completed -->
+          <div class="w-8 h-8 rounded-full bg-pink-500 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+            ✓
+          </div>
+          <!-- 3 completed (Current) -->
+          <div class="w-8 h-8 rounded-full bg-sky-500 text-white flex items-center justify-center font-bold text-xs shadow-xs ring-2 ring-sky-300 ring-offset-1">
+            ✓
+          </div>
+          <!-- 4 remaining -->
+          <div class="w-8 h-8 rounded-full bg-white border-2 border-dashed border-slate-300 text-slate-400 flex items-center justify-center font-bold text-xs">
+            4
+          </div>
+          <!-- 5 free reward -->
+          <div class="w-8 h-8 rounded-full bg-pink-100 border-2 border-pink-300 text-pink-500 flex items-center justify-center font-bold text-xs">
+            ★
+          </div>
+        </div>
+      </div>
+
+      <!-- QR CODE SECTION (Sky Blue theme) -->
+      <div class="pt-1 flex flex-col items-center justify-center text-center">
+        <div class="p-2 bg-white rounded-xl border border-sky-200 shadow-xs inline-block">
+          <!-- SVG QR Code with vivid colors -->
+          <svg class="w-24 h-24" viewBox="0 0 100 100">
+            <!-- Position Detection Patterns (Corners) -->
+            <!-- Top Left -->
+            <rect x="10" y="10" width="24" height="24" rx="4" fill="#ec4899" />
+            <rect x="15" y="15" width="14" height="14" rx="2" fill="#ffffff" />
+            <rect x="18" y="18" width="8" height="8" rx="1" fill="#0284c7" />
+            
+            <!-- Top Right -->
+            <rect x="66" y="10" width="24" height="24" rx="4" fill="#0284c7" />
+            <rect x="71" y="15" width="14" height="14" rx="2" fill="#ffffff" />
+            <rect x="74" y="18" width="8" height="8" rx="1" fill="#ec4899" />
+
+            <!-- Bottom Left -->
+            <rect x="10" y="66" width="24" height="24" rx="4" fill="#0284c7" />
+            <rect x="15" y="71" width="14" height="14" rx="2" fill="#ffffff" />
+            <rect x="18" y="74" width="8" height="8" rx="1" fill="#ec4899" />
+
+            <!-- Decorative data dots -->
+            <rect x="40" y="12" width="6" height="6" rx="1" fill="#ec4899" />
+            <rect x="52" y="12" width="6" height="6" rx="1" fill="#0284c7" />
+            <rect x="40" y="24" width="6" height="6" rx="1" fill="#0284c7" />
+            <rect x="52" y="24" width="6" height="6" rx="1" fill="#ec4899" />
+            
+            <rect x="12" y="42" width="6" height="6" rx="1" fill="#0284c7" />
+            <rect x="24" y="42" width="6" height="6" rx="1" fill="#ec4899" />
+            <rect x="40" y="40" width="20" height="20" rx="3" fill="#0284c7" />
+            <circle cx="50" cy="50" r="4" fill="#ffffff" />
+
+            <rect x="70" y="42" width="6" height="6" rx="1" fill="#ec4899" />
+            <rect x="82" y="42" width="6" height="6" rx="1" fill="#0284c7" />
+
+            <rect x="40" y="68" width="6" height="6" rx="1" fill="#0284c7" />
+            <rect x="52" y="68" width="6" height="6" rx="1" fill="#ec4899" />
+            <rect x="70" y="68" width="8" height="8" rx="2" fill="#ec4899" />
+            <rect x="82" y="80" width="8" height="8" rx="2" fill="#0284c7" />
+            <rect x="44" y="80" width="14" height="6" rx="1" fill="#0284c7" />
+          </svg>
+        </div>
+        <p class="text-[11px] font-bold text-slate-700 mt-1.5">امسح لعرض فاتورتك</p>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="pt-2 text-center border-t border-dashed border-slate-200">
+        <div class="inline-flex items-center gap-1.5 justify-center">
+          <span class="w-1.5 h-1.5 rounded-full bg-pink-500"></span>
+          <span class="text-xs font-extrabold text-pink-600">شكراً لزيارتكم</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom Serrated Paper Edge Effect -->
+    <div class="h-2.5 w-full bg-slate-100 border-t border-slate-200 flex items-center justify-around overflow-hidden px-1">
+      <div class="w-full flex justify-between opacity-40">
+        <span class="text-[8px] text-slate-400">••••••••••••••••••••••••••••••••••••••••••••••••••</span>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

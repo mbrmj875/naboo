@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فاتورة تبديل زيت A5 - تبويبات خضراء داكنة ونحاسية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brass: {
+              300: '#edd8a6',
+              400: '#dfc27e',
+              500: '#c59f48',
+              600: '#a88232',
+              700: '#8c6922',
+            },
+            dgreen: {
+              800: '#13281f',
+              850: '#0d1f18',
+              900: '#091611',
+              950: '#050d0a',
+            }
+          },
+          fontFamily: {
+            tajawal: ['Tajawal', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #d1d5db;
+    }
+    /* Tab folder notch shaping */
+    .folder-tab {
+      position: relative;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: -1px;
+      z-index: 10;
+    }
+    .print-sheet {
+      width: 560px;
+      min-height: 792px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6 bg-slate-300 antialiased font-tajawal selection:bg-brass-500 selection:text-dgreen-950">
+
+  <!-- A5 Print Sheet Simulation -->
+  <div class="print-sheet bg-dgreen-950 text-stone-100 rounded-sm overflow-hidden p-8 flex flex-col justify-between border border-brass-600/30 relative">
+    
+    <!-- Subtle luxury decorative corner borders -->
+    <div class="absolute top-2 right-2 w-5 h-5 border-t-2 border-r-2 border-brass-500/40 pointer-events-none"></div>
+    <div class="absolute top-2 left-2 w-5 h-5 border-t-2 border-l-2 border-brass-500/40 pointer-events-none"></div>
+    <div class="absolute bottom-2 right-2 w-5 h-5 border-b-2 border-r-2 border-brass-500/40 pointer-events-none"></div>
+    <div class="absolute bottom-2 left-2 w-5 h-5 border-b-2 border-l-2 border-brass-500/40 pointer-events-none"></div>
+
+    <!-- Header Section -->
+    <header class="pb-4 border-b border-brass-500/30">
+      <div class="flex items-center justify-between">
+        
+        <!-- Store Identity & Logo -->
+        <div class="flex items-center gap-3.5">
+          <!-- Logo: oil drop in circle -->
+          <div class="w-12 h-12 rounded-full border-2 border-brass-500 bg-dgreen-900 flex items-center justify-center shadow-inner flex-shrink-0">
+            <svg class="w-6 h-6 text-brass-400" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-black text-brass-300 tracking-wide">مركز البصرة لتبديل الزيوت</h1>
+            <div class="flex items-center gap-3 text-xs text-stone-300 mt-0.5 font-medium">
+              <span>البصرة — الجزائر</span>
+              <span class="text-brass-500">•</span>
+              <span dir="ltr" class="font-bold text-brass-400">0780 000 0000</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Receipt Badge -->
+        <div class="text-left">
+          <div class="inline-block bg-brass-500/15 border border-brass-500/60 px-3.5 py-1.5 rounded text-brass-300 font-extrabold text-sm tracking-wide">
+            فاتورة تبديل زيت
+          </div>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Main Content Area with Tabbed Architecture -->
+    <main class="flex-1 flex flex-col gap-4.5 my-4">
+
+      <!-- TAB 1: Invoice & Customer Info -->
+      <section class="relative">
+        <!-- Tab sticking out -->
+        <div class="folder-tab bg-brass-600 text-dgreen-950 font-black shadow-sm mr-4">
+          بيانات الفاتورة والزبون
+        </div>
+        <!-- Tab Content Box -->
+        <div class="bg-dgreen-900 border border-brass-600/40 rounded-lg p-3.5 pt-3 shadow-md">
+          <div class="grid grid-cols-3 gap-3 text-xs">
+            
+            <div class="bg-dgreen-850 p-2 rounded border border-brass-600/20">
+              <span class="text-stone-400 block text-[11px] mb-0.5">رقم الفاتورة</span>
+              <span class="font-extrabold text-stone-100 text-sm">1024</span>
+            </div>
+
+            <div class="bg-dgreen-850 p-2 rounded border border-brass-600/20">
+              <span class="text-stone-400 block text-[11px] mb-0.5">التاريخ</span>
+              <span class="font-extrabold text-stone-100 text-sm">27/11/2026</span>
+            </div>
+
+            <div class="bg-dgreen-850 p-2 rounded border border-brass-600/20">
+              <span class="text-stone-400 block text-[11px] mb-0.5">الزبون</span>
+              <span class="font-extrabold text-stone-100 text-sm">علي حسن</span>
+            </div>
+
+            <div class="bg-dgreen-850 p-2 rounded border border-brass-600/20">
+              <span class="text-stone-400 block text-[11px] mb-0.5">السيارة</span>
+              <span class="font-extrabold text-stone-100 text-sm">كامري 2019</span>
+            </div>
+
+            <div class="bg-dgreen-850 p-2 rounded border border-brass-600/20">
+              <span class="text-stone-400 block text-[11px] mb-0.5">العداد الحالي</span>
+              <span class="font-black text-brass-300 text-sm">84,200 كم</span>
+            </div>
+
+            <div class="bg-dgreen-850 p-2 rounded border border-brass-600/20">
+              <span class="text-stone-400 block text-[11px] mb-0.5">الزيارة القادمة</span>
+              <span class="font-black text-brass-400 text-sm">89,200 كم</span>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Services / Items Table -->
+      <section class="relative">
+        <!-- Tab sticking out -->
+        <div class="folder-tab bg-brass-600 text-dgreen-950 font-black shadow-sm mr-4">
+          الخدمات والمواد
+        </div>
+        <!-- Tab Content Box -->
+        <div class="bg-dgreen-900 border border-brass-600/40 rounded-lg overflow-hidden shadow-md">
+          <table class="w-full text-xs text-right">
+            <thead>
+              <tr class="bg-dgreen-850 text-brass-300 border-b border-brass-600/30">
+                <th class="py-2 px-3 font-bold">المادة / الخدمة</th>
+                <th class="py-2 px-3 font-bold text-left">المبلغ (د.ع)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-brass-600/15">
+              <tr class="hover:bg-dgreen-800/40">
+                <td class="py-2.5 px-3 font-medium text-stone-200">زيت 5W-30 ×4</td>
+                <td class="py-2.5 px-3 font-bold text-stone-100 text-left">48,000</td>
+              </tr>
+              <tr class="hover:bg-dgreen-800/40">
+                <td class="py-2.5 px-3 font-medium text-stone-200">فلتر زيت</td>
+                <td class="py-2.5 px-3 font-bold text-stone-100 text-left">7,000</td>
+              </tr>
+              <tr class="hover:bg-dgreen-800/40">
+                <td class="py-2.5 px-3 font-medium text-stone-200">فلتر هواء</td>
+                <td class="py-2.5 px-3 font-bold text-stone-100 text-left">8,000</td>
+              </tr>
+              <tr class="hover:bg-dgreen-800/40">
+                <td class="py-2.5 px-3 font-medium text-stone-200">غسيل خارجي</td>
+                <td class="py-2.5 px-3 font-bold text-stone-100 text-left">10,000</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: Totals & Calculations -->
+      <section class="relative">
+        <!-- Tab sticking out -->
+        <div class="folder-tab bg-brass-600 text-dgreen-950 font-black shadow-sm mr-4">
+          الحساب الإجمالي
+        </div>
+        <!-- Tab Content Box -->
+        <div class="bg-dgreen-900 border border-brass-600/40 rounded-lg p-3.5 shadow-md">
+          <div class="flex items-center justify-between">
+            
+            <!-- Subtotals -->
+            <div class="space-y-1 text-xs">
+              <div class="flex items-center gap-6">
+                <span class="text-stone-400">المجموع:</span>
+                <span class="font-bold text-stone-200">73,000</span>
+              </div>
+              <div class="flex items-center gap-6">
+                <span class="text-stone-400">الخصم:</span>
+                <span class="font-bold text-red-400">3,000 -</span>
+              </div>
+            </div>
+
+            <!-- Grand Total Block with bold brass badge -->
+            <div class="bg-gradient-to-l from-brass-500 to-brass-600 text-dgreen-950 px-5 py-2.5 rounded-md text-left flex items-baseline gap-2 shadow-lg">
+              <span class="font-extrabold text-xs">الإجمالي:</span>
+              <span class="text-xl font-black tracking-tight">70,000</span>
+              <span class="text-xs font-bold">د.ع</span>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Loyalty Program -->
+      <section class="relative">
+        <!-- Tab sticking out -->
+        <div class="folder-tab bg-brass-600 text-dgreen-950 font-black shadow-sm mr-4">
+          برنامج المكافآت
+        </div>
+        <!-- Tab Content Box -->
+        <div class="bg-dgreen-900 border border-brass-600/40 rounded-lg p-3 flex items-center justify-between shadow-md">
+          <div class="text-xs font-bold text-brass-300">
+            الغسلة الخامسة مجاناً — باقي 2
+          </div>
+          <!-- Stamp Circles (3 completed, 4th next, 5th reward) -->
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-brass-500 text-dgreen-950 flex items-center justify-center text-xs font-black">✓</span>
+            <span class="w-6 h-6 rounded-full bg-brass-500 text-dgreen-950 flex items-center justify-center text-xs font-black">✓</span>
+            <span class="w-6 h-6 rounded-full bg-brass-500 text-dgreen-950 flex items-center justify-center text-xs font-black">✓</span>
+            <span class="w-6 h-6 rounded-full border border-dashed border-brass-400 text-brass-400 flex items-center justify-center text-xs font-bold">4</span>
+            <span class="w-6 h-6 rounded-full border border-dashed border-brass-400/50 text-brass-400/50 flex items-center justify-center text-xs font-bold">★</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer Area (QR + Closing) -->
+    <footer class="pt-3 border-t border-brass-500/20 flex items-center justify-between">
+      
+      <!-- QR Verification Area -->
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 bg-stone-100 p-1 rounded border border-brass-500/40 flex items-center justify-center">
+          <!-- Clean SVG QR code representation -->
+          <svg class="w-full h-full text-dgreen-950" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm10-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm14 0h4v2h-4v-2zm-4 0h2v4h-2v-4zm2 4h4v2h-4v-2zm2-2h2v2h-2v-2zm-6 2h2v2h-2v-2zm0-4h2v2h-2v-2z"/>
+          </svg>
+        </div>
+        <div class="text-xs font-medium text-stone-300">
+          امسح لعرض فاتورتك
+        </div>
+      </div>
+
+      <!-- Footer message -->
+      <div class="text-left">
+        <p class="text-sm font-bold text-brass-300">شكراً لزيارتكم</p>
+      </div>
+
+    </footer>
+
+  </div>
+
+</body>
+</html>

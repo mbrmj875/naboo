@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>فاتورة تبديل زيت A5 - Framed Ornate Sky</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&amp;family=Cairo:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #e5e7eb;
+      margin: 0;
+      padding: 30px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* A5 Portrait Aspect Ratio Sheet (148mm x 210mm ≈ 1:1.419) */
+    .sheet-a5 {
+      width: 560px;
+      min-height: 795px;
+      background: #ffffff;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.06);
+      position: relative;
+      box-sizing: border-box;
+      padding: 18px;
+    }
+
+    /* Double frame with decorative ornate corners */
+    .outer-border {
+      border: 2px solid #185FA5;
+      padding: 5px;
+      height: 100%;
+      position: relative;
+      border-radius: 4px;
+    }
+
+    .inner-border {
+      border: 1px solid #85B7EB;
+      padding: 18px 22px;
+      height: 100%;
+      position: relative;
+      background: radial-gradient(circle at 50% 0%, #F4F9FD 0%, #FFFFFF 65%);
+    }
+
+    /* Ornate SVG corners */
+    .corner-ornament {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      color: #185FA5;
+    }
+    .corner-tl { top: -2px; right: -2px; transform: scaleX(-1); }
+    .corner-tr { top: -2px; left: -2px; }
+    .corner-bl { bottom: -2px; right: -2px; transform: scale(-1); }
+    .corner-br { bottom: -2px; left: -2px; transform: scaleY(-1); }
+
+    .title-banner {
+      background: linear-gradient(135deg, #185FA5 0%, #2A79C9 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(24, 95, 165, 0.25);
+    }
+
+    .sky-subtle-bg {
+      background-color: #E6F1FB;
+    }
+
+    .amiri-font {
+      font-family: 'Amiri', serif;
+    }
+  </style>
+</head>
+<body>
+<div class="sheet-a5">
+<div class="outer-border" style="border-color: #0C447C;">
+<!-- Decorative Ornate Corners -->
+<svg class="corner-ornament corner-tr" fill="none" stroke="currentColor" stroke-width="2" style="color: #0C447C;" viewbox="0 0 40 40">
+<path d="M2 38 V14 C2 7.37 7.37 2 14 2 H38"></path>
+<path d="M8 38 V16 C8 11.58 11.58 8 16 8 H38" stroke-dasharray="2 2" stroke-width="1.5"></path>
+<circle cx="8" cy="8" fill="currentColor" r="2.5"></circle>
+<circle cx="2" cy="2" fill="currentColor" r="1.5"></circle>
+</svg>
+<svg class="corner-ornament corner-tl" fill="none" stroke="currentColor" stroke-width="2" style="color: #0C447C;" viewbox="0 0 40 40">
+<path d="M2 38 V14 C2 7.37 7.37 2 14 2 H38"></path>
+<path d="M8 38 V16 C8 11.58 11.58 8 16 8 H38" stroke-dasharray="2 2" stroke-width="1.5"></path>
+<circle cx="8" cy="8" fill="currentColor" r="2.5"></circle>
+<circle cx="2" cy="2" fill="currentColor" r="1.5"></circle>
+</svg>
+<svg class="corner-ornament corner-br" fill="none" stroke="currentColor" stroke-width="2" style="color: #0C447C;" viewbox="0 0 40 40">
+<path d="M2 38 V14 C2 7.37 7.37 2 14 2 H38"></path>
+<path d="M8 38 V16 C8 11.58 11.58 8 16 8 H38" stroke-dasharray="2 2" stroke-width="1.5"></path>
+<circle cx="8" cy="8" fill="currentColor" r="2.5"></circle>
+<circle cx="2" cy="2" fill="currentColor" r="1.5"></circle>
+</svg>
+<svg class="corner-ornament corner-bl" fill="none" stroke="currentColor" stroke-width="2" style="color: #0C447C;" viewbox="0 0 40 40">
+<path d="M2 38 V14 C2 7.37 7.37 2 14 2 H38"></path>
+<path d="M8 38 V16 C8 11.58 11.58 8 16 8 H38" stroke-dasharray="2 2" stroke-width="1.5"></path>
+<circle cx="8" cy="8" fill="currentColor" r="2.5"></circle>
+<circle cx="2" cy="2" fill="currentColor" r="1.5"></circle>
+</svg>
+<div class="inner-border flex flex-col justify-between" style="border-color: #B5D4F4; background: radial-gradient(circle at 50% 0%, #F0F6FD 0%, #FFFFFF 65%);">
+<!-- Header Section -->
+<div>
+<div class="flex items-center justify-between pb-3 border-b border-[#85B7EB]/50" style="border-bottom-color: rgba(181, 212, 244, 0.6);">
+<!-- Center Name & Info -->
+<div class="text-right">
+<h1 class="text-xl font-extrabold text-[#185FA5] tracking-tight leading-snug" style="color: #0C447C;">مركز البصرة لتبديل الزيوت</h1>
+<div class="flex items-center gap-3 text-xs text-slate-600 mt-1">
+<span>البصرة — الجزائر</span>
+<span class="text-[#85B7EB]" style="color: #B5D4F4;">•</span>
+<span class="font-medium text-slate-700" dir="ltr">0780 000 0000</span>
+</div>
+</div>
+<!-- Logo: oil drop in circle -->
+<div class="w-12 h-12 rounded-full border-2 border-[#185FA5] bg-[#E6F1FB] flex items-center justify-center shadow-sm" style="border-color: #0C447C; background-color: #E6F1FC;">
+<svg class="w-6 h-6 text-[#185FA5]" fill="currentColor" style="color: #0C447C;" viewbox="0 0 24 24">
+<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+</svg>
+</div>
+</div>
+<!-- Document Title Badge with Ornate Vignette -->
+<div class="flex items-center justify-center my-3.5"><div class="h-[1px] flex-grow" style="background: linear-gradient(to right, transparent, #B5D4F4, transparent);"></div><div class="px-6 py-1 rounded-full text-xs font-bold tracking-wider mx-3 border" style="background: linear-gradient(135deg, #0C447C 0%, #1A5FA5 100%); color: #ffffff; border-color: rgba(181, 212, 244, 0.7); box-shadow: 0 2px 6px rgba(12, 68, 124, 0.25);">فاتورة تبديل زيت</div><div class="h-[1px] flex-grow" style="background: linear-gradient(to right, transparent, #B5D4F4, transparent);"></div></div>
+<!-- Metadata Grid -->
+<div class="grid grid-cols-2 gap-2 text-xs bg-[#E6F1FB]/50 p-2.5 rounded-lg border border-[#85B7EB]/40 mb-3.5" style="background-color: rgba(230, 241, 252, 0.55); border-color: rgba(181, 212, 244, 0.6);">
+<div class="space-y-1.5">
+<div class="flex justify-between pl-2">
+<span class="text-slate-500">رقم الفاتورة:</span>
+<span class="font-bold text-slate-800">1024</span>
+</div>
+<div class="flex justify-between pl-2">
+<span class="text-slate-500">التاريخ:</span>
+<span class="font-semibold text-slate-800">27/11/2026</span>
+</div>
+<div class="flex justify-between pl-2">
+<span class="text-slate-500">الزبون:</span>
+<span class="font-bold text-[#185FA5]" style="color: #0C447C;">علي حسن</span>
+</div>
+</div>
+<div class="space-y-1.5 border-r border-[#85B7EB]/40 pr-3" style="border-right-color: rgba(181, 212, 244, 0.6);">
+<div class="flex justify-between">
+<span class="text-slate-500">السيارة:</span>
+<span class="font-bold text-slate-800">كامري 2019</span>
+</div>
+<div class="flex justify-between">
+<span class="text-slate-500">العداد:</span>
+<span class="font-semibold text-slate-800">84,200 كم</span>
+</div>
+<div class="flex justify-between px-1.5 py-0.5 rounded border" style="background-color: #E6F1FC; border-color: rgba(181, 212, 244, 0.85);"><span class="font-bold" style="color: #0C447C;">الزيارة القادمة:</span><span class="font-extrabold" style="color: #0C447C;">89,200 كم</span></div>
+</div>
+</div>
+<!-- Table of Items -->
+<div class="border border-[#85B7EB] rounded-md overflow-hidden mb-3" style="border-color: #B5D4F4;">
+<table class="w-full text-xs text-right" style="border-color: #B5D4F4;">
+<thead>
+<tr class="bg-[#E6F1FB] text-[#185FA5] font-bold border-b border-[#85B7EB]" style="background-color: #E6F1FC; color: #0C447C; border-bottom-color: #B5D4F4;">
+<th class="p-2 pr-3">المادة / الخدمة</th>
+<th class="p-2 text-left pl-3">المبلغ (د.ع)</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#85B7EB]/30 bg-white" style="border-color: rgba(181, 212, 244, 0.4);">
+<tr>
+<td class="p-2 pr-3 font-semibold text-slate-800">زيت 5W-30 ×4</td>
+<td class="p-2 text-left pl-3 font-semibold text-slate-700">48,000</td>
+</tr>
+<tr class="bg-slate-50/50">
+<td class="p-2 pr-3 font-semibold text-slate-800">فلتر زيت</td>
+<td class="p-2 text-left pl-3 font-semibold text-slate-700">7,000</td>
+</tr>
+<tr>
+<td class="p-2 pr-3 font-semibold text-slate-800">فلتر هواء</td>
+<td class="p-2 text-left pl-3 font-semibold text-slate-700">8,000</td>
+</tr>
+<tr class="bg-slate-50/50">
+<td class="p-2 pr-3 font-semibold text-slate-800">غسيل خارجي</td>
+<td class="p-2 text-left pl-3 font-semibold text-slate-700">10,000</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Calculation Summary Box -->
+<div class="rounded-md p-2.5 mb-3 text-xs border" style="background-color: #F4F9FD; border-color: rgba(181, 212, 244, 0.7);"><div class="flex justify-between py-0.5 text-slate-600"><span>المجموع:</span><span class="font-bold text-slate-800">73,000 د.ع</span></div><div class="flex justify-between py-0.5 text-red-600 border-b border-dashed pb-1.5" style="border-bottom-color: rgba(181, 212, 244, 0.7);"><span>الخصم:</span><span class="font-bold">3,000 د.ع</span></div><div class="flex justify-between pt-1.5 items-center"><span class="font-bold text-sm" style="color: #0C447C;">الإجمالي:</span><div class="text-white px-3 py-1 rounded text-sm font-black tracking-wide" style="background-color: #0C447C;">70,000 د.ع</div></div></div>
+<!-- Loyalty Card Section -->
+<div class="rounded-md p-2.5 mb-3 text-center border" style="background-color: rgba(230, 241, 252, 0.5); border-color: #B5D4F4;"><div class="flex items-center justify-center gap-1.5 text-xs font-bold mb-1.5" style="color: #0C447C;"><svg class="w-4 h-4" fill="currentColor" style="color: #0C447C;" viewbox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg><span>الغسلة الخامسة مجاناً — باقي 2</span></div><div class="flex justify-center items-center gap-2"><span class="w-5 h-5 rounded-full text-white flex items-center justify-center text-[10px] font-bold" style="background-color: #0C447C;">✓</span><span class="w-5 h-5 rounded-full text-white flex items-center justify-center text-[10px] font-bold" style="background-color: #0C447C;">✓</span><span class="w-5 h-5 rounded-full text-white flex items-center justify-center text-[10px] font-bold" style="background-color: #0C447C;">✓</span><span class="w-5 h-5 rounded-full border-2 bg-white flex items-center justify-center text-[10px] font-bold" style="border-color: #0C447C; color: #0C447C;">4</span><span class="w-5 h-5 rounded-full border-2 border-dashed bg-white text-slate-400 flex items-center justify-center text-[10px] font-bold" style="border-color: #B5D4F4;">★</span></div></div>
+</div>
+<!-- Footer Section -->
+<div>
+<!-- QR Code Area -->
+<div class="flex flex-col items-center justify-center pt-1 mb-2">
+<!-- Simulated Crisp SVG QR Code -->
+<div class="p-1.5 bg-white rounded shadow-sm border" style="border-color: #B5D4F4;"><svg class="w-14 h-14" fill="#0C447C" viewbox="0 0 25 25"><rect fill="none" height="7" stroke="#0C447C" stroke-width="1.8" width="7" x="1" y="1"></rect><rect height="3" width="3" x="3" y="3"></rect><rect fill="none" height="7" stroke="#0C447C" stroke-width="1.8" width="7" x="17" y="1"></rect><rect height="3" width="3" x="19" y="3"></rect><rect fill="none" height="7" stroke="#0C447C" stroke-width="1.8" width="7" x="1" y="17"></rect><rect height="3" width="3" x="3" y="19"></rect><rect height="2" width="2" x="10" y="2"></rect><rect height="2" width="2" x="13" y="4"></rect><rect height="2" width="3" x="10" y="6"></rect><rect height="3" width="2" x="2" y="10"></rect><rect height="2" width="3" x="6" y="11"></rect><rect height="3" width="3" x="11" y="11"></rect><rect height="2" width="2" x="16" y="10"></rect><rect height="2" width="3" x="20" y="11"></rect><rect height="3" width="2" x="10" y="16"></rect><rect height="2" width="3" x="14" y="15"></rect><rect height="2" width="3" x="10" y="21"></rect><rect height="3" width="2" x="15" y="20"></rect><rect height="2" width="4" x="19" y="17"></rect><rect height="2" width="2" x="18" y="21"></rect></svg></div>
+<span class="text-[10px] text-slate-500 font-semibold mt-1">امسح لعرض فاتورتك</span>
+</div>
+<!-- Bottom Greeting & Divider -->
+<div class="text-center pt-2 border-t" style="border-top-color: rgba(181, 212, 244, 0.6);"><p class="amiri-font text-sm font-bold" style="color: #0C447C;">شكراً لزيارتكم</p></div>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

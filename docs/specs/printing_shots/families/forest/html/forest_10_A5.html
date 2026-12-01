@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فاتورة تبديل زيت A5 - تذكرة صعود Forest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            forest: {
+              deep: '#173404',
+              moss: '#639922',
+              bark: '#633806',
+              leaf: '#387c2b',
+              leafLight: '#eef6ec',
+              charcoal: '#242b20',
+              birch: '#fbfbf7',
+              birchBorder: '#e2e7dc',
+              birchDark: '#f0f4ec'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #e5e7eb;
+      margin: 0;
+      padding: 32px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* A5 Portrait Standard Aspect Ratio Dimensions (approx 148mm x 210mm) */
+    .a5-sheet {
+      width: 560px;
+      min-height: 792px;
+      background: #fbfbf7;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #dcdfd5;
+    }
+
+    /* Boarding pass ticket notches */
+    .ticket-notch-divider {
+      position: relative;
+      width: 100%;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+    }
+
+    .ticket-notch-left, .ticket-notch-right {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      background-color: #e5e7eb;
+      border-radius: 50%;
+      z-index: 10;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+    }
+
+    .ticket-notch-left {
+      left: -11px;
+      border-right: 1px solid #dcdfd5;
+    }
+
+    .ticket-notch-right {
+      right: -11px;
+      border-left: 1px solid #dcdfd5;
+    }
+
+    .dashed-line {
+      width: calc(100% - 36px);
+      border-bottom: 2px dashed #cfd7c7;
+      height: 1px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- A5 Sheet container -->
+  <div class="a5-sheet flex flex-col justify-between text-forest-charcoal">
+    
+    <!-- Top Header Section -->
+    <div class="p-6 pb-4 bg-gradient-to-b from-forest-leafLight/70 to-forest-birch border-b border-forest-birchBorder/60">
+      <div class="flex items-center justify-between">
+        <!-- Store Name & Info -->
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="inline-flex items-center justify-center p-1 bg-forest-leaf/10 rounded-full text-forest-leaf">
+              <!-- Leaf Motif SVG -->
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                <path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/>
+              </svg>
+            </span>
+            <h1 class="text-xl font-extrabold text-forest-deep tracking-tight">مركز البصرة لتبديل الزيوت</h1>
+          </div>
+          <div class="flex items-center gap-3 text-xs text-forest-charcoal/80 font-semibold">
+            <span>البصرة — الجزائر</span>
+            <span class="text-forest-moss font-bold">•</span>
+            <span dir="ltr" class="font-bold text-forest-deep tracking-wider">0780 000 0000</span>
+          </div>
+        </div>
+
+        <!-- Store Logo: simple oil drop in a circle -->
+        <div class="flex items-center gap-2">
+          <div class="w-13 h-13 p-2 bg-white rounded-full border-2 border-forest-leaf/40 shadow-sm flex items-center justify-center">
+            <svg class="w-8 h-8 text-forest-leaf" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Receipt Title & Meta Bar -->
+      <div class="mt-4 pt-3 border-t border-forest-birchBorder flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="bg-forest-deep text-forest-birch text-xs px-3 py-1 rounded-md font-bold shadow-sm">
+            فاتورة تبديل زيت
+          </span>
+          <span class="text-xs font-bold text-forest-charcoal/70">
+            رقم الفاتورة: <span class="font-extrabold text-forest-deep">1024</span>
+          </span>
+        </div>
+        <div class="text-xs font-bold text-forest-charcoal/70">
+          التاريخ: <span class="text-forest-deep font-semibold">27/11/2026</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Boarding Pass Notch 1 -->
+    <div class="ticket-notch-divider">
+      <div class="ticket-notch-left"></div>
+      <div class="dashed-line"></div>
+      <div class="ticket-notch-right"></div>
+    </div>
+
+    <!-- Middle Section 1: Customer & Vehicle Info Cards -->
+    <div class="px-6 py-2">
+      <div class="grid grid-cols-2 gap-3">
+        <!-- Customer Details -->
+        <div class="bg-white p-3 rounded-xl border border-forest-birchBorder shadow-sm flex flex-col justify-center">
+          <div class="text-[11px] font-bold text-forest-moss uppercase tracking-wider mb-0.5">بيانات الزبون والسيارة</div>
+          <div class="flex items-center justify-between text-xs font-bold text-forest-deep">
+            <span>الزبون: <span class="font-extrabold text-forest-charcoal">علي حسن</span></span>
+            <span class="text-forest-charcoal/60">|</span>
+            <span>السيارة: <span class="font-extrabold text-forest-charcoal">كامري 2019</span></span>
+          </div>
+        </div>
+
+        <!-- Meter Details -->
+        <div class="bg-white p-3 rounded-xl border border-forest-birchBorder shadow-sm flex flex-col justify-center">
+          <div class="text-[11px] font-bold text-forest-leaf uppercase tracking-wider mb-0.5">قراءة العداد</div>
+          <div class="flex items-center justify-between text-xs font-bold text-forest-deep">
+            <span>العداد الحالي: <span class="font-extrabold text-forest-charcoal">84,200 كم</span></span>
+            <span class="text-forest-moss font-bold">•</span>
+            <span>الزيارة القادمة: <span class="font-extrabold text-forest-leaf">89,200 كم</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Middle Section 2: Items Table -->
+    <div class="px-6 py-2">
+      <div class="bg-white rounded-xl border border-forest-birchBorder overflow-hidden shadow-sm">
+        <table class="w-full text-right text-xs">
+          <thead>
+            <tr class="bg-forest-leafLight/60 text-forest-deep border-b border-forest-birchBorder font-bold text-[11px]">
+              <th class="py-2 px-3">الصنف / الخدمة</th>
+              <th class="py-2 px-3 text-left">المبلغ (د.ع)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-forest-birchBorder/60">
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-forest-charcoal flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-forest-leaf"></span>
+                زيت 5W-30 ×4
+              </td>
+              <td class="py-2.5 px-3 text-left font-bold text-forest-deep">48,000</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-forest-charcoal flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-forest-moss"></span>
+                فلتر زيت
+              </td>
+              <td class="py-2.5 px-3 text-left font-bold text-forest-deep">7,000</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-forest-charcoal flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-forest-leaf"></span>
+                فلتر هواء
+              </td>
+              <td class="py-2.5 px-3 text-left font-bold text-forest-deep">8,000</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-forest-charcoal flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-forest-moss"></span>
+                غسيل خارجي
+              </td>
+              <td class="py-2.5 px-3 text-left font-bold text-forest-deep">10,000</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Boarding Pass Notch 2 -->
+    <div class="ticket-notch-divider">
+      <div class="ticket-notch-left"></div>
+      <div class="dashed-line"></div>
+      <div class="ticket-notch-right"></div>
+    </div>
+
+    <!-- Totals & Loyalty Card -->
+    <div class="px-6 py-2">
+      <div class="grid grid-cols-12 gap-3 items-stretch">
+        <!-- Totals Block -->
+        <div class="col-span-6 bg-white p-3 rounded-xl border border-forest-birchBorder flex flex-col justify-between shadow-sm">
+          <div class="flex justify-between items-center text-xs text-forest-charcoal/80 mb-1">
+            <span>المجموع:</span>
+            <span class="font-bold text-forest-deep">73,000</span>
+          </div>
+          <div class="flex justify-between items-center text-xs text-forest-moss font-semibold mb-2">
+            <span>الخصم:</span>
+            <span class="font-bold">- 3,000</span>
+          </div>
+          <div class="pt-2 border-t border-forest-birchBorder flex justify-between items-center bg-forest-leafLight/40 px-2 py-1.5 rounded-lg">
+            <span class="text-xs font-extrabold text-forest-deep">الإجمالي:</span>
+            <span class="text-sm font-black text-forest-deep">70,000 د.ع</span>
+          </div>
+        </div>
+
+        <!-- Loyalty Block -->
+        <div class="col-span-6 bg-white p-3 rounded-xl border border-forest-birchBorder flex flex-col justify-center shadow-sm relative overflow-hidden">
+          <div class="flex items-center gap-1.5 text-xs font-extrabold text-forest-deep mb-2">
+            <svg class="w-3.5 h-3.5 text-forest-leaf fill-current" viewBox="0 0 24 24">
+              <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+            </svg>
+            <span>الغسلة الخامسة مجاناً — باقي 2</span>
+          </div>
+          <!-- 5 stamps representation -->
+          <div class="flex items-center justify-between px-1">
+            <div class="w-6 h-6 rounded-full bg-forest-leaf text-white text-[10px] flex items-center justify-center font-bold">✓</div>
+            <div class="w-6 h-6 rounded-full bg-forest-leaf text-white text-[10px] flex items-center justify-center font-bold">✓</div>
+            <div class="w-6 h-6 rounded-full bg-forest-leaf text-white text-[10px] flex items-center justify-center font-bold">✓</div>
+            <div class="w-6 h-6 rounded-full border-2 border-dashed border-forest-moss text-forest-moss text-[10px] flex items-center justify-center font-extrabold">4</div>
+            <div class="w-6 h-6 rounded-full border-2 border-dashed border-forest-bark text-forest-bark text-[10px] flex items-center justify-center font-bold">★</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Boarding Pass Notch 3 -->
+    <div class="ticket-notch-divider">
+      <div class="ticket-notch-left"></div>
+      <div class="dashed-line"></div>
+      <div class="ticket-notch-right"></div>
+    </div>
+
+    <!-- Bottom Stub: QR & Greeting -->
+    <div class="px-6 py-4 bg-gradient-to-t from-forest-leafLight/40 to-forest-birch flex items-center justify-between border-t border-forest-birchBorder/60">
+      <!-- QR placeholder & text -->
+      <div class="flex items-center gap-3">
+        <!-- Stylized QR Placeholder -->
+        <div class="w-14 h-14 bg-white p-1 rounded-lg border border-forest-birchBorder flex flex-col justify-between shadow-xs">
+          <div class="flex justify-between">
+            <div class="w-4 h-4 bg-forest-deep rounded-xs p-0.5"><div class="w-full h-full bg-white rounded-xxs p-0.5"><div class="w-full h-full bg-forest-deep"></div></div></div>
+            <div class="w-4 h-4 bg-forest-deep rounded-xs p-0.5"><div class="w-full h-full bg-white rounded-xxs p-0.5"><div class="w-full h-full bg-forest-deep"></div></div></div>
+          </div>
+          <div class="flex justify-between items-center px-1">
+            <div class="w-1.5 h-1.5 bg-forest-leaf"></div>
+            <div class="w-1.5 h-1.5 bg-forest-moss"></div>
+            <div class="w-1.5 h-1.5 bg-forest-leaf"></div>
+          </div>
+          <div class="flex justify-between">
+            <div class="w-4 h-4 bg-forest-deep rounded-xs p-0.5"><div class="w-full h-full bg-white rounded-xxs p-0.5"><div class="w-full h-full bg-forest-deep"></div></div></div>
+            <div class="w-2.5 h-2.5 bg-forest-deep self-end"></div>
+          </div>
+        </div>
+        <div class="text-xs font-bold text-forest-charcoal">
+          <div>امسح لعرض فاتورتك</div>
+        </div>
+      </div>
+
+      <!-- Footer Message -->
+      <div class="text-left">
+        <div class="text-sm font-extrabold text-forest-deep tracking-tight">شكراً لزيارتكم</div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

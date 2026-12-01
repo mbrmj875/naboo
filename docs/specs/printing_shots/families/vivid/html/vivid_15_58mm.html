@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فاتورة تبديل زيت 58مم - Checklist Electric Blue &amp; Lime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Changa', sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    background-color: #e2e8f0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 40px 10px;
+  }
+
+  /* 58mm Thermal Roll container (~220px wide) */
+  .receipt-roll {
+    width: 224px;
+    background: #ffffff;
+    padding: 16px 10px 14px 10px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    border-radius: 4px;
+    position: relative;
+    color: #0f172a;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  /* Subtle serrated top & bottom edge */
+  .receipt-roll::before, .receipt-roll::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background-size: 10px 5px;
+    background-repeat: repeat-x;
+  }
+  .receipt-roll::before {
+    top: -5px;
+    background-image: radial-gradient(circle at 5px 5px, #ffffff 4px, transparent 5px);
+  }
+  .receipt-roll::after {
+    bottom: -5px;
+    background-image: radial-gradient(circle at 5px 0px, #ffffff 4px, transparent 5px);
+  }
+
+  /* Header Section */
+  .header {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .logo-circle {
+    width: 38px;
+    height: 38px;
+    margin: 0 auto 6px auto;
+    border-radius: 50%;
+    background: #0052ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #a3e635;
+    box-shadow: 0 2px 8px rgba(0, 82, 255, 0.25);
+  }
+
+  .logo-circle svg {
+    width: 18px;
+    height: 18px;
+    fill: #a3e635;
+  }
+
+  .store-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #0052ff;
+    line-height: 1.25;
+    margin-bottom: 2px;
+  }
+
+  .store-address {
+    font-size: 9.5px;
+    font-weight: 500;
+    color: #475569;
+  }
+
+  .store-phone {
+    font-size: 10px;
+    font-weight: 700;
+    color: #0052ff;
+    margin-top: 1px;
+    letter-spacing: 0.2px;
+  }
+
+  /* Badge Header */
+  .badge-title {
+    background: #0052ff;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 11px;
+    text-align: center;
+    padding: 3px 6px;
+    border-radius: 14px;
+    margin: 8px 0;
+    border: 1.5px solid #a3e635;
+    letter-spacing: 0.3px;
+  }
+
+  /* Divider */
+  .dashed-sep {
+    border-top: 1px dashed #cbd5e1;
+    margin: 8px 0;
+  }
+
+  /* Metadata Grid */
+  .meta-grid {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 6px 7px;
+    margin-bottom: 8px;
+  }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 9.5px;
+    padding: 1.5px 0;
+  }
+
+  .meta-label {
+    color: #64748b;
+    font-weight: 500;
+  }
+
+  .meta-val {
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .odometer-box {
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px dashed #e2e8f0;
+    background: #f0fdf4;
+    border-radius: 4px;
+    padding: 4px 5px;
+    border: 1px solid #bbf7d0;
+  }
+
+  .odometer-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    line-height: 1.3;
+  }
+
+  .odometer-next {
+    color: #15803d;
+    font-weight: 800;
+  }
+
+  /* Checklist section header */
+  .section-tag {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ecfccb;
+    color: #365314;
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 3px 6px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+    border-right: 3px solid #84cc16;
+  }
+
+  /* Checklist Items */
+  .checklist {
+    list-style: none;
+    margin-bottom: 8px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 4px;
+    margin-bottom: 3px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+  }
+
+  .check-lead {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow: hidden;
+  }
+
+  .checkbox-ticked {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    background: #0052ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .checkbox-ticked svg {
+    width: 10px;
+    height: 10px;
+    fill: none;
+    stroke: #a3e635;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .item-name {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #1e293b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .item-price {
+    font-size: 10px;
+    font-weight: 800;
+    color: #0052ff;
+    flex-shrink: 0;
+    margin-right: 4px;
+  }
+
+  /* Financial Summary */
+  .summary-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 6px 7px;
+    margin-bottom: 8px;
+  }
+
+  .summary-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9.5px;
+    padding: 1.5px 0;
+  }
+
+  .summary-line.sub {
+    color: #475569;
+    font-weight: 600;
+  }
+
+  .summary-line.discount {
+    color: #dc2626;
+    font-weight: 700;
+  }
+
+  .total-banner {
+    margin-top: 5px;
+    padding: 5px 6px;
+    background: linear-gradient(135deg, #0052ff 0%, #003ebd 100%);
+    border-radius: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    color: #ffffff;
+    border: 1px solid #0052ff;
+  }
+
+  .total-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: #a3e635;
+  }
+
+  .total-amount {
+    font-size: 13px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: 0.3px;
+  }
+
+  .total-currency {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #a3e635;
+    margin-right: 2px;
+  }
+
+  /* Loyalty Section */
+  .loyalty-box {
+    background: #ecfccb;
+    border: 1px dashed #84cc16;
+    border-radius: 6px;
+    padding: 6px 5px;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .loyalty-text {
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #1e3a8a;
+    margin-bottom: 4px;
+  }
+
+  .stamps-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .stamp {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    font-weight: 800;
+  }
+
+  .stamp.filled {
+    background: #0052ff;
+    color: #a3e635;
+    border: 1px solid #0052ff;
+  }
+
+  .stamp.filled svg {
+    width: 9px;
+    height: 9px;
+    stroke: #a3e635;
+    stroke-width: 3;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .stamp.target {
+    background: #ffffff;
+    color: #0052ff;
+    border: 1.5px dashed #0052ff;
+  }
+
+  /* QR Area */
+  .qr-section {
+    text-align: center;
+    margin: 8px 0 6px 0;
+  }
+
+  .qr-wrap {
+    display: inline-block;
+    padding: 5px;
+    background: #ffffff;
+    border: 1px solid #0052ff;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0, 82, 255, 0.1);
+  }
+
+  .qr-code {
+    width: 60px;
+    height: 60px;
+    display: block;
+  }
+
+  .qr-caption {
+    font-size: 9px;
+    font-weight: 700;
+    color: #0052ff;
+    margin-top: 3px;
+  }
+
+  /* Footer */
+  .footer-thankyou {
+    text-align: center;
+    font-size: 10px;
+    font-weight: 800;
+    color: #0052ff;
+    padding-top: 4px;
+    border-top: 1px dashed #cbd5e1;
+    letter-spacing: 0.2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="receipt-roll">
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-circle">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+      </svg>
+    </div>
+    <div class="store-title">مركز البصرة لتبديل الزيوت</div>
+    <div class="store-address">البصرة — الجزائر</div>
+    <div class="store-phone"><span dir="ltr">0780 000 0000</span></div>
+  </div>
+
+  <div class="badge-title">فاتورة تبديل زيت</div>
+
+  <!-- Meta Info -->
+  <div class="meta-grid">
+    <div class="meta-row">
+      <span class="meta-label">رقم الفاتورة:</span>
+      <span class="meta-val">1024</span>
+    </div>
+    <div class="meta-row">
+      <span class="meta-label">التاريخ:</span>
+      <span class="meta-val">27/11/2026</span>
+    </div>
+    <div class="meta-row">
+      <span class="meta-label">الزبون:</span>
+      <span class="meta-val">علي حسن</span>
+    </div>
+    <div class="meta-row">
+      <span class="meta-label">السيارة:</span>
+      <span class="meta-val">كامري 2019</span>
+    </div>
+    <div class="odometer-box">
+      <div class="odometer-row">
+        <span class="meta-label">العداد الحالي:</span>
+        <span class="meta-val">84,200 كم</span>
+      </div>
+      <div class="odometer-row" style="margin-top: 2px;">
+        <span class="meta-label">الزيارة القادمة:</span>
+        <span class="meta-val odometer-next">89,200 كم</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checklist Section -->
+  <div class="section-tag">
+    <span>قائمة فحص وتنفيذ الخدمات</span>
+    <span>المبلغ (د.ع)</span>
+  </div>
+
+  <ul class="checklist">
+    <li class="check-item">
+      <div class="check-lead">
+        <div class="checkbox-ticked">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <span class="item-name">زيت 5W-30 ×4</span>
+      </div>
+      <span class="item-price">48,000</span>
+    </li>
+    <li class="check-item">
+      <div class="check-lead">
+        <div class="checkbox-ticked">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <span class="item-name">فلتر زيت</span>
+      </div>
+      <span class="item-price">7,000</span>
+    </li>
+    <li class="check-item">
+      <div class="check-lead">
+        <div class="checkbox-ticked">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <span class="item-name">فلتر هواء</span>
+      </div>
+      <span class="item-price">8,000</span>
+    </li>
+    <li class="check-item">
+      <div class="check-lead">
+        <div class="checkbox-ticked">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <span class="item-name">غسيل خارجي</span>
+      </div>
+      <span class="item-price">10,000</span>
+    </li>
+  </ul>
+
+  <!-- Summary -->
+  <div class="summary-card">
+    <div class="summary-line sub">
+      <span>المجموع:</span>
+      <span>73,000 د.ع</span>
+    </div>
+    <div class="summary-line discount">
+      <span>الخصم:</span>
+      <span>3,000 - د.ع</span>
+    </div>
+    <div class="total-banner">
+      <span class="total-label">الإجمالي:</span>
+      <div>
+        <span class="total-amount">70,000</span>
+        <span class="total-currency">د.ع</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loyalty Program -->
+  <div class="loyalty-box">
+    <div class="loyalty-text">الغسلة الخامسة مجاناً — باقي 2</div>
+    <div class="stamps-row">
+      <div class="stamp filled"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div class="stamp filled"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div class="stamp filled"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div class="stamp target">4</div>
+      <div class="stamp target">★</div>
+    </div>
+  </div>
+
+  <!-- QR Section -->
+  <div class="qr-section">
+    <div class="qr-wrap">
+      <!-- High-fidelity custom SVG QR pattern with Electric Blue & Lime accents -->
+      <svg class="qr-code" viewBox="0 0 100 100">
+        <!-- Finder top-left -->
+        <rect x="5" y="5" width="28" height="28" rx="3" fill="#0052ff"/>
+        <rect x="9" y="9" width="20" height="20" rx="2" fill="#ffffff"/>
+        <rect x="13" y="13" width="12" height="12" rx="1" fill="#a3e635"/>
+        
+        <!-- Finder top-right -->
+        <rect x="67" y="5" width="28" height="28" rx="3" fill="#0052ff"/>
+        <rect x="71" y="9" width="20" height="20" rx="2" fill="#ffffff"/>
+        <rect x="75" y="13" width="12" height="12" rx="1" fill="#a3e635"/>
+        
+        <!-- Finder bottom-left -->
+        <rect x="5" y="67" width="28" height="28" rx="3" fill="#0052ff"/>
+        <rect x="9" y="71" width="20" height="20" rx="2" fill="#ffffff"/>
+        <rect x="13" y="75" width="12" height="12" rx="1" fill="#a3e635"/>
+        
+        <!-- Data clusters -->
+        <rect x="38" y="8" width="6" height="6" fill="#0052ff"/>
+        <rect x="48" y="12" width="8" height="6" fill="#a3e635"/>
+        <rect x="40" y="24" width="8" height="8" fill="#0052ff"/>
+        <rect x="52" y="26" width="6" height="6" fill="#0052ff"/>
+        
+        <rect x="10" y="42" width="6" height="6" fill="#0052ff"/>
+        <rect x="22" y="46" width="8" height="6" fill="#a3e635"/>
+        <rect x="38" y="40" width="8" height="8" fill="#0052ff"/>
+        <rect x="50" y="44" width="10" height="6" fill="#a3e635"/>
+        <rect x="68" y="40" width="8" height="6" fill="#0052ff"/>
+        <rect x="82" y="44" width="6" height="8" fill="#0052ff"/>
+        
+        <rect x="38" y="60" width="8" height="6" fill="#0052ff"/>
+        <rect x="52" y="58" width="6" height="8" fill="#0052ff"/>
+        <rect x="42" y="74" width="8" height="8" fill="#a3e635"/>
+        <rect x="56" y="72" width="6" height="8" fill="#0052ff"/>
+        <rect x="70" y="66" width="8" height="8" fill="#0052ff"/>
+        <rect x="84" y="72" width="6" height="6" fill="#a3e635"/>
+        <rect x="76" y="82" width="12" height="6" fill="#0052ff"/>
+      </svg>
+    </div>
+    <div class="qr-caption">امسح لعرض فاتورتك</div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer-thankyou">
+    شكراً لزيارتكم
+  </div>
+</div>
+
+</body>
+</html>

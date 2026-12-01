@@ -243,6 +243,7 @@ class PurchaseProductDraft {
       extraUnits: extra,
       warehouseId: (c['warehouse_id'] as num?)?.toInt(),
       isService: 0,
+      markupPercent: dn('markup_percent'),
     );
   }
 }

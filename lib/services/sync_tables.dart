@@ -21,6 +21,11 @@ class SyncTables {
     // محادثات المساعد خاصة بالجهاز ومستخدمه، ومعرّفها نص لا رقم.
     'assistant_threads',
     'assistant_messages',
+    // سجل الاستيراد والتراجع عنه (خطة الاستيراد ق6): خاص بالجهاز الذي استورد.
+    'import_batches',
+    'import_rows',
+    'import_templates',
+    'import_name_links',
   };
 
   /// تبقى في النسخة الكاملة، ولا تُلتقط تعديلاتها: سجل أخطاء الترقية خاص

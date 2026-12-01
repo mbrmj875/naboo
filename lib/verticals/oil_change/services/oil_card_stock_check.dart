@@ -44,6 +44,13 @@ class OilStockShortage {
       '${labels.join('، ')} — $productName: متوفر ${_n(available)} $unit، '
       'المطلوب ${_n(needed)} $unit';
 
+  /// و1: «الزيت — موبيل: الرصيد 3 لتر، والمطلوب 4. ينقص 1 لتر».
+  String get blockText {
+    final have = available < 0 ? 0.0 : available;
+    return '${labels.join('، ')} — $productName: الرصيد ${_n(have)} $unit، '
+        'والمطلوب ${_n(needed)}. ينقص ${_n(needed - have)} $unit';
+  }
+
   Map<String, Object?> toJson() => {
         'labels': labels,
         'product': productName,

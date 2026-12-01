@@ -219,8 +219,8 @@ extension DbInvoices on DatabaseHelper {
       case 2:
         // غير مدفوعة: آجل + ليست مرتجعة
         where.add('i.isReturned = 0');
-        where.add('i.type = ?');
-        args.add(InvoiceType.credit.index);
+        where.add('i.type IN (?, ?)');
+        args.addAll([InvoiceType.credit.index, InvoiceType.openingDebt.index]);
         break;
       case 3:
         where.add('i.isReturned = 1');
@@ -356,8 +356,8 @@ extension DbInvoices on DatabaseHelper {
         break;
       case 2:
         where.add('i.isReturned = 0');
-        where.add('i.type = ?');
-        args.add(InvoiceType.credit.index);
+        where.add('i.type IN (?, ?)');
+        args.addAll([InvoiceType.credit.index, InvoiceType.openingDebt.index]);
         break;
       case 3:
         where.add('i.isReturned = 1');
@@ -593,6 +593,18 @@ extension DbInvoices on DatabaseHelper {
       final warehouseLines =
           <({int productId, double qty, double unitPrice})>[];
       if (!serviceReceipt) {
+        // و1: البيع بلا رصيد ممنوع افتراضياً في كل مسارات الفاتورة.
+        // الملابس (المقاسات) لها فحصها الخاص أدناه.
+        await ProductUnits.enforceWholePieces(txn, [
+          for (final item in invoice.items)
+            if (item.productId != null && item.productVariantId == null)
+              (item.productId!, item.baseQtyResolved, item.productName),
+        ]);
+        await NegativeStockPolicy.enforce(txn, [
+          for (final item in invoice.items)
+            if (item.productId != null && item.productVariantId == null)
+              StockNeed(item.productId!, item.baseQtyResolved),
+        ]);
         if (enforceStockNonZero) {
           // منع البيع عند مخزون 0 في الوضع المقيّد (طبقة الخدمة).
           for (final item in invoice.items) {
@@ -1228,6 +1240,7 @@ extension DbInvoices on DatabaseHelper {
       case InvoiceType.installmentCollection:
         return invoice.total;
       case InvoiceType.supplierPayment:
+      case InvoiceType.openingDebt:
         return 0;
     }
   }

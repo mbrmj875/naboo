@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فاتورة تبديل زيت 80مم - نمط كلاسيك مركزي Pine Green & Cream</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          cairo: ['Cairo', 'sans-serif'],
+        },
+        colors: {
+          pine: '#173404',
+          moss: '#639922',
+          bark: '#633806',
+          cream: '#FAF6EE',
+          creamDark: '#F2EBDB',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {
+    font-family: 'Cairo', sans-serif;
+    background-color: #e5e7eb;
+    margin: 0;
+    padding: 32px 16px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+  }
+  .receipt-strip {
+    width: 380px;
+    background: #FAF6EE;
+    color: #173404;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+    position: relative;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  /* Sawtooth receipt cut effect top and bottom */
+  .sawtooth-top {
+    background: radial-gradient(circle, transparent, transparent 3px, #FAF6EE 3.5px);
+    background-size: 10px 10px;
+    background-position: 0 -5px;
+    height: 8px;
+    width: 100%;
+  }
+  .sawtooth-bottom {
+    background: radial-gradient(circle, transparent, transparent 3px, #FAF6EE 3.5px);
+    background-size: 10px 10px;
+    background-position: 0 5px;
+    height: 8px;
+    width: 100%;
+  }
+  .ornament-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 14px 0;
+    color: #639922;
+  }
+  .ornament-divider::before,
+  .ornament-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, #639922, transparent);
+  }
+</style>
+</head>
+<body>
+
+<div class="receipt-strip p-5 text-center flex flex-col items-center">
+
+  <!-- Top Ornamental Header & Logo -->
+  <div class="pt-2 pb-1 flex flex-col items-center">
+    <!-- Store Logo: simple oil drop in a circle -->
+    <div class="w-14 h-14 rounded-full border-2 border-[#173404] flex items-center justify-center mb-2 bg-[#F2EBDB]">
+      <svg class="w-7 h-7 fill-[#173404]" viewBox="0 0 24 24">
+        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+      </svg>
+    </div>
+
+    <!-- Store Name -->
+    <h1 class="text-xl font-black text-[#173404] tracking-tight leading-tight">مركز البصرة لتبديل الزيوت</h1>
+    <p class="text-xs font-semibold text-[#633806] mt-0.5">البصرة — الجزائر</p>
+    <p class="text-xs font-bold text-[#173404] mt-0.5 tracking-wider"><span dir="ltr">0780 000 0000</span></p>
+  </div>
+
+  <!-- Classical Ornamental Divider with Leaf motif -->
+  <div class="ornament-divider w-full">
+    <svg class="w-4 h-4 fill-[#639922]" viewBox="0 0 24 24">
+      <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z"/>
+    </svg>
+  </div>
+
+  <!-- Title Badge -->
+  <div class="inline-block bg-[#173404] text-[#FAF6EE] font-bold text-sm px-6 py-1 rounded-full shadow-sm">
+    فاتورة تبديل زيت
+  </div>
+
+  <!-- Classical Divider -->
+  <div class="ornament-divider w-full">
+    <span class="text-xs">✦ ❖ ✦</span>
+  </div>
+
+  <!-- Receipt Metadata Section (Centred Classic Architecture) -->
+  <div class="w-full bg-[#F2EBDB] rounded-lg p-3 text-xs border border-[#173404]/15 space-y-1.5">
+    <div class="flex justify-between items-center text-[#173404] px-1">
+      <span class="text-[#633806] font-semibold">رقم الفاتورة:</span>
+      <span class="font-bold">1024</span>
+    </div>
+    <div class="flex justify-between items-center text-[#173404] px-1">
+      <span class="text-[#633806] font-semibold">التاريخ:</span>
+      <span class="font-bold">27/11/2026</span>
+    </div>
+    <div class="border-t border-[#173404]/10 my-1"></div>
+    <div class="flex justify-between items-center text-[#173404] px-1">
+      <span class="text-[#633806] font-semibold">الزبون:</span>
+      <span class="font-bold">علي حسن</span>
+    </div>
+    <div class="flex justify-between items-center text-[#173404] px-1">
+      <span class="text-[#633806] font-semibold">السيارة:</span>
+      <span class="font-bold">كامري 2019</span>
+    </div>
+    <div class="border-t border-[#173404]/10 my-1"></div>
+    <div class="flex justify-between items-center text-[#173404] px-1">
+      <span class="text-[#633806] font-semibold">العداد:</span>
+      <span class="font-bold">84,200 كم</span>
+    </div>
+    <div class="flex justify-between items-center bg-[#173404]/10 px-2 py-1 rounded text-[#173404]">
+      <span class="text-[#173404] font-bold">الزيارة القادمة:</span>
+      <span class="font-extrabold text-[#173404]">89,200 كم</span>
+    </div>
+  </div>
+
+  <!-- Ornamental Divider -->
+  <div class="ornament-divider w-full">
+    <svg class="w-3.5 h-3.5 fill-[#639922]" viewBox="0 0 24 24">
+      <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+    </svg>
+  </div>
+
+  <!-- Items Table / List -->
+  <div class="w-full text-xs">
+    <div class="flex justify-between items-center font-bold text-[#633806] border-b border-[#173404]/20 pb-1.5 mb-2 px-1">
+      <span>الصنف / الخدمة</span>
+      <span>المبلغ</span>
+    </div>
+
+    <div class="space-y-2 px-1">
+      <div class="flex justify-between items-center text-[#173404]">
+        <span class="font-bold">زيت 5W-30 ×4</span>
+        <span class="font-bold">48,000</span>
+      </div>
+      <div class="flex justify-between items-center text-[#173404]">
+        <span class="font-bold">فلتر زيت</span>
+        <span class="font-bold">7,000</span>
+      </div>
+      <div class="flex justify-between items-center text-[#173404]">
+        <span class="font-bold">فلتر هواء</span>
+        <span class="font-bold">8,000</span>
+      </div>
+      <div class="flex justify-between items-center text-[#173404]">
+        <span class="font-bold">غسيل خارجي</span>
+        <span class="font-bold">10,000</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ornamental Divider -->
+  <div class="ornament-divider w-full">
+    <span class="text-xs text-[#639922]">❦ ❦ ❦</span>
+  </div>
+
+  <!-- Totals Section -->
+  <div class="w-full bg-[#F2EBDB] rounded-lg p-3 border border-[#173404]/15 text-xs space-y-1.5">
+    <div class="flex justify-between items-center text-[#173404] px-1">
+      <span class="text-[#633806] font-semibold">المجموع:</span>
+      <span class="font-bold">73,000</span>
+    </div>
+    <div class="flex justify-between items-center text-red-700 px-1">
+      <span class="font-semibold">الخصم:</span>
+      <span class="font-bold">3,000 -</span>
+    </div>
+    
+    <!-- Grand Total Highlight -->
+    <div class="bg-[#173404] text-[#FAF6EE] p-2.5 rounded-md mt-2 flex justify-between items-center shadow-inner">
+      <span class="font-bold text-sm">الإجمالي:</span>
+      <span class="font-black text-base tracking-wide">70,000 د.ع</span>
+    </div>
+  </div>
+
+  <!-- Ornamental Divider -->
+  <div class="ornament-divider w-full">
+    <svg class="w-4 h-4 fill-[#639922]" viewBox="0 0 24 24">
+      <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z"/>
+    </svg>
+  </div>
+
+  <!-- Loyalty Section -->
+  <div class="w-full border-2 border-dashed border-[#639922]/50 bg-[#F2EBDB]/60 rounded-lg p-2.5 text-center">
+    <p class="text-xs font-bold text-[#173404] mb-2">الغسلة الخامسة مجاناً — باقي 2</p>
+    <div class="flex justify-center items-center gap-2" dir="ltr">
+      <!-- 5 Stamp indicators -->
+      <div class="w-6 h-6 rounded-full bg-[#173404] text-[#FAF6EE] flex items-center justify-center text-[10px] font-bold">✓</div>
+      <div class="w-6 h-6 rounded-full bg-[#173404] text-[#FAF6EE] flex items-center justify-center text-[10px] font-bold">✓</div>
+      <div class="w-6 h-6 rounded-full bg-[#173404] text-[#FAF6EE] flex items-center justify-center text-[10px] font-bold">✓</div>
+      <div class="w-6 h-6 rounded-full border-2 border-[#173404] text-[#173404] flex items-center justify-center text-[10px] font-bold">4</div>
+      <div class="w-6 h-6 rounded-full border-2 border-dashed border-[#639922] text-[#639922] flex items-center justify-center text-[10px] font-bold">★</div>
+    </div>
+  </div>
+
+  <!-- Classical Divider -->
+  <div class="ornament-divider w-full">
+    <span class="text-xs">✦ ❖ ✦</span>
+  </div>
+
+  <!-- QR Code Placeholder -->
+  <div class="flex flex-col items-center justify-center my-1">
+    <div class="p-2 bg-white rounded-lg border border-[#173404]/20 shadow-sm">
+      <svg class="w-24 h-24" viewBox="0 0 100 100" fill="none">
+        <!-- QR pattern mockup styled in Pine Green -->
+        <rect width="100" height="100" fill="white"/>
+        <!-- Top Left Marker -->
+        <rect x="10" y="10" width="24" height="24" rx="3" fill="#173404"/>
+        <rect x="15" y="15" width="14" height="14" rx="2" fill="white"/>
+        <rect x="18" y="18" width="8" height="8" rx="1" fill="#173404"/>
+        <!-- Top Right Marker -->
+        <rect x="66" y="10" width="24" height="24" rx="3" fill="#173404"/>
+        <rect x="71" y="15" width="14" height="14" rx="2" fill="white"/>
+        <rect x="74" y="18" width="8" height="8" rx="1" fill="#173404"/>
+        <!-- Bottom Left Marker -->
+        <rect x="10" y="66" width="24" height="24" rx="3" fill="#173404"/>
+        <rect x="15" y="71" width="14" height="14" rx="2" fill="white"/>
+        <rect x="18" y="74" width="8" height="8" rx="1" fill="#173404"/>
+        <!-- Central Dots & Blocks in Forest Green & Moss -->
+        <rect x="42" y="12" width="6" height="6" fill="#639922"/>
+        <rect x="52" y="18" width="6" height="6" fill="#173404"/>
+        <rect x="42" y="28" width="8" height="8" fill="#173404"/>
+        <rect x="12" y="44" width="8" height="8" fill="#639922"/>
+        <rect x="26" y="44" width="6" height="6" fill="#173404"/>
+        <rect x="38" y="42" width="10" height="10" fill="#173404"/>
+        <rect x="54" y="40" width="8" height="8" fill="#639922"/>
+        <rect x="68" y="44" width="8" height="6" fill="#173404"/>
+        <rect x="82" y="42" width="6" height="8" fill="#639922"/>
+        <rect x="42" y="58" width="8" height="8" fill="#639922"/>
+        <rect x="56" y="56" width="8" height="8" fill="#173404"/>
+        <rect x="70" y="60" width="8" height="8" fill="#173404"/>
+        <rect x="40" y="72" width="6" height="12" fill="#173404"/>
+        <rect x="52" y="70" width="10" height="6" fill="#639922"/>
+        <rect x="68" y="74" width="8" height="10" fill="#173404"/>
+        <rect x="82" y="70" width="6" height="6" fill="#639922"/>
+        <rect x="54" y="82" width="8" height="8" fill="#173404"/>
+      </svg>
+    </div>
+    <span class="text-[11px] font-bold text-[#633806] mt-2">امسح لعرض فاتورتك</span>
+  </div>
+
+  <!-- Ornamental Divider -->
+  <div class="ornament-divider w-full">
+    <span class="text-xs">✦ ❖ ✦</span>
+  </div>
+
+  <!-- Footer -->
+  <div class="w-full pb-2">
+    <p class="text-sm font-extrabold text-[#173404] tracking-wider">شكراً لزيارتكم</p>
+    <div class="w-12 h-0.5 bg-[#639922] mx-auto mt-1 rounded-full"></div>
+  </div>
+
+</div>
+
+</body>
+</html>

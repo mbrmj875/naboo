@@ -1,6 +1,9 @@
 import '../../home/employee_access_policy.dart';
 import '../../navigation/content_navigation.dart';
+import '../../services/database_helper.dart';
+import '../../services/expense_analytics.dart';
 import '../../services/permission_service.dart';
+import '../../services/tenant_context_service.dart';
 import '../assistant_tool.dart';
 import '../assistant_tool_guard.dart';
 import '../assistant_tool_result.dart';
@@ -20,6 +23,7 @@ List<AssistantTool> buildReadTools(AssistantShopData data, {required bool Functi
   TopProductsTool(data),
   DebtsSummaryTool(data),
   CashSummaryTool(data),
+  ExpensesSummaryTool(data),
   StaffStatusTool(data),
   RatingsSummaryTool(data),
   WaStatusTool(data),
@@ -315,7 +319,7 @@ class SalesSummaryTool extends _ReadTool {
   @override
   List<String> get requiredPermissions => const [PermissionKeys.reportsAccess];
   @override
-  Set<String> get financialFields => const {'profit_fils'};
+  Set<String> get financialFields => const {'profit_fils', 'profit_basis', 'profit_warning'};
   @override
   Map<String, AssistantArgSpec> get args => const {
     'period': _periodArg,
@@ -333,17 +337,29 @@ class SalesSummaryTool extends _ReadTool {
     var count = 0;
     var total = 0;
     var returns = 0;
-    int? cost = channel == 'oil' ? 0 : null;
+    // ربح البضاعة قبل المصاريف: يُجمع فقط إن عرفه كل قسم، وإلا لا يُذكر.
+    int? profit = 0;
+    var goodsSales = 0;
+    var goodsCost = 0;
     final parts = <Map<String, Object?>>[];
-    for (final c in channels) {
-      final s = await data.sales(p, c);
+    // الأقسام الثلاثة معاً لا واحداً بعد الآخر: كل واحد تقرير كامل.
+    final all = await Future.wait([for (final c in channels) data.sales(p, c)]);
+    for (var i = 0; i < channels.length; i++) {
+      final c = channels[i];
+      final s = all[i];
       final n = (s['count'] as num?)?.toInt() ?? 0;
       final t = (s['total_fils'] as num?)?.toInt() ?? 0;
       count += n;
       total += t;
       returns += (s['returns'] as num?)?.toInt() ?? 0;
-      if (cost != null) cost += (s['cost_fils'] as num?)?.toInt() ?? 0;
-      parts.add({'channel': c, 'count': n, 'total_fils': t});
+      final pr = (s['profit_fils'] as num?)?.toInt();
+      final co = (s['cost_fils'] as num?)?.toInt();
+      if (co != null) {
+        goodsSales += t;
+        goodsCost += co;
+      }
+      profit = (profit == null || pr == null) ? null : profit + pr;
+      parts.add({'channel': c, 'count': n, 'total_fils': t, 'profit_fils': ?pr});
     }
     return AssistantToolResult.success(name, [
       {
@@ -353,7 +369,13 @@ class SalesSummaryTool extends _ReadTool {
         'total_fils': total,
         'avg_fils': count == 0 ? 0 : total ~/ count,
         'returns': returns,
-        if (cost != null && cost > 0) 'profit_fils': total - cost,
+        if (profit != null && total > 0) 'profit_fils': profit,
+        if (profit != null && total > 0) 'profit_basis': 'ربح البضاعة قبل المصاريف (البيع ناقص كلفة الشراء)',
+        // كلفة أقل من 15% من بيع البضاعة تعني أصنافاً بلا سعر شراء، فالربح
+        // يظهر أعلى من الحقيقي. على المحاكي: 255 ألف كلفة من 5.25 مليون.
+        if (profit != null && goodsSales > 0 && goodsCost < goodsSales * 0.15)
+          'profit_warning':
+              'كلفة الشراء المسجّلة قليلة جداً (أصناف بلا سعر شراء)، فهذا الربح أعلى من الحقيقي. قلها للمستخدم ونبّهه يكمل أسعار الشراء.',
       },
       if (channels.length > 1) ...parts,
     ], source: 'من شاشة التقارير');
@@ -457,6 +479,70 @@ class CashSummaryTool extends _ReadTool {
     return AssistantToolResult.success(name, [
       {...p.toJson(), ...c},
     ], source: 'من شاشة الصندوق');
+  }
+}
+
+/// «كم صرفنا على المولدة هذا الشهر؟»: المدفوع في الفترة لكل تصنيف مع
+/// الفترة السابقة بنفس الطول، والمستحق غير المدفوع. يقرأ القاعدة المحلية.
+class ExpensesSummaryTool extends _ReadTool {
+  const ExpensesSummaryTool(super.data);
+
+  @override
+  String get name => 'expenses_summary';
+  @override
+  List<String> get requiredPermissions => const [PermissionKeys.expensesView];
+  @override
+  Map<String, AssistantArgSpec> get args => const {
+    'period': _periodArg,
+    'from': _dateArg,
+    'to': _dateArg,
+    'category': AssistantArgSpec(AssistantArgType.string),
+  };
+
+  static int _fils(num v) => (v * 1000).round();
+
+  @override
+  Future<AssistantToolResult> run(Map<String, Object?> args, AssistantToolContext ctx) async {
+    final p = period(args, ctx, fallback: 'this_month');
+    if (p == null) return AssistantToolResult.failure(name, 'bad_args:period');
+    final t = TenantContextService.instance;
+    if (!t.loaded) await t.load();
+    final tid = t.requireActiveTenantId();
+    final a = await ExpenseAnalytics.load(from: p.range.from, to: p.range.to, tenantId: tid);
+    final said = OilQueryNormalize.key((args['category'] as String?) ?? '');
+    final rows = said.isEmpty
+        ? a.byCategory
+        : a.byCategory.where((r) {
+            final k = OilQueryNormalize.key(r.name);
+            return k.contains(said) || said.contains(k);
+          }).toList();
+    if (said.isNotEmpty && rows.isEmpty) {
+      return AssistantToolResult.success(name, [
+        {...p.toJson(), 'category': args['category'], 'total_fils': 0, 'note': 'no_expenses_in_category'},
+      ], source: 'من شاشة المصروفات');
+    }
+    final total = rows.fold<double>(0, (s, r) => s + r.total);
+    final prev = rows.fold<double>(0, (s, r) => s + r.previous);
+    final due = await DatabaseHelper().getDueExpenses(upTo: DateTime(2100), tenantId: tid);
+    final dueTotal = due.fold<double>(0, (s, r) => s + ((r['amount'] as num?)?.toDouble() ?? 0));
+    return AssistantToolResult.success(name, [
+      {
+        ...p.toJson(),
+        if (said.isNotEmpty) 'category': args['category'],
+        'total_fils': _fils(total),
+        'previous_total_fils': _fils(prev),
+        if (prev > 0) 'change_pct': ((total - prev) / prev * 100).round(),
+        if (said.isEmpty && a.shareOfSalesPct != null) 'share_of_sales_pct': a.shareOfSalesPct!.round(),
+        'pending_count': due.length,
+        'pending_total_fils': _fils(dueTotal),
+      },
+      for (final r in rows.take(10))
+        {
+          'category': r.name,
+          'total_fils': _fils(r.total),
+          'previous_fils': _fils(r.previous),
+        },
+    ], source: 'من شاشة المصروفات');
   }
 }
 

@@ -148,15 +148,19 @@ void main() {
   });
 
   group('التقارير والمال (م1-6)', () {
-    test('sales_summary: كل القنوات تُجمع، والربح للغيار وحده وللمالي فقط', () async {
+    test('sales_summary: كل القنوات تُجمع، والربح قبل المصاريف للمالي فقط', () async {
       final all = await reg.execute('sales_summary', {'period': 'today'}, owner);
       final head = all.rows.first;
       expect(head['count'], 20);
       expect(head['total_fils'], 660000000);
       expect(head['avg_fils'], 33000000);
       expect(head['returns'], 1);
-      expect(head.containsKey('profit_fils'), isFalse);
+      expect(head['profit_fils'], 285000000);
+      expect('${head['profit_basis']}', contains('قبل المصاريف'));
+      expect(head.containsKey('profit_warning'), isFalse, reason: 'الكلفة 370 من 600: معقولة');
       expect(all.rows.length, 4);
+      final allStaff = await reg.execute('sales_summary', {'period': 'today'}, staff({PermissionKeys.reportsAccess}));
+      expect(allStaff.rows.any((r) => r.containsKey('profit_fils')), isFalse);
 
       final oil = await reg.execute('sales_summary', {'period': 'today', 'channel': 'oil'}, owner);
       expect(oil.rows.single['profit_fils'], 200000000);

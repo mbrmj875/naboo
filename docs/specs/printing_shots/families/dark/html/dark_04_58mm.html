@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فاتورة تبديل زيت 58مم - Full Grid Dark Yellow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #2b2b2e;
+      margin: 0;
+      padding: 30px 10px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 58mm thermal receipt paper roll width ~ 220px to 230px */
+    .receipt-container {
+      width: 226px;
+      background-color: #1a1a1c;
+      color: #f3f3f3;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+      padding: 10px 8px 12px 8px;
+    }
+
+    /* Continuous bordered grid table styling */
+    .grid-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1.5px solid #EF9F27;
+      margin-top: 6px;
+      background-color: #141416;
+    }
+
+    .grid-table th, 
+    .grid-table td {
+      border: 1px solid rgba(239, 159, 39, 0.35);
+      padding: 3.5px 3px;
+      font-size: 9px;
+      line-height: 1.25;
+    }
+
+    /* Shaded label cells */
+    .label-cell {
+      background-color: #222226;
+      color: #d1d1d6;
+      font-weight: 700;
+      width: 32%;
+      text-align: right;
+    }
+
+    /* Data value cells */
+    .val-cell {
+      background-color: #161618;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* Header filled row */
+    .header-row {
+      background-color: #EF9F27;
+      color: #111113;
+      font-weight: 900;
+      text-align: center;
+      font-size: 9.5px;
+    }
+
+    .header-row th {
+      border-color: #d88915;
+      padding: 4px 2px;
+    }
+
+    .total-highlight {
+      background-color: #EF9F27;
+      color: #111113;
+      font-weight: 900;
+    }
+
+    .zigzag-edge-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: radial-gradient(circle, transparent, transparent 50%, #1a1a1c 50%, #1a1a1c 100%);
+      background-size: 6px 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="receipt-container">
+    <!-- Brand Header -->
+    <div class="text-center pt-1 pb-2">
+      <!-- Store Logo: Simple oil drop in a circle -->
+      <div class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-[#EF9F27] bg-[#222226] mb-1.5 shadow-sm">
+        <svg class="w-4 h-4 fill-[#EF9F27]" viewBox="0 0 24 24">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+        </svg>
+      </div>
+
+      <div class="font-extrabold text-[12px] leading-tight text-white tracking-tight">
+        مركز البصرة لتبديل الزيوت
+      </div>
+      <div class="text-[8.5px] text-stone-400 font-medium mt-0.5">
+        البصرة — الجزائر
+      </div>
+      <div class="text-[9px] font-bold text-[#EF9F27] mt-0.5 inline-block" dir="ltr">
+        0780 000 0000
+      </div>
+
+      <!-- Title Badge -->
+      <div class="mt-2 bg-[#EF9F27] text-[#121214] font-black text-[10px] py-1 px-2 rounded-sm tracking-wide">
+        فاتورة تبديل زيت
+      </div>
+    </div>
+
+    <!-- Full Continuous Grid Spreadsheet -->
+    <table class="grid-table">
+      <!-- Invoice Metadata -->
+      <tr>
+        <td class="label-cell">رقم الفاتورة</td>
+        <td class="val-cell text-center text-[#EF9F27] font-extrabold">1024</td>
+      </tr>
+      <tr>
+        <td class="label-cell">التاريخ</td>
+        <td class="val-cell text-center">27/11/2026</td>
+      </tr>
+      <tr>
+        <td class="label-cell">الزبون</td>
+        <td class="val-cell pr-1">علي حسن</td>
+      </tr>
+      <tr>
+        <td class="label-cell">السيارة</td>
+        <td class="val-cell pr-1">كامري 2019</td>
+      </tr>
+      <tr>
+        <td class="label-cell">العداد الحالي</td>
+        <td class="val-cell text-center font-bold">84,200 كم</td>
+      </tr>
+      <tr>
+        <td class="label-cell text-[#EF9F27]">الزيارة القادمة</td>
+        <td class="val-cell text-center text-[#EF9F27] font-black bg-[#201d15]">89,200 كم</td>
+      </tr>
+
+      <!-- Service Items Section Header -->
+      <tr class="header-row">
+        <th style="width: 65%;">الخدمة / المادة</th>
+        <th style="width: 35%;">المبلغ</th>
+      </tr>
+
+      <!-- Item Rows -->
+      <tr>
+        <td class="val-cell pr-1.5 font-medium text-[8.5px]">زيت 5W-30 ×4</td>
+        <td class="val-cell text-center font-bold">48,000</td>
+      </tr>
+      <tr>
+        <td class="val-cell pr-1.5 font-medium text-[8.5px]">فلتر زيت</td>
+        <td class="val-cell text-center font-bold">7,000</td>
+      </tr>
+      <tr>
+        <td class="val-cell pr-1.5 font-medium text-[8.5px]">فلتر هواء</td>
+        <td class="val-cell text-center font-bold">8,000</td>
+      </tr>
+      <tr>
+        <td class="val-cell pr-1.5 font-medium text-[8.5px]">غسيل خارجي</td>
+        <td class="val-cell text-center font-bold">10,000</td>
+      </tr>
+
+      <!-- Financial Calculation Rows -->
+      <tr>
+        <td class="label-cell">المجموع</td>
+        <td class="val-cell text-center font-bold text-stone-200">73,000</td>
+      </tr>
+      <tr>
+        <td class="label-cell text-red-400">الخصم</td>
+        <td class="val-cell text-center font-bold text-red-400">- 3,000</td>
+      </tr>
+      <tr class="total-highlight">
+        <td class="border-t border-[#d88915] p-1 font-black text-[10px] text-right">الإجمالي</td>
+        <td class="border-t border-[#d88915] p-1 font-black text-[10.5px] text-center">70,000 د.ع</td>
+      </tr>
+
+      <!-- Loyalty Row Inside Full Grid -->
+      <tr>
+        <td colspan="2" class="p-1.5 bg-[#1e1e22] text-center border-t border-[#EF9F27]">
+          <div class="flex items-center justify-center gap-1.5 mb-1 text-[8px] font-bold text-[#EF9F27]">
+            <span>★</span>
+            <span>الغسلة الخامسة مجاناً — باقي 2</span>
+            <span>★</span>
+          </div>
+          <!-- 5-stamp loyalty visual indicators -->
+          <div class="flex justify-center items-center gap-1.5 py-0.5">
+            <span class="w-3.5 h-3.5 rounded-full bg-[#EF9F27] text-[#141416] text-[7.5px] font-black flex items-center justify-center">✓</span>
+            <span class="w-3.5 h-3.5 rounded-full bg-[#EF9F27] text-[#141416] text-[7.5px] font-black flex items-center justify-center">✓</span>
+            <span class="w-3.5 h-3.5 rounded-full bg-[#EF9F27] text-[#141416] text-[7.5px] font-black flex items-center justify-center">✓</span>
+            <span class="w-3.5 h-3.5 rounded-full border border-dashed border-[#EF9F27] text-[#EF9F27] text-[7px] font-bold flex items-center justify-center">4</span>
+            <span class="w-3.5 h-3.5 rounded-full border border-[#EF9F27] bg-[#2a2417] text-[#EF9F27] text-[7px] font-black flex items-center justify-center">★</span>
+          </div>
+        </td>
+      </tr>
+
+      <!-- QR Code Verification Row -->
+      <tr>
+        <td colspan="2" class="p-2 bg-[#171719] text-center border-t border-[rgba(239,159,39,0.35)]">
+          <div class="inline-block p-1 bg-white rounded border border-[#EF9F27]">
+            <!-- Styled QR matrix vector -->
+            <svg class="w-12 h-12" viewBox="0 0 100 100" fill="#141416">
+              <!-- Top Left Corner Finder -->
+              <rect x="5" y="5" width="30" height="30" fill="#141416"/>
+              <rect x="10" y="10" width="20" height="20" fill="#ffffff"/>
+              <rect x="15" y="15" width="10" height="10" fill="#EF9F27"/>
+              <!-- Top Right Corner Finder -->
+              <rect x="65" y="5" width="30" height="30" fill="#141416"/>
+              <rect x="70" y="10" width="20" height="20" fill="#ffffff"/>
+              <rect x="75" y="15" width="10" height="10" fill="#EF9F27"/>
+              <!-- Bottom Left Corner Finder -->
+              <rect x="5" y="65" width="30" height="30" fill="#141416"/>
+              <rect x="10" y="70" width="20" height="20" fill="#ffffff"/>
+              <rect x="15" y="75" width="10" height="10" fill="#EF9F27"/>
+              <!-- Decorative Pattern Modules -->
+              <rect x="42" y="10" width="7" height="7"/>
+              <rect x="52" y="18" width="6" height="6"/>
+              <rect x="40" y="28" width="8" height="6" fill="#EF9F27"/>
+              <rect x="42" y="42" width="16" height="16" fill="#141416"/>
+              <rect x="46" y="46" width="8" height="8" fill="#EF9F27"/>
+              <rect x="12" y="44" width="7" height="8"/>
+              <rect x="25" y="48" width="8" height="6"/>
+              <rect x="68" y="45" width="8" height="8"/>
+              <rect x="80" y="52" width="7" height="6"/>
+              <rect x="42" y="68" width="7" height="7"/>
+              <rect x="54" y="78" width="6" height="8"/>
+              <rect x="68" y="70" width="8" height="8"/>
+              <rect x="80" y="80" width="12" height="10" fill="#EF9F27"/>
+            </svg>
+          </div>
+          <div class="text-[8px] font-bold text-stone-300 mt-1">
+            امسح لعرض فاتورتك
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Receipt Footer -->
+    <div class="text-center pt-2.5 pb-1">
+      <div class="text-[9px] font-bold text-[#EF9F27] tracking-wider">
+        شكراً لزيارتكم
+      </div>
+      <!-- Thermal tear line effect -->
+      <div class="mt-2 border-b border-dashed border-stone-700 w-full opacity-60"></div>
+    </div>
+  </div>
+
+</body>
+</html>

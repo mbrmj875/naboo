@@ -12,7 +12,30 @@ enum InvoiceType {
 
   /// سند دفع ذمة للمورد (قائمة الفواتير؛ اختياريًا مرتبط بخصم الصندوق).
   supplierPayment,
+
+  /// رصيد افتتاحي على الزبون (دين من قبل نابو، يأتي من الاستيراد).
+  /// ديْن يُسدَّد مثل الآجل، لكنه **ليس بيعاً**: لا يدخل المبيعات ولا الأرباح
+  /// ولا الصندوق، ولا يُرجع ولا يُطبع إيصال بيع.
+  /// يجب أن يبقى **آخر** القيم: الرقم 7 مخزّن في القاعدة.
+  openingDebt,
 }
+
+/// الأنواع التي تحمل ديناً مفتوحاً على الزبون: البيع الآجل + الرصيد الافتتاحي.
+const debtInvoiceTypes = <InvoiceType>[
+  InvoiceType.credit,
+  InvoiceType.openingDebt,
+];
+
+/// نفس [debtInvoiceTypes] جاهزة لـ `type IN (...)` في SQL.
+final String debtInvoiceTypesSql =
+    debtInvoiceTypes.map((t) => t.index).join(', ');
+
+/// هل هذا النوع دين على الزبون (آجل أو رصيد افتتاحي)؟
+bool isDebtInvoiceType(InvoiceType t) => debtInvoiceTypes.contains(t);
+
+/// أول نسخة تعرف [InvoiceType.openingDebt]. النسخ الأقدم تقرأ الرقم 7 «نقدي»،
+/// فاستيراد الديون لا يُفتح ما دام في الحساب جهاز أقدم منها.
+const openingDebtMinAppVersion = '2.2.45';
 
 /// تحويل عمود `type` من SQLite إلى [InvoiceType] بأمان (قيم قديمة أو تالفة).
 InvoiceType invoiceTypeFromDb(Object? raw) {

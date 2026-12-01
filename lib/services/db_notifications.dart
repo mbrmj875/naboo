@@ -189,7 +189,7 @@ extension DbNotifications on DatabaseHelper {
              ) AS ageDays
       FROM invoices i
       WHERE i.tenantId = ?
-        AND i.type = ?
+        AND i.type IN (?, ${InvoiceType.openingDebt.index})
         AND IFNULL(i.isReturned, 0) = 0
         AND ${MoneySql.invoiceOpenRemainingFilsOf('i')} > 0
         AND CAST(
@@ -220,7 +220,7 @@ extension DbNotifications on DatabaseHelper {
              SUM(${MoneySql.invoiceOpenRemainingFilsOf('i')}) AS openTotalFils
       FROM invoices i
       WHERE i.tenantId = ?
-        AND i.type = ?
+        AND i.type IN (?, ${InvoiceType.openingDebt.index})
         AND IFNULL(i.isReturned, 0) = 0
         AND i.customerId IS NOT NULL
         AND ${MoneySql.invoiceOpenRemainingFilsOf('i')} > 0
@@ -250,7 +250,7 @@ extension DbNotifications on DatabaseHelper {
              SUM(${MoneySql.invoiceOpenRemainingFilsOf('i')}) AS openTotalFils
       FROM invoices i
       WHERE i.tenantId = ?
-        AND i.type = ?
+        AND i.type IN (?, ${InvoiceType.openingDebt.index})
         AND IFNULL(i.isReturned, 0) = 0
         AND i.customerId IS NULL
         AND LENGTH(TRIM(IFNULL(i.customerName, ''))) > 0
@@ -282,7 +282,7 @@ extension DbNotifications on DatabaseHelper {
              CAST(${MoneySql.invoiceOpenRemainingFilsOf('i')} AS REAL) / 1000.0 AS remaining
       FROM invoices i
       WHERE i.tenantId = ?
-        AND i.type = ?
+        AND i.type IN (?, ${InvoiceType.openingDebt.index})
         AND IFNULL(i.isReturned, 0) = 0
         AND ${MoneySql.invoiceOpenRemainingFilsOf('i')} > 0
         AND ${MoneySql.invoiceOpenRemainingFilsOf('i')} >= ?
@@ -315,7 +315,7 @@ extension DbNotifications on DatabaseHelper {
       FROM invoices
       WHERE tenantId = ?
         AND deleted_at IS NULL
-        AND IFNULL(isReturned, 0) = 0
+        AND IFNULL(isReturned, 0) = 0 AND IFNULL(type, 0) != ${InvoiceType.openingDebt.index}
         AND date >= ? AND date <= ?
       ''',
       [tenantId, start, end],

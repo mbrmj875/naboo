@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فاتورة تبديل زيت 80مم - نمط المجلة Bamboo & Black</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body {
+      background-color: #e5e7eb;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 16px;
+    }
+
+    /* 80mm receipt container */
+    .receipt {
+      width: 320px;
+      background-color: #ffffff;
+      color: #000000;
+      position: relative;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      border-radius: 4px;
+    }
+
+    /* Top Sawtooth cut edge */
+    .receipt::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: radial-gradient(circle, transparent, transparent 50%, #ffffff 50%, #ffffff 100%);
+      background-size: 10px 10px;
+      transform: rotate(180deg);
+      z-index: 10;
+    }
+
+    /* Bottom Sawtooth cut edge */
+    .receipt::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: radial-gradient(circle, transparent, transparent 50%, #ffffff 50%, #ffffff 100%);
+      background-size: 10px 10px;
+      z-index: 10;
+    }
+
+    /* Magazine Asymmetric Header: Color block in top-left corner (RTL top-right visually or vice-versa) */
+    .header-corner-block {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 130px;
+      height: 110px;
+      background: #97C459;
+      clip-path: polygon(0 0, 100% 0, 70% 100%, 0 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 12px 14px 10px 10px;
+      z-index: 2;
+    }
+
+    /* Stylized Leaf Motif watermark inside color block */
+    .leaf-motif-bg {
+      position: absolute;
+      right: -10px;
+      bottom: -10px;
+      width: 70px;
+      height: 70px;
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    .store-brand {
+      position: relative;
+      z-index: 3;
+      padding: 24px 16px 14px 16px;
+      margin-left: 105px; /* Leave space for corner block */
+      text-align: right;
+    }
+
+    .logo-container {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #000000;
+      color: #97C459;
+      margin-bottom: 6px;
+    }
+
+    .store-name {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #000000;
+    }
+
+    .store-meta {
+      font-size: 11px;
+      font-weight: 600;
+      color: #2b2b2b;
+      margin-top: 3px;
+    }
+
+    .phone-number {
+      direction: ltr;
+      display: inline-block;
+      font-weight: 700;
+      font-size: 11px;
+      color: #000000;
+    }
+
+    /* Editorial Oversized Title aligned right */
+    .title-banner {
+      padding: 12px 18px 8px 18px;
+      border-bottom: 3px solid #000000;
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      background: #fafaf9;
+    }
+
+    .title-banner h1 {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.1;
+      color: #000000;
+      letter-spacing: -0.5px;
+      text-align: right;
+    }
+
+    .title-badge {
+      font-size: 10px;
+      font-weight: 800;
+      background: #97C459;
+      color: #000000;
+      padding: 2px 8px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border: 1px solid #000000;
+    }
+
+    /* Content Layout */
+    .content-body {
+      padding: 14px 18px 24px 18px;
+    }
+
+    /* Metadata section: Editorial 2-column asymmetric cards */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .meta-card {
+      background: #f4f4f2;
+      border: 1px solid #000000;
+      padding: 6px 10px;
+      border-radius: 3px;
+    }
+
+    .meta-card-dark {
+      background: #000000;
+      color: #ffffff;
+      border: 1px solid #000000;
+      padding: 6px 10px;
+      border-radius: 3px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .meta-label {
+      font-weight: 600;
+      color: #555555;
+    }
+
+    .meta-card-dark .meta-label {
+      color: #97C459;
+    }
+
+    .meta-value {
+      font-weight: 800;
+      color: #000000;
+    }
+
+    .meta-card-dark .meta-value {
+      color: #ffffff;
+    }
+
+    /* Odometer Highlight Strip */
+    .odo-strip {
+      background: #97C459;
+      border: 1.5px solid #000000;
+      border-radius: 4px;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      position: relative;
+    }
+
+    .odo-box {
+      text-align: center;
+    }
+
+    .odo-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #000000;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .odo-val {
+      font-size: 13px;
+      font-weight: 900;
+      color: #000000;
+    }
+
+    .odo-divider {
+      width: 1px;
+      height: 24px;
+      background: #000000;
+      opacity: 0.35;
+    }
+
+    /* Table Section: Editorial style with strong rules */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1.5px solid #000000;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #000000;
+    }
+
+    .section-sub {
+      font-size: 10px;
+      font-weight: 700;
+      color: #444444;
+    }
+
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+    }
+
+    .items-table th {
+      font-size: 10px;
+      font-weight: 800;
+      color: #000000;
+      background: #f4f4f2;
+      padding: 5px 6px;
+      text-align: right;
+      border-bottom: 1px solid #000000;
+    }
+
+    .items-table th.amount-col {
+      text-align: left;
+    }
+
+    .items-table td {
+      padding: 7px 6px;
+      font-size: 11px;
+      border-bottom: 1px dashed #d1d5db;
+      color: #000000;
+    }
+
+    .items-table td.amount-col {
+      text-align: left;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .items-table tr:last-child td {
+      border-bottom: 1.5px solid #000000;
+    }
+
+    /* Financial Summary - Bold Graphic Block */
+    .totals-block {
+      border: 1.5px solid #000000;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .total-sub-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #ffffff;
+      border-bottom: 1px dashed #000000;
+    }
+
+    .total-sub-row.discount-row {
+      color: #b91c1c;
+      background: #fef2f2;
+    }
+
+    .grand-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: #000000;
+      color: #ffffff;
+    }
+
+    .grand-label {
+      font-size: 14px;
+      font-weight: 900;
+      color: #97C459;
+    }
+
+    .grand-amount {
+      font-size: 17px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .grand-amount span {
+      font-size: 11px;
+      font-weight: 700;
+      color: #97C459;
+      margin-right: 4px;
+    }
+
+    /* Loyalty Program - Asymmetric Leaf Accent */
+    .loyalty-banner {
+      background: #f9fbf6;
+      border: 1.5px solid #97C459;
+      border-radius: 4px;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+    }
+
+    .loyalty-icon {
+      width: 28px;
+      height: 28px;
+      background: #97C459;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #000000;
+      flex-shrink: 0;
+      font-weight: 900;
+    }
+
+    .loyalty-text {
+      font-size: 11px;
+      font-weight: 800;
+      color: #000000;
+      line-height: 1.35;
+    }
+
+    /* QR Code and Footer */
+    .footer-section {
+      text-align: center;
+      padding-top: 6px;
+      border-top: 1px solid #000000;
+    }
+
+    .qr-frame {
+      display: inline-block;
+      padding: 6px;
+      background: #ffffff;
+      border: 1px solid #000000;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    .qr-placeholder-text {
+      font-size: 10px;
+      font-weight: 700;
+      color: #333333;
+      margin-bottom: 8px;
+    }
+
+    .farewell {
+      font-size: 14px;
+      font-weight: 900;
+      color: #000000;
+      letter-spacing: 0.3px;
+    }
+
+    .leaf-footer-icon {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      vertical-align: middle;
+      fill: #97C459;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="receipt">
+    <!-- Asymmetric Magazine Corner Block with Botanical Leaf Motif -->
+    <div class="header-corner-block">
+      <!-- Leaf watermark SVG -->
+      <svg class="leaf-motif-bg" viewBox="0 0 100 100" fill="#000000">
+        <path d="M50 5 C25 20 15 50 20 80 C40 85 70 80 85 55 C90 35 75 15 50 5 Z M48 18 C52 35 50 55 35 72 C48 65 65 52 70 38 C72 28 62 20 48 18 Z"/>
+      </svg>
+      <!-- Small botanical accent tag inside bamboo corner -->
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 20A7 7 0 0 1 4 13C4 9.5 7 4 12 2c5 2 8 7.5 8 11a7 7 0 0 1-7 7Z"/>
+        <path d="M12 2v20"/>
+      </svg>
+    </div>
+
+    <!-- Store Brand Header -->
+    <div class="store-brand">
+      <div class="logo-container">
+        <!-- Simple oil drop in a circle -->
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" stroke="#97C459" stroke-width="2"/>
+          <path d="M12 6c-2.5 3.5-4 5.5-4 7.5a4 4 0 0 0 8 0c0-2-1.5-4-4-7.5z" fill="#97C459"/>
+        </svg>
+      </div>
+      <div class="store-name">مركز البصرة لتبديل الزيوت</div>
+      <div class="store-meta">البصرة — الجزائر</div>
+      <div class="store-meta">
+        <span class="phone-number" dir="ltr">0780 000 0000</span>
+      </div>
+    </div>
+
+    <!-- Magazine Editorial Oversized Title Aligned Right -->
+    <div class="title-banner">
+      <h1>فاتورة تبديل زيت</h1>
+      <span class="title-badge">إيصال رسمي</span>
+    </div>
+
+    <div class="content-body">
+      <!-- Asymmetric Editorial Metadata Grid -->
+      <div class="meta-grid">
+        <div class="meta-card-dark">
+          <div class="meta-row">
+            <span class="meta-label">الزبون:</span>
+            <span class="meta-value">علي حسن</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">السيارة:</span>
+            <span class="meta-value">كامري 2019</span>
+          </div>
+        </div>
+
+        <div class="meta-card">
+          <div class="meta-row">
+            <span class="meta-label">رقم الفاتورة:</span>
+            <span class="meta-value">1024</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">التاريخ:</span>
+            <span class="meta-value">27/11/2026</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Odometer Highlight Strip (Bamboo Accent with Black Lineage) -->
+      <div class="odo-strip">
+        <div class="odo-box">
+          <span class="odo-label">العداد الحالي</span>
+          <span class="odo-val">84,200 كم</span>
+        </div>
+        <div class="odo-divider"></div>
+        <div class="odo-box">
+          <span class="odo-label">الزيارة القادمة</span>
+          <span class="odo-val">89,200 كم</span>
+        </div>
+      </div>
+
+      <!-- Items & Services Section -->
+      <div class="section-header">
+        <span class="section-title">الأصناف والخدمات المنفذة</span>
+        <span class="section-sub">العدد: 4</span>
+      </div>
+
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th>الصنف / الخدمة</th>
+            <th class="amount-col">المبلغ (د.ع)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>زيت 5W-30 ×4</td>
+            <td class="amount-col">48,000</td>
+          </tr>
+          <tr>
+            <td>فلتر زيت</td>
+            <td class="amount-col">7,000</td>
+          </tr>
+          <tr>
+            <td>فلتر هواء</td>
+            <td class="amount-col">8,000</td>
+          </tr>
+          <tr>
+            <td>غسيل خارجي</td>
+            <td class="amount-col">10,000</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Financial Totals Block -->
+      <div class="totals-block">
+        <div class="total-sub-row">
+          <span>المجموع:</span>
+          <span>73,000 د.ع</span>
+        </div>
+        <div class="total-sub-row discount-row">
+          <span>الخصم:</span>
+          <span>- 3,000 د.ع</span>
+        </div>
+        <div class="grand-total-row">
+          <span class="grand-label">الإجمالي:</span>
+          <div class="grand-amount">
+            70,000 <span>د.ع</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loyalty Reward Banner (Forest motif connection) -->
+      <div class="loyalty-banner">
+        <div class="loyalty-icon">
+          <!-- Leaf check icon -->
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5"/>
+          </svg>
+        </div>
+        <div class="loyalty-text">
+          الغسلة الخامسة مجاناً — باقي 2
+        </div>
+      </div>
+
+      <!-- QR and Farewell Footer -->
+      <div class="footer-section">
+        <div class="qr-frame">
+          <svg width="88" height="88" viewBox="0 0 100 100" fill="#000000">
+            <!-- Distinct QR Code pattern -->
+            <!-- Top-Left Finder Pattern -->
+            <rect x="10" y="10" width="26" height="26" rx="2" fill="#000000"/>
+            <rect x="14" y="14" width="18" height="18" rx="1" fill="#ffffff"/>
+            <rect x="18" y="18" width="10" height="10" rx="1" fill="#000000"/>
+            
+            <!-- Top-Right Finder Pattern -->
+            <rect x="64" y="10" width="26" height="26" rx="2" fill="#000000"/>
+            <rect x="68" y="14" width="18" height="18" rx="1" fill="#ffffff"/>
+            <rect x="72" y="18" width="10" height="10" rx="1" fill="#000000"/>
+            
+            <!-- Bottom-Left Finder Pattern -->
+            <rect x="10" y="64" width="26" height="26" rx="2" fill="#000000"/>
+            <rect x="14" y="68" width="18" height="18" rx="1" fill="#ffffff"/>
+            <rect x="18" y="72" width="10" height="10" rx="1" fill="#000000"/>
+
+            <!-- Data Bits / Alignment -->
+            <rect x="42" y="12" width="6" height="6" fill="#000000"/>
+            <rect x="52" y="12" width="6" height="6" fill="#000000"/>
+            <rect x="42" y="24" width="6" height="6" fill="#000000"/>
+            <rect x="52" y="28" width="6" height="6" fill="#000000"/>
+
+            <rect x="12" y="44" width="6" height="6" fill="#000000"/>
+            <rect x="22" y="44" width="8" height="6" fill="#000000"/>
+            <rect x="34" y="44" width="6" height="6" fill="#000000"/>
+            <rect x="44" y="44" width="12" height="6" fill="#000000"/>
+            <rect x="62" y="44" width="6" height="6" fill="#000000"/>
+            <rect x="74" y="44" width="12" height="6" fill="#000000"/>
+
+            <rect x="44" y="56" width="8" height="8" fill="#000000"/>
+            <rect x="58" y="56" width="6" height="6" fill="#000000"/>
+            <rect x="68" y="56" width="10" height="6" fill="#000000"/>
+            <rect x="82" y="56" width="6" height="6" fill="#000000"/>
+
+            <rect x="42" y="70" width="8" height="8" fill="#000000"/>
+            <rect x="54" y="68" width="8" height="6" fill="#000000"/>
+            <rect x="66" y="70" width="6" height="12" fill="#000000"/>
+            <rect x="78" y="68" width="10" height="6" fill="#000000"/>
+            <rect x="78" y="80" width="8" height="8" fill="#000000"/>
+            <rect x="54" y="82" width="8" height="6" fill="#000000"/>
+            <rect x="44" y="84" width="6" height="6" fill="#000000"/>
+
+            <!-- Center Accent in Bamboo Green -->
+            <circle cx="50" cy="50" r="4" fill="#97C459"/>
+          </svg>
+        </div>
+        <div class="qr-placeholder-text">امسح لعرض فاتورتك</div>
+
+        <div class="farewell">
+          <svg class="leaf-footer-icon" viewBox="0 0 24 24">
+            <path d="M12 2C6.5 2 2 6.5 2 12c0 3.5 2 6.5 5 8 1-2 2-5 5-8 3 3 4 6 5 8 3-1.5 5-4.5 5-8 0-5.5-4.5-10-10-10z"/>
+          </svg>
+          شكراً لزيارتكم
+          <svg class="leaf-footer-icon" viewBox="0 0 24 24" style="transform: scaleX(-1);">
+            <path d="M12 2C6.5 2 2 6.5 2 12c0 3.5 2 6.5 5 8 1-2 2-5 5-8 3 3 4 6 5 8 3-1.5 5-4.5 5-8 0-5.5-4.5-10-10-10z"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

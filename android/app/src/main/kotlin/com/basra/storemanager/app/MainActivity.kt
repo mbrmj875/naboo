@@ -1,6 +1,7 @@
 package com.basra.storemanager.app
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -68,6 +69,7 @@ class MainActivity : FlutterActivity() {
   override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
     super.configureFlutterEngine(flutterEngine)
     PinKdfChannel.register(flutterEngine)
+    SharedFileChannel.register(flutterEngine)
     // إذن «الأجهزة القريبة» لطابعات البلوتوث (أندرويد 12+). حزمة الطباعة لا
     // تطلبه بنفسها، وبدونه تعلق استدعاءاتها، فنطلبه وننتظر رد المستخدم.
     MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL_BT_PERMISSION)
@@ -118,6 +120,13 @@ class MainActivity : FlutterActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     applyFastImeMode()
+    // لا نعيد قراءة الملف نفسه بعد تدوير الشاشة.
+    if (savedInstanceState == null) SharedFileChannel.handle(this, intent)
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    SharedFileChannel.handle(this, intent)
   }
 
   override fun onResume() {

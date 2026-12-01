@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فاتورة تبديل زيت A4 - كروت كلاسيكية Vintage</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Reem+Kufi:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Amiri', serif;
+      background-color: #e5e5e5;
+    }
+    .heading-font {
+      font-family: 'Reem Kufi', sans-serif;
+    }
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    }
+    /* Aged yellowed paper background & vintage sepia/brown ink palette */
+    .bg-aged-paper {
+      background-color: #f7f1e1;
+      background-image: radial-gradient(#ede3ca 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+    .vintage-card {
+      background-color: #fcf9f0;
+      border: 1.5px solid #8c6d48;
+      box-shadow: 2px 2px 0px #d8c3a5;
+    }
+    .vintage-card-header {
+      background-color: #ecd8b9;
+      border-bottom: 1.5px solid #8c6d48;
+      color: #4a3319;
+    }
+    .vintage-ornament {
+      color: #8c6d48;
+    }
+    .ink-dark {
+      color: #38240f;
+    }
+    .ink-medium {
+      color: #5c3e1e;
+    }
+    .ink-muted {
+      color: #7d5b36;
+    }
+  </style>
+</head>
+<body class="flex justify-center items-center p-6 md:p-12">
+
+  <!-- A4 Page Container (210mm x 297mm portrait) -->
+  <div class="page-a4 bg-aged-paper text-[#38240f] p-10 flex flex-col justify-between box-border rounded-sm relative border border-[#cbb393]">
+    
+    <!-- Top Decorative Frame Line -->
+    <div class="border-b-2 border-double border-[#8c6d48] pb-1 mb-6 flex items-center justify-between">
+      <span class="text-xs ink-muted">✤ ✤ ✤</span>
+      <span class="text-xs tracking-widest ink-muted font-serif">سند رسمي معتمد • خدمة وصيانة دورية</span>
+      <span class="text-xs ink-muted">✤ ✤ ✤</span>
+    </div>
+
+    <!-- MAIN CONTENT: CARDS ARCHITECTURE WITH GAPS -->
+    <div class="flex flex-col gap-5 flex-grow">
+
+      <!-- 1. STORE & RECEIPT HEADER CARD -->
+      <div class="vintage-card rounded-xl p-5 relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          
+          <!-- Store Info & Logo -->
+          <div class="flex items-center gap-4">
+            <!-- Simple Oil Drop Logo in Circle -->
+            <div class="w-16 h-16 rounded-full border-2 border-[#8c6d48] bg-[#f2e2cb] flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-8 h-8 text-[#5c3e1e]" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+              </svg>
+            </div>
+            <div>
+              <h1 class="heading-font text-2xl font-bold ink-dark tracking-wide">مركز البصرة لتبديل الزيوت</h1>
+              <p class="text-base ink-muted mt-0.5">البصرة — الجزائر</p>
+              <p class="text-sm ink-muted mt-0.5 font-sans font-medium"><span dir="ltr">0780 000 0000</span></p>
+            </div>
+          </div>
+
+          <!-- Invoice Title Badge -->
+          <div class="text-left border-2 border-[#8c6d48] bg-[#ecd8b9] px-6 py-3 rounded-lg text-center shadow-inner">
+            <span class="text-xs ink-muted block">❖ ❖ ❖</span>
+            <span class="heading-font text-2xl font-bold ink-dark block">فاتورة تبديل زيت</span>
+            <span class="text-xs ink-muted block">❖ ❖ ❖</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 2. INVOICE INFO & VEHICLE INFO (TWO NESTED/SIDE CARDS) -->
+      <div class="grid grid-cols-2 gap-5">
+        
+        <!-- Invoice Info Card -->
+        <div class="vintage-card rounded-xl overflow-hidden">
+          <div class="vintage-card-header px-4 py-2 font-bold heading-font text-base flex justify-between items-center">
+            <span>بيانات الفاتورة</span>
+            <span class="text-xs">✦</span>
+          </div>
+          <div class="p-4 space-y-2.5 text-base">
+            <div class="flex justify-between items-center border-b border-[#e5d5be] pb-1.5">
+              <span class="ink-muted">رقم الفاتورة:</span>
+              <span class="font-bold font-sans ink-dark text-lg">1024</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-[#e5d5be] pb-1.5">
+              <span class="ink-muted">التاريخ:</span>
+              <span class="font-bold font-sans ink-dark">27/11/2026</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="ink-muted">الزبون:</span>
+              <span class="font-bold ink-dark text-lg">علي حسن</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vehicle Info Card -->
+        <div class="vintage-card rounded-xl overflow-hidden">
+          <div class="vintage-card-header px-4 py-2 font-bold heading-font text-base flex justify-between items-center">
+            <span>بيانات المركبة والعداد</span>
+            <span class="text-xs">✦</span>
+          </div>
+          <div class="p-4 space-y-2.5 text-base">
+            <div class="flex justify-between items-center border-b border-[#e5d5be] pb-1.5">
+              <span class="ink-muted">السيارة:</span>
+              <span class="font-bold ink-dark text-lg">كامري 2019</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-[#e5d5be] pb-1.5">
+              <span class="ink-muted">العداد:</span>
+              <span class="font-bold font-sans ink-dark">84,200 كم</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="ink-muted">الزيارة القادمة:</span>
+              <span class="font-bold font-sans text-[#7a3b1a] text-lg">89,200 كم</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 3. ITEMS TABLE CARD -->
+      <div class="vintage-card rounded-xl overflow-hidden">
+        <div class="vintage-card-header px-4 py-2 font-bold heading-font text-base flex justify-between items-center">
+          <span>المواد والخدمات المنجزة</span>
+          <span class="text-xs">الأصناف والأسعار</span>
+        </div>
+        <table class="w-full text-right border-collapse">
+          <thead>
+            <tr class="border-b border-[#8c6d48] bg-[#f4e7d4] text-xs font-bold ink-muted uppercase">
+              <th class="py-2.5 px-4 w-12 text-center">#</th>
+              <th class="py-2.5 px-4">بيان الخدمة / الصنف</th>
+              <th class="py-2.5 px-4 w-40 text-left">المبلغ (د.ع)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#ebd9c1] text-base">
+            <tr class="hover:bg-[#f6eee0]">
+              <td class="py-3 px-4 text-center font-sans font-medium text-sm ink-muted">01</td>
+              <td class="py-3 px-4 font-bold ink-dark">زيت 5W-30 ×4</td>
+              <td class="py-3 px-4 text-left font-sans font-bold ink-dark">48,000</td>
+            </tr>
+            <tr class="hover:bg-[#f6eee0]">
+              <td class="py-3 px-4 text-center font-sans font-medium text-sm ink-muted">02</td>
+              <td class="py-3 px-4 font-bold ink-dark">فلتر زيت</td>
+              <td class="py-3 px-4 text-left font-sans font-bold ink-dark">7,000</td>
+            </tr>
+            <tr class="hover:bg-[#f6eee0]">
+              <td class="py-3 px-4 text-center font-sans font-medium text-sm ink-muted">03</td>
+              <td class="py-3 px-4 font-bold ink-dark">فلتر هواء</td>
+              <td class="py-3 px-4 text-left font-sans font-bold ink-dark">8,000</td>
+            </tr>
+            <tr class="hover:bg-[#f6eee0]">
+              <td class="py-3 px-4 text-center font-sans font-medium text-sm ink-muted">04</td>
+              <td class="py-3 px-4 font-bold ink-dark">غسيل خارجي</td>
+              <td class="py-3 px-4 text-left font-sans font-bold ink-dark">10,000</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 4. TOTALS & LOYALTY CARDS -->
+      <div class="grid grid-cols-2 gap-5">
+        
+        <!-- Loyalty Rewards Card -->
+        <div class="vintage-card rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-base text-[#8c6d48]">★</span>
+              <span class="heading-font font-bold text-lg ink-dark">برنامج مكافآت الصيانة</span>
+            </div>
+            <p class="text-base font-bold text-[#8c461d] bg-[#f5e4cc] p-3 rounded-lg border border-[#cbb393] text-center">
+              الغسلة الخامسة مجاناً — باقي 2
+            </p>
+          </div>
+          <!-- Stamp indicators -->
+          <div class="flex justify-center items-center gap-2.5 mt-3 pt-3 border-t border-[#e5d5be]">
+            <div class="w-8 h-8 rounded-full border-2 border-[#8c6d48] bg-[#ecd8b9] flex items-center justify-center font-bold text-xs text-[#5c3e1e]">✓</div>
+            <div class="w-8 h-8 rounded-full border-2 border-[#8c6d48] bg-[#ecd8b9] flex items-center justify-center font-bold text-xs text-[#5c3e1e]">✓</div>
+            <div class="w-8 h-8 rounded-full border-2 border-[#8c6d48] bg-[#ecd8b9] flex items-center justify-center font-bold text-xs text-[#5c3e1e]">✓</div>
+            <div class="w-8 h-8 rounded-full border-2 border-dashed border-[#8c6d48] flex items-center justify-center text-xs font-sans font-bold ink-muted">4</div>
+            <div class="w-8 h-8 rounded-full border-2 border-dashed border-[#8c6d48] flex items-center justify-center text-xs text-[#8c6d48]">★</div>
+          </div>
+        </div>
+
+        <!-- Totals Card -->
+        <div class="vintage-card rounded-xl p-5 flex flex-col justify-between">
+          <div class="space-y-2 text-base">
+            <div class="flex justify-between items-center pb-1 border-b border-[#ebd9c1]">
+              <span class="ink-muted">المجموع:</span>
+              <span class="font-sans font-bold ink-dark text-lg">73,000 د.ع</span>
+            </div>
+            <div class="flex justify-between items-center pb-1 border-b border-[#ebd9c1] text-[#912d1b]">
+              <span>الخصم:</span>
+              <span class="font-sans font-bold text-lg">- 3,000 د.ع</span>
+            </div>
+          </div>
+
+          <!-- Grand Total Box -->
+          <div class="mt-3 p-3.5 bg-[#ecd8b9] border-2 border-[#8c6d48] rounded-lg flex justify-between items-center shadow-inner">
+            <span class="heading-font text-xl font-bold ink-dark">الإجمالي:</span>
+            <span class="font-sans text-2xl font-bold text-[#3d230d]">70,000 د.ع</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 5. QR CODE & VERIFICATION CARD -->
+      <div class="vintage-card rounded-xl p-4 flex items-center justify-between">
+        
+        <div class="flex items-center gap-4">
+          <!-- Stylized Retro QR Placeholder -->
+          <div class="w-20 h-20 bg-white border border-[#8c6d48] rounded-lg p-1.5 flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-full h-full text-[#4a3319]" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm10-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm14-2h2v2h-2v-2zm-4 0h2v2h-2v-2zm2 2h2v2h-2v-2zm-2 2h2v2h-2v-2zm4 0h2v2h-2v-2zm0 2h2v2h-2v-2zm-4 0h2v2h-2v-2zm-2-4h2v2h-2v-2zM5 5h2v2H5V5zm12 0h2v2h-2V5zM5 17h2v2H5v-2z"/>
+            </svg>
+          </div>
+          <div>
+            <h4 class="font-bold ink-dark text-base">امسح لعرض فاتورتك</h4>
+            <p class="text-xs ink-muted mt-0.5">رمز التحقق الإلكتروني المعتمد لمركز الصيانة</p>
+            <p class="text-[11px] ink-muted mt-1 font-mono">ID: 1024-VINTAGE-RECEIPT</p>
+          </div>
+        </div>
+
+        <div class="text-left border-r border-[#ebd9c1] pr-6 pl-2 hidden sm:block">
+          <div class="w-24 h-12 border-b border-dashed border-[#8c6d48] flex items-end justify-center pb-1 text-xs ink-muted">
+            ختم واعتماد المركز
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- FOOTER WITH VINTAGE ACCENT -->
+    <div class="mt-6 pt-4 border-t-2 border-double border-[#8c6d48] text-center flex flex-col items-center justify-center">
+      <div class="flex items-center gap-3">
+        <span class="text-xs vintage-ornament">❖ ❖</span>
+        <span class="heading-font text-xl font-bold ink-dark tracking-wide">شكراً لزيارتكم</span>
+        <span class="text-xs vintage-ornament">❖ ❖</span>
+      </div>
+      <p class="text-[11px] ink-muted mt-1">نتمنى لكم قيادة آمنة ومريحة دائماً</p>
+    </div>
+
+  </div>
+
+</body>
+</html>

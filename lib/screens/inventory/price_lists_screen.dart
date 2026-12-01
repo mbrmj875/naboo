@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:naboo/services/price_list_repository.dart';
+import 'package:naboo/services/units/product_units.dart';
+import 'package:naboo/utils/stock_qty_format.dart';
 import 'package:naboo/theme/design_tokens.dart';
 import 'package:naboo/widgets/inputs/app_price_input.dart';
 import 'package:naboo/utils/iraqi_currency_format.dart';
@@ -612,6 +614,53 @@ class _PriceItemRowState extends State<_PriceItemRow> {
   Timer? _debounce;
   bool _isSaving = false;
 
+  /// و6: سعر الكرتون وغيره من الوحدات في هذه القائمة.
+  List<({UnitDef unit, TextEditingController ctrl})> _units = const [];
+  final Map<int, Timer> _unitDebounce = {};
+
+  Future<void> _loadUnits() async {
+    try {
+      final productId = (widget.item['productId'] as num).toInt();
+      final rows = await widget.repo.unitPricesFor(widget.listId, productId);
+      if (!mounted || rows.isEmpty) return;
+      setState(() {
+        _units = [
+          for (final r in rows)
+            (
+              unit: r.unit,
+              ctrl: TextEditingController(
+                text: r.price == null ? '' : r.price!.toInt().toString(),
+              ),
+            ),
+        ];
+      });
+    } catch (_) {}
+  }
+
+  void _onUnitPriceChanged(UnitDef u, int val) {
+    final id = u.id;
+    if (id == null) return;
+    _unitDebounce[id]?.cancel();
+    _unitDebounce[id] = Timer(const Duration(milliseconds: 600), () async {
+      try {
+        await widget.repo.saveUnitPrice(
+          priceListId: widget.listId,
+          productId: (widget.item['productId'] as num).toInt(),
+          unitVariantId: id,
+          price: val > 0 ? val.toDouble() : null,
+        );
+      } catch (_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('تعذّر حفظ سعر ${u.name}.'),
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+        );
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -619,11 +668,18 @@ class _PriceItemRowState extends State<_PriceItemRow> {
     final defaultPrice = (widget.item['defaultSellPrice'] as num?)?.toDouble() ?? 0.0;
     _currentPrice = customPrice ?? defaultPrice;
     _priceCtrl = TextEditingController(text: _currentPrice.toInt().toString());
+    _loadUnits();
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
+    for (final t in _unitDebounce.values) {
+      t.cancel();
+    }
+    for (final u in _units) {
+      u.ctrl.dispose();
+    }
     _priceCtrl.dispose();
     super.dispose();
   }
@@ -674,7 +730,10 @@ class _PriceItemRowState extends State<_PriceItemRow> {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+      Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
@@ -731,6 +790,32 @@ class _PriceItemRowState extends State<_PriceItemRow> {
               ],
             ),
           ),
+        ],
+      ),
+          for (final u in _units) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  flex: 4,
+                  child: Text(
+                    '${u.unit.name} (${StockQtyFormat.format(u.unit.factor)})'
+                    ' · فارغ = ${StockQtyFormat.format(u.unit.factor)} × سعر القطعة',
+                    style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 3,
+                  child: AppPriceInput(
+                    label: 'سعر ${u.unit.name}',
+                    controller: u.ctrl,
+                    onParsedChanged: (int val) => _onUnitPriceChanged(u.unit, val),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

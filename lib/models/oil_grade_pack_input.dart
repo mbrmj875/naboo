@@ -29,6 +29,8 @@ class OilGradeInput {
     this.barcode,
     this.packs = const [],
     this.lowStockThreshold,
+    this.markupPercent,
+    this.hasMarkup = false,
   });
 
   final String viscosity;
@@ -41,4 +43,11 @@ class OilGradeInput {
 
   /// حدّ تنبيه النقص لهذه اللزوجة باللتر؛ null = حدّ العائلة.
   final double? lowStockThreshold;
+
+  /// نسبة الربح على شراء اللتر (1-أ).
+  final double? markupPercent;
+
+  /// `true` = النسبة جاءت من بطاقة اللزوجة فتُكتب كما هي (والفارغ يمسحها).
+  /// `false` (استلام قائمة مثلاً) = لا تُمسّ النسبة المحفوظة.
+  final bool hasMarkup;
 }

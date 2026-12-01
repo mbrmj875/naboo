@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:naboo/models/invoice.dart';
 import 'package:naboo/models/product_variant_kind.dart';
 import 'package:naboo/services/database_helper.dart';
+import 'package:naboo/services/stock/negative_stock_policy.dart';
 import 'package:naboo/services/stock/purchase_list_repository.dart';
 import 'package:naboo/services/stock/purchase_product_draft.dart';
 import 'package:naboo/services/stock/stock_actions_repository.dart';
@@ -144,7 +145,9 @@ void main() {
     expect(await stock.listPending(), isEmpty);
   });
 
-  test('البيع بلا رصيد يمر ويصير الرصيد سالباً', () async {
+  test('عند «مسموح» البيع بلا رصيد يمر ويصير الرصيد سالباً', () async {
+    await NegativeStockPolicy.set(blockSales: false);
+    addTearDown(() => NegativeStockPolicy.set(blockSales: true));
     final id = await product('منظف', qty: 1);
     await DatabaseHelper().insertInvoiceWithPolicy(
       Invoice(

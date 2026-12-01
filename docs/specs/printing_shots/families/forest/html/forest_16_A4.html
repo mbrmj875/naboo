@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فاتورة تبديل زيت A4 - Dashboard Tiles Forest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: '#173404',
+            moss: '#639922',
+            bark: '#633806',
+            olive: '#3B6D11',
+            khaki: '#C2B280',
+            khakiLight: '#F4F1EA',
+            khakiBorder: '#D8CFB4',
+            khakiDark: '#8C7D52'
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #e5e7eb;
+      margin: 0;
+      padding: 32px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      height: 297mm;
+      background: #ffffff;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      box-sizing: border-box;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16mm 18mm 14mm 18mm;
+      overflow: hidden;
+    }
+    .leaf-watermark {
+      position: absolute;
+      right: -20px;
+      top: -20px;
+      opacity: 0.04;
+      pointer-events: none;
+      transform: rotate(15deg);
+    }
+    .leaf-watermark-bottom {
+      position: absolute;
+      left: -40px;
+      bottom: -30px;
+      opacity: 0.035;
+      pointer-events: none;
+      transform: rotate(-35deg);
+    }
+    @media print {
+      body {
+        background: transparent;
+        padding: 0;
+      }
+      .a4-sheet {
+        box-shadow: none;
+        margin: 0;
+        width: 210mm;
+        height: 297mm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="a4-sheet">
+    <!-- Decorative Leaf Background Accents -->
+    <svg class="leaf-watermark w-96 h-96 text-forest" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/>
+    </svg>
+    <svg class="leaf-watermark-bottom w-80 h-80 text-olive" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/>
+    </svg>
+
+    <div>
+      <!-- HEADER SECTION -->
+      <header class="border-b-2 border-khakiBorder pb-5 mb-5 relative">
+        <div class="flex items-center justify-between">
+          <!-- Right: Logo & Center Info -->
+          <div class="flex items-center gap-4">
+            <!-- Simple Oil Drop in Circle Logo -->
+            <div class="w-16 h-16 rounded-full border-2 border-olive flex items-center justify-center bg-khakiLight text-olive shadow-sm">
+              <svg class="w-9 h-9 fill-current" viewBox="0 0 24 24">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-2xl font-black text-forest leading-tight tracking-tight">مركز البصرة لتبديل الزيوت</h1>
+              <div class="flex items-center gap-3 text-sm font-semibold text-bark mt-1">
+                <span class="flex items-center gap-1">
+                  <svg class="w-4 h-4 text-moss inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  </svg>
+                  البصرة — الجزائر
+                </span>
+                <span class="text-khakiDark">•</span>
+                <span class="inline-flex items-center gap-1 font-bold text-olive">
+                  <svg class="w-4 h-4 text-moss inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                  </svg>
+                  <span dir="ltr" class="tracking-wide text-forest font-bold">0780 000 0000</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Left: Receipt Badge -->
+          <div class="text-left flex flex-col items-end">
+            <div class="bg-olive text-white px-5 py-2 rounded-xl shadow-sm border border-forest">
+              <span class="text-lg font-black tracking-wide">فاتورة تبديل زيت</span>
+            </div>
+            <div class="flex items-center gap-4 mt-2 text-xs font-bold text-bark">
+              <span>رقم الفاتورة: <strong class="text-forest text-sm font-black">1024</strong></span>
+              <span>التاريخ: <strong class="text-forest text-sm font-black">27/11/2026</strong></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- CUSTOMER & VEHICLE SUB-BAR -->
+      <section class="bg-khakiLight/70 border border-khakiBorder rounded-xl p-3.5 mb-5 flex justify-between items-center px-6">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-khakiDark">الزبون:</span>
+          <span class="text-base font-black text-forest">علي حسن</span>
+        </div>
+        <div class="w-px h-6 bg-khakiBorder"></div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-khakiDark">السيارة:</span>
+          <span class="text-base font-black text-forest">كامري 2019</span>
+        </div>
+        <div class="w-px h-6 bg-khakiBorder"></div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-khakiDark">حالة الخدمة:</span>
+          <span class="inline-flex items-center gap-1 text-xs font-extrabold text-olive bg-white px-2.5 py-1 rounded-md border border-khakiBorder">
+            <span class="w-2 h-2 rounded-full bg-olive animate-pulse"></span>
+            مكتملة ومفحوصة
+          </span>
+        </div>
+      </section>
+
+      <!-- ARCHITECTURE: DASHBOARD TILES (2x2 GRID) -->
+      <section class="mb-6">
+        <div class="grid grid-cols-2 gap-3.5">
+          <!-- Tile 1: Total (الإجمالي) -->
+          <div class="bg-gradient-to-br from-olive to-[#2c530c] text-white rounded-2xl p-4 shadow-sm relative overflow-hidden flex flex-col justify-between border border-forest">
+            <div class="flex justify-between items-start">
+              <span class="text-xs font-bold text-khaki uppercase tracking-wider">المبلغ الإجمالي المستحق</span>
+              <svg class="w-6 h-6 text-khaki/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <div class="my-2">
+              <div class="flex items-baseline gap-2">
+                <span class="text-3xl font-black tracking-tight">70,000</span>
+                <span class="text-base font-bold text-khaki">د.ع</span>
+              </div>
+            </div>
+            <div class="text-[11px] font-semibold text-khakiLight/90 flex justify-between border-t border-white/15 pt-2 mt-1">
+              <span>المجموع: 73,000 د.ع</span>
+              <span class="text-khaki font-bold">الخصم: 3,000 د.ع</span>
+            </div>
+          </div>
+
+          <!-- Tile 2: Current KM (العداد الحالي) -->
+          <div class="bg-khakiLight border border-khakiBorder rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+            <div class="flex justify-between items-start">
+              <span class="text-xs font-bold text-bark">العداد الحالي</span>
+              <span class="w-7 h-7 rounded-lg bg-khakiBorder/50 flex items-center justify-center text-forest">
+                <svg class="w-4 h-4 text-forest" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+              </span>
+            </div>
+            <div class="my-2">
+              <div class="flex items-baseline gap-1.5">
+                <span class="text-3xl font-black text-forest">84,200</span>
+                <span class="text-sm font-bold text-khakiDark">كم</span>
+              </div>
+            </div>
+            <div class="text-[11px] font-bold text-moss border-t border-khakiBorder/60 pt-2 flex items-center gap-1">
+              <svg class="w-3.5 h-3.5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+              </svg>
+              قراءة العداد المسجلة عند الدخول
+            </div>
+          </div>
+
+          <!-- Tile 3: Next Visit KM (الزيارة القادمة) -->
+          <div class="bg-white border-2 border-olive/30 rounded-2xl p-4 shadow-sm flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute -right-3 -top-3 w-12 h-12 bg-khakiLight rounded-full flex items-center justify-center opacity-60"></div>
+            <div class="flex justify-between items-start relative">
+              <span class="text-xs font-bold text-forest">الزيارة القادمة (موصى بها)</span>
+              <span class="w-7 h-7 rounded-lg bg-olive/10 flex items-center justify-center text-olive">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+              </span>
+            </div>
+            <div class="my-2 relative">
+              <div class="flex items-baseline gap-1.5">
+                <span class="text-3xl font-black text-olive">89,200</span>
+                <span class="text-sm font-bold text-khakiDark">كم</span>
+              </div>
+            </div>
+            <div class="text-[11px] font-bold text-bark border-t border-khakiBorder/60 pt-2 flex items-center justify-between">
+              <span>الفارق الدوري:</span>
+              <span class="font-extrabold text-olive bg-khakiLight px-2 py-0.5 rounded">+5,000 كم</span>
+            </div>
+          </div>
+
+          <!-- Tile 4: Loyalty Points (مكافأة الولاء) -->
+          <div class="bg-khakiLight border border-khakiBorder rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+            <div class="flex justify-between items-start">
+              <span class="text-xs font-bold text-bark">برنامج مكافآت الصيانة</span>
+              <span class="w-7 h-7 rounded-lg bg-khakiBorder/60 flex items-center justify-center text-bark">
+                <svg class="w-4 h-4 text-bark" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                </svg>
+              </span>
+            </div>
+            <div class="my-2">
+              <div class="text-sm font-black text-forest leading-snug">
+                الغسلة الخامسة مجاناً — باقي 2
+              </div>
+            </div>
+            <!-- Loyalty stamps indicator -->
+            <div class="border-t border-khakiBorder/60 pt-2 flex items-center justify-between">
+              <div class="flex gap-1.5">
+                <span class="w-6 h-6 rounded-full bg-olive text-white flex items-center justify-center text-[10px] font-bold shadow-xs">✓</span>
+                <span class="w-6 h-6 rounded-full bg-olive text-white flex items-center justify-center text-[10px] font-bold shadow-xs">✓</span>
+                <span class="w-6 h-6 rounded-full bg-olive text-white flex items-center justify-center text-[10px] font-bold shadow-xs">✓</span>
+                <span class="w-6 h-6 rounded-full border border-dashed border-khakiDark text-khakiDark flex items-center justify-center text-[10px] font-bold">4</span>
+                <span class="w-6 h-6 rounded-full border border-dashed border-olive text-olive bg-white flex items-center justify-center text-[10px] font-black">🎁</span>
+              </div>
+              <span class="text-[10px] font-extrabold text-olive bg-white px-2 py-0.5 rounded border border-khakiBorder">3 / 5</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ITEMS LIST TABLE -->
+      <section class="mb-5">
+        <div class="border border-khakiBorder rounded-2xl overflow-hidden shadow-xs bg-white">
+          <div class="bg-khakiLight/90 px-4 py-2.5 border-b border-khakiBorder flex items-center justify-between">
+            <span class="text-xs font-black text-forest flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-olive" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+              </svg>
+              قائمة المواد والخدمات المنفذة
+            </span>
+            <span class="text-[11px] font-bold text-khakiDark">4 عناصر</span>
+          </div>
+
+          <table class="w-full text-right border-collapse">
+            <thead>
+              <tr class="bg-khakiLight/40 text-bark text-xs font-bold border-b border-khakiBorder/80">
+                <th class="py-2.5 px-4 w-12 text-center">#</th>
+                <th class="py-2.5 px-4">الصنف والخدمة</th>
+                <th class="py-2.5 px-4 text-left">المبلغ (د.ع)</th>
+              </tr>
+            </thead>
+            <tbody class="text-sm font-semibold divide-y divide-khakiBorder/40">
+              <!-- Item 1 -->
+              <tr class="hover:bg-khakiLight/30 transition-colors">
+                <td class="py-3 px-4 text-center font-bold text-khakiDark text-xs">1</td>
+                <td class="py-3 px-4 text-forest font-bold">زيت 5W-30 ×4</td>
+                <td class="py-3 px-4 text-left font-black text-forest">48,000</td>
+              </tr>
+              <!-- Item 2 -->
+              <tr class="hover:bg-khakiLight/30 transition-colors">
+                <td class="py-3 px-4 text-center font-bold text-khakiDark text-xs">2</td>
+                <td class="py-3 px-4 text-forest font-bold">فلتر زيت</td>
+                <td class="py-3 px-4 text-left font-black text-forest">7,000</td>
+              </tr>
+              <!-- Item 3 -->
+              <tr class="hover:bg-khakiLight/30 transition-colors">
+                <td class="py-3 px-4 text-center font-bold text-khakiDark text-xs">3</td>
+                <td class="py-3 px-4 text-forest font-bold">فلتر هواء</td>
+                <td class="py-3 px-4 text-left font-black text-forest">8,000</td>
+              </tr>
+              <!-- Item 4 -->
+              <tr class="hover:bg-khakiLight/30 transition-colors">
+                <td class="py-3 px-4 text-center font-bold text-khakiDark text-xs">4</td>
+                <td class="py-3 px-4 text-forest font-bold">غسيل خارجي</td>
+                <td class="py-3 px-4 text-left font-black text-forest">10,000</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TOTALS SUMMARY CARD -->
+      <section class="bg-khakiLight/60 border border-khakiBorder rounded-xl p-3.5 mb-5">
+        <div class="flex items-center justify-between text-xs font-bold text-bark px-3">
+          <div class="flex items-center gap-2">
+            <span>المجموع:</span>
+            <span class="text-forest font-black text-sm">73,000 د.ع</span>
+          </div>
+          <div class="w-px h-4 bg-khakiBorder"></div>
+          <div class="flex items-center gap-2">
+            <span>الخصم:</span>
+            <span class="text-bark font-black text-sm">3,000 د.ع</span>
+          </div>
+          <div class="w-px h-4 bg-khakiBorder"></div>
+          <div class="flex items-center gap-2">
+            <span class="text-olive font-black">الإجمالي:</span>
+            <span class="text-olive font-black text-base bg-white px-3 py-0.5 rounded-lg border border-khakiBorder">70,000 د.ع</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- BOTTOM & FOOTER SECTION -->
+    <div class="border-t-2 border-khakiBorder pt-4">
+      <div class="flex items-center justify-between mb-4">
+        <!-- Signatures and stamps placeholders -->
+        <div class="flex gap-10">
+          <div class="text-center">
+            <div class="w-32 border-b border-dashed border-khakiDark mb-1 h-8"></div>
+            <span class="text-[11px] font-bold text-khakiDark">توقيع المستلم</span>
+          </div>
+          <div class="text-center">
+            <div class="w-32 border-b border-dashed border-khakiDark mb-1 h-8"></div>
+            <span class="text-[11px] font-bold text-khakiDark">ختم وتوقيع المركز</span>
+          </div>
+        </div>
+
+        <!-- QR Code Placeholder -->
+        <div class="flex items-center gap-3 bg-khakiLight/80 border border-khakiBorder px-3.5 py-2 rounded-xl">
+          <div class="text-right">
+            <div class="text-xs font-black text-forest">امسح لعرض فاتورتك</div>
+            <div class="text-[10px] font-semibold text-bark">التحقق الإلكتروني السريع</div>
+          </div>
+          <!-- Clean geometric QR Code SVG -->
+          <svg class="w-12 h-12 text-forest bg-white p-1 rounded-lg border border-khakiBorder shadow-2xs" viewBox="0 0 100 100" fill="currentColor">
+            <!-- Top Left Finder -->
+            <rect x="10" y="10" width="28" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+            <rect x="20" y="20" width="8" height="8" fill="currentColor"/>
+            <!-- Top Right Finder -->
+            <rect x="62" y="10" width="28" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+            <rect x="72" y="20" width="8" height="8" fill="currentColor"/>
+            <!-- Bottom Left Finder -->
+            <rect x="10" y="62" width="28" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+            <rect x="20" y="72" width="8" height="8" fill="currentColor"/>
+            <!-- Data Bits -->
+            <rect x="44" y="12" width="6" height="6" fill="currentColor"/>
+            <rect x="52" y="20" width="6" height="12" fill="currentColor"/>
+            <rect x="44" y="32" width="12" height="6" fill="currentColor"/>
+            <rect x="20" y="44" width="8" height="8" fill="currentColor"/>
+            <rect x="36" y="44" width="6" height="14" fill="currentColor"/>
+            <rect x="48" y="48" width="8" height="8" fill="currentColor"/>
+            <rect x="62" y="44" width="14" height="6" fill="currentColor"/>
+            <rect x="80" y="44" width="10" height="10" fill="currentColor"/>
+            <rect x="62" y="58" width="8" height="16" fill="currentColor"/>
+            <rect x="44" y="68" width="12" height="6" fill="currentColor"/>
+            <rect x="76" y="66" width="12" height="8" fill="currentColor"/>
+            <rect x="76" y="80" width="14" height="8" fill="currentColor"/>
+            <rect x="44" y="82" width="8" height="8" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Final Thank You Footer -->
+      <footer class="text-center pt-2 border-t border-khakiBorder/40">
+        <p class="text-base font-black text-forest tracking-wide">شكراً لزيارتكم</p>
+      </footer>
+    </div>
+  </div>
+
+</body>
+</html>

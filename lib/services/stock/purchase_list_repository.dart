@@ -9,6 +9,7 @@ import '../database_helper.dart';
 import '../oil_product_grades_repository.dart';
 import '../product_repository.dart';
 import '../tenant_context_service.dart';
+import 'purchase_costs_repository.dart';
 import 'purchase_product_draft.dart';
 import 'stock_actions_repository.dart';
 import 'stock_engine.dart';
@@ -46,6 +47,8 @@ class PurchaseList {
     this.billId,
     this.payoutDone = false,
     this.createdBy,
+    this.costsTotal = 0,
+    this.costsPending = 0,
   });
 
   final String globalId;
@@ -66,13 +69,21 @@ class PurchaseList {
   final bool payoutDone;
   final String? createdBy;
 
+  /// مجموع مصاريف القائمة (نقل، جمرك...) غير المحذوفة.
+  final double costsTotal;
+
+  /// مصاريف لم تكتمل كتابتها بعد الاستلام (انقطاع).
+  final int costsPending;
+
   bool get isDraft => status == 'draft';
 
   /// استُلمت البضاعة لكن فاتورة المورد أو الدفع لم يكتملا (انقطاع).
   bool get needsFinish =>
       !isDraft &&
-      supplierId != null &&
-      (billId == null || (payMode != PurchasePayMode.debt && !payoutDone));
+      ((supplierId != null &&
+              (billId == null ||
+                  (payMode != PurchasePayMode.debt && !payoutDone))) ||
+          costsPending > 0);
 
   static PurchaseList fromRow(Map<String, Object?> r) => PurchaseList(
     globalId: (r['global_id'] ?? '').toString(),
@@ -91,6 +102,8 @@ class PurchaseList {
     billId: (r['bill_id'] as num?)?.toInt(),
     payoutDone: ((r['payout_done'] as num?)?.toInt() ?? 0) == 1,
     createdBy: r['created_by']?.toString(),
+    costsTotal: (r['costs_total'] as num?)?.toDouble() ?? 0,
+    costsPending: (r['costs_pending'] as num?)?.toInt() ?? 0,
   );
 }
 
@@ -118,6 +131,9 @@ class PurchaseLine {
     this.stockBaseKind = 0,
     this.sortOrder = 0,
     this.draft,
+    this.unitVariantId,
+    this.unitName,
+    this.unitFactor = 1,
   }) : globalId = globalId ?? const Uuid().v4();
 
   final String globalId;
@@ -144,6 +160,21 @@ class PurchaseLine {
   /// صنف جديد كُتب في شاشة «إضافة منتج» (JSON من [PurchaseProductDraft]).
   /// يُنشأ المنتج منه عند الاستلام، لا قبل.
   String? draft;
+
+  /// و4: الوحدة التي اشترى بها (كرتون 48). [qty] و[unitCost] بالأساس دائماً.
+  int? unitVariantId;
+  String? unitName;
+  double unitFactor;
+
+  bool get boughtByUnit =>
+      unitVariantId != null && unitFactor > 1 + 1e-9 && (unitName ?? '') != '';
+
+  /// الكمية كما كُتبت: 20 كرتون.
+  double get enteredQty => boughtByUnit ? qty / unitFactor : qty;
+
+  /// كلفة الوحدة كما كُتبت: الكرتون بـ 96,000.
+  double get enteredCost => boughtByUnit ? unitCost * unitFactor : unitCost;
+  String get enteredUnit => boughtByUnit ? unitName! : unitLabel;
 
   PurchaseProductDraft? get productDraft {
     final raw = draft;
@@ -185,6 +216,9 @@ class PurchaseLine {
     'catalog_id': catalogId,
     'stock_base_kind': stockBaseKind,
     'product_draft': draft,
+    'unit_variant_id': boughtByUnit ? unitVariantId : null,
+    'unit_name': boughtByUnit ? unitName : null,
+    'unit_factor': boughtByUnit ? unitFactor : 1,
     'updatedAt': DateTime.now().toUtc().toIso8601String(),
   };
 
@@ -205,6 +239,9 @@ class PurchaseLine {
     stockBaseKind: (r['stock_base_kind'] as num?)?.toInt() ?? 0,
     sortOrder: (r['sort_order'] as num?)?.toInt() ?? 0,
     draft: r['product_draft']?.toString(),
+    unitVariantId: (r['unit_variant_id'] as num?)?.toInt(),
+    unitName: r['unit_name']?.toString(),
+    unitFactor: (r['unit_factor'] as num?)?.toDouble() ?? 1,
   );
 }
 
@@ -307,6 +344,21 @@ class PurchaseListRepository {
     if (!cols.contains('product_draft')) {
       await db.execute('ALTER TABLE $linesTable ADD COLUMN product_draft TEXT');
     }
+    // و4: الشراء بالوحدة.
+    if (!cols.contains('unit_variant_id')) {
+      await db.execute(
+        'ALTER TABLE $linesTable ADD COLUMN unit_variant_id INTEGER',
+      );
+    }
+    if (!cols.contains('unit_name')) {
+      await db.execute('ALTER TABLE $linesTable ADD COLUMN unit_name TEXT');
+    }
+    if (!cols.contains('unit_factor')) {
+      await db.execute(
+        'ALTER TABLE $linesTable ADD COLUMN unit_factor REAL NOT NULL DEFAULT 1',
+      );
+    }
+    await PurchaseCostsRepository.ensureSchema(db);
   }
 
   Future<Database> _open() async {
@@ -349,7 +401,15 @@ class PurchaseListRepository {
     final rows = await db.rawQuery(
       '''
       SELECT l.*, (SELECT COUNT(*) FROM $linesTable x
-                   WHERE x.list_global_id = l.global_id) AS line_count
+                   WHERE x.list_global_id = l.global_id) AS line_count,
+             (SELECT COALESCE(SUM(c.amount), 0)
+                FROM ${PurchaseCostsRepository.costsTable} c
+               WHERE c.list_global_id = l.global_id
+                 AND c.deletedAt IS NULL) AS costs_total,
+             (SELECT COUNT(*) FROM ${PurchaseCostsRepository.costsTable} c
+               WHERE c.list_global_id = l.global_id AND c.deletedAt IS NULL
+                 AND l.status = 'received'
+                 AND c.status != 'posted') AS costs_pending
       FROM $listsTable l WHERE l.global_id = ? AND l.deletedAt IS NULL
       ''',
       [gid],
@@ -362,7 +422,15 @@ class PurchaseListRepository {
     final rows = await db.rawQuery(
       '''
       SELECT l.*, (SELECT COUNT(*) FROM $linesTable x
-                   WHERE x.list_global_id = l.global_id) AS line_count
+                   WHERE x.list_global_id = l.global_id) AS line_count,
+             (SELECT COALESCE(SUM(c.amount), 0)
+                FROM ${PurchaseCostsRepository.costsTable} c
+               WHERE c.list_global_id = l.global_id
+                 AND c.deletedAt IS NULL) AS costs_total,
+             (SELECT COUNT(*) FROM ${PurchaseCostsRepository.costsTable} c
+               WHERE c.list_global_id = l.global_id AND c.deletedAt IS NULL
+                 AND l.status = 'received'
+                 AND c.status != 'posted') AS costs_pending
       FROM $listsTable l
       WHERE l.tenantId = ? AND l.deletedAt IS NULL
         ${supplierId == null ? '' : 'AND l.supplier_id = ?'}
@@ -674,7 +742,16 @@ class PurchaseListRepository {
       final res = await _commitVoucher(list, items, actor);
       if (!res.ok) return res;
     }
-    return _finishSupplierSide(listGid, actor);
+    final sup = await _finishSupplierSide(listGid, actor);
+    if (!sup.ok) return sup;
+    // مصاريف القائمة: كل مصروف بفئة «مصاريف الشراء» حسب طريقة دفعه.
+    final received = await getList(listGid);
+    if (received == null) return sup;
+    return PurchaseCostsRepository.instance.postPreCosts(
+      received,
+      items,
+      actor: actor,
+    );
   }
 
   /// الأصناف الجديدة تُنشأ برصيد صفر؛ الإذن التالي يُدخل كميتها إلى المكان.
@@ -767,6 +844,8 @@ class PurchaseListRepository {
                 ? const []
                 : PurchaseProductDraft.packsOf(gradeOf(l)!),
             lowStockThreshold: (gradeOf(l)?['low_stock'] as num?)?.toDouble(),
+            // لزوجة جديدة: نسبتها من المسودة. الموجودة لا تُمسّ نسبتها هنا.
+            markupPercent: (gradeOf(l)?['markup'] as num?)?.toDouble(),
           ),
       ];
       if (parentId == null) {
@@ -834,6 +913,14 @@ class PurchaseListRepository {
   ) async {
     final db = await _open();
     final wh = await StockEngine.warehouseOf(db, _tid, list.place);
+    // الكلفة الواصلة: سعر الشراء + حصة السطر من مصاريف القائمة، فتدخل
+    // المصاريف في المتوسط المرجّح مباشرة.
+    final costs = (await PurchaseCostsRepository.instance.costs(list.globalId))
+        .where((c) => c.phase == 'pre')
+        .toList();
+    final landed = costs.isEmpty
+        ? const <String, double>{}
+        : PurchaseCostsRepository.landedUnitCosts(items, costs);
     final res = await _db.commitInboundStockVoucherWithLines(
       tenantId: _tid,
       warehouseToId: wh,
@@ -849,10 +936,10 @@ class PurchaseListRepository {
           (
             productId: l.productId!,
             qty: l.qty,
-            unitPrice: l.unitCost,
-            enteredQty: null,
-            unitFactor: null,
-            unitLabel: null,
+            unitPrice: landed[l.globalId] ?? l.unitCost,
+            enteredQty: l.boughtByUnit ? l.enteredQty : null,
+            unitFactor: l.boughtByUnit ? l.unitFactor : null,
+            unitLabel: l.boughtByUnit ? l.unitName : null,
           ),
       ],
     );

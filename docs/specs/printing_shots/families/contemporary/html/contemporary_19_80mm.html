@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فاتورة تبديل زيت 80مم - نمط المجلة Warm Grey & Terracotta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            ibm: ['"IBM Plex Sans Arabic"', 'sans-serif'],
+          },
+          colors: {
+            terracotta: {
+              DEFAULT: '#C85A32',
+              dark: '#A64320',
+              light: '#F4EAE4',
+              soft: '#E8D5CC',
+            },
+            warmgrey: {
+              50: '#F9F8F6',
+              100: '#F2EFEB',
+              200: '#E4DFD7',
+              300: '#CBC4B8',
+              500: '#8A8275',
+              700: '#4A463F',
+              800: '#2E2B26',
+              900: '#1D1B18',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      background-color: #e5e7eb;
+      margin: 0;
+      padding: 30px 10px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      -webkit-font-smoothing: antialiased;
+    }
+    .receipt-container {
+      width: 340px;
+      background-color: #ffffff;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+      position: relative;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+    /* Zigzag thermal paper tear top and bottom */
+    .tear-top {
+      height: 7px;
+      background: radial-gradient(circle, transparent, transparent 50%, #ffffff 50%, #ffffff 100%);
+      background-size: 14px 14px;
+      background-position: center top -7px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+    }
+    .tear-bottom {
+      height: 8px;
+      background: radial-gradient(circle, transparent, transparent 50%, #ffffff 50%, #ffffff 100%);
+      background-size: 14px 14px;
+      background-position: center bottom -7px;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body class="bg-[#dcdfe4] text-warmgrey-800 antialiased font-ibm selection:bg-terracotta selection:text-white">
+
+  <!-- Receipt wrapper simulating 80mm roll -->
+  <div class="receipt-container pt-3 pb-4">
+    <div class="tear-top"></div>
+
+    <!-- Editorial Corner Header Block (Magazine Style) -->
+    <header class="relative px-5 pt-4 pb-3 border-b border-warmgrey-200 overflow-hidden">
+      <!-- Magazine Asymmetric Color Block in corner -->
+      <div class="absolute -top-10 -left-10 w-28 h-28 bg-terracotta/15 rounded-full blur-xl pointer-events-none"></div>
+      <div class="absolute top-0 left-0 w-20 h-20 bg-warmgrey-100 rounded-br-3xl -z-0"></div>
+
+      <div class="relative z-10 flex items-start justify-between">
+        <!-- Store Name and Info -->
+        <div class="flex-1 text-right pr-1">
+          <h1 class="text-[17px] font-extrabold text-warmgrey-900 leading-tight">مركز البصرة لتبديل الزيوت</h1>
+          <p class="text-[11px] text-warmgrey-500 font-medium mt-0.5">البصرة — الجزائر</p>
+          <p class="text-[11px] text-warmgrey-700 font-semibold tracking-wider mt-0.5" dir="ltr">0780 000 0000</p>
+        </div>
+
+        <!-- Oil drop logo in circle -->
+        <div class="w-12 h-12 rounded-full border-2 border-terracotta flex items-center justify-center bg-white shadow-sm shrink-0">
+          <svg class="w-6 h-6 text-terracotta" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Oversized Magazine Title Aligned Right -->
+      <div class="mt-4 pt-3 border-t border-dashed border-warmgrey-200 flex items-baseline justify-between">
+        <span class="text-[11px] font-bold text-warmgrey-500 tracking-wider">#1024</span>
+        <h2 class="text-2xl font-black text-terracotta tracking-tight">فاتورة تبديل زيت</h2>
+      </div>
+    </header>
+
+    <!-- Meta / Invoice Details in Editorial Asymmetric Tiles -->
+    <section class="px-5 py-3.5 bg-warmgrey-50 border-b border-warmgrey-200">
+      <div class="grid grid-cols-2 gap-2 text-[11px]">
+        <!-- Right Column (Customer & Car) -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between items-center bg-white px-2 py-1.5 rounded border border-warmgrey-200/80">
+            <span class="text-warmgrey-500 font-medium">الزبون:</span>
+            <span class="font-bold text-warmgrey-900">علي حسن</span>
+          </div>
+          <div class="flex justify-between items-center bg-white px-2 py-1.5 rounded border border-warmgrey-200/80">
+            <span class="text-warmgrey-500 font-medium">السيارة:</span>
+            <span class="font-bold text-warmgrey-900">كامري 2019</span>
+          </div>
+          <div class="flex justify-between items-center bg-white px-2 py-1.5 rounded border border-warmgrey-200/80">
+            <span class="text-warmgrey-500 font-medium">رقم الفاتورة:</span>
+            <span class="font-bold text-warmgrey-900">1024</span>
+          </div>
+        </div>
+
+        <!-- Left Column (Date & Mileage) -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between items-center bg-white px-2 py-1.5 rounded border border-warmgrey-200/80">
+            <span class="text-warmgrey-500 font-medium">التاريخ:</span>
+            <span class="font-bold text-warmgrey-900">27/11/2026</span>
+          </div>
+          <div class="flex justify-between items-center bg-white px-2 py-1.5 rounded border border-warmgrey-200/80">
+            <span class="text-warmgrey-500 font-medium">العداد:</span>
+            <span class="font-bold text-warmgrey-900">84,200 كم</span>
+          </div>
+          <div class="flex justify-between items-center bg-terracotta/10 px-2 py-1.5 rounded border border-terracotta/30">
+            <span class="text-terracotta-dark font-medium text-[10px]">الزيارة القادمة:</span>
+            <span class="font-bold text-terracotta-dark">89,200 كم</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services / Items List -->
+    <section class="px-5 py-3">
+      <div class="flex justify-between items-center pb-1.5 mb-2 border-b-2 border-warmgrey-800 text-[11px] font-bold text-warmgrey-700">
+        <span>الصنف / الخدمة</span>
+        <span>المبلغ</span>
+      </div>
+
+      <div class="space-y-2 text-[12px]">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+            <span class="font-semibold text-warmgrey-900">زيت 5W-30 ×4</span>
+          </div>
+          <span class="font-bold text-warmgrey-900">48,000</span>
+        </div>
+
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-warmgrey-300"></span>
+            <span class="font-semibold text-warmgrey-900">فلتر زيت</span>
+          </div>
+          <span class="font-bold text-warmgrey-900">7,000</span>
+        </div>
+
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-warmgrey-300"></span>
+            <span class="font-semibold text-warmgrey-900">فلتر هواء</span>
+          </div>
+          <span class="font-bold text-warmgrey-900">8,000</span>
+        </div>
+
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-warmgrey-300"></span>
+            <span class="font-semibold text-warmgrey-900">غسيل خارجي</span>
+          </div>
+          <span class="font-bold text-warmgrey-900">10,000</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Totals Section (Magazine High-Contrast Terracotta Block) -->
+    <section class="mx-5 my-2.5 p-3.5 rounded-xl bg-warmgrey-100 border border-warmgrey-200">
+      <div class="space-y-1.5 text-[11px] text-warmgrey-700 pb-2 border-b border-warmgrey-200">
+        <div class="flex justify-between items-center">
+          <span class="font-medium">المجموع:</span>
+          <span class="font-semibold text-warmgrey-900">73,000</span>
+        </div>
+        <div class="flex justify-between items-center text-terracotta-dark">
+          <span class="font-medium">الخصم:</span>
+          <span class="font-bold">- 3,000</span>
+        </div>
+      </div>
+
+      <!-- Grand Total Accentuated -->
+      <div class="flex justify-between items-center pt-2 text-terracotta-dark">
+        <span class="text-sm font-extrabold text-warmgrey-900">الإجمالي:</span>
+        <div class="flex items-baseline gap-1">
+          <span class="text-xl font-black tracking-tight text-terracotta">70,000</span>
+          <span class="text-[12px] font-bold text-warmgrey-700">د.ع</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loyalty Stamp Section -->
+    <section class="px-5 py-2">
+      <div class="bg-terracotta-light/60 border border-terracotta-soft rounded-lg p-2.5 text-center">
+        <p class="text-[11px] font-bold text-terracotta-dark mb-2">الغسلة الخامسة مجاناً — باقي 2</p>
+        <div class="flex justify-center items-center gap-2">
+          <!-- 1 completed -->
+          <div class="w-6 h-6 rounded-full bg-terracotta text-white flex items-center justify-center text-[10px] font-bold shadow-xs">
+            ✓
+          </div>
+          <!-- 2 completed -->
+          <div class="w-6 h-6 rounded-full bg-terracotta text-white flex items-center justify-center text-[10px] font-bold shadow-xs">
+            ✓
+          </div>
+          <!-- 3 completed -->
+          <div class="w-6 h-6 rounded-full bg-terracotta text-white flex items-center justify-center text-[10px] font-bold shadow-xs">
+            ✓
+          </div>
+          <!-- 4 current / next -->
+          <div class="w-6 h-6 rounded-full border-2 border-dashed border-terracotta text-terracotta flex items-center justify-center text-[10px] font-bold bg-white">
+            4
+          </div>
+          <!-- 5 free star -->
+          <div class="w-6 h-6 rounded-full border-2 border-warmgrey-300 text-warmgrey-400 flex items-center justify-center text-[11px] bg-white">
+            ★
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QR & Footer Section -->
+    <footer class="px-5 pt-3 pb-2 text-center">
+      <!-- QR code box -->
+      <div class="inline-flex flex-col items-center p-2.5 bg-white rounded-lg border border-warmgrey-200">
+        <div class="w-20 h-20 bg-warmgrey-50 rounded flex items-center justify-center p-1.5 border border-warmgrey-100">
+          <svg class="w-full h-full text-warmgrey-900" viewBox="0 0 100 100" fill="currentColor">
+            <!-- Simplified clean QR representation -->
+            <path d="M10 10h30v30H10V10zm6 6v18h18V16H16z"/>
+            <path d="M22 22h6v6h-6z"/>
+            <path d="M60 10h30v30H60V10zm6 6v18h18V16H66z"/>
+            <path d="M72 22h6v6h-6z"/>
+            <path d="M10 60h30v30H10V60zm6 6v18h18V66H16z"/>
+            <path d="M22 72h6v6h-6z"/>
+            <path d="M60 60h8v8h-8zm16 0h14v8H76zm-8 16h16v6H68zm18 8h6v6h-6zm-18 0h10v6H68zm20-16h6v6h-6zM46 16h8v8h-8zm0 16h8v8h-8zm0 16h8v8h-8zm0 16h8v8h-8zm0 16h8v8h-8zM16 46h8v8h-8zm16 0h8v8h-8zm32 0h8v8h-8zm16 0h8v8h-8z"/>
+          </svg>
+        </div>
+        <span class="text-[10px] text-warmgrey-500 font-semibold mt-1.5">امسح لعرض فاتورتك</span>
+      </div>
+
+      <!-- Footer message -->
+      <div class="mt-4 pt-2.5 border-t border-dashed border-warmgrey-200">
+        <p class="text-xs font-bold text-warmgrey-800 tracking-wide">شكراً لزيارتكم</p>
+      </div>
+    </footer>
+
+    <div class="tear-bottom"></div>
+  </div>
+
+</body>
+</html>

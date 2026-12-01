@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>فاتورة تبديل زيت A4 - Diagonal Banner Sky</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&amp;family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #e5e7eb;
+      margin: 0;
+      padding: 40px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    
+    .cairo-title {
+      font-family: 'Cairo', sans-serif;
+    }
+
+    /* A4 standard proportions in screen pixels (approx 1:1.414) */
+    .a4-sheet {
+      width: 794px;
+      min-height: 1123px;
+      background: #ffffff;
+      box-shadow: 0 12px 35px -4px rgba(24, 95, 165, 0.12), 0 4px 16px -2px rgba(0, 0, 0, 0.08);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Diagonal Banner clip-path */
+    .diagonal-header {
+      background: linear-gradient(135deg, #185FA5 0%, #2575c0 60%, #468fd9 100%);
+      clip-path: polygon(0 0, 100% 0, 100% 84%, 0 100%);
+      padding: 42px 48px 75px 48px;
+      color: #ffffff;
+      position: relative;
+    }
+
+    /* Soft sky clouds subtle pattern inside header */
+    .header-cloud-decor {
+      position: absolute;
+      top: -30px;
+      left: -20px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(230, 241, 251, 0.18) 0%, rgba(255,255,255,0) 70%);
+      pointer-events: none;
+    }
+
+    .header-cloud-decor-2 {
+      position: absolute;
+      bottom: 20px;
+      right: 15%;
+      width: 320px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(133, 183, 235, 0.22) 0%, rgba(255,255,255,0) 70%);
+      pointer-events: none;
+    }
+
+    /* Table styles */
+    .receipt-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .receipt-table th {
+      background-color: #E6F1FB;
+      color: #185FA5;
+      font-weight: 700;
+      padding: 12px 18px;
+      font-size: 15px;
+      border-top: 1px solid #cce2f7;
+      border-bottom: 2px solid #85B7EB;
+    }
+
+    .receipt-table td {
+      padding: 14px 18px;
+      font-size: 15px;
+      border-bottom: 1px solid #edf4fc;
+      color: #1e293b;
+    }
+
+    .receipt-table tr:nth-child(even) td {
+      background-color: #fafcff;
+    }
+
+    /* Loyalty stamp style */
+    .loyalty-banner {
+      background: linear-gradient(90deg, #E6F1FB 0%, #f0f7ff 100%);
+      border: 1.5px dashed #85B7EB;
+    }
+  </style>
+</head>
+<body>
+<!-- A4 Printable Sheet -->
+<div class="a4-sheet">
+<!-- Top section: Header + Body info -->
+<div>
+<!-- DIAGONAL BANNER HEADER -->
+<header class="diagonal-header">
+<div class="header-cloud-decor"></div>
+<div class="header-cloud-decor-2"></div>
+<div class="relative z-10 flex items-center justify-between">
+<!-- Right side: Store Branding & Logo -->
+<div class="flex items-center gap-4">
+<!-- Simple oil drop logo inside a circle -->
+<div class="w-16 h-16 rounded-full bg-white/15 backdrop-blur-sm border-2 border-white/60 flex items-center justify-center shrink-0 shadow-inner">
+<svg class="w-9 h-9 text-white drop-shadow-sm" fill="currentColor" viewbox="0 0 24 24">
+<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+</svg>
+</div>
+<div>
+<h1 class="text-3xl font-black tracking-tight text-white cairo-title leading-tight drop-shadow-sm">
+                مركز البصرة لتبديل الزيوت
+              </h1>
+<div class="flex items-center gap-4 mt-1.5 text-[#E8F7F2] text-sm font-medium"><span class="flex items-center gap-1.5"><svg class="w-4 h-4 text-[#9FE1CB]" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>البصرة — الجزائر</span><span class="opacity-40">•</span><span class="flex items-center gap-1.5" dir="ltr"><svg class="w-4 h-4 text-[#9FE1CB]" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>0780 000 0000</span></div>
+</div>
+</div>
+<!-- Left side: Invoice Badge -->
+<div class="text-left bg-white/15 backdrop-blur-md px-5 py-3 rounded-2xl border border-white/30 shadow-sm">
+<span class="block text-xs uppercase tracking-wider text-[#9FE1CB] font-bold">إيصال خدمة معتمد</span>
+<span class="text-2xl font-black text-white cairo-title block mt-0.5">فاتورة تبديل زيت</span>
+</div>
+</div>
+</header>
+<!-- Content Area with Padding -->
+<div class="px-12 pt-4 pb-6">
+<!-- Meta Information Cards (Sky Blue Accents) -->
+<div class="grid grid-cols-2 gap-4 mb-7">
+<!-- Card 1: Invoice & Date Details -->
+<div class="bg-[#fafdfc] border border-[#bfeade] rounded-xl p-4.5 shadow-sm"><div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[#e1f5ef]"><span class="text-xs font-bold text-[#085041] uppercase">بيانات الفاتورة</span><span class="text-xs font-semibold px-2 py-0.5 bg-[#E8F7F2] text-[#085041] rounded-md">رسمية</span></div><div class="space-y-2 text-sm"><div class="flex justify-between items-center"><span class="text-gray-500 font-medium">رقم الفاتورة:</span><span class="font-bold text-gray-900 text-base" dir="ltr">#1024</span></div><div class="flex justify-between items-center"><span class="text-gray-500 font-medium">التاريخ:</span><span class="font-semibold text-gray-800" dir="ltr">27/11/2026</span></div></div></div>
+<!-- Card 2: Customer & Vehicle Details -->
+<div class="bg-[#fafdfc] border border-[#bfeade] rounded-xl p-4.5 shadow-sm"><div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[#e1f5ef]"><span class="text-xs font-bold text-[#085041] uppercase">بيانات العميل والمركبة</span><span class="text-xs font-semibold px-2 py-0.5 bg-[#E8F7F2] text-[#085041] rounded-md">سجل الصيانة</span></div><div class="space-y-2 text-sm"><div class="flex justify-between items-center"><span class="text-gray-500 font-medium">الزبون:</span><span class="font-bold text-gray-900">علي حسن</span></div><div class="flex justify-between items-center"><span class="text-gray-500 font-medium">السيارة:</span><span class="font-semibold text-gray-800">كامري 2019</span></div></div></div>
+</div>
+<!-- Meter Mileage Banner -->
+<div class="bg-[#E8F7F2] rounded-xl p-4 border border-[#9FE1CB] mb-7 flex items-center justify-around shadow-sm"><div class="text-center"><span class="block text-xs font-bold text-[#085041] mb-1">العداد الحالي</span><span class="text-lg font-black text-gray-900 cairo-title" dir="ltr">84,200 كم</span></div><div class="h-8 w-px bg-[#9FE1CB]"></div><div class="text-center"><span class="block text-xs font-bold text-[#085041] mb-1">الزيارة القادمة</span><span class="text-lg font-black text-[#085041] cairo-title" dir="ltr">89,200 كم</span></div></div>
+<!-- Items Table -->
+<div class="border border-[#bfeade] rounded-xl overflow-hidden shadow-sm mb-7">
+<table class="receipt-table">
+<thead>
+<tr>
+<th class="text-right w-14">#</th>
+<th class="text-right">الصنف والخدمة</th>
+<th class="text-left w-32">المبلغ (د.ع)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="font-semibold text-gray-500">1</td>
+<td class="font-bold text-gray-900">زيت 5W-30 ×4</td>
+<td class="text-left font-black text-gray-800" dir="ltr">48,000</td>
+</tr>
+<tr>
+<td class="font-semibold text-gray-500">2</td>
+<td class="font-bold text-gray-900">فلتر زيت</td>
+<td class="text-left font-black text-gray-800" dir="ltr">7,000</td>
+</tr>
+<tr>
+<td class="font-semibold text-gray-500">3</td>
+<td class="font-bold text-gray-900">فلتر هواء</td>
+<td class="text-left font-black text-gray-800" dir="ltr">8,000</td>
+</tr>
+<tr>
+<td class="font-semibold text-gray-500">4</td>
+<td class="font-bold text-gray-900">غسيل خارجي</td>
+<td class="text-left font-black text-gray-800" dir="ltr">10,000</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Totals & Loyalty Grid -->
+<div class="grid grid-cols-12 gap-5 items-stretch">
+<!-- Left: Loyalty Program Banner (Takes 6 cols) -->
+<div class="col-span-6 loyalty-banner rounded-xl p-4.5 flex flex-col justify-between"><div><div class="flex items-center gap-2 mb-2"><span class="w-6 h-6 rounded-full bg-[#085041] text-white flex items-center justify-center text-xs font-bold">★</span><h3 class="font-bold text-[#085041] text-sm">برنامج مكافآت الغسيل</h3></div><p class="text-base font-black text-gray-900 leading-relaxed mt-2 cairo-title">الغسلة الخامسة مجاناً — باقي 2</p></div><div class="flex gap-2 mt-3 pt-3 border-t border-[#9FE1CB]/50"><div class="w-6 h-6 rounded-full bg-[#085041] text-white flex items-center justify-center text-xs">✓</div><div class="w-6 h-6 rounded-full bg-[#085041] text-white flex items-center justify-center text-xs">✓</div><div class="w-6 h-6 rounded-full bg-[#085041] text-white flex items-center justify-center text-xs">✓</div><div class="w-6 h-6 rounded-full border-2 border-dashed border-[#9FE1CB] bg-white flex items-center justify-center text-xs text-gray-400">4</div><div class="w-6 h-6 rounded-full border-2 border-[#085041] bg-white flex items-center justify-center text-xs font-bold text-[#085041]">هدية</div></div></div>
+<!-- Right: Summary & Total Card (Takes 6 cols) -->
+<div class="col-span-6 bg-[#fafdfc] border border-[#9FE1CB] rounded-xl p-4.5 shadow-sm space-y-2.5"><div class="flex justify-between items-center text-sm"><span class="text-gray-500 font-medium">المجموع:</span><span class="font-bold text-gray-800" dir="ltr">73,000 د.ع</span></div><div class="flex justify-between items-center text-sm"><span class="text-red-500 font-medium">الخصم:</span><span class="font-bold text-red-500" dir="ltr">- 3,000 د.ع</span></div><div class="pt-2.5 border-t-2 border-[#085041] flex justify-between items-center"><span class="text-base font-black text-[#085041] cairo-title">الإجمالي:</span><div class="text-left"><span class="text-2xl font-black text-[#085041] cairo-title" dir="ltr">70,000</span><span class="text-sm font-bold text-[#085041] mr-1">د.ع</span></div></div></div>
+</div>
+</div>
+</div>
+<!-- Bottom section: QR Code & Footer -->
+<div class="px-12 pb-10">
+<!-- Divider line -->
+<div class="w-full h-px bg-gradient-to-r from-transparent via-[#9FE1CB] to-transparent mb-6"></div>
+<!-- QR & Clean signature layout -->
+<div class="flex items-center justify-between">
+<!-- QR Code Block -->
+<div class="flex items-center gap-4">
+<div class="p-2 bg-white rounded-xl border border-[#bfeade] shadow-sm"><svg class="w-16 h-16 text-[#085041]" fill="currentColor" viewbox="0 0 24 24"><path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm8-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm11-2h2v2h-2v-2zm-3 2h2v2h-2v-2zm4 2h2v2h-2v-2zm-2 2h2v2h-2v-2zm4-2h2v4h-2v-4zm-4 4h2v2h-2v-2zm6-4h2v2h-2v-2zM5 5h2v2H5V5zm10 0h2v2h-2V5zM5 17h2v2H5v-2z"></path></svg></div>
+<div>
+<span class="block text-sm font-bold text-gray-800">امسح لعرض فاتورتك</span>
+<span class="block text-xs text-gray-500 mt-0.5">رمز التحقق الإلكتروني المعتمد</span>
+</div>
+</div>
+<!-- Center / Left: Thank you & Store Seal sign -->
+<div class="text-left">
+<div class="text-xl font-black text-[#085041] cairo-title mb-1">شكراً لزيارتكم</div>
+<div class="text-xs text-gray-400 font-medium">
+            نتمنى لكم قيادة آمنة ومريحة
+          </div>
+</div>
+</div>
+<!-- Bottom decorative subtle stripe -->
+<div class="mt-6 pt-3 border-t border-gray-100 flex justify-between items-center text-[11px] text-gray-400">
+<span>مركز البصرة لتبديل الزيوت • إيصال رسمي</span>
+<span>صفحة 1 من 1</span>
+</div>
+</div>
+</div>
+</body>
+</html>
