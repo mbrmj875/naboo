@@ -205,7 +205,7 @@ export const TOOL_DEFS: Record<string, ToolDef> = {
     parameters: obj({}),
   },
   car_spec: {
-    description: 'مواصفات زيت سيارة من دليل نابو: السعة مع الفلتر، اللزوجة، المواصفة، الفلتر، الفترة، ودرجة الثقة.',
+    description: 'مواصفات سيارة من دليل نابو: زيت المحرك (السعة مع الفلتر، اللزوجة، المواصفة، الفلتر، الفترة) وبقية السوائل إن وُجدت: زيت القير gear_oil، البريك brake_fluid، ماء الراديتر coolant، الهيدروليك power_steering، الدبل differential_oil، ودرجة الثقة.',
     parameters: obj({
       make: str('الشركة'),
       model: str('الموديل'),
@@ -213,6 +213,10 @@ export const TOOL_DEFS: Record<string, ToolDef> = {
       engine: str('المحرك أو السعة'),
       fuel: str('الوقود', { enum: ['petrol', 'diesel', 'hybrid'] }),
     }, ['make', 'model']),
+  },
+  vin_decode: {
+    description: 'افهم السيارة من رقم الشاصي (VIN، 17 خانة) مكتوباً أو مقروءاً من صورة لوحة الشاصي أو ملصق الزجاج. إن عُرفت كاملة ترجع مواصفاتها وكل زيوتها مثل car_spec، وإلا الشركة والسنة فقط.',
+    parameters: obj({ vin: str('رقم الشاصي كما هو، 17 خانة') }, ['vin']),
   },
   memory_save: {
     description: 'احفظ معلومة عن المحل طلب المستخدم تذكّرها.',

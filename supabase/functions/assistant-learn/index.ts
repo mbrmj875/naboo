@@ -26,6 +26,9 @@ import { addUsage, chat, costMicroUsd, type Usage, ZERO_USAGE } from '../_shared
 import { type EvalCase, runCases } from '../assistant-chat/eval_core.ts';
 import { type Lesson, MAX_RULES, notesMessage, pickNotes } from '../assistant-chat/lessons.ts';
 import { PROMPT_VERSION } from '../assistant-chat/prompt.ts';
+import { carSpec } from '../assistant-chat/car_spec.ts';
+import { SEED_CARS, SEED_PARTS, SEED_PER_CALL } from '../assistant-chat/seed_cars.ts';
+import { decodeVin } from '../assistant-chat/vin.ts';
 import { DIALOGS, PARAPHRASE_STYLES, paraphraseCases, runDialogs, summarizeDialogs } from './dialog_eval.ts';
 import { BENCH, BENCH_PARTS, benchPart } from './bench_tasks.ts';
 import { INVOICE_PARTS, runInvoicePart } from './invoice_eval.ts';
@@ -597,6 +600,44 @@ async function evaluateResponderLesson(admin: SupabaseClient) {
   return { stage: 'responder_lesson', lesson_id: lesson.id, publish: d.publish, reason: d.reason };
 }
 
+// ------------------------------------------------------------------ دليل السيارات (ش4)
+/** يملأ جزءاً من SEED_CARS: 4 سيارات بالتوازي، كل واحدة بحث ويب واحد على الأكثر. */
+async function seedCars(admin: SupabaseClient, part: number) {
+  const cars = SEED_CARS.slice(part * SEED_PER_CALL, (part + 1) * SEED_PER_CALL);
+  const out = await Promise.all(cars.map(async (c) => {
+    const r = await carSpec(c, { admin, timeoutMs: 55_000 }).catch((e) => ({
+      result: { ok: false, error: String(e).slice(0, 120) } as Record<string, unknown>, usage: ZERO_USAGE, usedWeb: false,
+    }));
+    const row = ((r.result.rows ?? []) as Record<string, unknown>[])[0];
+    const extra = (r.result.extra ?? {}) as Record<string, unknown>;
+    return {
+      car: `${c.make} ${c.model} ${c.year} ${c.engine ?? ''}`.trim(),
+      oil: row ? `${row.capacity_l ?? '-'} L ${row.oil ?? '-'}` : null,
+      fluids: row ? ['gear_oil', 'brake_fluid', 'coolant', 'power_steering', 'differential_oil'].filter((k) => row[k]).length : 0,
+      confidence: row?.confidence ?? extra.confidence ?? r.result.error ?? null,
+      usage: r.usage,
+    };
+  }));
+  const usage = out.reduce((u, x) => addUsage(u, x.usage), ZERO_USAGE);
+  await addCost(admin, LEARN_TENANT, 'app', costMicroUsd(usage), { searches: out.length });
+  return { stage: 'seed_cars', part, parts: SEED_PARTS, cars: out.map(({ usage: _u, ...x }) => x), cost_micro_usd: costMicroUsd(usage) };
+}
+
+/** فحص الشاصي من أوله لآخره: فكّ + مواصفات، بلا حساب محل. */
+async function vinProbe(admin: SupabaseClient, vins: string[]) {
+  const out = [];
+  for (const v of vins.slice(0, 6)) {
+    const d = await decodeVin(v, { admin });
+    let spec: Record<string, unknown> | null = null;
+    if (d?.level === 'full' && d.make && d.model) {
+      const r = await carSpec({ make: d.make, model: d.model, year: d.year, engine: d.engine, fuel: d.fuel }, { admin, timeoutMs: 55_000 });
+      spec = ((r.result.rows ?? []) as Record<string, unknown>[])[0] ?? { confidence: (r.result.extra as Record<string, unknown>)?.confidence ?? null };
+    }
+    out.push({ vin: v, decoded: d, spec });
+  }
+  return { stage: 'vin_probe', results: out };
+}
+
 // ------------------------------------------------------------------ الخادم
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405);
@@ -611,8 +652,10 @@ Deno.serve(async (req) => {
 
   let op = 'nightly';
   let part = 0;
+  let vins: string[] = [];
   try {
     const body = await req.json();
+    vins = Array.isArray(body?.vins) ? body.vins.map(String) : [];
     op = String(body?.op ?? 'nightly');
     part = Number(body?.part ?? 0);
   } catch { /* جسم فارغ */ }
@@ -622,6 +665,8 @@ Deno.serve(async (req) => {
     if (op === 'eval_responder') return json({ ok: true, ...(await evalResponder(admin)) });
     if (op === 'eval_dialog') return json({ ok: true, ...(await evalDialog(admin, part)) });
     if (op === 'eval_bench') return json({ ok: true, ...(await evalBench(admin, part)) });
+    if (op === 'seed_cars') return json({ ok: true, ...(await seedCars(admin, part)) });
+    if (op === 'vin_probe') return json({ ok: true, ...(await vinProbe(admin, vins)) });
     if (op === 'eval_invoice') return json({ ok: true, ...(await evalInvoices(admin, part)) });
     if (op !== 'nightly') return json({ ok: false, error: 'bad_op' }, 400);
     const j = await judge(admin);

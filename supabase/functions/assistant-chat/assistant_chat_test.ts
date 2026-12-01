@@ -90,7 +90,7 @@ Deno.test('only known tools are declared, in a fixed order', () => {
 });
 
 Deno.test('every eval-case tool is defined', () => {
-  for (const n of ['stock_search', 'stock_low', 'product_detail', 'oil_card_find', 'car_history', 'customer_find', 'car_spec',
+  for (const n of ['stock_search', 'stock_low', 'product_detail', 'oil_card_find', 'car_history', 'customer_find', 'car_spec', 'vin_decode',
     'sales_summary', 'top_products', 'ratings_summary', 'staff_status', 'wa_status', 'debts_summary', 'cash_summary',
     'prepare_oil_card', 'prepare_car_wash', 'prepare_customer', 'prepare_product', 'prepare_expense', 'prepare_direct_sale',
     'propose_price_change', 'propose_stock_adjust', 'reorder_suggest', 'ui_describe', 'ui_navigate', 'ui_highlight',

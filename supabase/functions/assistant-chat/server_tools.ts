@@ -10,10 +10,11 @@ import { chat, type Usage, ZERO_USAGE } from '../_shared/llm.ts';
 import { sendOpsMail } from '../_shared/ops_mail.ts';
 import { sanitizeForLog } from '../_shared/sanitize.ts';
 import { carSpec, type LookupDeps } from './car_spec.ts';
+import { decodeVin } from './vin.ts';
 import { checkMemoryText, MEMORY_LIMIT } from './knowledge.ts';
 import { buildInvoiceRead, invoiceReadMessages, invoiceToolResult } from './invoice_read.ts';
 
-export const SERVER_TOOLS = new Set(['car_spec', 'support_handoff', 'memory_save', 'read_supplier_invoice']);
+export const SERVER_TOOLS = new Set(['car_spec', 'vin_decode', 'support_handoff', 'memory_save', 'read_supplier_invoice']);
 
 export type ServerToolCtx = {
   admin: SupabaseClient;
@@ -25,6 +26,8 @@ export type ServerToolCtx = {
   /** من حفظ المعلومة: «المالك» أو «موظف». الاسم لا يصل الخادم (ق35). */
   createdBy?: string | null;
   search?: LookupDeps['search'];
+  /** فكّ الشاصي (الاختبارات تمرّر بديلاً عن الشبكة). */
+  fetchFn?: typeof fetch;
   searchTimeoutMs?: number;
   /** آخر صورة في المحادثة (لقراءة فاتورة المورّد). */
   image?: string | null;
@@ -41,6 +44,37 @@ export async function runServerTool(name: string, args: Record<string, unknown>,
       const read = buildInvoiceRead(r.text);
       if (read.lines.length === 0) return { result: { ok: false, tool: name, error: 'no_lines' }, usage: r.usage, usedWeb: false };
       return { result: invoiceToolResult(read), usage: r.usage, usedWeb: false };
+    }
+    if (name === 'vin_decode') {
+      const d = await decodeVin(String(args.vin ?? ''), { admin: ctx.admin, fetchFn: ctx.fetchFn });
+      if (!d) return fail(name, 'bad_vin');
+      const car = { vin: d.vin, make: d.make, model: d.model, year: d.year, engine: d.engine, engine_code: d.engine_code,
+        cylinders: d.cylinders, fuel: d.fuel, trim: d.trim, country: d.country };
+      if (d.level === 'full' && d.make && d.model) {
+        // عرفنا السيارة كاملة: مواصفاتها في نفس الأداة، فبطاقة car_spec تظهر كما هي.
+        const spec = await carSpec(
+          { make: d.make, model: d.model, year: d.year, engine: d.engine, fuel: d.fuel },
+          { admin: ctx.admin, search: ctx.search, timeoutMs: ctx.searchTimeoutMs },
+        );
+        const extra = (spec.result.extra ?? {}) as Record<string, unknown>;
+        return { ...spec, result: { ...spec.result, extra: { ...extra, vin_car: car, vin_check_ok: d.check_ok } } };
+      }
+      return {
+        result: {
+          ok: d.level !== 'none',
+          tool: name,
+          rows: [car],
+          total: 1,
+          source: 'رقم الشاصي',
+          extra: {
+            level: d.level,
+            ...(d.check_ok === false ? { warning: 'رقم التحقق لا يطابق: غالباً خانة مقروءة غلط، اطلب إعادة الرقم' } : {}),
+            need: d.level === 'none' ? 'الرقم غير معروف: اسأل عن الشركة والموديل' : 'نعرف الشركة والسنة فقط: اسأل سؤالاً واحداً عن الموديل والمحرك ثم car_spec',
+          },
+        },
+        usage: ZERO_USAGE,
+        usedWeb: false,
+      };
     }
     if (name === 'car_spec') {
       const year = Number(args.year);

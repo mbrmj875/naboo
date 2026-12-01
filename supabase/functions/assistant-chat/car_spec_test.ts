@@ -87,7 +87,7 @@ const searchResult = (text: string, sources = [{ url: toyota, title: 'Toyota' }]
 
 Deno.test('car_spec: a verified row in the guide answers without search', async () => {
   const { admin, writes } = fakeAdmin([
-    { id: 1, make: 'toyota', model: 'corolla', year_from: 2014, year_to: 2018, oil_capacity_l: 4.2, viscosity_primary: '0W-20', confidence: 'verified', hits: 3, sources: [] },
+    { id: 1, make: 'toyota', model: 'corolla', year_from: 2014, year_to: 2018, oil_capacity_l: 4.2, viscosity_primary: '0W-20', confidence: 'verified', hits: 3, sources: [], fluids: { brake: { type: 'DOT 3' } } },
   ]);
   let searched = false;
   const r = await carSpec({ make: 'تويوتا', model: 'Corolla', year: 2015 }, {
@@ -144,4 +144,58 @@ Deno.test('grade: a clear majority over one dissenting site goes to review, neve
   // اثنان ضد اثنين: متعارض.
   f.per_source.push({ url: 'https://shop.other.com/y', capacity_l: 4.8, viscosity: '5W-30' });
   assertEquals(grade(f, [], 'toyota'), 'unverified');
+});
+
+Deno.test('car_spec: a trusted row without fluids is searched once, oil kept, fluids added', async () => {
+  const { admin, writes } = fakeAdmin([
+    { id: 7, make: 'toyota', model: 'camry', year_from: 2012, year_to: 2017, engine: '2.5', oil_capacity_l: 4.4, viscosity_primary: '0W-20', confidence: 'verified', locked: true, hits: 1, sources: [] },
+  ]);
+  const r = await carSpec({ make: 'تويوتا', model: 'camry', year: 2014, engine: '2.5L' }, {
+    admin,
+    search: searchResult(`{"capacity_l": 4.6, "viscosity_primary": "0W-20", "fluids": {"atf": {"type": "Toyota ATF WS", "capacity_l": 3.5}, "brake": {"type": "DOT 3"}, "coolant": {"type": "Toyota SLLC", "color": "وردي"}}, "per_source": [{"url": "${toyota}", "capacity_l": 4.6, "viscosity": "0W-20"}]}`),
+  });
+  const row = (r.result.rows as Record<string, unknown>[])[0];
+  assertEquals(row.capacity_l, 4.4); // المقفول لا يتغيّر
+  assertEquals(row.gear_oil, 'Toyota ATF WS — 3.5 لتر');
+  assertEquals(row.brake_fluid, 'DOT 3');
+  assertEquals(row.coolant, 'Toyota SLLC — وردي');
+  assertEquals(writes[0].op, 'update');
+  assert(!('oil_capacity_l' in writes[0].row));
+});
+
+Deno.test('car_spec: the engine is part of the key (no 3.6 answer for a 5.7)', async () => {
+  const { admin, writes } = fakeAdmin([
+    { id: 9, make: 'chrysler', model: '300', year_from: 2011, year_to: 2020, engine: '3.6', oil_capacity_l: 5.6, viscosity_primary: '0W-20', confidence: 'verified', hits: 2, sources: [], fluids: {} },
+  ]);
+  let searched = false;
+  await carSpec({ make: 'كرايسلر', model: '300', year: 2015, engine: '5.7 HEMI' }, {
+    admin,
+    search: () => ((searched = true), searchResult(`{"capacity_l": 6.6, "viscosity_primary": "5W-20", "per_source": [{"url": "https://www.mopar.com/x", "capacity_l": 6.6, "viscosity": "5W-20"}]}`)()),
+  });
+  assert(searched);
+  assertEquals(writes[0].op, 'insert');
+  assertEquals(writes[0].row.engine, '5.7');
+  assertEquals(writes[0].row.make, 'chrysler');
+});
+
+Deno.test('normEngine reads displacement in any spelling', async () => {
+  const { normEngine } = await import('./car_spec.ts');
+  assertEquals(normEngine('2.5L 4cyl'), '2.5');
+  assertEquals(normEngine('2500cc'), '2.5');
+  assertEquals(normEngine('3,6'), '3.6');
+  assertEquals(normEngine('V6'), null);
+});
+
+Deno.test('car_spec: trusted oil kept and fluids saved even when the oil sources now disagree', async () => {
+  const { admin, writes } = fakeAdmin([
+    { id: 3, make: 'toyota', model: 'avalon', year_from: 2013, year_to: 2018, engine: '3.5', oil_capacity_l: 6.1, viscosity_primary: '0W-20', confidence: 'verified', hits: 1, sources: [] },
+  ]);
+  const r = await carSpec({ make: 'toyota', model: 'avalon', year: 2016, engine: '3.5' }, {
+    admin,
+    search: searchResult(`{"capacity_l": 6.4, "viscosity_primary": "0W-20", "fluids": {"brake": {"type": "DOT 3"}}, "per_source": [{"url": "${a}", "capacity_l": 6.4}, {"url": "${b}", "capacity_l": 5.7}]}`, []),
+  });
+  const row = (r.result.rows as Record<string, unknown>[])[0];
+  assertEquals(row.capacity_l, 6.1);
+  assertEquals(row.brake_fluid, 'DOT 3');
+  assertEquals(writes[0].row.fluids, { brake: { type: 'DOT 3' } });
 });

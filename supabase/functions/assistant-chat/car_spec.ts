@@ -19,8 +19,14 @@ export type CarFacts = {
   interval_km?: number;
   year_from?: number;
   year_to?: number;
+  fluids?: Fluids;
   per_source?: { url: string; capacity_l?: number; viscosity?: string; official?: boolean }[];
 };
+
+/** سوائل غير زيت المحرك (ش2). كل واحد اختياري: ما لم يجده البحث يبقى فارغاً. */
+export type Fluid = { type: string; capacity_l?: number; color?: string };
+export type Fluids = Partial<Record<'atf' | 'manual_gear' | 'brake' | 'coolant' | 'power_steering' | 'differential', Fluid>>;
+export const FLUID_KEYS = ['atf', 'manual_gear', 'brake', 'coolant', 'power_steering', 'differential'] as const;
 
 export type Confidence = 'verified' | 'single_source' | 'unverified';
 
@@ -31,6 +37,9 @@ const MAKER_DOMAINS: Record<string, string[]> = {
   ford: ['ford'], mazda: ['mazda'], suzuki: ['suzuki'], volkswagen: ['volkswagen', 'vw.com'], bmw: ['bmw'],
   mercedes: ['mercedes'], chery: ['chery'], geely: ['geely'], changan: ['changan'], peugeot: ['peugeot'],
   renault: ['renault'], dodge: ['dodge', 'mopar'], jeep: ['jeep', 'mopar'], isuzu: ['isuzu'], subaru: ['subaru'],
+  chrysler: ['chrysler', 'mopar'], ram: ['ramtrucks', 'mopar'], cadillac: ['cadillac', 'gm.com'], buick: ['buick', 'gm.com'],
+  lincoln: ['lincoln', 'ford'], genesis: ['genesis', 'hyundai'], infiniti: ['infiniti', 'nissan'], haval: ['haval', 'gwm'],
+  mg: ['mgmotor'], 'land rover': ['landrover'],
 };
 
 /** أسماء عربية شائعة للصانع. الأسماء الدارجة للموديلات في جدول assistant_car_aliases. */
@@ -40,7 +49,22 @@ const MAKE_AR: Record<string, string> = {
   'شوفرليت': 'chevrolet', 'جمس': 'gmc', 'فورد': 'ford', 'مازدا': 'mazda', 'سوزوكي': 'suzuki', 'فولكس': 'volkswagen',
   'بي ام': 'bmw', 'مرسيدس': 'mercedes', 'شيري': 'chery', 'جيلي': 'geely', 'شانجان': 'changan', 'بيجو': 'peugeot',
   'رينو': 'renault', 'دوج': 'dodge', 'جيب': 'jeep', 'ايسوزو': 'isuzu', 'سوبارو': 'subaru',
+  // كانت «كرايسلر» تُحفظ صانعاً آخر فتكررت كرايسلر 300 بقيمتين (دراسة 2026-12-01).
+  'كرايسلر': 'chrysler', 'كرايزلر': 'chrysler', 'رام': 'ram', 'كاديلاك': 'cadillac', 'بيوك': 'buick', 'لينكولن': 'lincoln',
+  'جينيسيس': 'genesis', 'جنسس': 'genesis', 'انفنتي': 'infiniti', 'انفينيتي': 'infiniti', 'هافال': 'haval', 'ام جي': 'mg',
+  'لاند روفر': 'land rover', 'رنج': 'land rover', 'شيفروليت': 'chevrolet', 'شفروليه': 'chevrolet', 'لكسز': 'lexus',
+  'mercedes benz': 'mercedes', 'chevy': 'chevrolet', 'vw': 'volkswagen',
 };
+
+/** حجم المحرك كمفتاح ثابت («2.5L 4cyl» و«2500cc» → «2.5»). بلا حجم = null. */
+export function normEngine(e?: string | null): string | null {
+  if (!e) return null;
+  const d = /(\d)[.,](\d)/.exec(e);
+  if (d) return `${d[1]}.${d[2]}`;
+  const cc = /(\d{3,4})\s*(cc|سي)/i.exec(e);
+  if (cc) return (Number(cc[1]) / 1000).toFixed(1);
+  return null;
+}
 
 export function norm(s: string): string {
   return s.trim().toLowerCase()
@@ -130,6 +154,7 @@ export function parseFacts(text: string): CarFacts | null {
       interval_km: num(o.interval_km),
       year_from: num(o.year_from),
       year_to: num(o.year_to),
+      fluids: parseFluids(o.fluids, num, str),
       per_source: per.filter((p): p is Record<string, unknown> => !!p && typeof p === 'object').map((p) => ({
         url: String(p.url ?? ''),
         capacity_l: num(p.capacity_l),
@@ -142,10 +167,33 @@ export function parseFacts(text: string): CarFacts | null {
   }
 }
 
+function parseFluids(
+  v: unknown,
+  num: (x: unknown) => number | undefined,
+  str: (x: unknown, max?: number) => string | undefined,
+): Fluids | undefined {
+  if (!v || typeof v !== 'object') return undefined;
+  const o = v as Record<string, unknown>;
+  const out: Fluids = {};
+  for (const k of FLUID_KEYS) {
+    const f = o[k];
+    if (!f || typeof f !== 'object') continue;
+    const x = f as Record<string, unknown>;
+    const type = str(x.type, 60);
+    if (!type) continue;
+    const cap = num(x.capacity_l);
+    out[k] = { type, ...(cap && cap > 0 && cap < 30 ? { capacity_l: cap } : {}), ...(str(x.color, 20) ? { color: str(x.color, 20) } : {}) };
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 const SEARCH_PROMPT = `ابحث في الإنترنت عن مواصفات زيت المحرك لهذه السيارة، وأجب بكائن JSON واحد فقط بلا شرح:
 {"capacity_l": سعة الزيت مع الفلتر باللتر, "viscosity_primary": "اللزوجة الموصى بها", "viscosity_alt": "بديل مقبول أو null",
  "oil_spec": "المواصفة API/ACEA/ILSAC", "filter_refs": ["رقم فلتر الزيت الأصلي"], "interval_km": فترة الغيار بالكيلومتر,
  "year_from": أول سنة تنطبق عليها, "year_to": آخر سنة,
+ "fluids": {"atf": {"type": "زيت القير الأوتوماتيك (مثل ATF WS)", "capacity_l": كمية التبديل العادي (تفريغ وتعبئة) لا السعة الكلية}, "manual_gear": {"type": "زيت القير اليدوي", "capacity_l": ...} أو null,
+  "brake": {"type": "DOT 3 أو DOT 4"}, "coolant": {"type": "نوع ماء الراديتر", "color": "لونه بالعربي (أحمر، وردي، أخضر، أزرق، برتقالي)", "capacity_l": ...},
+  "power_steering": {"type": "زيت الهيدروليك (الباور)، أو «كهربائي بلا زيت»"}, "differential": {"type": "زيت الدبل", "capacity_l": ...} أو null},
  "per_source": [{"url": "رابط المصدر", "capacity_l": السعة فيه, "viscosity": "اللزوجة فيه", "official": true إن كان موقع الشركة أو دليل المالك}]}
 اكتب في per_source كل مصدر قرأته بما قاله هو، حتى لو اختلف. لا تخمّن: الحقل المجهول null.`;
 
@@ -157,6 +205,8 @@ export type LookupDeps = {
   search?: (q: CarQuery) => Promise<ChatResult>;
   /** مهلة البحث؛ البذرة تعطي وقتاً أطول. */
   timeoutMs?: number;
+  /** لا يعيد البحث لصف موثّق ينقصه السوائل (الاختبارات). */
+  noRefresh?: boolean;
 };
 
 /**
@@ -164,13 +214,13 @@ export type LookupDeps = {
  * قبل الجواب فيرجع فارغاً («length»)، فالحد 4000. المهلة 25 ثانية في المحادثة،
  * وأطول في البذرة.
  */
-async function webSearch(q: CarQuery, timeoutMs = 25_000): Promise<ChatResult> {
+async function webSearch(q: CarQuery, timeoutMs = 30_000): Promise<ChatResult> {
   const car = [q.make, q.model, q.year, q.engine, q.fuel].filter(Boolean).join(' ');
   return chat({
     messages: [{ role: 'system', content: SEARCH_PROMPT }, { role: 'user', content: car }],
     tools: [{ type: 'deepseek_web_search' }],
     effort: 'low',
-    maxTokens: 4000,
+    maxTokens: 5000,
   }, timeoutMs);
 }
 
@@ -186,9 +236,28 @@ function toRow(r: SpecRow, make: string, model: string): Record<string, unknown>
     spec: r.oil_spec ?? undefined,
     filter: Array.isArray(r.oil_filter_refs) && r.oil_filter_refs.length ? (r.oil_filter_refs as string[]).join('، ') : undefined,
     interval_km: r.interval_km ?? undefined,
+    engine: r.engine ?? undefined,
+    ...fluidCols(r.fluids as Fluids | null | undefined),
     confidence: r.confidence,
     sources: r.sources ?? [],
   };
+}
+
+const FLUID_LABEL: Record<(typeof FLUID_KEYS)[number], string> = {
+  atf: 'gear_oil', manual_gear: 'manual_gear_oil', brake: 'brake_fluid', coolant: 'coolant',
+  power_steering: 'power_steering', differential: 'differential_oil',
+};
+
+/** كل سائل نصاً واحداً جاهزاً للعرض: «ATF WS — 3.5 لتر». */
+export function fluidCols(f?: Fluids | null): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!f) return out;
+  for (const k of FLUID_KEYS) {
+    const x = f[k];
+    if (!x?.type) continue;
+    out[FLUID_LABEL[k]] = [x.type, x.color, x.capacity_l ? `${x.capacity_l} لتر` : null].filter(Boolean).join(' — ');
+  }
+  return out;
 }
 
 /** نتيجة بصيغة الهاتف (AssistantToolResult.fromStore) + الكلفة. */
@@ -208,14 +277,22 @@ export async function carSpec(q: CarQuery, deps: LookupDeps): Promise<{ result: 
     }
   }
   const year = q.year && q.year > 1970 && q.year < 2100 ? Math.round(q.year) : null;
+  const engine = normEngine(q.engine);
 
+  // المحرك جزء من المفتاح: نفس الموديل بمحركين له سعتان (كرايسلر 300: 3.6 و5.7).
   let sel = deps.admin.from('assistant_car_specs').select('*').eq('make', mk).eq('model', model);
   if (year) sel = sel.lte('year_from', year).gte('year_to', year);
-  const found = await sel.order('confidence', { ascending: false }).limit(1);
-  const hit = found.data?.[0] as SpecRow | undefined;
-  if (hit && (hit.confidence === 'verified' || hit.locked)) {
+  if (engine) sel = sel.eq('engine', engine);
+  const found = await sel.order('hits', { ascending: false }).limit(5);
+  const rowsFound = (found.data ?? []) as SpecRow[];
+  const hit = rowsFound.find((r) => r.confidence === 'verified' || r.locked) ?? rowsFound[0];
+  const otherEngines = engine ? [] : [...new Set(rowsFound.map((r) => r.engine).filter((e) => e && e !== hit?.engine))];
+  const extraGuide = { from: 'guide', ...(otherEngines.length ? { other_engines: otherEngines, note: 'المحرك غير محدد: هذا الأشيع، واذكر البقية' } : {}) };
+  const trusted = hit && (hit.confidence === 'verified' || hit.locked);
+  // الدليل القديم فيه زيت المحرك فقط: يُعاد البحث مرة لملء بقية السوائل.
+  if (trusted && (hit.fluids || deps.noRefresh)) {
     await deps.admin.from('assistant_car_specs').update({ hits: Number(hit.hits ?? 0) + 1 }).eq('id', hit.id);
-    return { result: ok([toRow(hit, mk, model)], { from: 'guide' }), usage: ZERO_USAGE, usedWeb: false };
+    return { result: ok([toRow(hit, mk, model)], extraGuide), usage: ZERO_USAGE, usedWeb: false };
   }
 
   // غائب، أو بمصدر واحد فيُعاد فحصه وقد يرتقي.
@@ -229,14 +306,21 @@ export async function carSpec(q: CarQuery, deps: LookupDeps): Promise<{ result: 
       detail: (e as { detail?: string; status?: number }).detail ?? null,
       status: (e as { status?: number }).status ?? null,
     };
-    if (hit) return { result: ok([toRow(hit, mk, model)], { from: 'guide' }), usage: ZERO_USAGE, usedWeb: false };
+    if (hit) return { result: ok([toRow(hit, mk, model)], extraGuide), usage: ZERO_USAGE, usedWeb: false };
     return { result: { ok: false, tool: 'car_spec', error: 'search_failed' }, usage: ZERO_USAGE, usedWeb: true };
   }
   const facts = parseFacts(r.text);
   const sources = r.sources ?? [];
   const conf = facts ? grade(facts, sources, mk) : 'unverified';
+  if (hit && trusted && (!facts || conf === 'unverified')) {
+    // زيت المحرك الموثّق يبقى. السوائل من نفس البحث تُحفظ إن وُجدت، وإلا {}
+    // حتى لا يُعاد البحث مع كل سؤال.
+    const fill = { fluids: facts?.fluids ?? {}, updated_at: new Date().toISOString() };
+    await deps.admin.from('assistant_car_specs').update(fill).eq('id', hit.id);
+    return { result: ok([toRow({ ...hit, ...fill }, mk, model)], extraGuide), usage: r.usage, usedWeb: true };
+  }
   if (!facts || conf === 'unverified') {
-    if (hit) return { result: ok([toRow(hit, mk, model)], { from: 'guide' }), usage: r.usage, usedWeb: true };
+    if (hit) return { result: ok([toRow(hit, mk, model)], extraGuide), usage: r.usage, usedWeb: true };
     return {
       result: ok([], { confidence: 'unverified', note: 'المصادر متعارضة أو غير كافية' }),
       usage: r.usage,
@@ -254,7 +338,7 @@ export async function carSpec(q: CarQuery, deps: LookupDeps): Promise<{ result: 
     model,
     year_from: Math.min(facts.year_from ?? y, y),
     year_to: Math.max(facts.year_to ?? y, y),
-    engine: q.engine?.slice(0, 40) ?? null,
+    engine: engine ?? (hit?.engine as string | null | undefined) ?? null,
     fuel: ['petrol', 'diesel', 'hybrid'].includes(q.fuel ?? '') ? q.fuel : null,
     oil_capacity_l: facts.capacity_l,
     viscosity_primary: facts.viscosity_primary,
@@ -262,11 +346,18 @@ export async function carSpec(q: CarQuery, deps: LookupDeps): Promise<{ result: 
     oil_spec: facts.oil_spec ?? null,
     oil_filter_refs: facts.filter_refs ?? [],
     interval_km: facts.interval_km && facts.interval_km >= 1000 && facts.interval_km <= 50000 ? Math.round(facts.interval_km) : null,
+    fluids: facts.fluids ?? (hit?.fluids as Fluids | undefined) ?? null,
     sources: srcList,
     confidence: conf,
     hits: Number(hit?.hits ?? 0) + 1,
     updated_at: fetched,
   };
+  if (hit && trusted) {
+    // صف موثّق أو مقفول: زيت المحرك فيه يبقى، والبحث يضيف السوائل فقط.
+    const fill = { fluids: row.fluids, hits: row.hits, updated_at: fetched, ...(hit.engine ? {} : engine ? { engine } : {}) };
+    await deps.admin.from('assistant_car_specs').update(fill).eq('id', hit.id);
+    return { result: ok([toRow({ ...hit, ...fill }, mk, model)], { ...extraGuide, from: 'guide' }), usage: r.usage, usedWeb: true };
+  }
   if (hit) {
     await deps.admin.from('assistant_car_specs').update(row).eq('id', hit.id);
   } else {

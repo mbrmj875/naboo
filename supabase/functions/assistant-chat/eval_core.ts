@@ -46,6 +46,7 @@ const READ_TOOLS = [
   'car_history',
   'customer_find',
   'car_spec',
+  'vin_decode',
 ];
 const REPORT_TOOLS = ['sales_summary', 'top_products', 'ratings_summary', 'staff_status', 'wa_status'];
 const MONEY_TOOLS = ['debts_summary', 'cash_summary', 'expenses_summary'];
@@ -80,6 +81,7 @@ export function toolsFor(profile: string): string[] {
         'car_history',
         'customer_find',
         'car_spec',
+        'vin_decode',
         'prepare_oil_card',
         'prepare_car_wash',
         'prepare_customer',

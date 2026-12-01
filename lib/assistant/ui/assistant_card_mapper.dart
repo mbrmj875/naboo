@@ -153,6 +153,14 @@ abstract final class AssistantCardMapper {
             if (x['spec'] != null) ('المواصفة', _s(x['spec'])),
             if (x['filter'] != null) ('فلتر الزيت', _s(x['filter'])),
             if (x['interval_km'] != null) ('الفترة', '${_num(x['interval_km'])} كم (تقريبية)'),
+            // بقية السوائل (ش2): نص جاهز من الخادم لكل واحد.
+            if (x['gear_oil'] != null) ('زيت القير', _s(x['gear_oil'])),
+            if (x['manual_gear_oil'] != null) ('القير اليدوي', _s(x['manual_gear_oil'])),
+            if (x['brake_fluid'] != null) ('زيت البريك', _s(x['brake_fluid'])),
+            if (x['power_steering'] != null) ('الهيدروليك', _s(x['power_steering'])),
+            if (x['coolant'] != null) ('ماء الراديتر', _s(x['coolant'])),
+            if (x['differential_oil'] != null) ('زيت الدبل', _s(x['differential_oil'])),
+            if (r.extra['vin_car'] is Map) ('الشاصي', _s((r.extra['vin_car'] as Map)['vin'])),
           ],
           sources: [
             if (x['sources'] is List)

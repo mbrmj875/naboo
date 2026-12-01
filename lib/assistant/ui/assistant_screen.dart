@@ -563,6 +563,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     'debts_summary' => 'أراجع الديون…',
     'staff_status' => 'أشوف الوردية…',
     'car_spec' => 'أدوّر مواصفة السيارة…',
+    'vin_decode' => 'أقرأ رقم الشاصي…',
     'ui_navigate' => 'أفتح الشاشة…',
     String t when t.startsWith('prepare_') => 'أجهّز البيانات…',
     _ => 'أفحص البيانات…',
