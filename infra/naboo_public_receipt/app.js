@@ -82,12 +82,16 @@
 
     if (r.state === "returned") card.append(el("p", "rcp-banner", "هذه الفاتورة مسترجعة."));
 
-    const fields = Array.isArray(r.fields) ? r.fields : [];
+    // الوصولات القديمة قد تحمل بريد الحساب بدل اسم الكاشير؛ لا يظهر للزبون.
+    const isEmail = (v) => /\S+@\S+\.\S+/.test(String(v || ""));
+    const fields = (Array.isArray(r.fields) ? r.fields : []).filter((f) => !isEmail(f[1]));
     if (fields.length) {
       const dl = el("dl", "rcp-fields");
       for (const f of fields) {
         const row = el("div");
-        row.append(el("dt", null, f[0]), el("dd", null, f[1]));
+        // أرقام العراق بصيغة 07… كما في الوصل المطبوع، بدل +964 المقلوبة في الاتجاه العربي.
+        const v = String(f[1] ?? "").replace(/(?:\+|00)?964\s?(7\d{9})\b/g, "0$1");
+        row.append(el("dt", null, f[0]), el("dd", null, v));
         dl.append(row);
       }
       card.append(dl);

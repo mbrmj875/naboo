@@ -6,6 +6,7 @@ import '../services/database_helper.dart';
 import '../theme/design_tokens.dart';
 import '../utils/screen_layout.dart';
 import '../assistant/ui/assistant_context_scope.dart';
+import '../printing/invoice_receipt_opener.dart';
 
 final _numFmt = NumberFormat('#,##0', 'ar');
 final _dateFmt = DateFormat('dd/MM/yyyy HH:mm', 'ar');
@@ -47,8 +48,9 @@ String _invoiceTypeAr(InvoiceType t) {
 Future<void> showInvoiceDetailSheet(
   BuildContext context,
   DatabaseHelper db,
-  int invoiceId,
-) async {
+  int invoiceId, {
+  bool showReceiptButton = true,
+}) async {
   final inv = await db.getInvoiceById(invoiceId);
   if (!context.mounted) return;
   if (inv == null) {
@@ -86,6 +88,13 @@ Future<void> showInvoiceDetailSheet(
                 scrollController: scrollController,
                 showDragHandle: true,
                 onClose: () => Navigator.pop(ctx),
+                // إعادة طباعة أو مشاركة فاتورة قديمة من أي مكان تُفتح فيه.
+                onReceipt: showReceiptButton
+                    ? () {
+                        Navigator.pop(ctx);
+                        openInvoiceReceipt(context, db, invoiceId);
+                      }
+                    : null,
               ),
             );
           },
@@ -225,9 +234,11 @@ class _InvoiceDetailContent extends StatelessWidget {
     required this.scrollController,
     required this.showDragHandle,
     required this.onClose,
+    this.onReceipt,
   });
 
   final Invoice invoice;
+  final VoidCallback? onReceipt;
   final bool isDark;
   final ScrollController? scrollController;
   final bool showDragHandle;
@@ -265,6 +276,14 @@ class _InvoiceDetailContent extends StatelessWidget {
                   ),
                 ),
               ),
+              if (onReceipt != null)
+                TextButton.icon(
+                  key: const ValueKey('invoice-detail-receipt'),
+                  onPressed: onReceipt,
+                  icon: const Icon(Icons.receipt_long_rounded, size: 20),
+                  label: const Text('الإيصال'),
+                  style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+                ),
               if (onClose != null)
                 IconButton(
                   onPressed: onClose,

@@ -191,7 +191,12 @@ class ReceiptRenderer {
     ReceiptDesign? design,
     bool monochrome = true,
   }) async {
-    final d = design ?? ReceiptDesign.fromStyle(style);
+    final d0 = design ?? ReceiptDesign.fromStyle(style);
+    // الورق الكبير بطابعة مكتبية: صفحة داكنة كاملة تستهلك الحبر، فتبقى
+    // الصفحة فاتحة ويبقى لون القالب في الجزء العلوي.
+    final d = paper.isRoll || monochrome
+        ? d0
+        : d0.copyWith(palette: d0.palette.lightPageForSheet());
     final w = paper.dots.toDouble();
     final baseSize = switch (paper) {
       ReceiptPaper.mm58 => 22.0,
@@ -735,6 +740,7 @@ class ReceiptRenderer {
           : y;
       logoRect = ui.Rect.fromLTWH((width - lw) / 2, top, lw, lh);
       if (design.header == ReceiptHeaderLayout.boxed) y += base * 0.5;
+      _logoPlate(c, logoRect);
       c.drawImageRect(
         logo,
         ui.Rect.fromLTWH(0, 0, logo.width.toDouble(), logo.height.toDouble()),
@@ -892,6 +898,23 @@ class ReceiptRenderer {
 
   /// رمز QR في [x],[y] مع بطاقته: فاتحة على الخلفية الداكنة، وخلفية نظيفة
   /// فوق العلامة المائية، حتى تقرؤه الكاميرا.
+  /// الشعار على خلفية داكنة يضيع (شعار كحلي على رأس كحلي)، فنضع له بطاقة فاتحة
+  /// كما نفعل مع رمز QR.
+  void _logoPlate(ui.Canvas c, ui.Rect r) {
+    if (mono) return;
+    final bg = _inTop && design.palette.isSet(ReceiptColorSlot.topBg)
+        ? ui.Color(design.palette.of(ReceiptColorSlot.topBg))
+        : paper;
+    if (bg.computeLuminance() >= 0.35) return;
+    c.drawRRect(
+      ui.RRect.fromRectAndRadius(
+        r.inflate(base * 0.35),
+        ui.Radius.circular(base * 0.35),
+      ),
+      ui.Paint()..color = _white,
+    );
+  }
+
   void _qrAt(
     ui.Canvas c,
     String qr,
@@ -1235,6 +1258,7 @@ class ReceiptRenderer {
         final lw = logo.width * scale, lh = logo.height * scale;
         final r = ui.Rect.fromLTWH(width - lw, sy, lw, lh);
         logoRect = r.shift(ui.Offset(storeX, 0));
+        _logoPlate(c, r);
         c.drawImageRect(
           logo,
           ui.Rect.fromLTWH(0, 0, logo.width.toDouble(), logo.height.toDouble()),

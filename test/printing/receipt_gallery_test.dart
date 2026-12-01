@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui' show ImageByteFormat;
+import 'dart:ui' show Color, ImageByteFormat;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
@@ -252,5 +252,44 @@ void main() {
       monochrome: false,
     );
     expect(r.height, greaterThan(_pageH(ReceiptPaper.a5)));
+  });
+
+  test('القالب الداكن على A4/A5 صفحته بيضاء ورأسه بلونه، والحراري كما هو', () async {
+    double lumAt(List<int> px, int w, int x, int y) {
+      final i = (y * w + x) * 4;
+      return (px[i] * 0.2126 + px[i + 1] * 0.7152 + px[i + 2] * 0.0722) / 255;
+    }
+
+    Future<(List<int>, int, int)> raw(ReceiptDesign d, ReceiptPaper p, String save) async {
+      final (_, r) = await _shot(d, paper: p, save: save);
+      final px = (await r.image.toByteData(format: ImageByteFormat.rawRgba))!
+          .buffer
+          .asUint8List();
+      return (px, r.image.width, r.image.height);
+    }
+
+    final dark = [
+      for (final e in ReceiptGallery.all)
+        if (Color(e.design.palette.paper).computeLuminance() < 0.35) e,
+    ];
+    expect(dark, isNotEmpty);
+    for (final e in dark) {
+      for (final p in [ReceiptPaper.a4, ReceiptPaper.a5]) {
+        final (px, w, h) = await raw(e.design, p, 'dark_sheet/${p.name}_${e.id}');
+        // أسفل الصفحة (خارج الرأس) فاتح.
+        expect(lumAt(px, w, w ~/ 20, h * 9 ~/ 10), greaterThan(0.8), reason: '${e.id} ${p.name}');
+        // الرأس يبقى بلونه الأصلي في القالب.
+        final top = Color(e.design.palette.of(ReceiptColorSlot.topBg));
+        final want = (top.r * 0.2126 + top.g * 0.7152 + top.b * 0.0722);
+        expect((lumAt(px, w, w ~/ 20, h ~/ 100 + 2) - want).abs(), lessThan(0.1), reason: '${e.id} ${p.name} top');
+      }
+    }
+    // الحراري الملوّن (الصورة المشارَكة) يبقى داكناً كما صُمّم.
+    final (px, w, h) = await raw(dark.first.design, ReceiptPaper.mm80, 'dark_sheet/mm80_${dark.first.id}');
+    var sum = 0.0;
+    for (var y = 0; y < h; y++) {
+      sum += lumAt(px, w, 3, y);
+    }
+    expect(sum / h, lessThan(0.35));
   });
 }

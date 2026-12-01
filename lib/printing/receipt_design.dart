@@ -366,6 +366,48 @@ class ReceiptPalette {
     for (final e in extra.entries) e.key.name: _hex(e.value),
   };
 
+  static double _lum(int argb) {
+    double ch(int s) {
+      final v = ((argb >> s) & 0xFF) / 255.0;
+      return v <= 0.03928
+          ? v / 12.92
+          : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+    }
+
+    return 0.2126 * ch(16) + 0.7152 * ch(8) + 0.0722 * ch(0);
+  }
+
+  /// للورق الكبير (A5/A4): إن كانت الورقة داكنة تصير بيضاء والنص بلونها
+  /// الداكن، ويبقى الجزء العلوي بألوانه الأصلية. الإيصال الحراري والصورة
+  /// المشارَكة لا يتغيّران.
+  ReceiptPalette lightPageForSheet() {
+    if (_lum(paper) >= 0.35) return this;
+    final m = Map<ReceiptColorSlot, int>.from(extra)
+      ..putIfAbsent(ReceiptColorSlot.topBg, () => paper)
+      ..putIfAbsent(ReceiptColorSlot.topInk, () => ink);
+    // الألوان المحسوبة من الورقة القديمة تُحسب من الجديدة.
+    m.remove(ReceiptColorSlot.grid);
+    final newInk = _lum(paper) < 0.12 ? paper : 0xFF1F2937;
+    // عنوان فاتح صُمّم للخلفية الداكنة لا يُقرأ على الأبيض.
+    final newAccent = _lum(accent) > 0.45 ? newInk : accent;
+    // النص فوق العنوان (شريط الإجمالي واسم المحل) يتبع العنوان الجديد.
+    if (newAccent != accent ||
+        ReceiptDesign.contrast(
+              m[ReceiptColorSlot.onAccent] ?? 0xFFFFFFFF,
+              newAccent,
+            ) <
+            4.5) {
+      m[ReceiptColorSlot.onAccent] = 0xFFFFFFFF;
+    }
+    return ReceiptPalette(
+      accent: newAccent,
+      ink: newInk,
+      paper: 0xFFFFFFFF,
+      muted: _lerp(newInk, 0xFFFFFFFF, 0.3),
+      extra: m,
+    );
+  }
+
   ReceiptPalette copyWith({int? accent, int? ink, int? paper, int? muted}) =>
       ReceiptPalette(
         accent: accent ?? this.accent,
