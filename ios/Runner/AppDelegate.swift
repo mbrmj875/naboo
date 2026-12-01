@@ -27,6 +27,7 @@ import UIKit
 final class SharedFilePlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegate {
   private static let extensions: Set<String> = [
     "xlsx", "xlsm", "xls", "csv", "tsv", "txt", "db", "sqlite", "sqlite3",
+    "docx", "ods", "htm", "html", "xml", "json", "vcf", "zip",
   ]
   private static let maxBytes = 25 * 1024 * 1024
 

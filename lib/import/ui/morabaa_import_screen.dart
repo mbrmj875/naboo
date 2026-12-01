@@ -112,6 +112,21 @@ class _MorabaaImportScreenState extends State<MorabaaImportScreen> {
                             r.messageAr ?? '',
                             style: const TextStyle(height: 1.45),
                           ),
+                          if (r.details.isNotEmpty)
+                            ExpansionTile(
+                              tilePadding: EdgeInsets.zero,
+                              title: Text(
+                                'تفاصيل للدعم',
+                                style: TextStyle(color: sec, fontSize: 13),
+                              ),
+                              children: [
+                                SelectableText(
+                                  r.details.join('\n'),
+                                  textDirection: TextDirection.ltr,
+                                  style: TextStyle(color: sec, fontSize: 12),
+                                ),
+                              ],
+                            ),
                         ],
                       ),
                     ],

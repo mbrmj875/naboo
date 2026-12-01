@@ -203,18 +203,14 @@ void main() {
         ...utf8.encode('اسم,سعر\nأ,1'),
       ]);
       expect(CsvSource.fromBytes(withBom).headers.first, 'اسم');
-      // «اسم» بترميز ويندوز 1256
-      final cp1256 = Uint8List.fromList([0xC7, 0xD3, 0xE3, 0x2C, 0x31]);
-      expect(
-        () => CsvSource.fromBytes(cp1256),
-        throwsA(
-          isA<ImportFileException>().having(
-            (e) => e.code,
-            'code',
-            'csv_not_utf8',
-          ),
-        ),
-      );
+      // «اسم» بترميز ويندوز 1256 (برامج المحلات القديمة) يُقرأ صحيحاً.
+      final cp1256 = Uint8List.fromList([
+        0xC7, 0xD3, 0xE3, 0x2C, 0xD3, 0xDA, 0xD1, 0x0A, //
+        0xDD, 0xE1, 0xCA, 0xD1, 0x2C, 0x31,
+      ]);
+      final t = CsvSource.fromBytes(cp1256);
+      expect(t.headers, ['اسم', 'سعر']);
+      expect(t.rows.single.cells, ['فلتر', '1']);
     });
   });
 

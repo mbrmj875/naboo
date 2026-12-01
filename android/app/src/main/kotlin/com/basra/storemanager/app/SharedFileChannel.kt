@@ -22,7 +22,10 @@ object SharedFileChannel {
   private const val CHANNEL = "naboo/shared_file"
   private const val MAX_BYTES = 25L * 1024 * 1024
   private val EXTENSIONS =
-    setOf("xlsx", "xlsm", "xls", "csv", "tsv", "txt", "db", "sqlite", "sqlite3")
+    setOf(
+      "xlsx", "xlsm", "xls", "csv", "tsv", "txt", "db", "sqlite", "sqlite3",
+      "docx", "ods", "htm", "html", "xml", "json", "vcf", "zip",
+    )
 
   private var channel: MethodChannel? = null
   @Volatile private var pendingPath: String? = null

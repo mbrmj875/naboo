@@ -41,6 +41,7 @@ class MorabaaExport {
     this.totals = const MorabaaTotals(),
     this.otherTypes = const [],
     this.warnings = const [],
+    this.details = const [],
   });
 
   final bool ok;
@@ -58,6 +59,9 @@ class MorabaaExport {
   /// أنواع حسابات لم تُعرف زبوناً ولا مورداً (صندوق، مصروف…).
   final List<String> otherTypes;
   final List<String> warnings;
+
+  /// ما جرّبه الناقل (المجلدات، النسخ، الأخطاء) بلا كلمات سر — للدعم.
+  final List<String> details;
 
   static const _fallback =
       'تعذّرت القراءة من المربع. صدّر من المربع إلى Excel ثم اختر الملف.';
@@ -88,6 +92,7 @@ class MorabaaExport {
         messageAr: (j['message'] as String?)?.trim().isNotEmpty == true
             ? j['message'] as String
             : _fallback,
+        details: _list(j['details']),
       );
     }
     final files = <String, String>{};
@@ -105,14 +110,6 @@ class MorabaaExport {
     final t = j['totals'] is Map ? j['totals'] as Map : const {};
     double d(Object? v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
     int i(Object? v) => d(v).round();
-    // ConvertTo-Json يكتب مصفوفة من عنصر واحد نصاً مفرداً.
-    List<String> list(Object? v) {
-      final xs = v is List ? v : (v == null ? const [] : [v]);
-      return [
-        for (final x in xs)
-          if ('$x'.trim().isNotEmpty) '$x'.trim(),
-      ];
-    }
 
     return MorabaaExport(
       ok: true,
@@ -128,9 +125,19 @@ class MorabaaExport {
         suppliersBalance: d(t['suppliers_balance']),
         other: i(t['other']),
       ),
-      otherTypes: list(j['other_types']),
-      warnings: list(j['warnings']),
+      otherTypes: _list(j['other_types']),
+      warnings: _list(j['warnings']),
+      details: _list(j['details']),
     );
+  }
+
+  // ConvertTo-Json يكتب مصفوفة من عنصر واحد نصاً مفرداً.
+  static List<String> _list(Object? v) {
+    final xs = v is List ? v : (v == null ? const [] : [v]);
+    return [
+      for (final x in xs)
+        if ('$x'.trim().isNotEmpty) '$x'.trim(),
+    ];
   }
 
   static String _sep(String dir) => dir.contains(r'\') ? r'\' : '/';

@@ -21,8 +21,12 @@ function Write-Result($obj) {
   [System.IO.File]::WriteAllText($resultFile, $json, (New-Object System.Text.UTF8Encoding $false))
 }
 
+# ما جرّبناه، بلا كلمات سر، ليظهر في «تفاصيل للدعم».
+$details = New-Object System.Collections.ArrayList
+function Note($m) { [void]$details.Add([string]$m) }
+
 function Fail($code, $msg) {
-  Write-Result @{ ok = $false; error = $code; message = $msg }
+  Write-Result @{ ok = $false; error = $code; message = $msg; details = @($details) }
   exit 0
 }
 
@@ -39,39 +43,216 @@ function Query($cs, $sql) {
 }
 
 # ---------------------------------------------------------------- 1. أين القاعدة؟
-$instances = @('.\MorabSQLE')
+# نبحث بثلاث طرق: نص الاتصال في ملفات إعداد المربع نفسه (قد يشير لحاسبة
+# الخادم أو لدخول SQL)، ثم نسخ SQL Server المنصّبة هنا (الخدمات والسجل).
+# كل محاولة تُكتب في details (بلا كلمات سر) ليعرف الدعم السبب.
+
+function RootError($err) {
+  $e = $err.Exception
+  while ($e.InnerException) { $e = $e.InnerException }
+  return $e
+}
+function Short($s) {
+  $s = ([string]$s) -replace '\s+', ' '
+  if ($s.Length -gt 200) { $s = $s.Substring(0, 200) }
+  return $s
+}
+function IsDenied($e) {
+  if ($e.Number -in 18456, 18452, 4060, 916) { return $true }
+  return ($e.Message -match 'Login failed|denied|Cannot open database|رفض|فشل تسجيل|تعذر فتح')
+}
+function WithDb($base, $db) {
+  $b = New-Object System.Data.SqlClient.SqlConnectionStringBuilder $base
+  $b.InitialCatalog = $db
+  return $b.ConnectionString
+}
+
+$isAdmin = $false
+try {
+  $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+} catch { }
+Note ('admin=' + $isAdmin)
+
+# أ) مجلد برنامج المربع: البرنامج المفتوح، ثم البرامج المنصّبة، ثم الاختصارات، ثم الأماكن المعتادة.
+$namePattern = 'morabaa|morabba|mrbaa|morab|مربع'
+$appDirs = New-Object System.Collections.ArrayList
+function AddDir($p) {
+  if (-not $p) { return }
+  $p = ([string]$p).Trim().Trim('"') -replace ',\d+$', ''
+  if ($p -match '\.(exe|ico|dll)$') { $p = Split-Path $p -Parent }
+  if ($p -and (Test-Path -LiteralPath $p -PathType Container) -and -not $appDirs.Contains($p)) { [void]$appDirs.Add($p) }
+}
+try {
+  Get-Process -ErrorAction SilentlyContinue | ForEach-Object {
+    try { if ($_.Path -and ($_.Path -match $namePattern)) { AddDir (Split-Path $_.Path -Parent) } } catch { }
+  }
+} catch { }
+foreach ($k in @(
+    'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*',
+    'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*',
+    'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*')) {
+  try {
+    Get-ItemProperty $k -ErrorAction SilentlyContinue |
+      Where-Object { $_.DisplayName -match $namePattern -and $_.DisplayName -notmatch 'SQL' } |
+      ForEach-Object { AddDir $_.InstallLocation; AddDir $_.DisplayIcon }
+  } catch { }
+}
+try {
+  $shell = New-Object -ComObject WScript.Shell
+  foreach ($r in @(
+      [Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('CommonDesktopDirectory'),
+      [Environment]::GetFolderPath('Programs'), [Environment]::GetFolderPath('CommonPrograms'))) {
+    if (-not $r -or -not (Test-Path -LiteralPath $r)) { continue }
+    Get-ChildItem -LiteralPath $r -Filter *.lnk -Recurse -ErrorAction SilentlyContinue |
+      Where-Object { $_.Name -match $namePattern } |
+      ForEach-Object { try { AddDir $shell.CreateShortcut($_.FullName).TargetPath } catch { } }
+  }
+} catch { }
+foreach ($r in @(${env:ProgramFiles(x86)}, $env:ProgramFiles, 'C:\', 'D:\')) {
+  if (-not $r -or -not (Test-Path -LiteralPath $r)) { continue }
+  Get-ChildItem -LiteralPath $r -Directory -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -match $namePattern -and $_.Name -notmatch 'SQL' } |
+    ForEach-Object { AddDir $_.FullName }
+}
+
+# ب) نصوص الاتصال في ملفات إعداد المربع.
+function ParseCs($raw) {
+  $h = @{}
+  foreach ($part in ($raw -split ';')) {
+    $kv = $part -split '=', 2
+    if ($kv.Count -ne 2) { continue }
+    $h[$kv[0].Trim().ToLowerInvariant()] = $kv[1].Trim().Trim("'").Trim('"')
+  }
+  $src = @($h['data source'], $h['server'], $h['addr'], $h['address']) | Where-Object { $_ } | Select-Object -First 1
+  # نص قالب داخل البرنامج (Data Source={0}) ليس عنواناً.
+  if (-not $src -or $src -match '[{}%+]') { return $null }
+  $b = New-Object System.Data.SqlClient.SqlConnectionStringBuilder
+  $b.DataSource = $src
+  $b.ConnectTimeout = 8
+  $uid = @($h['user id'], $h['uid'], $h['user']) | Where-Object { $_ } | Select-Object -First 1
+  $integrated = @($h['integrated security'], $h['trusted_connection']) | Where-Object { $_ } | Select-Object -First 1
+  $sqlLogin = $false
+  if ($uid -and -not ($integrated -match '^(true|yes|sspi)$')) {
+    $b.UserID = $uid
+    $pw = @($h['password'], $h['pwd']) | Where-Object { $_ -ne $null } | Select-Object -First 1
+    if ($pw -ne $null) { $b.Password = $pw }
+    $sqlLogin = $true
+  } else { $b.IntegratedSecurity = $true }
+  $db = @($h['initial catalog'], $h['database']) | Where-Object { $_ } | Select-Object -First 1
+  $label = 'app:' + $src
+  if ($sqlLogin) { $label += ' (sql login)' }
+  return @{ base = $b.ConnectionString; db = $db; label = $label }
+}
+
+$cands = New-Object System.Collections.ArrayList
+$seen = @{}
+function AddCand($c) {
+  if (-not $c) { return }
+  $key = $c.label + '|' + $c.db
+  if ($seen.ContainsKey($key)) { return }
+  $seen[$key] = 1
+  [void]$cands.Add($c)
+}
+# كل ملفات المجلد بأي امتداد: الإعداد نصّ عادي، وبرامج .NET (exe و dll)
+# تحفظ نصوصها UTF-16، فنقرأ كل ملف بالترميزين.
+$csPattern = '(?i)(?:data source|server)\s*=\s*[^;"<>\r\n\x00]+;[^"<>\r\n\x00]*'
+foreach ($d in $appDirs) {
+  Note ('app_dir=' + $d)
+  $files = @(Get-ChildItem -LiteralPath $d -File -ErrorAction SilentlyContinue | Where-Object { $_.Length -lt 64MB })
+  foreach ($f in $files) {
+    $bytes = $null
+    try { $bytes = [System.IO.File]::ReadAllBytes($f.FullName) } catch { continue }
+    foreach ($enc in @([System.Text.Encoding]::UTF8, [System.Text.Encoding]::Unicode)) {
+      $text = [System.Net.WebUtility]::HtmlDecode($enc.GetString($bytes))
+      foreach ($m in [regex]::Matches($text, $csPattern)) {
+        $c = $null
+        try { $c = ParseCs $m.Value } catch { }
+        if ($c) { Note ('found in ' + $f.Name + ' -> ' + $c.label); AddCand $c }
+      }
+    }
+  }
+}
+
+# ج) نسخ SQL Server على هذه الحاسبة: الخدمات وسجل ويندوز.
+$instNames = New-Object System.Collections.ArrayList
+[void]$instNames.Add('MORABSQLE')
+foreach ($k in @(
+    'HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names\SQL',
+    'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Microsoft SQL Server\Instance Names\SQL')) {
+  try {
+    $p = Get-ItemProperty $k -ErrorAction Stop
+    foreach ($n in $p.PSObject.Properties) {
+      if ($n.Name -notlike 'PS*' -and -not ($instNames -contains $n.Name)) { [void]$instNames.Add($n.Name) }
+    }
+  } catch { }
+}
+$stopped = $false
 Get-Service -ErrorAction SilentlyContinue |
   Where-Object { $_.Name -eq 'MSSQLSERVER' -or $_.Name -like 'MSSQL$*' } |
   ForEach-Object {
-    if ($_.Name -eq 'MSSQLSERVER') { $instances += '.' } else { $instances += ('.\' + $_.Name.Substring(6)) }
+    $svc = $_
+    $n = if ($svc.Name -eq 'MSSQLSERVER') { 'MSSQLSERVER' } else { $svc.Name.Substring(6) }
+    if (-not ($instNames -contains $n)) { [void]$instNames.Add($n) }
+    Note ('service ' + $svc.Name + '=' + $svc.Status)
+    # خدمة المربع المتوقفة: نشغّلها (تحتاج «تشغيل كمسؤول»)، كما يفعل المربع عند فتحه.
+    if ($svc.Status -ne 'Running' -and $n -match 'morab') {
+      try {
+        Start-Service -Name $svc.Name -ErrorAction Stop
+        $svc.WaitForStatus('Running', [TimeSpan]::FromSeconds(30))
+        Note ('started ' + $svc.Name)
+      } catch {
+        $stopped = $true
+        Note ('start failed ' + $svc.Name + ': ' + (Short (RootError $_).Message))
+      }
+    }
   }
-$instances = $instances | Select-Object -Unique
+foreach ($n in $instNames) {
+  $src = if ($n -eq 'MSSQLSERVER') { '.' } else { '.\' + $n }
+  AddCand @{ base = "Server=$src;Integrated Security=True;Connect Timeout=6"; db = $null; label = $src }
+}
 
-$cs = $null; $dbName = $null; $lastError = $null; $denied = $false
-foreach ($inst in $instances) {
-  $base = "Server=$inst;Integrated Security=True;Connect Timeout=6;"
+# د) نجرّب كل مصدر: القاعدة المذكورة في إعداد المربع أولاً، ثم MorabaaDB، ثم أي قاعدة فيها Items و accounts.
+$cs = $null; $dbName = $null; $denied = $false; $reached = $false
+function TryDb($c, $db) {
   try {
-    $dbs = Query ($base + 'Database=master;') "SELECT name FROM sys.databases WHERE database_id > 4 AND state = 0"
+    $t = Query (WithDb $c.base $db) "SELECT COUNT(*) AS n FROM sys.tables WHERE LOWER(name) IN ('items','accounts')"
+    if ([int]$t.Rows[0].n -eq 2) { return $true }
+    Note ($c.label + ' ' + $db + ': no Items/accounts')
   } catch {
-    $lastError = $_.Exception.Message
-    if ($lastError -match 'Login failed|denied|رفض|فشل تسجيل') { $denied = $true }
+    $e = RootError $_
+    if (IsDenied $e) { $script:denied = $true }
+    Note ($c.label + ' ' + $db + ': ' + (Short $e.Message))
+  }
+  return $false
+}
+foreach ($c in $cands) {
+  if ($c.db -and (TryDb $c $c.db)) { $cs = WithDb $c.base $c.db; $dbName = $c.db; break }
+  try {
+    $dbs = Query (WithDb $c.base 'master') "SELECT name FROM sys.databases WHERE database_id > 4 AND state = 0"
+  } catch {
+    $e = RootError $_
+    if (IsDenied $e) { $denied = $true }
+    Note ('fail ' + $c.label + ': ' + (Short $e.Message))
     continue
   }
-  $names = @($dbs.Rows | ForEach-Object { $_.name })
-  # MorabaaDB أولاً، ثم أي قاعدة فيها Items و accounts.
+  $reached = $true
+  $names = @($dbs.Rows | ForEach-Object { [string]$_.name } | Where-Object { $_ -ne $c.db })
+  Note ($c.label + ' dbs=' + ($names -join ','))
   $ordered = @($names | Where-Object { $_ -eq 'MorabaaDB' }) + @($names | Where-Object { $_ -ne 'MorabaaDB' })
   foreach ($db in $ordered) {
-    try {
-      $t = Query ($base + "Database=$db;") "SELECT COUNT(*) AS n FROM sys.tables WHERE name IN ('Items','accounts')"
-      if ([int]$t.Rows[0].n -eq 2) { $cs = $base + "Database=$db;"; $dbName = $db; break }
-    } catch { $lastError = $_.Exception.Message }
+    if (TryDb $c $db) { $cs = WithDb $c.base $db; $dbName = $db; break }
   }
   if ($cs) { break }
 }
 if (-not $cs) {
-  if ($denied) { Fail 'denied' 'ويندوز لم يسمح بقراءة قاعدة المربع. أغلق نابو ثم افتحه بالزر الأيمن ← «تشغيل كمسؤول»، أو صدّر من المربع إلى Excel.' }
-  Fail 'not_found' 'لم نجد قاعدة برنامج المربع على هذه الحاسبة. إن كان المربع على حاسبة أخرى فشغّل نابو عليها، أو صدّر من المربع إلى Excel.'
+  if ($denied -and -not $isAdmin) { Fail 'denied' 'ويندوز لم يسمح بقراءة قاعدة المربع. أغلق نابو ثم افتحه بالزر الأيمن ← «تشغيل كمسؤول»، أو صدّر من المربع إلى Excel.' }
+  if ($denied) { Fail 'denied' 'حساب ويندوز هذا لا يملك صلاحية على قاعدة المربع حتى كمسؤول. صدّر من المربع إلى Excel ثم اختر الملف، وأرسل لنا «تفاصيل للدعم».' }
+  if ($stopped) { Fail 'stopped' 'خدمة قاعدة المربع متوقفة. افتح برنامج المربع مرة ثم أعد المحاولة، أو افتح نابو بالزر الأيمن ← «تشغيل كمسؤول».' }
+  if ($reached) { Fail 'no_db' 'وصلنا إلى SQL Server على هذه الحاسبة لكن لم نجد فيه قاعدة المربع. صدّر من المربع إلى Excel، وأرسل لنا «تفاصيل للدعم».' }
+  if ($appDirs.Count -gt 0) { Fail 'server_elsewhere' 'برنامج المربع منصّب هنا، لكن قاعدة بياناته ليست على هذه الحاسبة (غالباً على حاسبة الخادم). شغّل نابو على حاسبة الخادم، أو صدّر من المربع إلى Excel.' }
+  Fail 'not_found' 'لم نجد برنامج المربع ولا قاعدته على هذه الحاسبة. إن كان المربع على حاسبة أخرى فشغّل نابو عليها، أو صدّر من المربع إلى Excel.'
 }
+Note ('using ' + $dbName)
 
 # ---------------------------------------------------------------- 2. الإصدار والأعمدة
 $version = $null
@@ -243,4 +424,5 @@ Write-Result ([ordered]@{
   }
   other_types = @($otherTypes.Keys | Where-Object { $_ })
   warnings = @($warnings)
+  details = @($details)
 })

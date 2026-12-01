@@ -413,9 +413,9 @@ void main() {
   );
 
   test(
-    'ملفات حقيقية من LibreOffice: عنوان فوق الجدول، أرقام عربية، معادلة، سطر مجموع',
+    'ملفات حقيقية من LibreOffice (xlsx وcsv وxls القديم): عنوان فوق الجدول، أرقام عربية، معادلة، سطر مجموع',
     () async {
-      for (final f in ['oil_shop.xlsx', 'oil_shop.csv']) {
+      for (final f in ['oil_shop.xlsx', 'oil_shop.csv', 'oil_shop.xls']) {
         final c = await ImportFileReader.read(
           File('test/fixtures/import/$f').readAsBytesSync(),
           fileName: f,
@@ -450,15 +450,6 @@ void main() {
         expect(byName['ماء راديتر']!.draft!.sellPrice, 3000, reason: f);
         expect(byName['المجموع']!.reject, RejectReason.totalRow, reason: f);
       }
-      await expectLater(
-        ImportFileReader.read(
-          File('test/fixtures/import/oil_shop.xls').readAsBytesSync(),
-          fileName: 'oil_shop.xls',
-        ),
-        throwsA(
-          isA<ImportFileException>().having((e) => e.code, 'code', 'xls_old'),
-        ),
-      );
     },
   );
 

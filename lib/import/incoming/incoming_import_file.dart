@@ -16,7 +16,8 @@ import 'package:flutter/services.dart';
 
 import '../../utils/app_logger.dart';
 import 'incoming_file_io_stub.dart'
-    if (dart.library.io) 'incoming_file_io.dart' as io;
+    if (dart.library.io) 'incoming_file_io.dart'
+    as io;
 
 /// ملف جاهز لمعالج الاستيراد.
 class ImportIncomingFile {
@@ -43,6 +44,14 @@ class IncomingImportFiles {
     'db',
     'sqlite',
     'sqlite3',
+    'docx',
+    'ods',
+    'htm',
+    'html',
+    'xml',
+    'json',
+    'vcf',
+    'zip',
   };
 
   /// آخر ملف وصل ولم يُفتح بعد.

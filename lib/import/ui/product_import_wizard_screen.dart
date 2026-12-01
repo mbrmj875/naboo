@@ -40,7 +40,14 @@ enum _Tab { insert, update, warnings, rejected }
 /// «الانتقال إلى نابو»: ملف ← ربط الأعمدة ← معاينة ← حفظ برمز المالك ←
 /// نتيجة، مع التراجع خلال 7 أيام. لا يُكتب شيء قبل الحفظ.
 class ProductImportWizardScreen extends StatefulWidget {
-  const ProductImportWizardScreen({super.key, this.initialFile});
+  const ProductImportWizardScreen({
+    super.key,
+    this.initialFile,
+    this.initialSheet,
+  });
+
+  /// «افتح أي ملف»: الورقة التي فُهمت مواداً تُفتح مباشرة.
+  final String? initialSheet;
 
   /// ملف وصل بالمشاركة أو رفع QR: يُفتح مباشرة بلا خطوة اختيار.
   final ImportIncomingFile? initialFile;
@@ -189,6 +196,8 @@ class _ProductImportWizardScreenState extends State<ProductImportWizardScreen> {
       for (var i = 1; i < usable.length; i++) {
         if (usable[i].rows.length > usable[best].rows.length) best = i;
       }
+      final wanted = usable.indexWhere((t) => t.name == widget.initialSheet);
+      if (wanted >= 0) best = wanted;
       _file = ImportFileContent(
         kind: f.kind,
         fileName: f.fileName,

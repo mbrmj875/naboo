@@ -62,6 +62,20 @@ void main() {
     expect(denied.ok, isFalse);
     expect(denied.error, 'denied');
     expect(denied.messageAr, 'شغّل نابو كمسؤول');
+    expect(denied.details, isEmpty);
+    final elsewhere = MorabaaExport.parse(
+      jsonEncode({
+        'ok': false,
+        'error': 'server_elsewhere',
+        'message': 'القاعدة على حاسبة الخادم',
+        'details': r'app_dir=C:\Morabaa 7',
+      }),
+      '/x',
+    );
+    expect(elsewhere.error, 'server_elsewhere');
+    expect(elsewhere.details, [
+      r'app_dir=C:\Morabaa 7',
+    ], reason: 'عنصر مفرد من ConvertTo-Json');
     final bad = MorabaaExport.parse('{not json', '/x');
     expect(bad.ok, isFalse);
     expect(bad.messageAr, contains('Excel'));
@@ -145,5 +159,8 @@ void main() {
     ]) {
       expect(upper.contains(w), isFalse, reason: w);
     }
+    // التفاصيل تُكتب للدعم، فلا تحمل نص الاتصال الكامل (فيه كلمة السر).
+    expect(s.contains(r"Note ($c.base"), isFalse);
+    expect(s, contains(r"details = @($details)"));
   });
 }

@@ -46,7 +46,11 @@ class PartyImportWizardScreen extends StatefulWidget {
     super.key,
     required this.kind,
     this.initialFile,
+    this.initialSheet,
   });
+
+  /// «افتح أي ملف»: الورقة التي فُهمت لهذا النوع تُفتح مباشرة.
+  final String? initialSheet;
 
   final PartyKind kind;
 
@@ -185,6 +189,8 @@ class _PartyImportWizardScreenState extends State<PartyImportWizardScreen> {
       for (var i = 1; i < usable.length; i++) {
         if (usable[i].rows.length > usable[best].rows.length) best = i;
       }
+      final wanted = usable.indexWhere((t) => t.name == widget.initialSheet);
+      if (wanted >= 0) best = wanted;
       _file = ImportFileContent(
         kind: f.kind,
         fileName: f.fileName,

@@ -8,6 +8,7 @@ import '../../verticals/oil_change/widgets/oil_change_royal_card.dart';
 import '../incoming/incoming_import_file.dart';
 import '../morabaa/morabaa_export.dart';
 import '../parties/party_schema.dart';
+import 'any_file_import_screen.dart';
 import 'morabaa_import_screen.dart';
 import 'page_read_screen.dart';
 import 'party_import_wizard_screen.dart';
@@ -95,9 +96,7 @@ class ImportHubScreen extends StatelessWidget {
                             initialFile!.name,
                             textDirection: TextDirection.ltr,
                             textAlign: TextAlign.right,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                            ),
+                            style: const TextStyle(fontWeight: FontWeight.w800),
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(
@@ -110,14 +109,38 @@ class ImportHubScreen extends StatelessWidget {
                     const SizedBox(height: AppSpacing.md),
                     OilChangeRoyalCard.section(
                       context: context,
-                      title: initialFile == null ? 'ماذا تنقل؟' : 'ماذا في الملف؟',
+                      title: 'لا تعرف ما في الملف؟',
+                      icon: Icons.auto_awesome_rounded,
+                      children: [
+                        tile(
+                          Icons.folder_open_rounded,
+                          initialFile == null
+                              ? 'افتح أي ملف'
+                              : 'اقرأ الملف وقل لي ما فيه',
+                          'Excel، Word، CSV، صفحة ويب، جهات اتصال، أو ملف '
+                          'مضغوط. نابو يقول ما فيه وأين يذهب',
+                          () => AnyFileImportScreen(
+                            showVehicles: showVehicles,
+                            initialFile: initialFile,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    OilChangeRoyalCard.section(
+                      context: context,
+                      title: initialFile == null
+                          ? 'أو اختر ما تنقله'
+                          : 'أو اختر ما في الملف بنفسك',
                       icon: Icons.move_down_rounded,
                       children: [
                         tile(
                           Icons.inventory_2_rounded,
                           'المواد',
                           'الأسماء والأسعار والكميات والباركود',
-                          () => ProductImportWizardScreen(initialFile: initialFile),
+                          () => ProductImportWizardScreen(
+                            initialFile: initialFile,
+                          ),
                         ),
                         const Divider(height: 1),
                         tile(

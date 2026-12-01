@@ -89,9 +89,10 @@ std::wstring ImportFileArgument() {
   if (path.size() < 4 || dot == std::wstring::npos) return L"";
   std::wstring ext = path.substr(dot + 1);
   for (auto& c : ext) c = static_cast<wchar_t>(::towlower(c));
-  static const wchar_t* kExt[] = {L"xlsx", L"xlsm", L"xls",    L"csv",
-                                  L"tsv",  L"txt",  L"db",     L"sqlite",
-                                  L"sqlite3"};
+  static const wchar_t* kExt[] = {
+      L"xlsx", L"xlsm", L"xls",  L"csv", L"tsv",  L"txt",  L"db",
+      L"sqlite", L"sqlite3", L"docx", L"ods", L"htm", L"html", L"xml",
+      L"json", L"vcf", L"zip"};
   bool ok = false;
   for (const auto* e : kExt) ok = ok || ext == e;
   if (!ok) return L"";

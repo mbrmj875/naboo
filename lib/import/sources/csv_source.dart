@@ -1,49 +1,17 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
 import '../raw_table.dart';
+import 'text_decode.dart';
 
 /// قارئ CSV ونص ملصوق (مفصول بفاصلة أو فاصلة منقوطة أو Tab).
 ///
-/// يدعم الحقول بين علامتي تنصيص وأسطراً داخلها. الترميز UTF-8 فقط: ملف
-/// بترميز ويندوز العربي القديم يُرفض برسالة واضحة بدل حروف مشوّهة.
+/// يدعم الحقول بين علامتي تنصيص وأسطراً داخلها. الترميز UTF-8 أو UTF-16،
+/// وإلا ترميز ويندوز العربي القديم (1256).
 class CsvSource {
   CsvSource._();
 
-  static RawTable fromBytes(Uint8List bytes, {String name = 'CSV'}) {
-    var start = 0;
-    if (bytes.length >= 3 &&
-        bytes[0] == 0xEF &&
-        bytes[1] == 0xBB &&
-        bytes[2] == 0xBF) {
-      start = 3;
-    }
-    if (bytes.length >= 2 &&
-        ((bytes[0] == 0xFF && bytes[1] == 0xFE) ||
-            (bytes[0] == 0xFE && bytes[1] == 0xFF))) {
-      return fromText(_decodeUtf16(bytes), name: name);
-    }
-    final String text;
-    try {
-      text = utf8.decode(bytes.sublist(start));
-    } on FormatException {
-      throw const ImportFileException(
-        'csv_not_utf8',
-        'ترميز الملف قديم (ليس UTF-8) فتظهر الحروف العربية مشوّهة. '
-            'افتحه في Excel واحفظه باسم «CSV UTF-8»، أو احفظه ملف Excel (.xlsx).',
-      );
-    }
-    return fromText(text, name: name);
-  }
-
-  static String _decodeUtf16(Uint8List b) {
-    final little = b[0] == 0xFF;
-    final units = <int>[];
-    for (var i = 2; i + 1 < b.length; i += 2) {
-      units.add(little ? b[i] | (b[i + 1] << 8) : (b[i] << 8) | b[i + 1]);
-    }
-    return String.fromCharCodes(units);
-  }
+  static RawTable fromBytes(Uint8List bytes, {String name = 'CSV'}) =>
+      fromText(ImportTextDecode.decode(bytes), name: name);
 
   /// نص ملصوق من Excel يأتي مفصولاً بـ Tab؛ الملف عادة بفاصلة.
   static RawTable fromText(String text, {String name = 'CSV'}) {
