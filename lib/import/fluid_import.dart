@@ -151,7 +151,8 @@ FluidRead readFluid(String name, {String category = ''}) {
     kind = FluidKind.hydraulic;
   } else if (_coolant.hasMatch(all)) {
     kind = FluidKind.coolant;
-  } else if (_oil.hasMatch(all)) {
+  } else if (_oil.hasMatch(all) || _visc.hasMatch(s)) {
+    // «كستول 20w30» بلا كلمة «زيت»: اللزوجة وحدها تكفي.
     kind = FluidKind.engineOil;
   } else {
     return const FluidRead(FluidKind.none);

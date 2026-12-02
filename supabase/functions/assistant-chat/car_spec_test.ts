@@ -1,5 +1,5 @@
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { carSpec, grade, isOfficial, normMake, normViscosity, officialNote, parseFacts } from './car_spec.ts';
+import { carSpec, grade, isOfficial, normMake, normViscosity, officialNote, parseFacts, pickFilterRefs } from './car_spec.ts';
 import { parseWebSources } from '../_shared/llm.ts';
 
 const toyota = 'https://www.toyota.com/owners/manual';
@@ -232,6 +232,17 @@ Deno.test('officialNote: US manual rows warn that viscosity is American', () => 
   assertEquals(officialNote('official:ME').source, 'دليل المالك الرسمي (الشرق الأوسط)');
   assert(officialNote('official:US').oil_note.includes('الدليل الأمريكي'));
   assertEquals(officialNote('from guide'), {});
+});
+
+Deno.test('pickFilterRefs: only numbers two linked pages agree on', () => {
+  const r = pickFilterRefs(JSON.stringify({ per_source: [
+    { url: 'https://a.com/x', refs: ['26300-35505', 'PH6607', '12811', '9091510001'] },
+    { url: 'https://b.com/y', refs: ['26300 35505', 'oil filter for elantra', 'PH6607', '12811'] },
+    { url: 'no-link', refs: ['C-1809', '9091510001'] },
+  ] }));
+  assertEquals(r.refs, ['26300-35505', 'PH6607']);
+  assertEquals(r.urls, ['https://a.com/x', 'https://b.com/y']);
+  assertEquals(pickFilterRefs('no json').refs, []);
 });
 
 Deno.test('car_spec: a recent single-source row with fluids answers without a new search', async () => {

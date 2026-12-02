@@ -5,6 +5,7 @@
 
 - كل محرك مرّ بالتحقق: يحذف الصفوف المتداخلة لنفس السيارة والمحرك (عدا ما أقفله صاحب المشروع
   بيده) ويكتب صفاً رسمياً واحداً، ويجمع عدد مرات الاستعمال (hits).
+- أرقام فلتر الزيت من الصفوف المحذوفة تُنقل للصف الرسمي (الدليل لا يذكرها).
 - notes = official:ME (دليل الشرق الأوسط/العام) أو official:US (دليل أمريكي/كندي: الكميات فقط).
 """
 import json, re, sys
@@ -81,11 +82,11 @@ def sql(job, e, market) -> str:
     notes = f"official:{market} {e.get('engine_name') or ''}".strip()
     where = (f"make={q(make)} and model={q(model)} and engine={q(engine)} and year_from<={yt} and year_to>={yf} "
              f"and (not coalesce(locked,false) or coalesce(notes,'') like 'official:%')")
-    return (f"with old as (delete from public.assistant_car_specs where {where} returning hits)\n"
+    return (f"with old as (delete from public.assistant_car_specs where {where} returning hits, oil_filter_refs)\n"
             f"insert into public.assistant_car_specs (make, model, year_from, year_to, engine, fuel, oil_capacity_l, viscosity_primary, "
             f"viscosity_alt, oil_spec, oil_filter_refs, interval_km, notes, sources, confidence, locked, hits, fluids, updated_at)\n"
             f"select {q(make)}, {q(model)}, {yf}, {yt}, {q(engine)}, {q(job.get('fuel'))}, {float(e['capacity_l'])}, "
-            f"{q(e.get('viscosity_primary'))}, {q(e.get('viscosity_alt'))}, {q(e.get('oil_spec'))}, '[]'::jsonb, null, {q(notes)}, "
+            f"{q(e.get('viscosity_primary'))}, {q(e.get('viscosity_alt'))}, {q(e.get('oil_spec'))}, (select coalesce(jsonb_agg(distinct x), '[]'::jsonb) from old, jsonb_array_elements(coalesce(old.oil_filter_refs, '[]'::jsonb)) x), null, {q(notes)}, "
             f"{q(json.dumps(src, ensure_ascii=False))}::jsonb, 'verified', true, (select coalesce(sum(hits),0) from old), "
             f"{q(json.dumps(fluids(e), ensure_ascii=False))}::jsonb, now();")
 

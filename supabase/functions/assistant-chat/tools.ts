@@ -213,11 +213,26 @@ export const TOOL_DEFS: Record<string, ToolDef> = {
       engine: str('المحرك أو السعة'),
       fuel: str('الوقود', { enum: ['petrol', 'diesel', 'hybrid'] }),
       nickname: str('اسم السيارة كما قاله المستخدم بالضبط إن كان دارجاً («شاص»، «سفاري»، «جكسارة»)'),
+      odometer_km: int('العداد بالكيلومتر إن عُرف'),
+      origin: str('الوارد إن عُرف', { enum: ['gulf', 'us', 'korea', 'iraq_agency', 'europe', 'china', 'other'] }),
+      swapped_engine: str('إن كانت المكينة مبدّلة: المكينة المركّبة («2.4»)'),
+      swapped_gear: str('إن كان الكير مبدّلاً: نوع الكير المركّب'),
+      vehicle_key: str('رقم الشاصي أو اللوحة إن عُرف، ليُقرأ ملف السيارة المحفوظ'),
     }, ['make', 'model']),
+  },
+  vehicle_profile: {
+    description: 'احفظ ملف السيارة العراقية مرة واحدة: الوارد (خليجي/أمريكي/كوري/وكالة عراقية…)، وهل المكينة أو الكير مبدّل. يُقرأ تلقائياً في car_spec وvin_decode بنفس رقم الشاصي أو اللوحة.',
+    parameters: obj({
+      vehicle_key: str('رقم الشاصي أو اللوحة'),
+      origin: str('الوارد', { enum: ['gulf', 'us', 'korea', 'iraq_agency', 'europe', 'china', 'other'] }),
+      swapped_engine: str('المكينة المركّبة إن كانت مبدّلة («2.4»، «3.5 V6»)'),
+      swapped_gear: str('الكير المركّب إن كان مبدّلاً («أوتوماتيك 6 سرعات»، «CVT»، «عادي»)'),
+      note: str('ملاحظة قصيرة'),
+    }, ['vehicle_key']),
   },
   vin_decode: {
     description: 'افهم السيارة من رقم الشاصي (VIN، 17 خانة) مكتوباً أو مقروءاً من صورة لوحة الشاصي أو ملصق الزجاج. إن عُرفت كاملة ترجع مواصفاتها وكل زيوتها مثل car_spec، وإلا الشركة والسنة فقط.',
-    parameters: obj({ vin: str('رقم الشاصي كما هو، 17 خانة') }, ['vin']),
+    parameters: obj({ vin: str('رقم الشاصي كما هو، 17 خانة'), odometer_km: int('العداد بالكيلومتر إن عُرف') }, ['vin']),
   },
   memory_save: {
     description: 'احفظ معلومة عن المحل طلب المستخدم تذكّرها.',

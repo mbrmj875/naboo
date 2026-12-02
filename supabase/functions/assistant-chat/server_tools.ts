@@ -9,12 +9,13 @@ import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1
 import { chat, type Usage, ZERO_USAGE } from '../_shared/llm.ts';
 import { sendOpsMail } from '../_shared/ops_mail.ts';
 import { sanitizeForLog } from '../_shared/sanitize.ts';
-import { carSpec, type LookupDeps } from './car_spec.ts';
+import { carSpec, type LookupDeps, norm, normEngine, normMake } from './car_spec.ts';
+import { applyOrigin, ORIGINS, originGuess, practiceSummary, vehicleKey } from './field_practice.ts';
 import { decodeVin } from './vin.ts';
 import { checkMemoryText, MEMORY_LIMIT } from './knowledge.ts';
 import { buildInvoiceRead, invoiceReadMessages, invoiceToolResult } from './invoice_read.ts';
 
-export const SERVER_TOOLS = new Set(['car_spec', 'vin_decode', 'support_handoff', 'memory_save', 'read_supplier_invoice']);
+export const SERVER_TOOLS = new Set(['car_spec', 'vin_decode', 'vehicle_profile', 'support_handoff', 'memory_save', 'read_supplier_invoice']);
 
 export type ServerToolCtx = {
   admin: SupabaseClient;
@@ -50,14 +51,18 @@ export async function runServerTool(name: string, args: Record<string, unknown>,
       if (!d) return fail(name, 'bad_vin');
       const car = { vin: d.vin, make: d.make, model: d.model, year: d.year, engine: d.engine, engine_code: d.engine_code,
         cylinders: d.cylinders, fuel: d.fuel, trim: d.trim, country: d.country };
+      const guess = originGuess(d.level, d.check_ok);
       if (d.level === 'full' && d.make && d.model) {
         // عرفنا السيارة كاملة: مواصفاتها في نفس الأداة، فبطاقة car_spec تظهر كما هي.
-        const spec = await carSpec(
+        const prof = await loadProfile(ctx, d.vin);
+        const spec = await carSpecIraq(
           { make: d.make, model: d.model, year: d.year, engine: d.engine, fuel: d.fuel },
-          { admin: ctx.admin, search: ctx.search, timeoutMs: ctx.searchTimeoutMs },
+          { ...prof, odometer_km: args.odometer_km },
+          ctx,
         );
         const extra = (spec.result.extra ?? {}) as Record<string, unknown>;
-        return { ...spec, result: { ...spec.result, extra: { ...extra, vin_car: car, vin_check_ok: d.check_ok } } };
+        return { ...spec, result: { ...spec.result, extra: { ...extra, vin_car: car, vin_check_ok: d.check_ok,
+          ...(!prof.origin && guess ? { origin_guess: guess } : {}), vehicle_key: d.vin } } };
       }
       return {
         result: {
@@ -78,14 +83,38 @@ export async function runServerTool(name: string, args: Record<string, unknown>,
     }
     if (name === 'car_spec') {
       const year = Number(args.year);
-      return await carSpec({
+      const prof = await loadProfile(ctx, args.vehicle_key);
+      return await carSpecIraq({
         make: String(args.make ?? ''),
         model: String(args.model ?? ''),
         year: Number.isFinite(year) ? year : undefined,
         engine: args.engine ? String(args.engine) : undefined,
         fuel: args.fuel ? String(args.fuel) : undefined,
         nickname: args.nickname ? String(args.nickname).slice(0, 60) : undefined,
-      }, { admin: ctx.admin, search: ctx.search, timeoutMs: ctx.searchTimeoutMs });
+      }, {
+        origin: str(args.origin) ?? prof.origin,
+        swapped_engine: str(args.swapped_engine) ?? prof.swapped_engine,
+        swapped_gear: str(args.swapped_gear) ?? prof.swapped_gear,
+        odometer_km: args.odometer_km,
+      }, ctx);
+    }
+    if (name === 'vehicle_profile') {
+      const key = vehicleKey(args.vehicle_key);
+      if (!key) return fail(name, 'bad_args:vehicle_key');
+      const origin = str(args.origin);
+      if (origin && !(ORIGINS as readonly string[]).includes(origin)) return fail(name, 'bad_args:origin');
+      const row = {
+        tenant_id: ctx.tenantId, vehicle_key: key, updated_at: new Date().toISOString(),
+        ...(origin ? { origin } : {}),
+        ...(str(args.swapped_engine) ? { swapped_engine: str(args.swapped_engine)!.slice(0, 40) } : {}),
+        ...(str(args.swapped_gear) ? { swapped_gear: str(args.swapped_gear)!.slice(0, 60) } : {}),
+        ...(str(args.note) ? { note: str(args.note)!.slice(0, 200) } : {}),
+      };
+      if (ctx.isDemo) return { result: { ok: true, tool: name, rows: [row], total: 1, source: 'ملف السيارة', extra: { saved: false, demo: true } }, usage: ZERO_USAGE, usedWeb: false };
+      const { error } = await ctx.admin.from('assistant_vehicle_profile').upsert(row, { onConflict: 'tenant_id,vehicle_key' });
+      if (error) return fail(name, 'failed');
+      const { tenant_id: _t, ...shown } = row;
+      return { result: { ok: true, tool: name, rows: [shown], total: 1, source: 'ملف السيارة', extra: { saved: true } }, usage: ZERO_USAGE, usedWeb: false };
     }
     if (name === 'memory_save') {
       const chk = checkMemoryText(String(args.text ?? ''));
@@ -160,4 +189,54 @@ async function notifySupport(ctx: ServerToolCtx, id: number, summary: string): P
 
 function fail(tool: string, error: string): ServerToolOut {
   return { result: { ok: false, tool, error }, usage: ZERO_USAGE, usedWeb: false };
+}
+
+const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
+
+type Profile = { origin?: string; swapped_engine?: string; swapped_gear?: string };
+
+/** ملف السيارة المحفوظ لهذا المحل (الوارد، بدل مكينة/كير). */
+async function loadProfile(ctx: ServerToolCtx, key: unknown): Promise<Profile> {
+  const k = vehicleKey(key);
+  if (!k) return {};
+  const { data } = await ctx.admin.from('assistant_vehicle_profile').select('origin, swapped_engine, swapped_gear')
+    .eq('tenant_id', ctx.tenantId).eq('vehicle_key', k).maybeSingle();
+  return data ? { origin: data.origin ?? undefined, swapped_engine: data.swapped_engine ?? undefined, swapped_gear: data.swapped_gear ?? undefined } : {};
+}
+
+/**
+ * car_spec للسيارة العراقية (ق3/ق4): المكينة المبدّلة تُبحث بدل الأصلية، الوارد يختار تنبيه
+ * الدليل، الكير المبدّل يلغي زيت الكير الأصلي، ثم ما تضعه المحلات فعلاً بعد الرسمي.
+ */
+async function carSpecIraq(
+  q: Parameters<typeof carSpec>[0],
+  p: Profile & { odometer_km?: unknown },
+  ctx: ServerToolCtx,
+): Promise<ServerToolOut> {
+  const swapEngine = normEngine(p.swapped_engine) ?? (p.swapped_engine ? p.swapped_engine : null);
+  const out = await carSpec(swapEngine ? { ...q, engine: swapEngine } : q, { admin: ctx.admin, search: ctx.search, timeoutMs: ctx.searchTimeoutMs });
+  const res = out.result;
+  const rows = (res.rows ?? []) as Record<string, unknown>[];
+  if (!res.ok || !rows.length) return out;
+  let row = rows[0];
+  const src = String(row.source ?? '');
+  row = applyOrigin(row, src.includes('الأمريكي') ? 'official:US' : src.includes('الشرق الأوسط') ? 'official:ME' : '', p.origin);
+  if (p.swapped_engine) row.engine_swap = `مكينة مبدّلة (${p.swapped_engine}): الزيت والكمية للمكينة المركّبة لا الأصلية`;
+  if (p.swapped_gear) {
+    delete row.gear_oil;
+    row.gear_swap = `كير مبدّل (${p.swapped_gear}): زيت الكير حسب الكير المركّب، اسأل عن نوعه إن لم يُعرف`;
+  }
+  const odo = Number(p.odometer_km);
+  const eng = normEngine(String(row.engine ?? q.engine ?? '')) ?? null;
+  // الشركة والموديل بعد فهم الاسم الدارج: من عنوان الصف «hyundai elantra 2021–2025».
+  const base = String(row.model ?? '').replace(/\s+\d{4}(–\d{4})?$/, '');
+  const mk = normMake(q.make);
+  const [sMake, sModel] = base.startsWith(`${mk} `) ? [mk, base.slice(mk.length + 1)] : [base.split(' ')[0], base.split(' ').slice(1).join(' ')];
+  const { data: stats } = await ctx.admin.rpc('assistant_field_stats', {
+    p_make: sMake, p_model: norm(sModel), p_engine: eng,
+    p_odo: Number.isFinite(odo) && odo > 0 ? Math.round(odo) : null,
+  });
+  const practice = practiceSummary(stats);
+  const extra = (res.extra ?? {}) as Record<string, unknown>;
+  return { ...out, result: { ...res, rows: [row, ...rows.slice(1)], extra: { ...extra, ...(practice ? { field_practice: practice } : {}) } } };
 }
