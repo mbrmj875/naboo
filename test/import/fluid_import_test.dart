@@ -42,6 +42,8 @@ void main() {
       'فلتر زيت تويوتا': (FluidKind.filter, null, null, ''),
       'فلتر هواء كيا': (FluidKind.filter, null, null, ''),
       'حليب المراعي': (FluidKind.none, null, null, ''),
+      'كستول 20w30 4 لتر': (FluidKind.engineOil, '20W-30', 4, 'كستول'),
+      'كستول 10w 30 4 لتر': (FluidKind.engineOil, '10W-30', 4, 'كستول'),
     };
     for (final e in cases.entries) {
       final r = readFluid(e.key);
