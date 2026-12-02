@@ -29,6 +29,14 @@ export function practiceSummary(s: FieldStats | null | undefined): Record<string
     const o = visc(s.odo.viscosity);
     if (o) out.shops_viscosity_this_odo = `لعداد ${s.odo.from_km >= 200000 ? 'فوق 200 ألف' : s.odo.from_km >= 100000 ? '100–200 ألف' : 'أقل من 100 ألف'}: ${o}`;
   }
+  const top = (s.viscosity ?? []).find((x) => x.shops >= 2);
+  const odoTop = out.shops_viscosity_this_odo ? (s.odo?.viscosity ?? []).find((x) => x.shops >= 2) : undefined;
+  if (top) {
+    // جملة جاهزة: النموذج يُسقط الأرقام الخام أحياناً، والجملة تُقال كما هي.
+    const band = s.odo && s.odo.from_km >= 200000 ? 'فوق 200 ألف' : s.odo && s.odo.from_km >= 100000 ? 'بين 100 و200 ألف' : 'أقل من 100 ألف';
+    out.say = `وأغلب المحلات اللي تستعمل نابو تضع لها ${top.v}` +
+      (odoTop && odoTop.v !== top.v ? `، وللعداد ${band} أكثرها ${odoTop.v}` : '') + '.';
+  }
   return Object.keys(out).length > 1 ? out : null;
 }
 

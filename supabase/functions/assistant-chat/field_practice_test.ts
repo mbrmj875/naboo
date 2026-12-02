@@ -30,3 +30,12 @@ Deno.test('originGuess and vehicleKey', () => {
   assertEquals(vehicleKey(' 5npe 34af '), '5NPE34AF');
   assertEquals(vehicleKey('ab'), null);
 });
+
+Deno.test('practiceSummary: ready sentence with the odometer band', () => {
+  const p = practiceSummary({
+    cards: 39, shops: 3, liters_median: 4.2,
+    viscosity: [{ v: '5W-30', n: 13, shops: 3 }, { v: '0W-20', n: 12, shops: 3 }],
+    odo: { from_km: 200000, cards: 7, shops: 3, viscosity: [{ v: '10W-30', n: 4, shops: 2 }] },
+  });
+  assertEquals(p?.say, 'وأغلب المحلات اللي تستعمل نابو تضع لها 5W-30، وللعداد فوق 200 ألف أكثرها 10W-30.');
+});
