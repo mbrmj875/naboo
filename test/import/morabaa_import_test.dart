@@ -222,6 +222,15 @@ void main() {
       expect(s, contains(w), reason: w);
     }
     expect(s.contains("@('accounts', 'Id')"), isFalse);
+    // تقرير ويندوز 2.2.46: «Keyword not supported: 'InitialCatalog'».
+    // خصائص SqlConnectionStringBuilder لا تُكتب بالنقطة في PowerShell.
+    expect(
+      RegExp(
+        r'\$b\.(InitialCatalog|DataSource|ConnectTimeout|UserID|Password|IntegratedSecurity)\s*=',
+      ).hasMatch(s),
+      isFalse,
+    );
+    expect(s, contains(r"$b['Initial Catalog'] = [string]$db"));
   });
 
   test('مجاميع الدولار والتعبئات', () {

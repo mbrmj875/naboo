@@ -62,8 +62,10 @@ function IsDenied($e) {
   return ($e.Message -match 'Login failed|denied|Cannot open database|رفض|فشل تسجيل|تعذر فتح')
 }
 function WithDb($base, $db) {
-  $b = New-Object System.Data.SqlClient.SqlConnectionStringBuilder $base
-  $b.InitialCatalog = $db
+  # PowerShell يعامل الـ builder قاموساً: «$b.InitialCatalog» يصير مفتاحاً
+  # باسم InitialCatalog فيُرفض. نكتب بأسماء المفاتيح الرسمية وبنص.
+  $b = New-Object System.Data.SqlClient.SqlConnectionStringBuilder ([string]$base)
+  $b['Initial Catalog'] = [string]$db
   return $b.ConnectionString
 }
 
@@ -127,17 +129,17 @@ function ParseCs($raw) {
   # نص قالب داخل البرنامج (Data Source={0}) ليس عنواناً.
   if (-not $src -or $src -match '[{}%+]') { return $null }
   $b = New-Object System.Data.SqlClient.SqlConnectionStringBuilder
-  $b.DataSource = $src
-  $b.ConnectTimeout = 8
+  $b['Data Source'] = [string]$src
+  $b['Connect Timeout'] = 8
   $uid = @($h['user id'], $h['uid'], $h['user']) | Where-Object { $_ } | Select-Object -First 1
   $integrated = @($h['integrated security'], $h['trusted_connection']) | Where-Object { $_ } | Select-Object -First 1
   $sqlLogin = $false
   if ($uid -and -not ($integrated -match '^(true|yes|sspi)$')) {
-    $b.UserID = $uid
+    $b['User ID'] = [string]$uid
     $pw = @($h['password'], $h['pwd']) | Where-Object { $_ -ne $null } | Select-Object -First 1
-    if ($pw -ne $null) { $b.Password = $pw }
+    if ($pw -ne $null) { $b['Password'] = [string]$pw }
     $sqlLogin = $true
-  } else { $b.IntegratedSecurity = $true }
+  } else { $b['Integrated Security'] = $true }
   $db = @($h['initial catalog'], $h['database']) | Where-Object { $_ } | Select-Object -First 1
   $label = 'app:' + $src
   if ($sqlLogin) { $label += ' (sql login)' }
