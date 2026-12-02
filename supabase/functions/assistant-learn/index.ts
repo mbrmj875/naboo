@@ -26,9 +26,10 @@ import { addUsage, chat, costMicroUsd, type Usage, ZERO_USAGE } from '../_shared
 import { type EvalCase, runCases } from '../assistant-chat/eval_core.ts';
 import { type Lesson, MAX_RULES, notesMessage, pickNotes } from '../assistant-chat/lessons.ts';
 import { PROMPT_VERSION } from '../assistant-chat/prompt.ts';
-import { carSpec } from '../assistant-chat/car_spec.ts';
+import { carSpec, searchFilterRefs } from '../assistant-chat/car_spec.ts';
 import { SEED_CARS, SEED_PARTS, SEED_PER_CALL } from '../assistant-chat/seed_cars.ts';
 import { decodeVin } from '../assistant-chat/vin.ts';
+import { learnField } from './field_learn.ts';
 import { DIALOGS, PARAPHRASE_STYLES, paraphraseCases, runDialogs, summarizeDialogs } from './dialog_eval.ts';
 import { BENCH, BENCH_PARTS, benchPart } from './bench_tasks.ts';
 import { INVOICE_PARTS, runInvoicePart } from './invoice_eval.ts';
@@ -623,6 +624,34 @@ async function seedCars(admin: SupabaseClient, part: number) {
   return { stage: 'seed_cars', part, parts: SEED_PARTS, cars: out.map(({ usage: _u, ...x }) => x), cost_micro_usd: costMicroUsd(usage) };
 }
 
+/**
+ * أرقام فلتر الزيت للصفوف الرسمية (دليل المالك لا يذكرها). 4 صفوف لكل طلب بالتوازي.
+ * يكتب oil_filter_refs فقط، ويضيف المصادر بـ official:false — الزيت الرسمي لا يُلمس.
+ */
+async function refillFilters(admin: SupabaseClient) {
+  const { data } = await admin.from('assistant_car_specs')
+    .select('id, make, model, year_from, year_to, engine, sources, oil_filter_refs')
+    .like('notes', 'official:%').eq('oil_filter_refs', '[]').order('updated_at').limit(4);
+  const rows = data ?? [];
+  const out = await Promise.all(rows.map(async (r) => {
+    const q = { make: String(r.make), model: String(r.model), year: Number(r.year_to), engine: String(r.engine ?? '') };
+    const f = await searchFilterRefs(q).catch((e) => ({ refs: [] as string[], urls: [] as string[], usage: ZERO_USAGE, error: String(e).slice(0, 80) }));
+    if (f.refs.length) {
+      const src = [...((r.sources ?? []) as Record<string, unknown>[]), ...f.urls.map((url) => ({ url, title: 'رقم الفلتر', official: false, kind: 'filter' }))];
+      await admin.from('assistant_car_specs').update({ oil_filter_refs: f.refs, sources: src }).eq('id', r.id);
+    } else {
+      // لم يُوجد رقم: يتأخر للدور التالي بدل أن يسدّ أول الطابور.
+      await admin.from('assistant_car_specs').update({ updated_at: new Date().toISOString() }).eq('id', r.id);
+    }
+    return { car: `${q.make} ${q.model} ${r.year_from}-${r.year_to} ${q.engine}`, refs: f.refs, urls: f.urls.length, usage: f.usage, error: 'error' in f ? f.error : undefined };
+  }));
+  const usage = out.reduce((u, x) => addUsage(u, x.usage), ZERO_USAGE);
+  await addCost(admin, LEARN_TENANT, 'app', costMicroUsd(usage), { searches: out.length });
+  const { count } = await admin.from('assistant_car_specs').select('id', { count: 'exact', head: true })
+    .like('notes', 'official:%').eq('oil_filter_refs', '[]');
+  return { stage: 'refill_filters', rows: out.map(({ usage: _u, ...x }) => x), left: count, cost_micro_usd: costMicroUsd(usage) };
+}
+
 /** فحص الشاصي من أوله لآخره: فكّ + مواصفات، بلا حساب محل. */
 async function vinProbe(admin: SupabaseClient, vins: string[]) {
   const out = [];
@@ -665,6 +694,13 @@ Deno.serve(async (req) => {
     if (op === 'eval_responder') return json({ ok: true, ...(await evalResponder(admin)) });
     if (op === 'eval_dialog') return json({ ok: true, ...(await evalDialog(admin, part)) });
     if (op === 'eval_bench') return json({ ok: true, ...(await evalBench(admin, part)) });
+    if (op === 'learn_field') {
+      const r = await learnField(admin);
+      await addCost(admin, LEARN_TENANT, 'app', costMicroUsd(r.usage));
+      const { usage: _u, ...rest } = r;
+      return json({ ok: true, ...rest });
+    }
+    if (op === 'refill_filters') return json({ ok: true, ...(await refillFilters(admin)) });
     if (op === 'seed_cars') return json({ ok: true, ...(await seedCars(admin, part)) });
     if (op === 'vin_probe') return json({ ok: true, ...(await vinProbe(admin, vins)) });
     if (op === 'eval_invoice') return json({ ok: true, ...(await evalInvoices(admin, part)) });

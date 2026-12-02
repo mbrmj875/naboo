@@ -227,10 +227,68 @@ async function webSearch(q: CarQuery, timeoutMs = 30_000): Promise<ChatResult> {
   }, timeoutMs);
 }
 
+const FILTER_PROMPT = `ابحث في الإنترنت عن رقم فلتر زيت المحرك لهذه السيارة: الرقم الأصلي للشركة المصنعة (OEM) وأشهر المقابلات.
+أجب بكائن JSON واحد فقط بلا شرح:
+{"per_source": [{"url": "رابط المصدر", "refs": ["كل رقم فلتر مذكور فيه لهذا المحرك"]}]}
+اكتب الأرقام كما هي في الصفحة. لا تخمّن: إن لم تجد رقماً في مصدر فلا تكتبه.`;
+
+/** أرقام فلتر الزيت: رقم ظهر في صفحة لها رابط فقط، والأكثر تكراراً أولاً (حد 6). */
+export function pickFilterRefs(text: string): { refs: string[]; urls: string[] } {
+  const a = text.indexOf('{');
+  const b = text.lastIndexOf('}');
+  if (a < 0 || b <= a) return { refs: [], urls: [] };
+  let per: unknown[] = [];
+  try {
+    const o = JSON.parse(text.slice(a, b + 1)) as Record<string, unknown>;
+    per = Array.isArray(o.per_source) ? o.per_source : [];
+  } catch {
+    return { refs: [], urls: [] };
+  }
+  const count = new Map<string, { ref: string; n: number }>();
+  const urls: string[] = [];
+  for (const p of per) {
+    if (!p || typeof p !== 'object') continue;
+    const x = p as Record<string, unknown>;
+    const url = String(x.url ?? '');
+    if (!/^https?:\/\//.test(url) || !Array.isArray(x.refs)) continue;
+    let used = false;
+    for (const r of x.refs) {
+      const ref = String(r).trim().slice(0, 30);
+      // رقم قطعة حقيقي فيه رقم، وليس جملة.
+      if (!/\d/.test(ref) || ref.split(/\s+/).length > 3) continue;
+      // رقم مجرد قصير («12811») لا يُعرف لأي ماركة؛ الأصلي الرقمي طويل (9091510001).
+      if (/^\d+$/.test(ref) && ref.length < 8) continue;
+      const key = ref.toUpperCase().replace(/[\s-]/g, '');
+      const c = count.get(key) ?? { ref, n: 0 };
+      c.n++;
+      count.set(key, c);
+      used = true;
+    }
+    if (used) urls.push(url);
+  }
+  // رقم ورد في مصدر واحد فقط قد يكون خطأ قراءة أو تخميناً: يُقبل ما اتفق عليه مصدران أو أكثر.
+  const agreed = [...count.values()].filter((c) => c.n >= 2).sort((x, y) => y.n - x.n).map((c) => c.ref).slice(0, 6);
+  return { refs: agreed, urls: agreed.length ? urls.slice(0, 4) : [] };
+}
+
+/** بحث رقم فلتر الزيت وحده (لصف رسمي لا يذكر دليله الفلتر). */
+export async function searchFilterRefs(q: CarQuery, timeoutMs = 55_000): Promise<{ refs: string[]; urls: string[]; usage: Usage }> {
+  const car = [q.make, q.model, q.year, q.engine].filter(Boolean).join(' ');
+  const r = await chat({
+    messages: [{ role: 'system', content: FILTER_PROMPT }, { role: 'user', content: car }],
+    tools: [{ type: 'deepseek_web_search' }],
+    effort: 'low',
+    maxTokens: 3000,
+  }, timeoutMs);
+  return { ...pickFilterRefs(r.text), usage: r.usage };
+}
+
 type SpecRow = Record<string, unknown>;
 
 function toRow(r: SpecRow, make: string, model: string): Record<string, unknown> {
   const years = r.year_from === r.year_to ? `${r.year_from}` : `${r.year_from}–${r.year_to}`;
+  const off = officialNote(r.notes);
+  if (!(Array.isArray(r.oil_filter_refs) && r.oil_filter_refs.length)) delete off.filter_note;
   return {
     model: `${make} ${model} ${years}`.trim(),
     capacity_l: r.oil_capacity_l == null ? undefined : Number(r.oil_capacity_l),
@@ -241,7 +299,7 @@ function toRow(r: SpecRow, make: string, model: string): Record<string, unknown>
     interval_km: r.interval_km ?? undefined,
     engine: r.engine ?? undefined,
     ...fluidCols(r.fluids as Fluids | null | undefined),
-    ...officialNote(r.notes),
+    ...off,
     confidence: r.confidence,
     sources: r.sources ?? [],
   };
@@ -254,10 +312,13 @@ function toRow(r: SpecRow, make: string, model: string): Record<string, unknown>
  */
 export function officialNote(notes: unknown): Record<string, string> {
   const n = String(notes ?? '');
-  if (n.startsWith('official:ME')) return { source: 'دليل المالك الرسمي (الشرق الأوسط)' };
+  // دليل المالك لا يذكر رقم الفلتر؛ رقمه من مواقع القطع.
+  const filter_note = 'رقم الفلتر من مواقع القطع لا من الدليل الرسمي';
+  if (n.startsWith('official:ME')) return { source: 'دليل المالك الرسمي (الشرق الأوسط)', filter_note };
   if (n.startsWith('official:US')) {
     return {
       source: 'دليل المالك الرسمي الأمريكي',
+      filter_note,
       oil_note: 'الكميات من الدليل الرسمي. اللزوجة حسب الدليل الأمريكي، وقد تختلف للسيارة الخليجية',
     };
   }
