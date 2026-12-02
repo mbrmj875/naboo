@@ -27,6 +27,8 @@ import '../../services/app_settings_repository.dart';
 import '../../services/business_setup_settings.dart';
 import '../../utils/app_logger.dart';
 import '../../services/units/product_units.dart';
+import '../../verticals/_contract/vertical_registry.dart';
+import '../../import/fluid_import.dart' show readFluid;
 
 class _VariantEditRow {
   _VariantEditRow({
@@ -575,6 +577,126 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
     if (changed == true && mounted) {
       await _bootstrap();
     }
+  }
+
+  /// يُعاد بناء قائمة النوع بعد رفض العائلة حتى ترجع للقيمة السابقة.
+  int _stockTypeResetTick = 0;
+
+  /// تخصص الزيوت: العائلتان تظهران في القائمة لكل منتج مفرد ليس فرعاً من عائلة.
+  bool get _canOfferFluidFamily =>
+      !_isFluidFamilyChild &&
+      VerticalRegistry.instance
+              .manifestFor(BusinessVertical.oilChange)
+              ?.fluidInventoryEditor !=
+          null;
+
+  /// المنتج المفرد يتحوّل في مكانه لزوجةً/درجةً في عائلة (قرار المالك
+  /// 2026-12-02): يبقى بمخزونه وباركوده ومبيعاته، ولا تُنشأ مادة مكررة.
+  Future<void> _offerNewFluidFamily(int type) async {
+    final hyd = type == 4;
+    final kind = hyd ? 'هيدروليك' : 'زيت';
+    final read = readFluid(_name.text);
+    final familyCtrl = TextEditingController(
+      text: read.family.isNotEmpty ? read.family : _name.text.trim(),
+    );
+    final viscCtrl = TextEditingController(text: read.viscosity ?? '');
+    final presets = hyd ? kCommonHydraulicGrades : kCommonOilViscosities;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          title: Text('تحويله إلى عائلة $kind'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'يصير هذا المنتج نفسه درجة في العائلة، بمخزونه وباركوده '
+                  'ومبيعاته السابقة. الكمية تُعدّ لترات، وسعره سعر اللتر. إن '
+                  'كانت العائلة موجودة بالاسم نفسه يُضاف إليها.',
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: familyCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'اسم العائلة',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: viscCtrl,
+                  decoration: InputDecoration(
+                    labelText: hyd ? 'الدرجة' : 'اللزوجة',
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final v in presets)
+                      ActionChip(
+                        label: Text(v),
+                        onPressed: () => setLocal(() => viscCtrl.text = v),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('تحويل'),
+            ),
+          ],
+        ),
+      ),
+    );
+    final family = familyCtrl.text.trim();
+    final visc = viscCtrl.text.trim();
+    familyCtrl.dispose();
+    viscCtrl.dispose();
+    if (!mounted) return;
+    setState(() => _stockTypeResetTick++);
+    if (ok != true) return;
+    String? err;
+    try {
+      await OilProductGradesRepository.instance.convertSingleToGrade(
+        productId: widget.productId,
+        variantKind: hyd
+            ? ProductVariantKind.hydraulicFamily
+            : ProductVariantKind.oilFamily,
+        familyName: family,
+        viscosity: visc,
+      );
+    } on StateError catch (e) {
+      err = switch (e.message) {
+        'family_name_required' => 'اكتب اسم العائلة.',
+        'viscosity_required' => hyd ? 'اكتب الدرجة.' : 'اكتب اللزوجة.',
+        'viscosity_exists' =>
+          'هذه ${hyd ? 'الدرجة' : 'اللزوجة'} موجودة في العائلة «$family».',
+        _ => 'تعذّر التحويل.',
+      };
+    } catch (_) {
+      err = 'تعذّر التحويل.';
+    }
+    if (!mounted) return;
+    if (err != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('صار «$family — $visc» في عائلة $kind.')),
+    );
+    Navigator.pop(context, true);
   }
 
   void _setText(TextEditingController c, String v) {
@@ -1561,6 +1683,7 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
                           ),
                           const SizedBox(height: 10),
                           DropdownButtonFormField<int>(
+                            key: ValueKey('stockType$_stockTypeResetTick'),
                             value: _stockTypeUi,
                             decoration: const InputDecoration(
                               border: OutlineInputBorder(),
@@ -1579,12 +1702,12 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
                                 value: 3,
                                 child: Text('حجم (لتر كأساس — زيت مفرد)'),
                               ),
-                              if (_stockTypeUi == 4 || _variantKind == ProductVariantKind.hydraulicFamily)
+                              if (_stockTypeUi == 4 || _canOfferFluidFamily)
                                 const DropdownMenuItem(
                                   value: 4,
                                   child: Text('هيدروليك — عائلة (ماركة + درجات وعبوات)'),
                                 ),
-                              if (_stockTypeUi == 5 || _variantKind == ProductVariantKind.oilFamily)
+                              if (_stockTypeUi == 5 || _canOfferFluidFamily)
                                 const DropdownMenuItem(
                                   value: 5,
                                   child: Text('زيت — عائلة (ماركة + لزوجات وعبوات)'),
@@ -1594,6 +1717,10 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
                                 ? null
                                 : (v) {
                               final next = v ?? 0;
+                              if ((next == 4 || next == 5) && !_isFluidFamilyUi) {
+                                unawaited(_offerNewFluidFamily(next));
+                                return;
+                              }
                               setState(() {
                                 _stockTypeUi = next;
                                 if (next == 2) {

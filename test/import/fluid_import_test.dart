@@ -159,4 +159,26 @@ void main() {
     expect(litersLabel(20), '20 لتر');
     expect(pieceUnitName('قطعة', 208), 'برميل 208 لتر');
   });
+
+  test('بلا حجم في الاسم: السعر سعر لتر والكمية لترات، مع تنبيه', () {
+    final p = planFluid(
+      name: 'توتال أزولا هيدروليك ISO VG 22',
+      category: '',
+      unit: null,
+      sellPrice: 2500,
+      buyPrice: 1875,
+      qty: 40,
+      barcode: '6260500000413',
+      sourceRow: 2,
+    );
+    final f = p.plan!;
+    expect(f.kind, FluidKind.hydraulic);
+    expect(f.viscosity, 'ISO VG 22');
+    expect(f.family, 'توتال أزولا هيدروليك');
+    expect(f.liters, 40);
+    expect(f.sellPerLiter, 2500);
+    expect(f.units, isEmpty);
+    expect(f.baseBarcode, '6260500000413');
+    expect(f.assumedLiter, isTrue);
+  });
 }

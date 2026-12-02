@@ -66,6 +66,7 @@ class FluidPlan {
     required this.sourceRows,
     required this.pieceLiters,
     this.baseBarcode,
+    this.assumedLiter = false,
   });
 
   final FluidKind kind;
@@ -88,6 +89,10 @@ class FluidPlan {
 
   /// باركود اللتر نفسه (علبة لتر واحد، أو مادة باللتر أصلاً).
   String? baseBarcode;
+
+  /// الاسم بلا حجم: عُدّ السعر سعر لتر والكمية لترات (قرار المالك
+  /// 2026-12-02)، مع تنبيه «تأكد».
+  final bool assumedLiter;
 
   /// اسم صنف المخزون في نابو: «زيت كاسترول — 5W30».
   String get productName => viscosity == null ? family : '$family — $viscosity';
@@ -288,21 +293,16 @@ String filterCategoryFor(String? kindCode) => switch (kindCode) {
   }
   final u = (unit ?? '').trim().toLowerCase();
   final alreadyLiters = RegExp(r'^(لتر|ليتر|l|ltr|liter|litre)$').hasMatch(u);
-  final perPiece = alreadyLiters ? 1.0 : read.liters;
+  // بلا حجم في الاسم: السعر سعر لتر والكمية لترات («توتال أزولا ISO VG 22»
+  // بسعر 2,500)، مع تنبيه.
+  final assumed = !alreadyLiters && read.liters == null;
+  final perPiece = alreadyLiters || assumed ? 1.0 : read.liters!;
   if (read.kind.isFamily && read.viscosity == null) {
     return (
       plan: null,
       read: read,
       needsReviewAr:
           'لم نجد اللزوجة في الاسم — تدخل مادة عادية بالقطعة، راجعها',
-    );
-  }
-  if (perPiece == null) {
-    return (
-      plan: null,
-      read: read,
-      needsReviewAr:
-          'لم نجد حجم العبوة باللتر في الاسم — تدخل مادة عادية بالقطعة، راجعها',
     );
   }
   final units = <FluidUnit>[];
@@ -352,6 +352,7 @@ String filterCategoryFor(String? kindCode) => switch (kindCode) {
       baseBarcode: (alreadyLiters || perPiece == 1) && barcode.isNotEmpty
           ? barcode
           : null,
+      assumedLiter: assumed,
     ),
     read: read,
     needsReviewAr: null,

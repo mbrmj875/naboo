@@ -434,6 +434,111 @@ class OilProductGradesRepository {
     );
   }
 
+  /// يحوّل منتجاً مفرداً إلى لزوجة/درجة في عائلة زيت أو هيدروليك في مكانه
+  /// (قرار المالك 2026-12-02): العائلة بالاسم إن وُجدت، وإلا تُنشأ بتصنيفه
+  /// وماركته. يبقى المنتج نفسه بمخزونه وباركوده ومبيعاته ويصير باللتر.
+  /// يعيد رقم العائلة.
+  Future<int> convertSingleToGrade({
+    required int productId,
+    required int variantKind,
+    required String familyName,
+    required String viscosity,
+  }) async {
+    final family = familyName.trim();
+    final vis = viscosity.trim();
+    if (family.isEmpty) throw StateError('family_name_required');
+    if (vis.isEmpty) throw StateError('viscosity_required');
+    final tid = await _tenantId();
+    final db = await _dbHelper.database;
+    await _dbHelper.ensureOilProductGradesSchema(db);
+    late int parentId;
+    await db.transaction((txn) async {
+      final rows = await txn.query(
+        'products',
+        columns: [
+          'variantKind',
+          'parentProductId',
+          'isService',
+          'categoryId',
+          'brandId',
+        ],
+        where: _aliveProductWhere,
+        whereArgs: [productId, tid],
+        limit: 1,
+      );
+      if (rows.isEmpty) throw StateError('product_not_found');
+      final p = rows.first;
+      if (((p['variantKind'] as num?)?.toInt() ?? 0) != 0 ||
+          ((p['parentProductId'] as num?)?.toInt() ?? 0) > 0 ||
+          ((p['isService'] as num?)?.toInt() ?? 0) == 1) {
+        throw StateError('not_single_product');
+      }
+      String key(String s) =>
+          s.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+      String vKey(String s) => s
+          .toUpperCase()
+          .replaceAll(RegExp(r'[\s\-_]'), '')
+          .replaceFirst(RegExp(r'^ISOVG'), '');
+      int? found;
+      final parents = await txn.query(
+        'products',
+        columns: ['id', 'name'],
+        where: 'tenantId = ? AND variantKind = ? AND IFNULL(isActive, 1) = 1',
+        whereArgs: [tid, variantKind],
+      );
+      for (final r in parents) {
+        if (key('${r['name']}') == key(family)) {
+          found = (r['id'] as num).toInt();
+          break;
+        }
+      }
+      if (found != null) {
+        final grades = await txn.rawQuery(
+          'SELECT g.viscosity FROM product_oil_grades g JOIN products c '
+          'ON c.id = g.linkedProductId WHERE g.parentProductId = ? '
+          'AND g.deleted_at IS NULL AND IFNULL(c.isActive, 1) = 1',
+          [found],
+        );
+        if (grades.any((g) => vKey('${g['viscosity']}') == vKey(vis))) {
+          throw StateError('viscosity_exists');
+        }
+      }
+      parentId =
+          found ??
+          await insertFamilyParentInTxn(
+            txn,
+            variantKind: variantKind,
+            familyName: family,
+            tenantId: tid,
+            categoryId: (p['categoryId'] as num?)?.toInt(),
+            brandId: (p['brandId'] as num?)?.toInt(),
+          );
+      await _products.linkAsFluidGradeInTxn(
+        txn,
+        productId: productId,
+        tenantId: tid,
+        name: '$family — $vis',
+        parentProductId: parentId,
+      );
+      final order = await txn.rawQuery(
+        'SELECT COUNT(*) AS c FROM product_oil_grades WHERE parentProductId = ?',
+        [parentId],
+      );
+      final now = DateTime.now().toUtc().toIso8601String();
+      await txn.insert('product_oil_grades', {
+        'tenantId': tid,
+        'parentProductId': parentId,
+        'viscosity': vis,
+        'linkedProductId': productId,
+        'sortOrder': (order.first['c'] as num?)?.toInt() ?? 0,
+        'createdAt': now,
+        'updatedAt': now,
+        'global_id': const Uuid().v4(),
+      });
+    });
+    return parentId;
+  }
+
   Future<List<int>> _insertGrades({
     DatabaseExecutor? exec,
     required int parentId,

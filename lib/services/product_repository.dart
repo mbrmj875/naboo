@@ -2818,6 +2818,41 @@ class ProductRepository {
   Future<void> enqueueProductUpdateIn(DatabaseExecutor txn, int productId) =>
       _enqueueProductMutation(txn, productId, 'UPDATE');
 
+  /// يربط منتجاً مفرداً بعائلة زيت/هيدروليك لزوجةً لها في مكانه (قرار المالك
+  /// 2026-12-02): يبقى رقمه وباركوده ومخزونه ومبيعاته، ويصير باللتر.
+  Future<void> linkAsFluidGradeInTxn(
+    DatabaseExecutor txn, {
+    required int productId,
+    required int tenantId,
+    required String name,
+    required int parentProductId,
+  }) async {
+    final now = DateTime.now().toIso8601String();
+    final n = await txn.update(
+      'products',
+      {
+        'name': name.trim(),
+        'parentProductId': parentProductId,
+        'stockBaseKind': 3,
+        'trackInventory': 1,
+        'variantKind': 0,
+        'saleUnit': 'لتر',
+        'updatedAt': now,
+      },
+      where: 'id = ? AND tenantId = ?',
+      whereArgs: [productId, tenantId],
+    );
+    if (n < 1) throw StateError('product_not_found');
+    // الوحدة الأساسية تصير «لتر» كما في صنف اللزوجة الجديد.
+    await txn.update(
+      'product_unit_variants',
+      {'unitName': 'لتر', 'unitSymbol': 'L'},
+      where: 'productId = ? AND isDefault = 1',
+      whereArgs: [productId],
+    );
+    await _enqueueProductMutation(txn, productId, 'UPDATE');
+  }
+
   Future<void> _enqueueProductMutation(DatabaseExecutor txn, int productId, String operation) async {
     final rows = await txn.rawQuery('''
       SELECT p.*, 
