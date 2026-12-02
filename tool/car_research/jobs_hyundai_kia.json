@@ -1,0 +1,203 @@
+[
+ {
+  "make": "hyundai",
+  "model": "elantra",
+  "year_from": 2021,
+  "year_to": 2025,
+  "engines": [
+   "2.0",
+   "1.6"
+  ],
+  "url": "https://ownersmanual.hyundai.com/full_webhelp/CN7/2025/en_GN/id8a19b15b80e.html",
+  "doc": "Hyundai Elantra (CN7) 2025 Owner's Manual, General market en_GN",
+  "official": true
+ },
+ {
+  "make": "hyundai",
+  "model": "sonata",
+  "year_from": 2020,
+  "year_to": 2024,
+  "engines": [
+   "2.5",
+   "2.0",
+   "2.4"
+  ],
+  "url": "https://ownersmanual.hyundai.com/full_pdf/DN8/2022/en_GN",
+  "doc": "Hyundai Sonata (DN8) 2022 Owner's Manual, en_GN",
+  "official": true
+ },
+ {
+  "make": "hyundai",
+  "model": "tucson",
+  "year_from": 2022,
+  "year_to": 2025,
+  "engines": [
+   "2.0",
+   "2.5",
+   "1.6"
+  ],
+  "url": "https://ownersmanual.hyundai.com/full_pdf/NX4/2022/en_GN",
+  "doc": "Hyundai Tucson (NX4) 2022 Owner's Manual, en_GN",
+  "official": true
+ },
+ {
+  "make": "hyundai",
+  "model": "santa fe",
+  "year_from": 2019,
+  "year_to": 2023,
+  "engines": [
+   "2.4",
+   "2.5",
+   "3.5"
+  ],
+  "url": "https://ownersmanual.hyundai.com/full_pdf/TM/2021/en_GN",
+  "doc": "Hyundai Santa Fe (TM) 2021 Owner's Manual, en_GN",
+  "official": true
+ },
+ {
+  "make": "hyundai",
+  "model": "creta",
+  "year_from": 2020,
+  "year_to": 2024,
+  "engines": [
+   "1.6",
+   "1.5"
+  ],
+  "url": "https://ownersmanual.hyundai.com/full_pdf/SU2i/2022/en_GN",
+  "doc": "Hyundai Creta (SU2) 2022 Owner's Manual, en_GN",
+  "official": true
+ },
+ {
+  "make": "hyundai",
+  "model": "i10",
+  "year_from": 2020,
+  "year_to": 2024,
+  "engines": [
+   "1.2",
+   "1.0"
+  ],
+  "url": "https://ownersmanual.hyundai.com/full_pdf/AC3/2022/en_GN",
+  "doc": "Hyundai Grand i10 (AC3) 2022 Owner's Manual, en_GN",
+  "official": true
+ },
+ {
+  "make": "hyundai",
+  "model": "porter",
+  "year_from": 2020,
+  "year_to": 2023,
+  "engines": [
+   "2.5"
+  ],
+  "url": "https://ownersmanual.hyundai.com/full_pdf/HR/2022/en_GN",
+  "doc": "Hyundai H100/Porter (HR) 2022 Owner's Manual, en_GN",
+  "official": true,
+  "fuel": "diesel"
+ },
+ {
+  "make": "hyundai",
+  "model": "azera",
+  "year_from": 2018,
+  "year_to": 2022,
+  "engines": [
+   "2.4",
+   "2.5",
+   "3.0",
+   "3.3"
+  ],
+  "url": "https://ownersmanual.hyundai.com/full_pdf/IG/2021/en_GN",
+  "doc": "Hyundai Azera/Grandeur (IG) 2021 Owner's Manual, en_GN",
+  "official": true
+ },
+ {
+  "make": "kia",
+  "model": "cerato",
+  "year_from": 2019,
+  "year_to": 2023,
+  "engines": [
+   "1.6",
+   "2.0"
+  ],
+  "url": "https://ownersmanual.kia.com/full_pdf/BD/2021/en_RG",
+  "doc": "Kia Cerato (BD) 2021 Owner's Manual, regional en_RG",
+  "official": true
+ },
+ {
+  "make": "kia",
+  "model": "optima",
+  "year_from": 2016,
+  "year_to": 2020,
+  "engines": [
+   "2.4",
+   "2.0"
+  ],
+  "url": "https://ownersmanual.kia.com/full_pdf/JF/2020/en_RG",
+  "doc": "Kia Optima (JF) 2020 Owner's Manual, en_RG",
+  "official": true
+ },
+ {
+  "make": "kia",
+  "model": "rio",
+  "year_from": 2018,
+  "year_to": 2023,
+  "engines": [
+   "1.4",
+   "1.6"
+  ],
+  "url": "https://ownersmanual.kia.com/full_pdf/YB/2021/en_RG",
+  "doc": "Kia Rio (YB) 2021 Owner's Manual, en_RG",
+  "official": true
+ },
+ {
+  "make": "kia",
+  "model": "sportage",
+  "year_from": 2016,
+  "year_to": 2021,
+  "engines": [
+   "2.0",
+   "2.4",
+   "1.6"
+  ],
+  "url": "https://ownersmanual.kia.com/full_pdf/QL/2021/en_RG",
+  "doc": "Kia Sportage (QL) 2021 Owner's Manual, en_RG",
+  "official": true
+ },
+ {
+  "make": "kia",
+  "model": "sorento",
+  "year_from": 2015,
+  "year_to": 2020,
+  "engines": [
+   "2.4",
+   "3.3",
+   "3.5"
+  ],
+  "url": "https://ownersmanual.kia.com/full_pdf/UM/2020/en_RG",
+  "doc": "Kia Sorento (UM) 2020 Owner's Manual, en_RG",
+  "official": true
+ },
+ {
+  "make": "kia",
+  "model": "picanto",
+  "year_from": 2018,
+  "year_to": 2024,
+  "engines": [
+   "1.2",
+   "1.0"
+  ],
+  "url": "https://ownersmanual.kia.com/full_pdf/JA/2021/en_RG",
+  "doc": "Kia Picanto (JA) 2021 Owner's Manual, en_RG",
+  "official": true
+ },
+ {
+  "make": "kia",
+  "model": "carnival",
+  "year_from": 2015,
+  "year_to": 2020,
+  "engines": [
+   "3.3"
+  ],
+  "url": "https://ownersmanual.kia.com/full_pdf/YP/2020/en_RG",
+  "doc": "Kia Carnival (YP) 2020 Owner's Manual, en_RG",
+  "official": true
+ }
+]

@@ -1,0 +1,296 @@
+[
+ {
+  "make": "nissan",
+  "model": "altima",
+  "year_from": 2013,
+  "year_to": 2018,
+  "engines": [
+   "2.5",
+   "3.5"
+  ],
+  "url": "https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/altima/2016/2016-nissan-altima-owner-manual.pdf",
+  "doc": "2016 Nissan Altima Owner's Manual (Nissan USA)",
+  "official": true,
+  "market": "US",
+  "status": "done",
+  "model_used": "gemini-3.1-flash-lite",
+  "notes": "The manual provides a single set of specifications for all markets covered in this document. No specific 'Middle East' or 'General' market deviations are listed for engine oil or capacities.",
+  "engines_found": [
+   {
+    "engine": "2.5",
+    "engine_name": "QR25DE",
+    "capacity_l": 4.6,
+    "viscosity_primary": "0W-20",
+    "viscosity_alt": "5W-30",
+    "oil_spec": null,
+    "market_used": "all",
+    "atf": null,
+    "cvt": {
+     "type": "Genuine NISSAN CVT Fluid NS-3",
+     "capacity_l": null
+    },
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT 3"
+    },
+    "coolant": {
+     "type": "Genuine NISSAN Long Life Antifreeze/ Coolant (blue)",
+     "capacity_l": 7.9
+    },
+    "power_steering": {
+     "type": "Genuine NISSAN E-PSF"
+    },
+    "differential": null,
+    "quotes": {
+     "oil": "With oil filter change 4-7/8 qt 4 qt 4.6 L",
+     "viscosity": "Viscosity SAE 0W-20"
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "3.5",
+    "engine_name": "VQ35DE",
+    "capacity_l": 4.8,
+    "viscosity_primary": "0W-20",
+    "viscosity_alt": "5W-30",
+    "oil_spec": null,
+    "market_used": "all",
+    "atf": null,
+    "cvt": {
+     "type": "Genuine NISSAN CVT Fluid NS-3",
+     "capacity_l": null
+    },
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT 3"
+    },
+    "coolant": {
+     "type": "Genuine NISSAN Long Life Antifreeze/ Coolant (blue)",
+     "capacity_l": 9.2
+    },
+    "power_steering": {
+     "type": "Genuine NISSAN E-PSF"
+    },
+    "differential": null,
+    "quotes": {
+     "oil": "With oil filter change 5-1/8 qt 4-1/4 qt 4.8 L",
+     "viscosity": "Viscosity SAE 0W-20"
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   }
+  ],
+  "chars": 11233
+ },
+ {
+  "make": "nissan",
+  "model": "altima",
+  "year_from": 2019,
+  "year_to": 2024,
+  "engines": [
+   "2.5",
+   "2.0"
+  ],
+  "url": "https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/altima/2022/2022-nissan-altima-owner-manual.pdf",
+  "doc": "2022 Nissan Altima Owner's Manual (Nissan USA)",
+  "official": true,
+  "market": "US",
+  "status": "done",
+  "model_used": "gemini-3.1-flash-lite",
+  "notes": "The provided manual does not specify different values for the Middle East market; capacities and recommendations are listed as standard for the vehicle.",
+  "engines_found": [
+   {
+    "engine": "2.5",
+    "engine_name": "2.5L 4 cylinder (PR25DD engine model)",
+    "capacity_l": 5.1,
+    "viscosity_primary": "0W-20",
+    "viscosity_alt": null,
+    "oil_spec": "GF-6 SP",
+    "market_used": "all",
+    "atf": null,
+    "cvt": {
+     "type": "Genuine NISSAN CVT Fluid NS-3",
+     "capacity_l": null
+    },
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT 3"
+    },
+    "coolant": {
+     "type": "Genuine NISSAN Long Life Antifreeze/Coolant (blue)",
+     "capacity_l": 8.3
+    },
+    "power_steering": null,
+    "differential": {
+     "type": "Genuine NISSAN Differential Oil Hypoid Super GL-5 80W-90",
+     "capacity_l": null
+    },
+    "quotes": {
+     "oil": "With oil filter change 5.1 L",
+     "viscosity": "Genuine “NISSAN Motor Oil 0W-20 SP”"
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "2.0",
+    "engine_name": "2.0L 4 cylinder (KR20DDET engine model)",
+    "capacity_l": 4.7,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": null,
+    "oil_spec": "GF-6 SP",
+    "market_used": "all",
+    "atf": null,
+    "cvt": {
+     "type": "Genuine NISSAN CVT Fluid NS-3",
+     "capacity_l": null
+    },
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT 3"
+    },
+    "coolant": {
+     "type": "Genuine NISSAN Long Life Antifreeze/Coolant (blue)",
+     "capacity_l": 8.2
+    },
+    "power_steering": null,
+    "differential": {
+     "type": "Genuine NISSAN Differential Oil Hypoid Super GL-5 80W-90",
+     "capacity_l": null
+    },
+    "quotes": {
+     "oil": "With oil filter change 4.7 L",
+     "viscosity": "Genuine “NISSAN Motor Oil Ester 5W-30 SP”"
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   }
+  ],
+  "chars": 5669
+ },
+ {
+  "make": "nissan",
+  "model": "maxima",
+  "year_from": 2016,
+  "year_to": 2023,
+  "engines": [
+   "3.5"
+  ],
+  "url": "https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/maxima/2018/2018-Nissan-Maxima-owner-manual.pdf",
+  "doc": "2018 Nissan Maxima Owner's Manual (Nissan USA)",
+  "official": true,
+  "market": "US",
+  "status": "done",
+  "model_used": "gemini-3.1-flash-lite",
+  "notes": "The manual provides a single set of capacities and recommendations for the vehicle; no specific regional variations for the Middle East are listed in the provided text.",
+  "engines_found": [
+   {
+    "engine": "3.5",
+    "engine_name": "3.5",
+    "capacity_l": 4.8,
+    "viscosity_primary": "0W-20",
+    "viscosity_alt": null,
+    "oil_spec": "SN",
+    "market_used": "all",
+    "atf": null,
+    "cvt": {
+     "type": "Genuine NISSAN CVT Fluid NS-3",
+     "capacity_l": null
+    },
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT 3"
+    },
+    "coolant": {
+     "type": "Pre-diluted Genuine NISSAN Long Life Antifreeze/Coolant (blue) or equivalent",
+     "capacity_l": 9.2
+    },
+    "power_steering": {
+     "type": "Genuine NISSAN E-PSF or equivalent"
+    },
+    "differential": null,
+    "quotes": {
+     "oil": "With oil filter change 4.8 L",
+     "viscosity": "Genuine “Nissan Motor Oil 0W-20 SN”"
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   }
+  ],
+  "chars": 8928
+ },
+ {
+  "make": "nissan",
+  "model": "x-trail",
+  "year_from": 2014,
+  "year_to": 2021,
+  "engines": [
+   "2.5"
+  ],
+  "url": "https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/rogue/2018/2018-Nissan-Rogue-owner-manual.pdf",
+  "doc": "2018 Nissan Rogue (X-Trail twin) Owner's Manual (Nissan USA)",
+  "official": true,
+  "market": "US",
+  "status": "done",
+  "model_used": "gemini-3.1-flash-lite",
+  "notes": "The provided manual is for the 2018 Nissan Rogue (USA market). The text does not provide specific variations for the Iraq/Middle East market; therefore, the values provided are those listed in the manual.",
+  "engines_found": [
+   {
+    "engine": "2.5",
+    "engine_name": "Engine oil",
+    "capacity_l": 4.6,
+    "viscosity_primary": "0W-20",
+    "viscosity_alt": null,
+    "oil_spec": "SN",
+    "market_used": "all",
+    "atf": null,
+    "cvt": {
+     "type": "Genuine NISSAN CVT Fluid NS-3",
+     "capacity_l": null
+    },
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT 3"
+    },
+    "coolant": {
+     "type": "Genuine NISSAN Long Life Antifreeze/Coolant (blue)",
+     "capacity_l": 8.1
+    },
+    "power_steering": null,
+    "differential": {
+     "type": "Genuine NISSAN Differential Oil Hypoid Super GL-5 80W-90",
+     "capacity_l": null
+    },
+    "quotes": {
+     "oil": "With oil filter change 4.6 L",
+     "viscosity": "Genuine “Nissan Motor Oil 0W-20 SN”"
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   }
+  ],
+  "chars": 7149
+ },
+ {
+  "make": "nissan",
+  "model": "patrol",
+  "year_from": 2010,
+  "year_to": 2024,
+  "engines": [
+   "5.6"
+  ],
+  "url": "https://owners.nissanusa.com/content/techpub/ManualsAndGuides/Armada/2018/2018-Armada-owner-manual.pdf",
+  "doc": "2018 Nissan Armada (Patrol Y62 twin) Owner's Manual (Nissan USA)",
+  "official": true,
+  "market": "US",
+  "status": "fetch_failed",
+  "error": "HTTP Error 403: Forbidden"
+ }
+]

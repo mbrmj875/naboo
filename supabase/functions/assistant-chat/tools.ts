@@ -212,6 +212,7 @@ export const TOOL_DEFS: Record<string, ToolDef> = {
       year: int('سنة الصنع'),
       engine: str('المحرك أو السعة'),
       fuel: str('الوقود', { enum: ['petrol', 'diesel', 'hybrid'] }),
+      nickname: str('اسم السيارة كما قاله المستخدم بالضبط إن كان دارجاً («شاص»، «سفاري»، «جكسارة»)'),
     }, ['make', 'model']),
   },
   vin_decode: {

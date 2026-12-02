@@ -1,0 +1,174 @@
+[
+ {
+  "make": "chevrolet",
+  "model": "tahoe",
+  "year_from": 2015,
+  "year_to": 2020,
+  "engines": [
+   "5.3",
+   "6.2"
+  ],
+  "url": "https://contentdelivery.ext.gm.com/content/dam/cope/en_us/public/pdf_assets/active/owners_manuals_browse/2017/17_CHEV_Tahoe_Suburban_OM_en_US_23476164B_2016DEC07_2P.pdf",
+  "doc": "2017 Chevrolet Tahoe/Suburban Owner Manual (GM, US)",
+  "official": true,
+  "market": "US",
+  "status": "done",
+  "model_used": "gemini-3.1-flash-lite",
+  "notes": "The provided manual text does not contain specific capacity or specification data for the 6.2L engine.",
+  "engines_found": [
+   {
+    "engine": "5.3",
+    "engine_name": "5.3L V8",
+    "capacity_l": 7.6,
+    "viscosity_primary": "0W-20",
+    "viscosity_alt": null,
+    "oil_spec": "dexos1",
+    "market_used": "all",
+    "atf": null,
+    "cvt": null,
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT 3"
+    },
+    "coolant": {
+     "type": "DEX-COOL",
+     "capacity_l": 16.8
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "Engine Oil with Filter 7.6 L 8.0 qt",
+     "viscosity": "Use SAE 0W-20 viscosity grade engine oil."
+    },
+    "checks_failed": [],
+    "dropped": [
+     "differential.type"
+    ],
+    "ok": true
+   },
+   {
+    "engine": "6.2",
+    "engine_name": "6.2L V8",
+    "capacity_l": null,
+    "viscosity_primary": null,
+    "viscosity_alt": null,
+    "oil_spec": null,
+    "market_used": "all",
+    "atf": null,
+    "cvt": null,
+    "manual_gear": null,
+    "brake": null,
+    "coolant": null,
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": null,
+     "viscosity": null
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": false
+   }
+  ],
+  "chars": 16855
+ },
+ {
+  "make": "chevrolet",
+  "model": "silverado",
+  "year_from": 2014,
+  "year_to": 2018,
+  "engines": [
+   "5.3",
+   "4.3",
+   "6.2"
+  ],
+  "url": "https://contentdelivery.ext.gm.com/content/dam/cope/en_us/public/pdf_assets/active/owners_manuals_browse/2017/17_CHEV_Silverado_OM_en_US_23476161B_2016OCT04_LO_2P.pdf",
+  "doc": "2017 Chevrolet Silverado Owner Manual (GM, US)",
+  "official": true,
+  "market": "US",
+  "status": "done",
+  "model_used": "gemini-3.1-flash-lite",
+  "notes": "Capacities are listed as drain and refill with filter. Viscosity for 4.3L V6 allows 0W-30 in extreme cold. Coolant capacities are for 1500 series.",
+  "engines_found": [
+   {
+    "engine": "4.3",
+    "engine_name": "4.3L V6",
+    "capacity_l": 5.7,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": "0W-30",
+    "oil_spec": "dexos1",
+    "market_used": "all",
+    "atf": null,
+    "cvt": null,
+    "manual_gear": null,
+    "brake": null,
+    "coolant": {
+     "type": "DEX-COOL",
+     "capacity_l": 15.1
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "4.3L V6 5.7 L 6.0 qt",
+     "viscosity": "Use SAE 5W-30 viscosity grade for the 4.3L V6, and 6.0L V8 engines."
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "5.3",
+    "engine_name": "5.3L V8",
+    "capacity_l": 7.6,
+    "viscosity_primary": "0W-20",
+    "viscosity_alt": null,
+    "oil_spec": "dexos1",
+    "market_used": "all",
+    "atf": null,
+    "cvt": null,
+    "manual_gear": null,
+    "brake": null,
+    "coolant": {
+     "type": "DEX-COOL",
+     "capacity_l": 15.7
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "5.3L V8; 6.2L V8 7.6 L 8.0 qt",
+     "viscosity": "Use SAE 0W-20 viscosity grade for the 5.3L and 6.2L V8 engines."
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "6.2",
+    "engine_name": "6.2L V8",
+    "capacity_l": 7.6,
+    "viscosity_primary": "0W-20",
+    "viscosity_alt": null,
+    "oil_spec": "dexos1",
+    "market_used": "all",
+    "atf": null,
+    "cvt": null,
+    "manual_gear": null,
+    "brake": null,
+    "coolant": {
+     "type": "DEX-COOL",
+     "capacity_l": 15.7
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "5.3L V8; 6.2L V8 7.6 L 8.0 qt",
+     "viscosity": "Use SAE 0W-20 viscosity grade for the 5.3L and 6.2L V8 engines."
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   }
+  ],
+  "chars": 26776
+ }
+]

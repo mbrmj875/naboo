@@ -1,17 +1,21 @@
 import 'dart:convert';
 
 import 'package:sqflite/sqflite.dart';
+import 'package:uuid/uuid.dart';
 
 import '../models/new_product_extra_unit.dart';
+import '../models/product_variant_kind.dart';
 import '../owner/models/owner_section_ttl.dart';
 import '../owner/owner_command_center_refresh_bridge.dart';
 import '../owner/services/business_audit_log_service.dart';
 import '../services/cloud_sync_service.dart';
 import '../services/database_helper.dart';
+import '../services/price_list_repository.dart';
 import '../services/product_repository.dart';
 import '../services/stock/stock_engine.dart';
 import '../utils/iqd_money.dart';
 import 'column_mapper.dart';
+import 'fluid_import.dart';
 import 'product_preview.dart';
 import 'staging_store.dart';
 
@@ -96,6 +100,24 @@ class ProductImportCommitter {
         final c = r.changes['category'];
         if (c is String) await category(c);
       }
+    }
+
+    // قائمتا «الجملة» و«الخاص» تُنشآن عند أول سعر فيهما فقط، بلا أن تصيرا
+    // الافتراضية (الافتراضية تغيّر سعر كل بيع).
+    _lists.clear();
+    _createdLists.clear();
+    // تُنشأ قبل المعاملات: سطر يفشل لا يُلغي قائمةً تستعملها سطور بعده.
+    final inserts = [
+      for (final r in rows)
+        if (r.action == PreviewAction.insert) r.draft!,
+    ];
+    if (inserts.any(
+      (d) => d.wholesalePrice != null || d.packWholesale != null,
+    )) {
+      await _list(db, tenantId, wholesaleListName);
+    }
+    if (inserts.any((d) => d.privatePrice != null || d.packPrivate != null)) {
+      await _list(db, tenantId, privateListName);
     }
 
     final batchId = await ImportStagingStore.createBatch(
@@ -247,6 +269,7 @@ class ProductImportCommitter {
               'not_imported': notImported,
               'failed': failures.length,
               'created_categories': createdCategoryIds,
+              'created_price_lists': _createdLists.toList(),
               'stopped_at_row': done,
             }),
             'committed_at': DateTime.now().toUtc().toIso8601String(),
@@ -267,6 +290,7 @@ class ProductImportCommitter {
       'not_imported': notImported,
       'failed': failures.length,
       'created_categories': createdCategoryIds,
+      'created_price_lists': _createdLists.toList(),
       'ms': sw.elapsedMilliseconds,
     };
     await ImportStagingStore.finishBatch(db, batchId, summary: summary);
@@ -346,6 +370,9 @@ class ProductImportCommitter {
     String? actor,
   ) async {
     final d = r.draft!;
+    if (d.fluid != null) {
+      return _insertFluid(txn, d, d.fluid!, tenantId, categoryIds, ref, actor);
+    }
     final id = await _products.insertProductComplete(
       name: d.name,
       barcode: d.barcode.isEmpty ? null : d.barcode,
@@ -366,12 +393,22 @@ class ProductImportCommitter {
           NewProductExtraUnit(
             unitName: d.pack!.unitName,
             factorToBase: d.pack!.factor,
+            barcode: d.packBarcode,
             sellPrice: d.packPrice,
             minSellPrice: d.packPrice,
+          ),
+        if (d.pack2 != null)
+          NewProductExtraUnit(
+            unitName: d.pack2!.unitName,
+            factorToBase: d.pack2!.factor,
+            barcode: d.pack2Barcode,
+            sellPrice: d.pack2Price,
+            minSellPrice: d.pack2Price,
           ),
       ],
       inTransaction: txn,
     );
+    await _listPrices(txn, tenantId, id, d);
     final qty = d.qty ?? 0;
     if (qty > 0) {
       await StockEngine.move(
@@ -472,6 +509,238 @@ class ProductImportCommitter {
     return (id: id, gid: gid, before: before, after: after, delta: delta);
   }
 
+  /// زيت باللتر: عائلة (منتج أب بلا مخزون) + صنف اللزوجة باللتر وعبواته
+  /// + صف product_oil_grades، كما تفعل شاشة «إضافة زيت». ماء الراديتر صنف
+  /// باللتر بلا عائلة. الكمية حركة «استيراد» باللتر.
+  Future<
+    ({
+      int id,
+      String gid,
+      Map<String, Object?>? before,
+      Map<String, Object?> after,
+      double delta,
+    })
+  >
+  _insertFluid(
+    DatabaseExecutor txn,
+    ProductDraft d,
+    FluidPlan f,
+    int tenantId,
+    Map<String, int?> categoryIds,
+    String ref,
+    String? actor,
+  ) async {
+    final categoryId = categoryIds[d.category.trim()];
+    final now = DateTime.now().toUtc().toIso8601String();
+    int? parentId;
+    if (f.kind.isFamily) {
+      final kind = f.kind == FluidKind.hydraulic
+          ? ProductVariantKind.hydraulicFamily
+          : ProductVariantKind.oilFamily;
+      final have = await txn.query(
+        'products',
+        columns: ['id'],
+        where: 'tenantId = ? AND variantKind = ? AND isActive = 1 AND name = ?',
+        whereArgs: [tenantId, kind, f.family],
+        limit: 1,
+      );
+      if (have.isNotEmpty) {
+        parentId = (have.first['id'] as num).toInt();
+        final dup = await txn.rawQuery(
+          'SELECT 1 FROM product_oil_grades g JOIN products p '
+          'ON p.id = g.linkedProductId WHERE g.parentProductId = ? '
+          'AND g.deleted_at IS NULL AND p.isActive = 1 '
+          'AND UPPER(TRIM(g.viscosity)) = UPPER(?) LIMIT 1',
+          [parentId, f.viscosity],
+        );
+        if (dup.isNotEmpty) throw StateError('fluid_grade_exists');
+      } else {
+        parentId = await _products.insertProductComplete(
+          name: f.family,
+          tenantId: tenantId,
+          buyPrice: 0,
+          sellPrice: 0,
+          qty: 0,
+          lowStockThreshold: 0,
+          trackInventory: 0,
+          stockBaseKind: 3,
+          variantKind: kind,
+          categoryId: categoryId,
+          inTransaction: txn,
+        );
+      }
+    }
+    final id = await _products.insertProductComplete(
+      name: f.productName,
+      tenantId: tenantId,
+      barcode: f.baseBarcode,
+      categoryId: categoryId,
+      buyPrice: f.buyPerLiter ?? 0,
+      sellPrice: f.sellPerLiter,
+      minSellPrice: f.sellPerLiter,
+      qty: 0,
+      lowStockThreshold: d.minQty ?? 0,
+      trackInventory: 1,
+      stockBaseKind: 3,
+      variantKind: ProductVariantKind.none,
+      parentProductId: parentId,
+      saleUnit: 'لتر',
+      supplierName: d.supplier,
+      // وحدة «لتر» الأساسية يضيفها insertProductComplete (stockBaseKind 3).
+      extraUnits: [
+        for (final u in f.units)
+          NewProductExtraUnit(
+            unitName: u.name,
+            factorToBase: u.factor,
+            barcode: u.barcode,
+            sellPrice: u.price,
+            minSellPrice: u.price,
+          ),
+      ],
+      inTransaction: txn,
+    );
+    if (parentId != null) {
+      final order = await txn.rawQuery(
+        'SELECT COUNT(*) AS c FROM product_oil_grades WHERE parentProductId = ?',
+        [parentId],
+      );
+      await txn.insert('product_oil_grades', {
+        'tenantId': tenantId,
+        'parentProductId': parentId,
+        'viscosity': f.viscosity,
+        'linkedProductId': id,
+        'sortOrder': (order.first['c'] as num?)?.toInt() ?? 0,
+        'createdAt': now,
+        'updatedAt': now,
+        'global_id': const Uuid().v4(),
+      });
+    }
+    if (f.liters > 0) {
+      await StockEngine.move(
+        txn,
+        productId: id,
+        place: StockPlace.shop,
+        delta: f.liters,
+        ctx: StockMoveContext(
+          kind: StockMoveKind.importIn,
+          ref: ref,
+          actor: actor,
+          unitCostFils: f.buyPerLiter == null
+              ? null
+              : IqdMoney.toFils(f.buyPerLiter!),
+        ),
+      );
+    }
+    final after = await _snapshot(txn, id, const [
+      'name',
+      'barcode',
+      'sellPrice',
+      'minSellPrice',
+      'buyPrice',
+      'categoryId',
+      'lowStockThreshold',
+      'supplierName',
+      'isActive',
+    ]);
+    return (
+      id: id,
+      gid: (after.remove('global_id') ?? '') as String,
+      before: null,
+      after: after,
+      delta: f.liters,
+    );
+  }
+
+  final Map<String, int> _lists = {};
+  final Set<int> _createdLists = {};
+
+  static const wholesaleListName = 'الجملة';
+  static const privateListName = 'الخاص';
+
+  Future<int> _list(DatabaseExecutor txn, int tenantId, String name) async {
+    final have = _lists[name];
+    if (have != null) return have;
+    final rows = await txn.query(
+      'price_lists',
+      columns: ['id'],
+      where: 'tenantId = ? AND name = ? AND isActive = 1',
+      whereArgs: [tenantId, name],
+      limit: 1,
+    );
+    final int id;
+    if (rows.isNotEmpty) {
+      id = (rows.first['id'] as num).toInt();
+    } else {
+      id = await txn.insert('price_lists', {
+        'tenantId': tenantId,
+        'name': name,
+        'description': 'من الاستيراد',
+        'isDefault': 0,
+        'isActive': 1,
+        'createdAt': DateTime.now().toIso8601String(),
+      });
+      _createdLists.add(id);
+    }
+    _lists[name] = id;
+    return id;
+  }
+
+  /// سعر الجملة والخاص: للوحدة الأساسية صف في price_list_items، وللعبوة
+  /// الكبرى صف في price_list_unit_items. السعر المساوي لسعر البيع لا يُكتب.
+  Future<void> _listPrices(
+    DatabaseExecutor txn,
+    int tenantId,
+    int productId,
+    ProductDraft d,
+  ) async {
+    Future<void> base(String list, double? price) async {
+      if (price == null || price <= 0 || price == d.sellPrice) return;
+      await txn.insert('price_list_items', {
+        'tenantId': tenantId,
+        'priceListId': await _list(txn, tenantId, list),
+        'productId': productId,
+        'price': price,
+        'minQty': 1,
+        'isActive': 1,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+    }
+
+    Future<void> unit(String list, double? price) async {
+      final pack = d.pack;
+      if (pack == null || price == null || price <= 0 || price == d.packPrice) {
+        return;
+      }
+      final v = await txn.query(
+        'product_unit_variants',
+        columns: ['id'],
+        where:
+            'productId = ? AND isActive = 1 AND ABS(factorToBase - ?) < 1e-9',
+        whereArgs: [productId, pack.factor],
+        limit: 1,
+      );
+      if (v.isEmpty) return;
+      await PriceListRepository.ensureUnitSchema(txn);
+      await txn.insert(
+        PriceListRepository.unitTable,
+        {
+          'tenantId': tenantId,
+          'priceListId': await _list(txn, tenantId, list),
+          'productId': productId,
+          'unitVariantId': (v.first['id'] as num).toInt(),
+          'price': price,
+          'isActive': 1,
+          'updatedAt': DateTime.now().toUtc().toIso8601String(),
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    }
+
+    await base(wholesaleListName, d.wholesalePrice);
+    await base(privateListName, d.privatePrice);
+    await unit(wholesaleListName, d.packWholesale);
+    await unit(privateListName, d.packPrivate);
+  }
+
   static Future<Map<String, Object?>> _snapshot(
     DatabaseExecutor txn,
     int id,
@@ -503,6 +772,9 @@ class ProductImportCommitter {
       if (e.message == 'duplicate_barcode')
         return 'الباركود مستعمل لمادة أو وحدة أخرى';
       if (e.message == 'bad_unit_factor') return 'عدد حبات العبوة غير صالح';
+      if (e.message == 'fluid_grade_exists') {
+        return 'هذه اللزوجة موجودة في المحل لهذا الزيت';
+      }
       return 'تعذر الحفظ: ${e.message}';
     }
     return 'تعذر الحفظ';

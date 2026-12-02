@@ -7,6 +7,7 @@ import '../owner/owner_command_center_refresh_bridge.dart';
 import '../owner/services/business_audit_log_service.dart';
 import '../services/cloud_sync_service.dart';
 import '../services/database_helper.dart';
+import '../services/price_list_repository.dart';
 import '../services/product_repository.dart';
 import '../services/stock/stock_engine.dart';
 import '../services/stock_ledger.dart';
@@ -186,6 +187,28 @@ class ImportUndo {
       }
     });
 
+    // قوائم أسعار أنشأتها الدفعة وصارت فارغة.
+    final lists =
+        (summary['created_price_lists'] as List?)?.whereType<num>() ?? const [];
+    if (lists.isNotEmpty) {
+      await PriceListRepository.ensureUnitSchema(db);
+      for (final l in lists) {
+        final used = await db.rawQuery(
+          'SELECT 1 FROM price_list_items WHERE priceListId = ? '
+          'UNION ALL SELECT 1 FROM ${PriceListRepository.unitTable} '
+          'WHERE priceListId = ? LIMIT 1',
+          [l, l],
+        );
+        if (used.isEmpty) {
+          await db.delete(
+            'price_lists',
+            where: 'id = ? AND tenantId = ? AND isDefault = 0',
+            whereArgs: [l, tenantId],
+          );
+        }
+      }
+    }
+
     await db.update(
       ImportStagingStore.batches,
       {
@@ -318,6 +341,44 @@ class ImportUndo {
       tenantId: tenantId,
       changes: const {'isActive': 0},
       txn: txn,
+    );
+    // زيت باللتر: تُحذف لزوجته من العائلة، والعائلة التي لم يبق فيها صنف حيّ
+    // تُعطَّل (أنشأها الاستيراد).
+    final parent = (p['parentProductId'] as num?)?.toInt();
+    if (parent != null && parent > 0) {
+      final now = DateTime.now().toUtc().toIso8601String();
+      await txn.update(
+        'product_oil_grades',
+        {'deleted_at': now, 'updatedAt': now},
+        where: 'linkedProductId = ? AND deleted_at IS NULL',
+        whereArgs: [id],
+      );
+      final alive = await txn.rawQuery(
+        'SELECT 1 FROM product_oil_grades g JOIN products c '
+        'ON c.id = g.linkedProductId WHERE g.parentProductId = ? '
+        'AND g.deleted_at IS NULL AND c.isActive = 1 LIMIT 1',
+        [parent],
+      );
+      if (alive.isEmpty) {
+        await _products.applyImportChanges(
+          productId: parent,
+          tenantId: tenantId,
+          changes: const {'isActive': 0},
+          txn: txn,
+        );
+      }
+    }
+    // أسعار الجملة والخاص التي كتبها الاستيراد لهذه المادة الجديدة.
+    await txn.delete(
+      'price_list_items',
+      where: 'productId = ? AND tenantId = ?',
+      whereArgs: [id, tenantId],
+    );
+    await PriceListRepository.ensureUnitSchema(txn);
+    await txn.delete(
+      PriceListRepository.unitTable,
+      where: 'productId = ? AND tenantId = ?',
+      whereArgs: [id, tenantId],
     );
     return (done: true, keptReason: null, name: name);
   }

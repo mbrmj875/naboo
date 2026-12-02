@@ -84,6 +84,7 @@ export async function runServerTool(name: string, args: Record<string, unknown>,
         year: Number.isFinite(year) ? year : undefined,
         engine: args.engine ? String(args.engine) : undefined,
         fuel: args.fuel ? String(args.fuel) : undefined,
+        nickname: args.nickname ? String(args.nickname).slice(0, 60) : undefined,
       }, { admin: ctx.admin, search: ctx.search, timeoutMs: ctx.searchTimeoutMs });
     }
     if (name === 'memory_save') {

@@ -223,6 +223,14 @@ class _MorabaaImportScreenState extends State<MorabaaImportScreen> {
                             'لم تُنقل حسابات من نوع: ${r.otherTypes.join('، ')} (${r.totals.other}).',
                           if (r.warnings.contains('no_quantities'))
                             'لم نجد جدول الكميات في هذا الإصدار: المواد تدخل بكمية صفر.',
+                          if (r.warnings.contains('accounts_failed'))
+                            'لم نستطع قراءة الزبائن والموردين في هذا الإصدار: نُقلت المواد وحدها. أرسل لنا «تفاصيل للدعم».',
+                          if (r.totals.usdItems > 0)
+                            '${r.totals.usdItems} مادة مسعّرة بالدولار حُوّلت إلى الدينار بسعر المربع (${_n.format(r.totals.usdRate ?? 0)}). راجعها في المعاينة.',
+                          if (r.totals.usdAccounts > 0)
+                            '${r.totals.usdAccounts} حساباً عليه رصيد بالدولار حُوّل بسعر المربع، والمبلغ بالدولار في الملاحظات.',
+                          if (r.totals.packedItems > 0)
+                            '${r.totals.packedItems} مادة بتعبئات (كارتون، دبة…): تدخل بأصغر وحدة، وكل تعبئة وحدة بيع بسعرها وباركودها.',
                         ].join('\n'),
                         style: TextStyle(color: sec, height: 1.5),
                       ),

@@ -82,33 +82,79 @@ void main() {
   });
 
   test('عناوين ملف المواد من الناقل تُربط كلها بثقة', () async {
+    const headers = [
+      'اسم المادة',
+      'الباركود',
+      'التصنيف',
+      'الماركة',
+      'سعر الشراء',
+      'سعر البيع',
+      'سعر الجملة',
+      'السعر الخاص',
+      'الكمية',
+      'الوحدة',
+      'العبوة',
+      'عدد الحبات',
+      'سعر العبوة',
+      'باركود العبوة',
+      'جملة العبوة',
+      'خاص العبوة',
+      'العبوة 2',
+      'عدد الحبات 2',
+      'سعر العبوة 2',
+      'باركود العبوة 2',
+      'حد النقص',
+      'تاريخ الانتهاء',
+    ];
+    // الأعمدة كما يكتبها الناقل بالترتيب نفسه.
+    final script = File(
+      'assets/migration/naboo_morabaa_export.ps1',
+    ).readAsStringSync();
+    var at = 0;
+    for (final h in headers) {
+      final i = script.indexOf("'$h' = ", at);
+      expect(i, greaterThan(0), reason: h);
+      at = i;
+    }
     final csv =
-        '\uFEFF"اسم المادة","الباركود","التصنيف","الماركة","سعر الشراء","سعر البيع","سعر الجملة","الكمية","حد النقص","تاريخ الانتهاء"\r\n'
-        '"زيت توتال 5W-30 4 لتر","3425901027","زيوت","توتال","25000","32000","30000","12.5","2",""\r\n';
+        '\uFEFF${headers.map((h) => '"$h"').join(',')}\r\n'
+        '"زيت توتال 10W-40","7001","زيوت","توتال","4000","5500","","","60","لتر","كارتون","20","100000","7020","95000","92000","دبة 5 لتر","5","26000","7005","2",""\r\n';
     final t = (await ImportFileReader.read(
       Uint8List.fromList(utf8.encode(csv)),
       fileName: 'products.csv',
     )).tables.single;
     final m = ColumnMapper.suggest(t);
-    expect(m.columnOf(ProductField.name), 0);
-    expect(m.columnOf(ProductField.barcode), 1);
-    expect(m.columnOf(ProductField.category), 2);
-    expect(m.columnOf(ProductField.buyPrice), 4);
-    expect(m.columnOf(ProductField.sellPrice), 5);
-    expect(m.columnOf(ProductField.qty), 7);
-    expect(m.columnOf(ProductField.minQty), 8);
+    const want = {
+      ProductField.name: 0,
+      ProductField.barcode: 1,
+      ProductField.category: 2,
+      ProductField.buyPrice: 4,
+      ProductField.sellPrice: 5,
+      ProductField.wholesalePrice: 6,
+      ProductField.privatePrice: 7,
+      ProductField.qty: 8,
+      ProductField.unit: 9,
+      ProductField.pack: 10,
+      ProductField.packSize: 11,
+      ProductField.packPrice: 12,
+      ProductField.packBarcode: 13,
+      ProductField.packWholesale: 14,
+      ProductField.packPrivate: 15,
+      ProductField.pack2: 16,
+      ProductField.pack2Size: 17,
+      ProductField.pack2Price: 18,
+      ProductField.pack2Barcode: 19,
+      ProductField.minQty: 20,
+    };
+    for (final e in want.entries) {
+      expect(m.columnOf(e.key), e.value, reason: e.key.name);
+      expect(m.fields[e.key]!.needsReview, isFalse, reason: e.key.name);
+    }
     expect(
       m.columnOf(ProductField.supplier),
       isNull,
       reason: 'الماركة ليست المورد',
     );
-    for (final f in [
-      ProductField.name,
-      ProductField.sellPrice,
-      ProductField.qty,
-    ]) {
-      expect(m.fields[f]!.needsReview, isFalse, reason: f.name);
-    }
   });
 
   test('قالب المربع: أسماء أعمدة جداوله الإنكليزية', () {
@@ -162,5 +208,33 @@ void main() {
     // التفاصيل تُكتب للدعم، فلا تحمل نص الاتصال الكامل (فيه كلمة السر).
     expect(s.contains(r"Note ($c.base"), isFalse);
     expect(s, contains(r"details = @($details)"));
+    // المربع 7 (تقرير ويندوز 2026-12-02): AccountId، الأرصدة في tAccounts،
+    // المجموعات في accountTypeViews، والعملة بسعر Currencys.
+    for (final w in [
+      "@('AccountId', 'Id')",
+      "@('MainId', 'Id')",
+      'accountTypeViews',
+      'tAccounts',
+      'Currencys',
+      'CheckingExpirationDate',
+      'accounts_failed',
+    ]) {
+      expect(s, contains(w), reason: w);
+    }
+    expect(s.contains("@('accounts', 'Id')"), isFalse);
+  });
+
+  test('مجاميع الدولار والتعبئات', () {
+    final r = MorabaaExport.parse(
+      '{"ok":true,"files":{},"totals":{"products":3,"usd_rate":1200,'
+          '"usd_items":1,"usd_accounts":2,"packed_items":1},'
+          '"warnings":["usd_items","accounts_failed"]}',
+      '/tmp',
+    );
+    expect(r.totals.usdRate, 1200);
+    expect(r.totals.usdItems, 1);
+    expect(r.totals.usdAccounts, 2);
+    expect(r.totals.packedItems, 1);
+    expect(r.warnings, contains('accounts_failed'));
   });
 }

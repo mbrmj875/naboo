@@ -1,0 +1,254 @@
+[
+ {
+  "make": "hyundai",
+  "model": "accent",
+  "year_from": 2018,
+  "year_to": 2022,
+  "engines": [
+   "1.4",
+   "1.6"
+  ],
+  "url": "https://www.hyundai.com/content/dam/hyundai/bh/en/data/marketing/manual/accent/2019/Accent-HCi-Gen-2018.pdf",
+  "doc": "Hyundai Accent (HCi) 2018 Owner's Manual, General market — Hyundai Bahrain",
+  "official": true,
+  "status": "done",
+  "model_used": "gemini-3.1-flash-lite",
+  "notes": "Engine oil capacity is 3.6L for both gasoline engines. Manual transmission fluid capacity is 1.6-1.7L for 1.6L engine and not explicitly separated for 1.4L in the table, but 1.6L is used as the base value. Middle East market definition includes Iraq.",
+  "engines_found": [
+   {
+    "engine": "1.4",
+    "engine_name": "Kappa 1.4 MPI",
+    "capacity_l": 3.6,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": "0W-20, 5W-20, 10W-30, 15W-40, 20W-50",
+    "oil_spec": "ACEA A5/B5",
+    "market_used": "Middle East",
+    "atf": {
+     "type": "MICHANG ATF SP-IV, SK ATF SP-IV, NOCA ATF SP-IV, HYUNDAI genuine ATF SP-IV",
+     "capacity_l": 6.7,
+     "atf_total_l": null
+    },
+    "cvt": null,
+    "manual_gear": {
+     "type": "HK SYN MTF 70W (SK) SPIRAX S6 GHME 70W MTF (H.K.SHELL) GS MTF HD 70W (GS CALTEX) API GL-4, SAE 70W, TGO-9",
+     "capacity_l": 1.6
+    },
+    "brake": {
+     "type": "DOT-3 or DOT-4"
+    },
+    "coolant": {
+     "type": "Mixture of antifreeze and distilled water (Ethylene-glycol with phosphate based coolant for aluminum radiator)",
+     "capacity_l": 5.3
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "3.6 l (3.8 US qt.)",
+     "viscosity": "0W-20, 5W-20*1, 5W-30"
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "1.6",
+    "engine_name": "Gamma 1.6 MPI",
+    "capacity_l": 3.6,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": "10W-30, 15W-40, 20W-50",
+    "oil_spec": "ACEA A5/B5",
+    "market_used": "Middle East",
+    "atf": {
+     "type": "MICHANG ATF SP-IV, SK ATF SP-IV, NOCA ATF SP-IV, HYUNDAI genuine ATF SP-IV",
+     "capacity_l": 6.7,
+     "atf_total_l": null
+    },
+    "cvt": null,
+    "manual_gear": {
+     "type": "HK SYN MTF 70W (SK) SPIRAX S6 GHME 70W MTF (H.K.SHELL) GS MTF HD 70W (GS CALTEX) API GL-4, SAE 70W, TGO-9",
+     "capacity_l": 1.6
+    },
+    "brake": {
+     "type": "DOT-3 or DOT-4"
+    },
+    "coolant": {
+     "type": "Mixture of antifreeze and distilled water (Ethylene-glycol with phosphate based coolant for aluminum radiator)",
+     "capacity_l": 5.3
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "3.6 l (3.8 US qt.)",
+     "viscosity": "20W-50 15W-40 10W-30 5W-30*2, 5W-40"
+    },
+    "checks_failed": [
+     "quote[viscosity] not found verbatim"
+    ],
+    "dropped": [],
+    "ok": false
+   }
+  ],
+  "chars": 8799
+ },
+ {
+  "make": "hyundai",
+  "model": "sonata",
+  "year_from": 2015,
+  "year_to": 2019,
+  "engines": [
+   "2.4",
+   "2.0"
+  ],
+  "url": "https://www.hyundai.com/content/dam/hyundai/bh/en/data/marketing/manual/sonata/2018/Sonata-LF-Gen-2015.pdf",
+  "doc": "Hyundai Sonata (LF) 2015 Owner's Manual, General market — Hyundai Bahrain",
+  "official": true,
+  "status": "done",
+  "model_used": "gemini-3.8-flash",
+  "notes": "Engine oil capacity for Theta 2.4 MPI is 4.8 L for Middle East vs 4.7 L for Except Middle East. For Middle East markets, 5W-30 is recommended across all 2.0 and 2.4 gasoline engines (whereas 5W-20 is recommended for MPI engines outside Middle East). Coolant capacity for Nu 2.0 MPI is 6.5 L for A/T and 6.6 L for M/T.",
+  "engines_found": [
+   {
+    "engine": "2.0",
+    "engine_name": "Theta 2.0 T-GDI",
+    "capacity_l": 4.8,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": "5W-40, 10W-30, 15W-40, 20W-50",
+    "oil_spec": "ACEA A5 or above (or ILSAC GF-4 / API SM or above)",
+    "market_used": "Middle East",
+    "atf": {
+     "type": "MICHANG ATF SP-IV, SK ATF SP-IV, NOCA ATF SP-IV, HYUNDAI genuine ATF & SP-IV",
+     "capacity_l": null,
+     "atf_total_l": 7.1
+    },
+    "cvt": null,
+    "manual_gear": {
+     "type": "API GL-4, SAE 75W/85",
+     "capacity_l": 1.9
+    },
+    "brake": {
+     "type": "FMVSS116 DOT-3 or DOT-4"
+    },
+    "coolant": {
+     "type": "Mixture of antifreeze and water (Ethylene glycol base coolant for aluminum radiator)",
+     "capacity_l": 9.7
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "Theta 2.0 T-GDI 4.8 l (5.1 US qt.)",
+     "viscosity": "For better fuel economy, it is recommended to use the engine oil of a viscosity grade SAE 5W-30 (For Middle East & Gasoline 2.0 MPI/2.4 MPI/2.4 GDI/2.0 T-GDI)."
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "2.0",
+    "engine_name": "Nu 2.0 MPI",
+    "capacity_l": 4.0,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": "5W-40, 10W-30, 15W-40, 20W-50",
+    "oil_spec": "API SM & ILSAC GF-4 or above (or API SL)",
+    "market_used": "Middle East",
+    "atf": {
+     "type": "MICHANG ATF SP-IV, SK ATF SP-IV, NOCA ATF SP-IV, HYUNDAI genuine ATF & SP-IV",
+     "capacity_l": null,
+     "atf_total_l": 7.1
+    },
+    "cvt": null,
+    "manual_gear": {
+     "type": "API GL-4, SAE 75W/85",
+     "capacity_l": 1.9
+    },
+    "brake": {
+     "type": "FMVSS116 DOT-3 or DOT-4"
+    },
+    "coolant": {
+     "type": "Mixture of antifreeze and water (Ethylene glycol base coolant for aluminum radiator)",
+     "capacity_l": 6.5
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "Nu 2.0 MPI 4.0 l (4.2 US qt.)",
+     "viscosity": "For better fuel economy, it is recommended to use the engine oil of a viscosity grade SAE 5W-30 (For Middle East & Gasoline 2.0 MPI/2.4 MPI/2.4 GDI/2.0 T-GDI)."
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "2.4",
+    "engine_name": "Theta 2.4 MPI",
+    "capacity_l": 4.8,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": "5W-40, 10W-30, 15W-40, 20W-50",
+    "oil_spec": "API Service SM, ILSAC GF-4 or above (or API SL)",
+    "market_used": "Middle East",
+    "atf": {
+     "type": "MICHANG ATF SP-IV, SK ATF SP-IV, NOCA ATF SP-IV, HYUNDAI genuine ATF & SP-IV",
+     "capacity_l": null,
+     "atf_total_l": 7.1
+    },
+    "cvt": null,
+    "manual_gear": {
+     "type": "API GL-4, SAE 75W/85",
+     "capacity_l": 1.9
+    },
+    "brake": {
+     "type": "FMVSS116 DOT-3 or DOT-4"
+    },
+    "coolant": {
+     "type": "Mixture of antifreeze and water (Ethylene glycol base coolant for aluminum radiator)",
+     "capacity_l": 7.4
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "Theta 2.4 MPI For Middle East 4.8 l (5.1 US qt.)",
+     "viscosity": "For better fuel economy, it is recommended to use the engine oil of a viscosity grade SAE 5W-30 (For Middle East & Gasoline 2.0 MPI/2.4 MPI/2.4 GDI/2.0 T-GDI)."
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "2.4",
+    "engine_name": "Theta 2.4 GDI",
+    "capacity_l": 4.8,
+    "viscosity_primary": "5W-30",
+    "viscosity_alt": "5W-40, 10W-30, 15W-40, 20W-50",
+    "oil_spec": "ACEA A5 or above (or ILSAC GF-4 / API SM or above)",
+    "market_used": "Middle East",
+    "atf": {
+     "type": "MICHANG ATF SP-IV, SK ATF SP-IV, NOCA ATF SP-IV, HYUNDAI genuine ATF & SP-IV",
+     "capacity_l": null,
+     "atf_total_l": 7.1
+    },
+    "cvt": null,
+    "manual_gear": {
+     "type": "API GL-4, SAE 75W/85",
+     "capacity_l": 1.9
+    },
+    "brake": {
+     "type": "FMVSS116 DOT-3 or DOT-4"
+    },
+    "coolant": {
+     "type": "Mixture of antifreeze and water (Ethylene glycol base coolant for aluminum radiator)",
+     "capacity_l": 7.1
+    },
+    "power_steering": null,
+    "differential": null,
+    "quotes": {
+     "oil": "Theta 2.4 GDI 4.8 l (5.1 US qt.)",
+     "viscosity": "For better fuel economy, it is recommended to use the engine oil of a viscosity grade SAE 5W-30 (For Middle East & Gasoline 2.0 MPI/2.4 MPI/2.4 GDI/2.0 T-GDI)."
+    },
+    "checks_failed": [
+     "quote[oil] not found verbatim"
+    ],
+    "dropped": [],
+    "ok": false
+   }
+  ],
+  "chars": 5437
+ }
+]

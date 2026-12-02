@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naboo/import/column_mapper.dart';
 import 'package:naboo/import/committer.dart';
+import 'package:naboo/import/entity_schema.dart';
 import 'package:naboo/import/product_preview.dart';
 import 'package:naboo/import/raw_table.dart';
 import 'package:naboo/import/sources/import_file_reader.dart';
@@ -450,6 +451,201 @@ void main() {
         expect(byName['ماء راديتر']!.draft!.sellPrice, 3000, reason: f);
         expect(byName['المجموع']!.reject, RejectReason.totalRow, reason: f);
       }
+    },
+  );
+
+  test(
+    'المربع: ثلاث تعبئات بباركوداتها، والجملة والخاص قوائم أسعار، والتراجع يزيلها',
+    () async {
+      final t = RawTable.fromGrid('المربع', [
+        [
+          'اسم المادة',
+          'الباركود',
+          'سعر الشراء',
+          'سعر البيع',
+          'سعر الجملة',
+          'السعر الخاص',
+          'الكمية',
+          'الوحدة',
+          'العبوة',
+          'عدد الحبات',
+          'سعر العبوة',
+          'باركود العبوة',
+          'جملة العبوة',
+          'خاص العبوة',
+          'العبوة 2',
+          'عدد الحبات 2',
+          'سعر العبوة 2',
+          'باركود العبوة 2',
+        ],
+        [
+          'زيت توتال 10W-40',
+          '7001',
+          '4000',
+          '5500',
+          null,
+          null,
+          '60',
+          'لتر',
+          'كارتون',
+          '20',
+          '100000',
+          '7020',
+          '95000',
+          '92000',
+          'دبة 5 لتر',
+          '5',
+          '26000',
+          '7005',
+        ],
+        [
+          'بيبسي',
+          '7100',
+          '300',
+          '500',
+          '450',
+          '480',
+          '24',
+          'قطعة',
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+        ],
+      ]);
+      final m = ColumnMapper.suggest(t);
+      expect(m.columnOf(ProductField.wholesalePrice), 4);
+      expect(m.columnOf(ProductField.privatePrice), 5);
+      expect(m.columnOf(ProductField.pack2), 14);
+      expect(m.columnOf(ProductField.pack2Barcode), 17);
+      final p = await preview(t);
+      expect(p.rows.every((r) => r.action == PreviewAction.insert), isTrue);
+      final r = await commit(p);
+      expect(r.inserted, 2);
+      final db = await h.database;
+
+      final oil = await product('زيت توتال 10W-40');
+      expect((oil['qty'] as num).toDouble(), 60);
+      expect((oil['sellPrice'] as num).toDouble(), 5500);
+      final units = await db.query(
+        'product_unit_variants',
+        where: 'productId = ? AND isActive = 1 AND factorToBase > 1',
+        whereArgs: [oil['id']],
+        orderBy: 'factorToBase',
+      );
+      expect([for (final u in units) u['factorToBase']], [5.0, 20.0]);
+      expect([for (final u in units) u['barcode']], ['7005', '7020']);
+      expect([for (final u in units) u['sellPrice']], [26000.0, 100000.0]);
+
+      final lists = {
+        for (final l in await db.query('price_lists'))
+          l['name']: (l['id'] as num).toInt(),
+      };
+      expect(lists.keys, containsAll(['الجملة', 'الخاص']));
+      final def = await db.query('price_lists', where: 'isDefault = 1');
+      expect(def, isEmpty, reason: 'قائمة الاستيراد لا تصير الافتراضية');
+      final pepsi = await product('بيبسي');
+      final base = await db.query(
+        'price_list_items',
+        where: 'productId = ?',
+        whereArgs: [pepsi['id']],
+      );
+      expect(
+        {for (final b in base) b['priceListId']: b['price']},
+        {lists['الجملة']: 450.0, lists['الخاص']: 480.0},
+      );
+      final carton = await db.query(
+        'price_list_unit_items',
+        where: 'productId = ?',
+        whereArgs: [oil['id']],
+      );
+      expect(
+        {for (final c in carton) c['priceListId']: c['price']},
+        {lists['الجملة']: 95000.0, lists['الخاص']: 92000.0},
+      );
+
+      final u = await ImportUndo().undo(r.batchId, tenantId: tenantId);
+      expect(u.removed, 2);
+      expect(await db.query('price_list_items'), isEmpty);
+      expect(await db.query('price_list_unit_items'), isEmpty);
+      expect(await db.query('price_lists'), isEmpty);
+    },
+  );
+
+  test(
+    'محل الزيت: الجالون والعلبة لزيت واحد ← عائلة ولزوجة باللتر، والتراجع يزيلها',
+    () async {
+      final t = RawTable.fromGrid('المربع', [
+        [
+          'اسم المادة',
+          'الباركود',
+          'سعر الشراء',
+          'سعر البيع',
+          'الكمية',
+          'التصنيف',
+        ],
+        ['زيت كاسترول 5W-30 4 لتر', '8001', '30000', '35000', '10', 'زيوت'],
+        ['زيت كاسترول 5W-30 1 لتر', '8002', '8000', '9500', '6', 'زيوت'],
+        ['زيت كاسترول 10W-40 4 لتر', '8003', '28000', '33000', '2', 'زيوت'],
+        ['زيت محرك فرط - برميل 208 لتر', '8004', null, '1500000', '1', 'زيوت'],
+        ['فلتر زيت تويوتا', '8005', '3000', '5000', '20', 'فلاتر'],
+      ]);
+      final p = await ProductPreviewBuilder.build(
+        db: await h.database,
+        table: t,
+        mapping: ColumnMapper.suggest(t),
+        tenantId: tenantId,
+        fluidShop: true,
+      );
+      final byRow = {for (final r in p.rows) r.sourceRow: r};
+      expect(byRow[3]!.reject, RejectReason.mergedFluid);
+      expect(byRow[2]!.draft!.fluid!.liters, 46);
+      expect(byRow[5]!.draft!.fluid, isNull);
+      expect(byRow[5]!.warnings, contains(PreviewWarning.fluidNeedsReview));
+      expect(byRow[6]!.draft!.fluid, isNull);
+
+      final r = await commit(p);
+      expect(r.inserted, 4);
+      final db = await h.database;
+      final parent = await product('زيت كاسترول');
+      expect(parent['variantKind'], 3);
+      final g530 = await product('زيت كاسترول — 5W-30');
+      expect(g530['parentProductId'], parent['id']);
+      expect(g530['barcode'], '8002');
+      expect((g530['qty'] as num).toDouble(), 46);
+      expect((g530['sellPrice'] as num).toDouble(), 9500);
+      final gallon = await db.query(
+        'product_unit_variants',
+        where: 'productId = ? AND factorToBase = 4',
+        whereArgs: [g530['id']],
+      );
+      expect(gallon.single['barcode'], '8001');
+      expect(gallon.single['sellPrice'], 35000);
+      final grades = await db.query(
+        'product_oil_grades',
+        where: 'parentProductId = ?',
+        whereArgs: [parent['id']],
+        orderBy: 'sortOrder',
+      );
+      expect([for (final g in grades) g['viscosity']], ['5W-30', '10W-40']);
+      expect((await product('زيت محرك فرط - برميل 208 لتر'))['qty'], 1);
+
+      final u = await ImportUndo().undo(r.batchId, tenantId: tenantId);
+      expect(u.removed, 4);
+      expect((await product('زيت كاسترول'))['isActive'], 0);
+      expect((await product('زيت كاسترول — 5W-30'))['isActive'], 0);
+      final left = await db.query(
+        'product_oil_grades',
+        where: 'parentProductId = ? AND deleted_at IS NULL',
+        whereArgs: [parent['id']],
+      );
+      expect(left, isEmpty);
     },
   );
 
