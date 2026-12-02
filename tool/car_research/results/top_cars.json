@@ -1,0 +1,533 @@
+[
+ {
+  "make": "toyota",
+  "model": "corolla",
+  "year_from": 2014,
+  "year_to": 2019,
+  "engines": [
+   "1.8"
+  ],
+  "url": "https://www.toyota.ca/content/dam/toyota/documents/manuals/en/OM12J84U/OM12J84U.pdf",
+  "doc": "Toyota Corolla (E170) Owner's Manual OM12J84U (Toyota Canada)",
+  "official": true,
+  "market": "US",
+  "status": "done",
+  "model_used": "gemini-3.1-flash-lite",
+  "notes": "The provided manual (OM12J84U) does not contain a maintenance schedule or specific oil change intervals for severe/dusty conditions; therefore, interval fields are null.",
+  "engines_found": [
+   {
+    "engine": "1.8",
+    "engine_name": "1.8 L 4-cylinder (2ZR-FE and 2ZR-FAE)",
+    "capacity_l": 4.2,
+    "viscosity_primary": "0W-20",
+    "viscosity_alt": "5W-20",
+    "oil_spec": "ILSAC GF-5",
+    "market_used": "General",
+    "atf": {
+     "type": "Toyota Genuine ATF WS",
+     "capacity_l": null,
+     "atf_total_l": 6.5
+    },
+    "cvt": {
+     "type": "Toyota Genuine CVTF FE",
+     "capacity_l": 7.5
+    },
+    "manual_gear": {
+     "type": "TOYOTA Genuine Manual Transmission Gear Oil LV",
+     "capacity_l": 2.4
+    },
+    "brake": {
+     "type": "SAE J1703 or FMVSS No.116 DOT 3"
+    },
+    "coolant": {
+     "type": "Toyota Super Long Life Coolant",
+     "capacity_l": 5.5
+    },
+    "power_steering": null,
+    "differential": null,
+    "interval_km": null,
+    "interval_km_severe": null,
+    "quotes": {
+     "oil": "4.4 qt. (4.2 L, 3.7 Imp. qt.)",
+     "viscosity": "SAE 0W-20",
+     "interval_severe": null
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   }
+  ],
+  "chars": 5495
+ },
+ {
+  "make": "toyota",
+  "model": "camry",
+  "year_from": 2012,
+  "year_to": 2017,
+  "engines": [
+   "2.5",
+   "3.5"
+  ],
+  "url": "https://www.toyota.ca/content/dam/toyota/documents/manuals/en/OM33B27U/OM33B27U.pdf",
+  "doc": "Toyota Camry (XV50) Owner's Manual OM33B27U (Toyota Canada)",
+  "official": true,
+  "market": "US",
+  "status": "done",
+  "model_used": "gemini-3.1-flash-lite",
+  "notes": "The provided text is for the North American market (CAMRY_U). Maintenance intervals and specific severe-use schedules were not present in the provided pages. ATF capacity is listed as a reference total fill.",
+  "engines_found": [
+   {
+    "engine": "2.5",
+    "engine_name": "2.5 L 4-cylinder (2AR-FE) engine",
+    "capacity_l": 4.4,
+    "viscosity_primary": "0W-20",
+    "viscosity_alt": "5W-20",
+    "oil_spec": "ILSAC GF-5",
+    "market_used": "General",
+    "atf": {
+     "type": "Toyota Genuine ATF WS",
+     "capacity_l": null,
+     "atf_total_l": 6.5
+    },
+    "cvt": null,
+    "manual_gear": null,
+    "brake": null,
+    "coolant": {
+     "type": "Toyota Super Long Life Coolant",
+     "capacity_l": 7.3
+    },
+    "power_steering": null,
+    "differential": null,
+    "interval_km": null,
+    "interval_km_severe": null,
+    "quotes": {
+     "oil": "4.6 qt. (4.4 L, 3.9 Imp. qt.)",
+     "viscosity": "Recommended viscosity: SAE 0W-20",
+     "interval_severe": null
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "3.5",
+    "engine_name": "3.5 L V6 (2GR-FE) engine",
+    "capacity_l": 6.1,
+    "viscosity_primary": "0W-20",
+    "viscosity_alt": "5W-20",
+    "oil_spec": "ILSAC GF-5",
+    "market_used": "General",
+    "atf": {
+     "type": "Toyota Genuine ATF WS",
+     "capacity_l": null,
+     "atf_total_l": 6.5
+    },
+    "cvt": null,
+    "manual_gear": null,
+    "brake": null,
+    "coolant": {
+     "type": "Toyota Super Long Life Coolant",
+     "capacity_l": 9.1
+    },
+    "power_steering": null,
+    "differential": null,
+    "interval_km": null,
+    "interval_km_severe": null,
+    "quotes": {
+     "oil": "6.4 qt. (6.1 L, 5.4 Imp. qt.)",
+     "viscosity": "Recommended viscosity: SAE 0W-20",
+     "interval_severe": null
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   }
+  ],
+  "chars": 3565
+ },
+ {
+  "make": "toyota",
+  "model": "camry",
+  "year_from": 2018,
+  "year_to": 2024,
+  "engines": [
+   "2.5",
+   "3.5"
+  ],
+  "url": "https://www.toyota.ca/content/dam/toyota/documents/manuals/en/OM06259U/OM06259U.pdf",
+  "doc": "Toyota Camry (XV70) Owner's Manual OM06259U (Toyota Canada)",
+  "official": true,
+  "market": "US",
+  "status": "done",
+  "model_used": "gemini-3.1-flash-lite",
+  "notes": "The provided manual does not contain a maintenance schedule table or specific mileage intervals for oil changes; therefore, interval_km and interval_km_severe are null.",
+  "engines_found": [
+   {
+    "engine": "2.5",
+    "engine_name": "2.5 L 4-cylinder (A25A-FKS) engine",
+    "capacity_l": 4.5,
+    "viscosity_primary": "0W-16",
+    "viscosity_alt": "0W-20",
+    "oil_spec": "ILSAC GF-6B",
+    "market_used": "General",
+    "atf": {
+     "type": "Toyota Genuine ATF WS",
+     "capacity_l": null,
+     "atf_total_l": 7.3
+    },
+    "cvt": null,
+    "manual_gear": null,
+    "brake": null,
+    "coolant": {
+     "type": "Toyota Super Long Life Coolant",
+     "capacity_l": 6.9
+    },
+    "power_steering": null,
+    "differential": null,
+    "interval_km": null,
+    "interval_km_severe": null,
+    "quotes": {
+     "oil": "4.8 qt. (4.5 L, 4.0 Imp. qt.)",
+     "viscosity": "Recommended viscosity: SAE 0W-16",
+     "interval_severe": null
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "3.5",
+    "engine_name": "3.5 L V6 (2GR-FKS) engine",
+    "capacity_l": 5.4,
+    "viscosity_primary": "0W-20",
+    "viscosity_alt": "5W-20",
+    "oil_spec": "ILSAC GF-6A",
+    "market_used": "General",
+    "atf": {
+     "type": "Toyota Genuine ATF WS",
+     "capacity_l": null,
+     "atf_total_l": 7.5
+    },
+    "cvt": null,
+    "manual_gear": null,
+    "brake": null,
+    "coolant": {
+     "type": "Toyota Super Long Life Coolant",
+     "capacity_l": 8.6
+    },
+    "power_steering": null,
+    "differential": null,
+    "interval_km": null,
+    "interval_km_severe": null,
+    "quotes": {
+     "oil": "5.7 qt. (5.4 L, 4.8 Imp. qt.)",
+     "viscosity": "Recommended viscosity: SAE 0W-20",
+     "interval_severe": null
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   }
+  ],
+  "chars": 12456
+ },
+ {
+  "make": "ram",
+  "model": "1500",
+  "year_from": 2019,
+  "year_to": 2024,
+  "engines": [
+   "3.6",
+   "5.7"
+  ],
+  "url": "https://vehicleinfo.mopar.com/assets/publications/en-us/Ram/2022/1500_DT/P132845_22_DT_OM_EN_USC_DIGITAL.pdf",
+  "doc": "2022 Ram 1500 (DT) Owner's Manual (Mopar)",
+  "official": true,
+  "market": "US",
+  "status": "done",
+  "model_used": "gemini-3.1-flash-lite",
+  "notes": "The manual does not provide specific oil change intervals in kilometers or specific severe-use intervals for the 3.6L and 5.7L gasoline engines; it refers to page 403 for maintenance intervals which is not provided in the text.",
+  "engines_found": [
+   {
+    "engine": "3.6",
+    "engine_name": "3.6L Engine",
+    "capacity_l": 4.7,
+    "viscosity_primary": "0W-20",
+    "viscosity_alt": null,
+    "oil_spec": "MS-6395",
+    "market_used": "all",
+    "atf": null,
+    "cvt": null,
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT 3"
+    },
+    "coolant": {
+     "type": "Mopar® Antifreeze/Coolant 10 Year/150,000 Mile (240,000 km) Formula OAT",
+     "capacity_l": 13.0
+    },
+    "power_steering": null,
+    "differential": {
+     "type": "Mopar® GL-5 Synthetic Axle Lubricant SAE 75W-85 / Mopar® Synthetic Gear Lubricant SAE 75W-90 / Mopar® Synthetic Gear Lubricant SAE 75W-140 / Dana SAE 80W90",
+     "capacity_l": null
+    },
+    "interval_km": null,
+    "interval_km_severe": null,
+    "quotes": {
+     "oil": "3.6L Engine 5 Quarts 4.7 Liters",
+     "viscosity": "We recommend using Mopar® SAE 0W-20 Full Synthetic Engine Oil",
+     "interval_severe": null
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   },
+   {
+    "engine": "5.7",
+    "engine_name": "5.7L Engine",
+    "capacity_l": 6.6,
+    "viscosity_primary": "0W-20",
+    "viscosity_alt": null,
+    "oil_spec": "MS-6395",
+    "market_used": "all",
+    "atf": null,
+    "cvt": null,
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT 3"
+    },
+    "coolant": {
+     "type": "Mopar® Antifreeze/Coolant 10 Year/150,000 Mile (240,000 km) Formula OAT",
+     "capacity_l": 17.3
+    },
+    "power_steering": null,
+    "differential": {
+     "type": "Mopar® GL-5 Synthetic Axle Lubricant SAE 75W-85 / Mopar® Synthetic Gear Lubricant SAE 75W-90 / Mopar® Synthetic Gear Lubricant SAE 75W-140 / Dana SAE 80W90",
+     "capacity_l": null
+    },
+    "interval_km": null,
+    "interval_km_severe": null,
+    "quotes": {
+     "oil": "5.7L Engine 7 Quarts 6.6 Liters",
+     "viscosity": "We recommend using Mopar® SAE 0W-20 Full Synthetic Engine Oil",
+     "interval_severe": null
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   }
+  ],
+  "chars": 28262
+ },
+ {
+  "make": "ram",
+  "model": "1500",
+  "year_from": 2013,
+  "year_to": 2018,
+  "engines": [
+   "3.6",
+   "5.7"
+  ],
+  "url": "https://vehicleinfo.mopar.com/assets/publications/en-us/Ram/2021/1500_Classic/P135665_21_DS_OM_EN_USC_DIGITAL.pdf",
+  "doc": "2021 Ram 1500 Classic (DS) Owner's Manual (Mopar)",
+  "official": true,
+  "market": "US",
+  "status": "done",
+  "model_used": "gemini-3.1-flash-lite",
+  "notes": "The provided text does not contain maintenance interval information (km) for either normal or severe use.",
+  "engines_found": [
+   {
+    "engine": "3.6",
+    "engine_name": "3.6L Engine",
+    "capacity_l": 5.6,
+    "viscosity_primary": "5W-20",
+    "viscosity_alt": "5W-30",
+    "oil_spec": "MS-6395",
+    "market_used": "General",
+    "atf": null,
+    "cvt": null,
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT 3"
+    },
+    "coolant": {
+     "type": "Mopar® Antifreeze/Coolant 10 Year/150,000 Mile (240,000 km) Formula OAT",
+     "capacity_l": 13
+    },
+    "power_steering": null,
+    "differential": null,
+    "interval_km": null,
+    "interval_km_severe": null,
+    "quotes": {
+     "oil": "3.6L Engine 6 Quarts 5.6 Liters",
+     "viscosity": "We recommend you use API Certified SAE 5W-20 Engine Oil... Mopar® SAE 5W-30 engine oil approved to the manufacturer Material Standard MS-6395 may be used when SAE 5W-20 engine oil meeting MS-6395 is not available.",
+     "interval_severe": null
+    },
+    "checks_failed": [
+     "quote[viscosity] not found verbatim"
+    ],
+    "dropped": [],
+    "ok": false
+   },
+   {
+    "engine": "5.7",
+    "engine_name": "5.7L Engine",
+    "capacity_l": 6.6,
+    "viscosity_primary": "5W-20",
+    "viscosity_alt": null,
+    "oil_spec": "MS-6395",
+    "market_used": "General",
+    "atf": null,
+    "cvt": null,
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT 3"
+    },
+    "coolant": {
+     "type": "Mopar® Antifreeze/Coolant 10 Year/150,000 Mile (240,000 km) Formula OAT",
+     "capacity_l": 17.3
+    },
+    "power_steering": null,
+    "differential": null,
+    "interval_km": null,
+    "interval_km_severe": null,
+    "quotes": {
+     "oil": "5.7L Engine 7 Quarts 6.6 Liters",
+     "viscosity": "We recommend you use API Certified SAE 5W-20 Engine Oil, meeting the requirements of the manufacturer Material Standard MS-6395",
+     "interval_severe": null
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": true
+   }
+  ],
+  "chars": 16582
+ },
+ {
+  "make": "dodge",
+  "model": "charger",
+  "year_from": 2015,
+  "year_to": 2023,
+  "engines": [
+   "3.6",
+   "5.7",
+   "6.4"
+  ],
+  "url": "https://vehicleinfo.mopar.com/assets/publications/en-us/Dodge/2023/Charger/5735565_23_LD_OM_EN_USC_DIGITAL_E3.pdf",
+  "doc": "2023 Dodge Charger (LD) Owner's Manual (Mopar)",
+  "official": true,
+  "market": "US",
+  "status": "done",
+  "model_used": "gemini-flash-lite-latest",
+  "notes": "Engine 6.4 capacity and fluid specifications are not present in the provided text snippet. Severe maintenance intervals and specific litres for ATF and differentials are not mentioned in the text.",
+  "engines_found": [
+   {
+    "engine": "3.6",
+    "engine_name": "3.6L Engine",
+    "capacity_l": 5.6,
+    "viscosity_primary": "5W-20",
+    "viscosity_alt": "5W-30",
+    "oil_spec": "MS-6395",
+    "market_used": "General",
+    "atf": {
+     "type": "Mopar ZF 8&9 Speed ATF",
+     "capacity_l": null,
+     "atf_total_l": null
+    },
+    "cvt": null,
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT 3"
+    },
+    "coolant": {
+     "type": "Mopar Antifreeze/Coolant 10 Year/150,000 Mile (240,000 km) Formula OAT",
+     "capacity_l": 9.5
+    },
+    "power_steering": null,
+    "differential": {
+     "type": "Mopar ODSyntheticGearLubricantSAE75W85(APIGL-5)",
+     "capacity_l": null
+    },
+    "interval_km": null,
+    "interval_km_severe": null,
+    "quotes": {
+     "oil": "3.6LEngine 6qt 5.6L",
+     "viscosity": "We recommend using Mopar® SAE 5W-20 Full Synthetic Engine Oil which meet the requirements of the manufacturer Material Standard MS-6395.",
+     "interval_severe": null
+    },
+    "checks_failed": [
+     "quote[viscosity] not found verbatim"
+    ],
+    "dropped": [],
+    "ok": false
+   },
+   {
+    "engine": "5.7",
+    "engine_name": "5.7L Engine",
+    "capacity_l": 6.6,
+    "viscosity_primary": "0W-20",
+    "viscosity_alt": null,
+    "oil_spec": "MS-6395",
+    "market_used": "General",
+    "atf": {
+     "type": "Mopar ZF 8&9 Speed ATF",
+     "capacity_l": null,
+     "atf_total_l": null
+    },
+    "cvt": null,
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT 3"
+    },
+    "coolant": {
+     "type": "Mopar Antifreeze/Coolant 10 Year/150,000 Mile (240,000 km) Formula OAT",
+     "capacity_l": 13.9
+    },
+    "power_steering": null,
+    "differential": {
+     "type": "Mopar ODSyntheticGearLubricantSAE75W85(APIGL-5)",
+     "capacity_l": null
+    },
+    "interval_km": null,
+    "interval_km_severe": null,
+    "quotes": {
+     "oil": "5.7LEngine 7qt 6.6L",
+     "viscosity": "We recommend using Mopar® SAE 0W-20 Full Synthetic Engine Oil which meet the requirements of the manufacturer Material Standard MS-6395.",
+     "interval_severe": null
+    },
+    "checks_failed": [
+     "quote[viscosity] not found verbatim"
+    ],
+    "dropped": [],
+    "ok": false
+   },
+   {
+    "engine": "6.4",
+    "engine_name": null,
+    "capacity_l": null,
+    "viscosity_primary": null,
+    "viscosity_alt": null,
+    "oil_spec": null,
+    "market_used": "General",
+    "atf": null,
+    "cvt": null,
+    "manual_gear": null,
+    "brake": null,
+    "coolant": null,
+    "power_steering": null,
+    "differential": null,
+    "interval_km": null,
+    "interval_km_severe": null,
+    "quotes": {
+     "oil": null,
+     "viscosity": null,
+     "interval_severe": null
+    },
+    "checks_failed": [],
+    "dropped": [],
+    "ok": false
+   }
+  ],
+  "chars": 6012
+ }
+]

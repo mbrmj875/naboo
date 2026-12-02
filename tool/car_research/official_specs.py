@@ -28,7 +28,8 @@ Market: Iraq. Iraq is in the "Middle East" / "GCC" / "General" market. When the 
 "Middle East" (or "except Europe/North America"), use that value.
 
 Extract, for EACH wanted engine, ONLY what this text states. Never use outside knowledge; unknown -> null.
-Engine oil capacity = drain and refill WITH filter (litres). ATF capacity = drain and refill if given, else null
+Engine oil capacity = drain and refill WITH filter (litres). Iraq is hot and dusty, so the SEVERE-use oil change
+interval matters: take it from the maintenance schedule ("severe", "special operating conditions", "dusty"). ATF capacity = drain and refill if given, else null
 (do not use total/dry fill; put total in "atf_total_l").
 Return ONE JSON object only:
 {{"engines": [{{"engine": "2.0", "engine_name": "as written",
@@ -41,7 +42,10 @@ Return ONE JSON object only:
    "coolant": {{"type": "...", "capacity_l": number|null}}|null,
    "power_steering": {{"type": "..."}}|null,
    "differential": {{"type": "...", "capacity_l": number|null}}|null,
-   "quotes": {{"oil": "exact words copied from the text showing capacity", "viscosity": "exact words showing the viscosity"}}}}],
+   "interval_km": engine oil change interval in km under NORMAL use | null,
+   "interval_km_severe": engine oil change interval in km under SEVERE use (hot climate, dusty roads, towing, short trips) | null,
+   "quotes": {{"oil": "exact words copied from the text showing capacity", "viscosity": "exact words showing the viscosity",
+     "interval_severe": "exact words showing the severe-use oil change interval, or null"}}}}],
  "notes": "anything important (e.g. value differs by market)"}}
 
 TEXT:
@@ -70,7 +74,7 @@ def html_text(b: bytes) -> str:
     return re.sub(r'[ \t]+', ' ', re.sub(r'\n\s*\n+', '\n', t)).strip()
 
 
-def pdf_section(b: bytes, max_pages: int = 20) -> str:
+def pdf_section(b: bytes, max_pages: int = 24) -> str:
     from pypdf import PdfReader
     pages = [(i, (pg.extract_text() or '')) for i, pg in enumerate(PdfReader(io.BytesIO(b)).pages)]
     score = []
@@ -87,6 +91,11 @@ def pdf_section(b: bytes, max_pages: int = 20) -> str:
     keep = set()
     for s, i in sorted(score, reverse=True)[:8]:
         keep.update({i - 1, i, i + 1})
+    # جدول الصيانة: فترة تبديل الزيت في الاستعمال القاسي (العراق: حر وغبار).
+    sched = [(len(re.findall(r'severe|dusty|special operating|harsh|extreme', t, re.I)), i) for i, t in pages
+             if re.search(r'engine oil', t, re.I) and re.search(r'\d[\d,.]*\s*(km|kilomet)', t, re.I) and t.count('....') <= 5]
+    for s, i in sorted((x for x in sched if x[0] >= 2), reverse=True)[:3]:
+        keep.add(i)
     keep = sorted(k for k in keep if 0 <= k < len(pages))[:max_pages]
     return '\n'.join(f'--- page {k + 1} ---\n{pages[k][1]}' for k in keep)
 
@@ -120,9 +129,33 @@ def check(e: dict, text: str) -> list[str]:
         bad.append(f"viscosity {e.get('viscosity_primary')} not in text")
     flat = squash(text)
     for k, q in (e.get('quotes') or {}).items():
+        if k == 'interval_severe':
+            continue  # الفترة تُفحص برقمها في drop_unproven_intervals
         if q and squash(q)[:60] not in flat:
             bad.append(f'quote[{k}] not found verbatim')
     return bad
+
+
+def km_in(n, text: str) -> bool:
+    """«10,000 km» / «10 000» / «10000»."""
+    v = int(n)
+    forms = {str(v), f'{v:,}', f'{v:,}'.replace(',', ' '), f'{v:,}'.replace(',', '.')}
+    return any(re.search(r'(?<![\d,.])' + re.escape(f) + r'(?![\d])', text) for f in forms)
+
+
+def drop_unproven_intervals(e: dict, text: str) -> list[str]:
+    dropped = []
+    for k in ('interval_km', 'interval_km_severe'):
+        v = e.get(k)
+        if v is None:
+            continue
+        try:
+            ok = 1000 <= int(v) <= 50000 and km_in(v, text)
+        except (TypeError, ValueError):
+            ok = False
+        if not ok:
+            dropped.append(f'{k}={v}'); e[k] = None
+    return dropped
 
 
 def drop_unproven_fluids(e: dict, text: str) -> list[str]:
@@ -132,6 +165,11 @@ def drop_unproven_fluids(e: dict, text: str) -> list[str]:
     for k in ('atf', 'cvt', 'manual_gear', 'coolant', 'differential', 'brake', 'power_steering'):
         x = e.get(k)
         if not x:
+            continue
+        if isinstance(x, str):
+            x = e[k] = {'type': x}
+        if not isinstance(x, dict):
+            dropped.append(k); e[k] = None
             continue
         for f in ('capacity_l', 'atf_total_l'):
             if x.get(f) is not None and not num_in(x[f], text):
@@ -174,7 +212,7 @@ def run(job: dict, cache: str) -> dict:
     rows = []
     for e in res.get('engines', []):
         bad = check(e, text)
-        dropped = drop_unproven_fluids(e, text)
+        dropped = drop_unproven_fluids(e, text) + drop_unproven_intervals(e, text)
         rows.append({**e, 'checks_failed': bad, 'dropped': dropped, 'ok': not bad and e.get('capacity_l') is not None and bool(e.get('viscosity_primary'))})
     return {**job, 'status': 'done', 'model_used': res.get('_model'), 'notes': res.get('notes'), 'engines_found': rows, 'chars': len(text)}
 

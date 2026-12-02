@@ -297,6 +297,7 @@ function toRow(r: SpecRow, make: string, model: string): Record<string, unknown>
     spec: r.oil_spec ?? undefined,
     filter: Array.isArray(r.oil_filter_refs) && r.oil_filter_refs.length ? (r.oil_filter_refs as string[]).join('، ') : undefined,
     interval_km: r.interval_km ?? undefined,
+    ...intervalNote(r.notes),
     engine: r.engine ?? undefined,
     ...fluidCols(r.fluids as Fluids | null | undefined),
     ...off,
@@ -323,6 +324,12 @@ export function officialNote(notes: unknown): Record<string, string> {
     };
   }
   return {};
+}
+
+/** الدليل الرسمي يذكر فترتين: العراق حر وغبار، فالمحفوظة هي فترة الاستعمال القاسي. */
+export function intervalNote(notes: unknown): Record<string, string> {
+  const m = /الفترة العادية (\d+) كم، والقاسية \(حر وغبار\) (\d+) كم/.exec(String(notes ?? ''));
+  return m ? { interval_note: `فترة الغيار للظروف القاسية (حر وغبار العراق) ${m[2]} كم، والعادية في الدليل ${m[1]} كم` } : {};
 }
 
 const FLUID_LABEL: Record<(typeof FLUID_KEYS)[number], string> = {

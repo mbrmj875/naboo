@@ -14,7 +14,7 @@
   "market": "US",
   "status": "done",
   "model_used": "gemini-3.1-flash-lite",
-  "notes": "The manual provides a single set of specifications for all markets covered in this document. No specific 'Middle East' or 'General' market deviations are listed for engine oil or capacities.",
+  "notes": "The provided manual is for the 2016 Nissan Altima (US Market). The maintenance schedule for severe use intervals is not contained within the provided text pages.",
   "engines_found": [
    {
     "engine": "2.5",
@@ -100,7 +100,7 @@
   "market": "US",
   "status": "done",
   "model_used": "gemini-3.1-flash-lite",
-  "notes": "The provided manual does not specify different values for the Middle East market; capacities and recommendations are listed as standard for the vehicle.",
+  "notes": "The provided text does not contain specific numerical kilometer intervals for oil changes, only references to the oil control system and general maintenance schedule pages which do not list specific km values for oil changes in the provided excerpts.",
   "engines_found": [
    {
     "engine": "2.5",
@@ -109,7 +109,7 @@
     "viscosity_primary": "0W-20",
     "viscosity_alt": null,
     "oil_spec": "GF-6 SP",
-    "market_used": "all",
+    "market_used": "General",
     "atf": null,
     "cvt": {
      "type": "Genuine NISSAN CVT Fluid NS-3",
@@ -128,9 +128,12 @@
      "type": "Genuine NISSAN Differential Oil Hypoid Super GL-5 80W-90",
      "capacity_l": null
     },
+    "interval_km": null,
+    "interval_km_severe": null,
     "quotes": {
      "oil": "With oil filter change 5.1 L",
-     "viscosity": "Genuine “NISSAN Motor Oil 0W-20 SP”"
+     "viscosity": "Genuine “NISSAN Motor Oil 0W-20 SP”",
+     "interval_severe": null
     },
     "checks_failed": [],
     "dropped": [],
@@ -141,9 +144,9 @@
     "engine_name": "2.0L 4 cylinder (KR20DDET engine model)",
     "capacity_l": 4.7,
     "viscosity_primary": "5W-30",
-    "viscosity_alt": null,
+    "viscosity_alt": "SAE 5W-30",
     "oil_spec": "GF-6 SP",
-    "market_used": "all",
+    "market_used": "General",
     "atf": null,
     "cvt": {
      "type": "Genuine NISSAN CVT Fluid NS-3",
@@ -162,16 +165,19 @@
      "type": "Genuine NISSAN Differential Oil Hypoid Super GL-5 80W-90",
      "capacity_l": null
     },
+    "interval_km": null,
+    "interval_km_severe": null,
     "quotes": {
      "oil": "With oil filter change 4.7 L",
-     "viscosity": "Genuine “NISSAN Motor Oil Ester 5W-30 SP”"
+     "viscosity": "Genuine “NISSAN Motor Oil Ester 5W-30 SP”",
+     "interval_severe": null
     },
     "checks_failed": [],
     "dropped": [],
     "ok": true
    }
   ],
-  "chars": 5669
+  "chars": 11820
  },
  {
   "make": "nissan",
@@ -187,7 +193,7 @@
   "market": "US",
   "status": "done",
   "model_used": "gemini-3.1-flash-lite",
-  "notes": "The manual provides a single set of capacities and recommendations for the vehicle; no specific regional variations for the Middle East are listed in the provided text.",
+  "notes": "The provided text does not contain maintenance schedule intervals for normal or severe use.",
   "engines_found": [
    {
     "engine": "3.5",
@@ -207,16 +213,19 @@
      "type": "DOT 3"
     },
     "coolant": {
-     "type": "Pre-diluted Genuine NISSAN Long Life Antifreeze/Coolant (blue) or equivalent",
+     "type": "Pre-diluted Genuine NISSAN Long Life Antifreeze/Coolant (blue)",
      "capacity_l": 9.2
     },
     "power_steering": {
-     "type": "Genuine NISSAN E-PSF or equivalent"
+     "type": "Genuine NISSAN E-PSF"
     },
     "differential": null,
+    "interval_km": null,
+    "interval_km_severe": null,
     "quotes": {
      "oil": "With oil filter change 4.8 L",
-     "viscosity": "Genuine “Nissan Motor Oil 0W-20 SN”"
+     "viscosity": "Genuine “Nissan Motor Oil 0W-20 SN”",
+     "interval_severe": null
     },
     "checks_failed": [],
     "dropped": [],
@@ -238,12 +247,12 @@
   "official": true,
   "market": "US",
   "status": "done",
-  "model_used": "gemini-3.1-flash-lite",
-  "notes": "The provided manual is for the 2018 Nissan Rogue (USA market). The text does not provide specific variations for the Iraq/Middle East market; therefore, the values provided are those listed in the manual.",
+  "model_used": "gemini-flash-lite-latest",
+  "notes": "Severe use maintenance schedule interval and specific engine displacement name are not explicitly detailed in the provided text excerpts.",
   "engines_found": [
    {
     "engine": "2.5",
-    "engine_name": "Engine oil",
+    "engine_name": "2.5",
     "capacity_l": 4.6,
     "viscosity_primary": "0W-20",
     "viscosity_alt": null,
@@ -259,7 +268,7 @@
      "type": "DOT 3"
     },
     "coolant": {
-     "type": "Genuine NISSAN Long Life Antifreeze/Coolant (blue)",
+     "type": "Pre-diluted Genuine NISSAN Long Life Antifreeze/Coolant (blue)",
      "capacity_l": 8.1
     },
     "power_steering": null,
@@ -267,9 +276,12 @@
      "type": "Genuine NISSAN Differential Oil Hypoid Super GL-5 80W-90",
      "capacity_l": null
     },
+    "interval_km": null,
+    "interval_km_severe": null,
     "quotes": {
-     "oil": "With oil filter change 4.6 L",
-     "viscosity": "Genuine “Nissan Motor Oil 0W-20 SN”"
+     "oil": "With oil filter change 4.6 L 4-7/8 qt 4 qt",
+     "viscosity": "Genuine “Nissan Motor Oil 0W-20 SN” is recommended.",
+     "interval_severe": null
     },
     "checks_failed": [],
     "dropped": [],
@@ -290,7 +302,50 @@
   "doc": "2018 Nissan Armada (Patrol Y62 twin) Owner's Manual (Nissan USA)",
   "official": true,
   "market": "US",
-  "status": "fetch_failed",
-  "error": "HTTP Error 403: Forbidden"
+  "status": "done",
+  "model_used": "gemini-3.1-flash-lite",
+  "notes": "The provided text does not contain maintenance interval schedules (km) for normal or severe use. Capacity values are listed as approximate.",
+  "engines_found": [
+   {
+    "engine": "5.6",
+    "engine_name": "VK56VD",
+    "capacity_l": 6.5,
+    "viscosity_primary": "0W-20",
+    "viscosity_alt": null,
+    "oil_spec": "SN",
+    "market_used": "all",
+    "atf": {
+     "type": "Genuine NISSAN Matic S ATF",
+     "capacity_l": null,
+     "atf_total_l": null
+    },
+    "cvt": null,
+    "manual_gear": null,
+    "brake": {
+     "type": "DOT 3"
+    },
+    "coolant": {
+     "type": "Pre-diluted Genuine NISSAN Long Life Antifreeze/Coolant (blue)",
+     "capacity_l": 16.3
+    },
+    "power_steering": {
+     "type": "Genuine NISSAN PSF or DEXRON VI"
+    },
+    "differential": null,
+    "interval_km": null,
+    "interval_km_severe": null,
+    "quotes": {
+     "oil": "With oil filter change 6.5 L",
+     "viscosity": "Genuine “Nissan Motor Oil 0W-20 SN”",
+     "interval_severe": null
+    },
+    "checks_failed": [],
+    "dropped": [
+     "differential.type"
+    ],
+    "ok": true
+   }
+  ],
+  "chars": 12420
  }
 ]

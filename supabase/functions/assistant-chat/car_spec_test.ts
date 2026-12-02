@@ -1,5 +1,5 @@
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { carSpec, grade, isOfficial, normMake, normViscosity, officialNote, parseFacts, pickFilterRefs } from './car_spec.ts';
+import { carSpec, grade, isOfficial, normMake, normViscosity, intervalNote, officialNote, parseFacts, pickFilterRefs } from './car_spec.ts';
 import { parseWebSources } from '../_shared/llm.ts';
 
 const toyota = 'https://www.toyota.com/owners/manual';
@@ -253,4 +253,10 @@ Deno.test('car_spec: a recent single-source row with fluids answers without a ne
   const r = await carSpec({ make: 'kia', model: 'rio', year: 2020, engine: '1.4' }, { admin: fake.admin, search: () => { searched = true; throw new Error('no'); } });
   assertEquals(searched, false);
   assertEquals((r.result.rows as Record<string, unknown>[])[0].confidence, 'single_source');
+});
+
+Deno.test('intervalNote: the severe-use interval is explained', () => {
+  const n = intervalNote('official:ME Smartstream | الفترة العادية 15000 كم، والقاسية (حر وغبار) 7500 كم');
+  assertEquals(n.interval_note, 'فترة الغيار للظروف القاسية (حر وغبار العراق) 7500 كم، والعادية في الدليل 15000 كم');
+  assertEquals(intervalNote('official:US'), {});
 });
