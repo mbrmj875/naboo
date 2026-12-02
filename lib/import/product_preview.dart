@@ -4,6 +4,7 @@ import '../services/product_repository.dart';
 import '../utils/arabic_search_match.dart';
 import 'column_mapper.dart';
 import 'entity_schema.dart';
+import '../models/product_variant_kind.dart';
 import 'fluid_import.dart';
 import 'normalizers/numbers.dart';
 import 'normalizers/packs.dart';
@@ -68,6 +69,15 @@ enum PreviewWarning {
   packFromName,
   fluidConverted,
   fluidNeedsReview,
+  // «الاستيراد ينجح دائماً» (قرار المالك 2026-12-02): ما كان يُرفض يدخل
+  // مُصلَحاً مع سبب.
+  noPriceZero,
+  barcodeDroppedTaken,
+  barcodeDroppedDuplicate,
+  ambiguousNewItem,
+  fluidGradeAddQty,
+  filterForCard,
+  editedByOwner,
 }
 
 String previewWarningAr(PreviewWarning w) => switch (w) {
@@ -94,6 +104,18 @@ String previewWarningAr(PreviewWarning w) => switch (w) {
     'زيت: يدخل باللتر مع لزوجته وعبواته — تأكد من اللزوجة واللترات',
   PreviewWarning.fluidNeedsReview =>
     'زيت لم يُفهم كاملاً من اسمه — يدخل مادة عادية بالقطعة، راجعه',
+  PreviewWarning.noPriceZero => 'بلا سعر بيع مقروء — تدخل بسعر صفر، اكتبه',
+  PreviewWarning.barcodeDroppedTaken =>
+    'الباركود مستعمل لمادة أو وحدة أخرى — تدخل بلا باركود',
+  PreviewWarning.barcodeDroppedDuplicate =>
+    'الباركود مكرر في الملف — تدخل بلا باركود',
+  PreviewWarning.ambiguousNewItem =>
+    'الاسم يطابق أكثر من مادة في المحل — تدخل مادة جديدة',
+  PreviewWarning.fluidGradeAddQty =>
+    'هذه اللزوجة موجودة في المحل — تُضاف الكمية عليها',
+  PreviewWarning.filterForCard =>
+    'فلتر: يدخل في تصنيف نوعه ويُضاف لقائمة فلاتر بطاقة تبديل الزيت',
+  PreviewWarning.editedByOwner => 'عدّلتَها قبل الحفظ',
 };
 
 /// سياسة تحديث المواد الموجودة.
@@ -150,34 +172,42 @@ class ProductDraft {
     this.privatePrice,
     this.packWholesale,
     this.packPrivate,
+    this.brand = '',
   });
 
-  final String name;
-  final String barcode;
+  String name;
+  String barcode;
 
   /// قد يُملأ بتصنيف مقترح للمادة الجديدة ([categorySuggested]).
   String category;
   bool categorySuggested = false;
-  final double sellPrice;
-  final double? buyPrice;
-  final double? qty;
-  final String? unit;
-  final ParsedPack? pack;
-  final double? packPrice;
-  final String? supplier;
-  final double? minQty;
+  double sellPrice;
+  double? buyPrice;
+  double? qty;
+  String? unit;
+  ParsedPack? pack;
+  double? packPrice;
+  String? supplier;
+  double? minQty;
 
   /// باركود العبوة الكبرى، والعبوة الوسطى (كارتون ← دبة ← لتر).
-  final String? packBarcode;
-  final ParsedPack? pack2;
-  final double? pack2Price;
-  final String? pack2Barcode;
+  String? packBarcode;
+  ParsedPack? pack2;
+  double? pack2Price;
+  String? pack2Barcode;
 
   /// قائمتا «الجملة» و«الخاص»: للوحدة الأساسية وللعبوة الكبرى.
-  final double? wholesalePrice;
-  final double? privatePrice;
-  final double? packWholesale;
-  final double? packPrivate;
+  double? wholesalePrice;
+  double? privatePrice;
+  double? packWholesale;
+  double? packPrivate;
+
+  /// الماركة (في المربع: الشركة). للزيت: ماركة العائلة كما في «إضافة منتج».
+  String brand;
+
+  /// محل تبديل الزيت: فلتر بنوعه في البطاقة (engine/air/gear)، null لغيره.
+  String? filterKind;
+  bool isFilter = false;
 
   /// محل تبديل الزيت: الزيت باللتر ولزوجته وعبواته (null = مادة عادية).
   FluidPlan? fluid;
@@ -353,18 +383,18 @@ class ProductPreviewBuilder {
         rows.add(rejected(RejectReason.totalRow));
         continue;
       }
+      // بلا سعر مقروء: تدخل بسعر صفر مع سبب (ينجح الاستيراد دائماً).
       final priceRaw = cell(r, ProductField.sellPrice);
-      if (priceRaw == null) {
-        rows.add(rejected(RejectReason.noPrice));
-        continue;
-      }
-      final price = parseImportNumber(priceRaw);
+      var price = priceRaw == null
+          ? const ParsedNumber(null)
+          : parseImportNumber(priceRaw);
       if (price.value == null || price.value! < 0) {
-        rows.add(rejected(RejectReason.badPrice));
-        continue;
+        price = const ParsedNumber(0);
+        warnings.add(PreviewWarning.noPriceZero);
+      } else {
+        if (price.ambiguous) warnings.add(PreviewWarning.ambiguousNumber);
+        if (price.value == 0) warnings.add(PreviewWarning.zeroPrice);
       }
-      if (price.ambiguous) warnings.add(PreviewWarning.ambiguousNumber);
-      if (price.value == 0) warnings.add(PreviewWarning.zeroPrice);
 
       double? buy;
       final buyRaw = cell(r, ProductField.buyPrice);
@@ -480,7 +510,17 @@ class ProductPreviewBuilder {
         if (m != null && m >= 0) minQty = m;
       }
 
-      final barcode = normalizeBarcode(cell(r, ProductField.barcode));
+      var barcode = normalizeBarcode(cell(r, ProductField.barcode));
+      if (barcode.isNotEmpty && !seenBarcodes.add(barcode)) {
+        barcode = '';
+        warnings.add(PreviewWarning.barcodeDroppedDuplicate);
+      }
+      if (barcode.isNotEmpty &&
+          shop.byBarcode[barcode] == null &&
+          shop.takenElsewhere.contains(barcode)) {
+        barcode = '';
+        warnings.add(PreviewWarning.barcodeDroppedTaken);
+      }
       final draft = ProductDraft(
         name: name,
         barcode: barcode,
@@ -501,14 +541,10 @@ class ProductPreviewBuilder {
         privatePrice: money(ProductField.privatePrice),
         packWholesale: pack == null ? null : money(ProductField.packWholesale),
         packPrivate: pack == null ? null : money(ProductField.packPrivate),
+        brand: (cell(r, ProductField.brand) ?? '').trim(),
       );
 
-      if (barcode.isNotEmpty) {
-        if (!seenBarcodes.add(barcode)) {
-          rows.add(rejected(RejectReason.duplicateBarcodeInFile));
-          continue;
-        }
-      } else if (!seenNames.add(draft.nameKey)) {
+      if (barcode.isEmpty && !seenNames.add(draft.nameKey)) {
         rows.add(rejected(RejectReason.duplicateNameInFile));
         continue;
       }
@@ -517,21 +553,15 @@ class ProductPreviewBuilder {
       ShopProduct? existing;
       ShopProduct? alt;
       var setBarcode = false;
-      if (barcode.isNotEmpty) {
-        existing = shop.byBarcode[barcode];
-        if (existing == null && shop.takenElsewhere.contains(barcode)) {
-          rows.add(rejected(RejectReason.barcodeTaken));
-          continue;
-        }
-      }
+      if (barcode.isNotEmpty) existing = shop.byBarcode[barcode];
       if (existing == null) {
         final same = shop.byName[draft.nameKey] ?? const <ShopProduct>[];
         if (barcode.isEmpty) {
           if (same.length > 1) {
-            rows.add(rejected(RejectReason.ambiguousName));
-            continue;
+            warnings.add(PreviewWarning.ambiguousNewItem);
+          } else if (same.length == 1) {
+            existing = same.single;
           }
-          if (same.length == 1) existing = same.single;
         } else if (same.length == 1 && same.single.realBarcode.isEmpty) {
           existing = same.single;
           setBarcode = true;
@@ -596,7 +626,10 @@ class ProductPreviewBuilder {
       if (mergeAgain) mergeAgainRows.add(row);
     }
 
-    if (fluidShop) applyFluids(rows);
+    if (fluidShop) {
+      applyFluids(rows);
+      await _markExistingGrades(db, tenantId, rows);
+    }
     _flagOutliers(rows);
     final preview = ImportPreview(
       table: table,
@@ -635,6 +668,18 @@ class ProductPreviewBuilder {
         pack2Barcode: d.pack2Barcode,
         sourceRow: r.sourceRow,
       );
+      if (p.read.kind == FluidKind.filter) {
+        // بطاقة تبديل الزيت تعرف الفلتر من تصنيفه («فلتر المحرك»…).
+        d
+          ..isFilter = true
+          ..filterKind = filterKindCode(d.name)
+          ..category = filterCategoryFor(d.filterKind)
+          ..categorySuggested = false;
+        r.warnings
+          ..remove(PreviewWarning.categorySuggested)
+          ..add(PreviewWarning.filterForCard);
+        continue;
+      }
       if (p.needsReviewAr != null) {
         d.fluidReviewAr = p.needsReviewAr;
         r.warnings.add(PreviewWarning.fluidNeedsReview);
@@ -660,6 +705,47 @@ class ProductPreviewBuilder {
         reject: RejectReason.mergedFluid,
         draft: d,
       );
+    }
+  }
+
+  /// مفتاح اللزوجة للمقارنة: «5W-30» و«5w30» واحد، و«68» و«ISO VG 68» واحد.
+  static String viscosityKey(String v) => v
+      .toUpperCase()
+      .replaceAll(RegExp(r'[\s\-_]'), '')
+      .replaceFirst(RegExp(r'^ISOVG'), '');
+
+  /// لزوجة موجودة في عائلة بالاسم نفسه في المحل: تُضاف الكمية عليها.
+  static Future<void> _markExistingGrades(
+    DatabaseExecutor db,
+    int tenantId,
+    List<PreviewRow> rows,
+  ) async {
+    if (!rows.any((r) => r.draft?.fluid?.kind.isFamily ?? false)) return;
+    final have = await db.rawQuery(
+      'SELECT p.name, p.variantKind, g.viscosity FROM product_oil_grades g '
+      'JOIN products p ON p.id = g.parentProductId '
+      'JOIN products c ON c.id = g.linkedProductId '
+      'WHERE p.tenantId = ? AND p.isActive = 1 AND c.isActive = 1 '
+      'AND g.deleted_at IS NULL',
+      [tenantId],
+    );
+    final keys = {
+      for (final h in have)
+        '${h['variantKind']}|${normalizeArabicSearchText('${h['name']}')}|'
+            '${viscosityKey('${h['viscosity']}')}',
+    };
+    for (final r in rows) {
+      final f = r.draft?.fluid;
+      if (r.action != PreviewAction.insert || f == null || !f.kind.isFamily) {
+        continue;
+      }
+      final kind = f.kind == FluidKind.hydraulic
+          ? ProductVariantKind.hydraulicFamily
+          : ProductVariantKind.oilFamily;
+      final k =
+          '$kind|${normalizeArabicSearchText(f.family)}|'
+          '${viscosityKey(f.viscosity ?? '')}';
+      if (keys.contains(k)) r.warnings.add(PreviewWarning.fluidGradeAddQty);
     }
   }
 

@@ -209,6 +209,33 @@ class ImportUndo {
       }
     }
 
+    // فلاتر أضافتها الدفعة إلى «قائمة الفلاتر» في بطاقة تبديل الزيت.
+    final filters =
+        (summary['created_filter_entries'] as List?)?.whereType<num>() ??
+        const [];
+    if (filters.isNotEmpty) {
+      final now = DateTime.now().toUtc().toIso8601String();
+      for (final f in filters) {
+        await db.update(
+          'oil_change_filter_catalog',
+          {'deletedAt': now, 'updatedAt': now},
+          where: 'id = ? AND tenantId = ? AND deletedAt IS NULL',
+          whereArgs: [f, tenantId],
+        );
+      }
+    }
+
+    // ماركات أنشأتها الدفعة ولم تبق عليها مادة حيّة.
+    final brands =
+        (summary['created_brands'] as List?)?.whereType<num>() ?? const [];
+    for (final b in brands) {
+      final used = await db.rawQuery(
+        'SELECT 1 FROM products WHERE brandId = ? AND isActive = 1 LIMIT 1',
+        [b],
+      );
+      if (used.isEmpty) await _products.deleteBrand(b.toInt());
+    }
+
     await db.update(
       ImportStagingStore.batches,
       {

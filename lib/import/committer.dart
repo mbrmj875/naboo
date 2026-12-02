@@ -1,21 +1,25 @@
 import 'dart:convert';
 
 import 'package:sqflite/sqflite.dart';
-import 'package:uuid/uuid.dart';
 
 import '../models/new_product_extra_unit.dart';
+import '../models/oil_grade_pack_input.dart';
 import '../models/product_variant_kind.dart';
 import '../owner/models/owner_section_ttl.dart';
 import '../owner/owner_command_center_refresh_bridge.dart';
 import '../owner/services/business_audit_log_service.dart';
 import '../services/cloud_sync_service.dart';
+import '../services/catalog_identity.dart';
 import '../services/database_helper.dart';
+import '../services/oil_product_grades_repository.dart';
 import '../services/price_list_repository.dart';
 import '../services/product_repository.dart';
 import '../services/stock/stock_engine.dart';
+import '../utils/arabic_search_match.dart';
 import '../utils/iqd_money.dart';
 import 'column_mapper.dart';
 import 'fluid_import.dart';
+import 'normalizers/packs.dart';
 import 'product_preview.dart';
 import 'staging_store.dart';
 
@@ -37,6 +41,7 @@ class ImportCommitResult {
     required this.createdCategories,
     required this.failures,
     required this.elapsed,
+    this.fixes = const [],
   });
 
   final int batchId;
@@ -49,6 +54,9 @@ class ImportCommitResult {
   final int createdCategories;
   final List<ImportCommitFailure> failures;
   final Duration elapsed;
+
+  /// أسطر لم تمر كما هي فأُصلحت ودخلت (بلا باركود، بلا عبوة…) مع السبب.
+  final List<ImportCommitFailure> fixes;
 }
 
 /// يحفظ المعاينة على دفعات: كل [chunk] سطراً في معاملة واحدة، وداخلها نقطة
@@ -102,6 +110,24 @@ class ProductImportCommitter {
       }
     }
 
+    // الماركات (كما في «إضافة منتج»): تُنشأ قبل المعاملات، ويُحفظ ما أُنشئ.
+    _brandIds.clear();
+    final createdBrandIds = <int>[];
+    for (final r in rows) {
+      if (r.action != PreviewAction.insert) continue;
+      final b = r.draft!.brand.trim();
+      if (b.isEmpty || _brandIds.containsKey(b)) continue;
+      final got = await _brand(db, b);
+      _brandIds[b] = got.id;
+      if (got.created) createdBrandIds.add(got.id);
+    }
+    _createdFilterEntries.clear();
+    if (rows.any(
+      (r) => r.action == PreviewAction.insert && r.draft!.filterKind != null,
+    )) {
+      await _dbHelper.ensureOilChangeFilterCatalogSchema();
+    }
+
     // قائمتا «الجملة» و«الخاص» تُنشآن عند أول سعر فيهما فقط، بلا أن تصيرا
     // الافتراضية (الافتراضية تغيّر سعر كل بيع).
     _lists.clear();
@@ -137,6 +163,7 @@ class ProductImportCommitter {
     var unchanged = 0;
     var notImported = 0;
     final failures = <ImportCommitFailure>[];
+    final fixes = <ImportCommitFailure>[];
     var done = 0;
     onProgress?.call(0, rows.length);
 
@@ -149,6 +176,7 @@ class ProductImportCommitter {
         var pUnchanged = 0;
         var pNot = 0;
         final pFailures = <ImportCommitFailure>[];
+        final pFixes = <ImportCommitFailure>[];
 
         await db.transaction((txn) async {
           for (final r in part) {
@@ -196,7 +224,7 @@ class ProductImportCommitter {
 
             await txn.execute('SAVEPOINT import_row');
             try {
-              final ({
+              ({
                 int id,
                 String gid,
                 Map<String, Object?>? before,
@@ -205,7 +233,29 @@ class ProductImportCommitter {
               })
               w;
               if (r.action == PreviewAction.insert) {
-                w = await _insert(txn, r, tenantId, categoryIds, ref, actor);
+                try {
+                  w = await _insert(txn, r, tenantId, categoryIds, ref, actor);
+                } catch (e) {
+                  // ينجح الاستيراد دائماً: يُعاد السطر بلا باركودات وبلا عبوات
+                  // غير صالحة، ويُقال لماذا.
+                  await txn.execute('ROLLBACK TO SAVEPOINT import_row');
+                  w = await _insert(
+                    txn,
+                    r,
+                    tenantId,
+                    categoryIds,
+                    ref,
+                    actor,
+                    safe: true,
+                  );
+                  pFixes.add(
+                    ImportCommitFailure(
+                      r.sourceRow,
+                      r.draft?.name ?? '',
+                      '${_failureAr(e)} — دخلت بلا باركود وبلا العبوة غير الصالحة',
+                    ),
+                  );
+                }
               } else {
                 w = await _update(
                   txn,
@@ -218,15 +268,19 @@ class ProductImportCommitter {
                 );
               }
               await txn.execute('RELEASE SAVEPOINT import_row');
+              // لزوجة موجودة أُضيفت عليها الكمية: «تحديث» يُتراجع عنه بإرجاع
+              // الكمية فقط.
+              final asInsert =
+                  r.action == PreviewAction.insert && w.before == null;
               await log(
-                r.action == PreviewAction.insert ? 'insert' : 'update',
+                asInsert ? 'insert' : 'update',
                 productId: w.id,
                 gid: w.gid,
                 before: w.before,
                 after: w.after,
                 qtyDelta: w.delta,
               );
-              if (r.action == PreviewAction.insert) {
+              if (asInsert) {
                 pInserted++;
               } else {
                 pUpdated++;
@@ -250,6 +304,7 @@ class ProductImportCommitter {
         unchanged += pUnchanged;
         notImported += pNot;
         failures.addAll(pFailures);
+        fixes.addAll(pFixes);
         done = end;
         onProgress?.call(done, rows.length);
       }
@@ -270,6 +325,8 @@ class ProductImportCommitter {
               'failed': failures.length,
               'created_categories': createdCategoryIds,
               'created_price_lists': _createdLists.toList(),
+              'created_brands': createdBrandIds,
+              'created_filter_entries': _createdFilterEntries.toList(),
               'stopped_at_row': done,
             }),
             'committed_at': DateTime.now().toUtc().toIso8601String(),
@@ -291,6 +348,9 @@ class ProductImportCommitter {
       'failed': failures.length,
       'created_categories': createdCategoryIds,
       'created_price_lists': _createdLists.toList(),
+      'created_brands': createdBrandIds,
+      'created_filter_entries': _createdFilterEntries.toList(),
+      'fixed': fixes.length,
       'ms': sw.elapsedMilliseconds,
     };
     await ImportStagingStore.finishBatch(db, batchId, summary: summary);
@@ -349,6 +409,7 @@ class ProductImportCommitter {
       createdCategories: createdCategoryIds.length,
       failures: failures,
       elapsed: sw.elapsed,
+      fixes: fixes,
     );
   }
 
@@ -367,16 +428,29 @@ class ProductImportCommitter {
     int tenantId,
     Map<String, int?> categoryIds,
     String ref,
-    String? actor,
-  ) async {
+    String? actor, {
+    bool safe = false,
+  }) async {
     final d = r.draft!;
     if (d.fluid != null) {
-      return _insertFluid(txn, d, d.fluid!, tenantId, categoryIds, ref, actor);
+      return _insertFluid(
+        txn,
+        d,
+        d.fluid!,
+        tenantId,
+        categoryIds,
+        ref,
+        actor,
+        safe: safe,
+      );
     }
+    bool okPack(ParsedPack? p) =>
+        p != null && p.factor.isFinite && p.factor > 1;
     final id = await _products.insertProductComplete(
       name: d.name,
-      barcode: d.barcode.isEmpty ? null : d.barcode,
+      barcode: d.barcode.isEmpty || safe ? null : d.barcode,
       categoryId: categoryIds[d.category.trim()],
+      brandId: _brandIds[d.brand.trim()],
       tenantId: tenantId,
       buyPrice: d.buyPrice ?? 0,
       sellPrice: d.sellPrice,
@@ -389,19 +463,20 @@ class ProductImportCommitter {
       buyConversionLabel: d.packLabel,
       stockBaseKind: 0,
       extraUnits: [
-        if (d.pack != null)
+        if (d.pack != null && (!safe || okPack(d.pack)))
           NewProductExtraUnit(
             unitName: d.pack!.unitName,
             factorToBase: d.pack!.factor,
-            barcode: d.packBarcode,
+            barcode: safe ? null : d.packBarcode,
             sellPrice: d.packPrice,
             minSellPrice: d.packPrice,
           ),
-        if (d.pack2 != null)
+        if (d.pack2 != null &&
+            (!safe || (okPack(d.pack2) && d.pack2!.factor != d.pack?.factor)))
           NewProductExtraUnit(
             unitName: d.pack2!.unitName,
             factorToBase: d.pack2!.factor,
-            barcode: d.pack2Barcode,
+            barcode: safe ? null : d.pack2Barcode,
             sellPrice: d.pack2Price,
             minSellPrice: d.pack2Price,
           ),
@@ -409,6 +484,9 @@ class ProductImportCommitter {
       inTransaction: txn,
     );
     await _listPrices(txn, tenantId, id, d);
+    if (d.filterKind != null) {
+      await _filterEntry(txn, tenantId, d.filterKind!, d.name, d.sellPrice);
+    }
     final qty = d.qty ?? 0;
     if (qty > 0) {
       await StockEngine.move(
@@ -509,9 +587,10 @@ class ProductImportCommitter {
     return (id: id, gid: gid, before: before, after: after, delta: delta);
   }
 
-  /// زيت باللتر: عائلة (منتج أب بلا مخزون) + صنف اللزوجة باللتر وعبواته
-  /// + صف product_oil_grades، كما تفعل شاشة «إضافة زيت». ماء الراديتر صنف
-  /// باللتر بلا عائلة. الكمية حركة «استيراد» باللتر.
+  /// زيت باللتر بنفس حفظ شاشة «إضافة منتج» (OilProductGradesRepository):
+  /// عائلة (منتج أب بلا مخزون، بالماركة) + صنف اللزوجة باللتر وعبواته + صف
+  /// product_oil_grades. اللزوجة الموجودة في العائلة تُضاف عليها الكمية.
+  /// ماء الراديتر صنف باللتر بلا عائلة. الكمية حركة «استيراد» باللتر.
   Future<
     ({
       int id,
@@ -528,94 +607,25 @@ class ProductImportCommitter {
     int tenantId,
     Map<String, int?> categoryIds,
     String ref,
-    String? actor,
-  ) async {
+    String? actor, {
+    bool safe = false,
+  }) async {
     final categoryId = categoryIds[d.category.trim()];
-    final now = DateTime.now().toUtc().toIso8601String();
-    int? parentId;
-    if (f.kind.isFamily) {
-      final kind = f.kind == FluidKind.hydraulic
-          ? ProductVariantKind.hydraulicFamily
-          : ProductVariantKind.oilFamily;
-      final have = await txn.query(
-        'products',
-        columns: ['id'],
-        where: 'tenantId = ? AND variantKind = ? AND isActive = 1 AND name = ?',
-        whereArgs: [tenantId, kind, f.family],
-        limit: 1,
-      );
-      if (have.isNotEmpty) {
-        parentId = (have.first['id'] as num).toInt();
-        final dup = await txn.rawQuery(
-          'SELECT 1 FROM product_oil_grades g JOIN products p '
-          'ON p.id = g.linkedProductId WHERE g.parentProductId = ? '
-          'AND g.deleted_at IS NULL AND p.isActive = 1 '
-          'AND UPPER(TRIM(g.viscosity)) = UPPER(?) LIMIT 1',
-          [parentId, f.viscosity],
-        );
-        if (dup.isNotEmpty) throw StateError('fluid_grade_exists');
-      } else {
-        parentId = await _products.insertProductComplete(
-          name: f.family,
-          tenantId: tenantId,
-          buyPrice: 0,
-          sellPrice: 0,
-          qty: 0,
-          lowStockThreshold: 0,
-          trackInventory: 0,
-          stockBaseKind: 3,
-          variantKind: kind,
-          categoryId: categoryId,
-          inTransaction: txn,
-        );
-      }
-    }
-    final id = await _products.insertProductComplete(
-      name: f.productName,
-      tenantId: tenantId,
-      barcode: f.baseBarcode,
-      categoryId: categoryId,
-      buyPrice: f.buyPerLiter ?? 0,
-      sellPrice: f.sellPerLiter,
-      minSellPrice: f.sellPerLiter,
-      qty: 0,
-      lowStockThreshold: d.minQty ?? 0,
-      trackInventory: 1,
-      stockBaseKind: 3,
-      variantKind: ProductVariantKind.none,
-      parentProductId: parentId,
-      saleUnit: 'لتر',
-      supplierName: d.supplier,
-      // وحدة «لتر» الأساسية يضيفها insertProductComplete (stockBaseKind 3).
-      extraUnits: [
-        for (final u in f.units)
-          NewProductExtraUnit(
+    final brandId = _brandIds[d.brand.trim()];
+    final units = [
+      for (final u in f.units)
+        if (!safe || (u.factor.isFinite && u.factor > 0 && u.factor != 1))
+          OilGradePackInput(
             unitName: u.name,
             factorToBase: u.factor,
-            barcode: u.barcode,
+            barcode: safe ? null : u.barcode,
             sellPrice: u.price,
-            minSellPrice: u.price,
           ),
-      ],
-      inTransaction: txn,
-    );
-    if (parentId != null) {
-      final order = await txn.rawQuery(
-        'SELECT COUNT(*) AS c FROM product_oil_grades WHERE parentProductId = ?',
-        [parentId],
-      );
-      await txn.insert('product_oil_grades', {
-        'tenantId': tenantId,
-        'parentProductId': parentId,
-        'viscosity': f.viscosity,
-        'linkedProductId': id,
-        'sortOrder': (order.first['c'] as num?)?.toInt() ?? 0,
-        'createdAt': now,
-        'updatedAt': now,
-        'global_id': const Uuid().v4(),
-      });
-    }
-    if (f.liters > 0) {
+    ];
+    final baseBarcode = safe ? null : f.baseBarcode;
+
+    Future<void> stockIn(int id) async {
+      if (f.liters <= 0) return;
       await StockEngine.move(
         txn,
         productId: id,
@@ -631,7 +641,8 @@ class ProductImportCommitter {
         ),
       );
     }
-    final after = await _snapshot(txn, id, const [
+
+    const cols = [
       'name',
       'barcode',
       'sellPrice',
@@ -641,7 +652,119 @@ class ProductImportCommitter {
       'lowStockThreshold',
       'supplierName',
       'isActive',
-    ]);
+    ];
+
+    int id;
+    if (!f.kind.isFamily) {
+      id = await _products.insertProductComplete(
+        name: f.productName,
+        tenantId: tenantId,
+        barcode: baseBarcode,
+        categoryId: categoryId,
+        brandId: brandId,
+        buyPrice: f.buyPerLiter ?? 0,
+        sellPrice: f.sellPerLiter,
+        qty: 0,
+        lowStockThreshold: d.minQty ?? 0,
+        trackInventory: 1,
+        stockBaseKind: 3,
+        saleUnit: 'لتر',
+        supplierName: d.supplier,
+        extraUnits: [
+          for (final u in units)
+            NewProductExtraUnit(
+              unitName: u.unitName,
+              factorToBase: u.factorToBase,
+              barcode: u.barcode,
+              sellPrice: u.sellPrice,
+            ),
+        ],
+        inTransaction: txn,
+      );
+    } else {
+      final kind = f.kind == FluidKind.hydraulic
+          ? ProductVariantKind.hydraulicFamily
+          : ProductVariantKind.oilFamily;
+      final famKey = normalizeArabicSearchText(f.family);
+      int? parentId;
+      final parents = await txn.query(
+        'products',
+        columns: ['id', 'name'],
+        where: 'tenantId = ? AND variantKind = ? AND isActive = 1',
+        whereArgs: [tenantId, kind],
+      );
+      for (final p in parents) {
+        if (normalizeArabicSearchText('${p['name']}') == famKey) {
+          parentId = (p['id'] as num).toInt();
+          break;
+        }
+      }
+      if (parentId != null) {
+        final grades = await txn.rawQuery(
+          'SELECT g.viscosity, g.linkedProductId FROM product_oil_grades g '
+          'JOIN products c ON c.id = g.linkedProductId '
+          'WHERE g.parentProductId = ? AND g.deleted_at IS NULL '
+          'AND c.isActive = 1',
+          [parentId],
+        );
+        final want = ProductPreviewBuilder.viscosityKey(f.viscosity ?? '');
+        for (final g in grades) {
+          if (ProductPreviewBuilder.viscosityKey('${g['viscosity']}') != want) {
+            continue;
+          }
+          // اللزوجة موجودة: تُضاف الكمية عليها، ولا يُمس غيرها.
+          final linked = (g['linkedProductId'] as num).toInt();
+          final before = await _snapshot(txn, linked, const ['name']);
+          await stockIn(linked);
+          return (
+            id: linked,
+            gid: (before.remove('global_id') ?? '') as String,
+            before: <String, Object?>{},
+            after: <String, Object?>{},
+            delta: f.liters,
+          );
+        }
+      }
+      parentId ??= await OilProductGradesRepository.instance
+          .insertFamilyParentInTxn(
+            txn,
+            variantKind: kind,
+            familyName: f.family,
+            tenantId: tenantId,
+            categoryId: categoryId,
+            brandId: brandId,
+          );
+      final ids = await OilProductGradesRepository.instance.insertGradesInTxn(
+        txn,
+        parentId: parentId,
+        familyName: f.family,
+        tenantId: tenantId,
+        categoryId: categoryId,
+        brandId: brandId,
+        grades: [
+          OilGradeInput(
+            viscosity: f.viscosity!,
+            openingQtyLiters: 0,
+            buyPrice: f.buyPerLiter ?? 0,
+            sellPrice: f.sellPerLiter,
+            barcode: baseBarcode,
+            packs: units,
+            lowStockThreshold: d.minQty ?? 0,
+          ),
+        ],
+      );
+      id = ids.single;
+      if (d.supplier != null && d.supplier!.trim().isNotEmpty) {
+        await txn.update(
+          'products',
+          {'supplierName': d.supplier},
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+      }
+    }
+    await stockIn(id);
+    final after = await _snapshot(txn, id, cols);
     return (
       id: id,
       gid: (after.remove('global_id') ?? '') as String,
@@ -649,6 +772,63 @@ class ProductImportCommitter {
       after: after,
       delta: f.liters,
     );
+  }
+
+  final Map<String, int> _brandIds = {};
+  final Set<int> _createdFilterEntries = {};
+
+  /// ماركة بالاسم بطريقة التطبيق نفسها (getOrCreateBrandId)، ويُعرف هل
+  /// أنشأها الاستيراد (للتراجع).
+  Future<({int id, bool created})> _brand(Database db, String name) async {
+    final have = await db.query(
+      'brands',
+      columns: ['id'],
+      where: 'name = ?',
+      whereArgs: [name],
+      limit: 1,
+    );
+    if (have.isNotEmpty) {
+      return (id: (have.first['id'] as num).toInt(), created: false);
+    }
+    return (id: await _products.getOrCreateBrandId(name), created: true);
+  }
+
+  /// الفلتر في «قائمة الفلاتر» لبطاقة تبديل الزيت بنوعه وسعره (اختيار
+  /// المالك 2026-12-02: في المخزون وفي القائمة معاً). الموجود بالاسم يبقى.
+  Future<void> _filterEntry(
+    DatabaseExecutor txn,
+    int tenantId,
+    String kind,
+    String name,
+    double price,
+  ) async {
+    final label = name.trim();
+    final fils = IqdMoney.toFils(price);
+    if (label.isEmpty || fils <= 0) return;
+    final dup = await txn.rawQuery(
+      'SELECT 1 FROM oil_change_filter_catalog WHERE tenantId = ? '
+      'AND deletedAt IS NULL AND filterKind = ? AND LOWER(TRIM(name)) = ? '
+      'LIMIT 1',
+      [tenantId, kind, label.toLowerCase()],
+    );
+    if (dup.isNotEmpty) return;
+    final max = await txn.rawQuery(
+      'SELECT COALESCE(MAX(sortOrder), 0) AS m FROM oil_change_filter_catalog '
+      'WHERE tenantId = ? AND deletedAt IS NULL AND filterKind = ?',
+      [tenantId, kind],
+    );
+    final now = DateTime.now().toUtc().toIso8601String();
+    final id = await txn.insert('oil_change_filter_catalog', {
+      'global_id': CatalogIdentity.newId(),
+      'tenantId': tenantId,
+      'filterKind': kind,
+      'name': label,
+      'priceFils': fils,
+      'sortOrder': ((max.first['m'] as num?)?.toInt() ?? 0) + 1,
+      'createdAt': now,
+      'updatedAt': now,
+    });
+    _createdFilterEntries.add(id);
   }
 
   final Map<String, int> _lists = {};

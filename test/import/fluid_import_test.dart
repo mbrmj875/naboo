@@ -8,20 +8,20 @@ void main() {
     final cases = <String, (FluidKind, String?, double?, String)>{
       'زيت كاسترول 5W-30 4 لتر': (
         FluidKind.engineOil,
-        '5W-30',
+        '5W30',
         4,
         'زيت كاسترول',
       ),
       'زيت موبيل 1 0W-20 (1 لتر)': (
         FluidKind.engineOil,
-        '0W-20',
+        '0W20',
         1,
         'زيت موبيل 1',
       ),
-      'زيت توتال 20W50 جالون': (FluidKind.engineOil, '20W-50', 4, 'زيت توتال'),
+      'زيت توتال 20W50 جالون': (FluidKind.engineOil, '20W50', 4, 'زيت توتال'),
       'زيت شل هيليكس 10W-40 4L': (
         FluidKind.engineOil,
-        '10W-40',
+        '10W40',
         4,
         'زيت شل هيليكس',
       ),
@@ -33,17 +33,22 @@ void main() {
       ),
       'زيت هيدروليك 68 - 20 لتر': (
         FluidKind.hydraulic,
-        '68',
+        'ISO VG 68',
         20,
         'زيت هيدروليك',
       ),
-      'هيدروليك ISO VG 46 (4 لتر)': (FluidKind.hydraulic, '46', 4, 'هيدروليك'),
+      'هيدروليك ISO VG 46 (4 لتر)': (
+        FluidKind.hydraulic,
+        'ISO VG 46',
+        4,
+        'هيدروليك',
+      ),
       'ماء راديتر أخضر 4 لتر': (FluidKind.coolant, null, 4, 'ماء راديتر أخضر'),
       'فلتر زيت تويوتا': (FluidKind.filter, null, null, ''),
       'فلتر هواء كيا': (FluidKind.filter, null, null, ''),
       'حليب المراعي': (FluidKind.none, null, null, ''),
-      'كستول 20w30 4 لتر': (FluidKind.engineOil, '20W-30', 4, 'كستول'),
-      'كستول 10w 30 4 لتر': (FluidKind.engineOil, '10W-30', 4, 'كستول'),
+      'كستول 20w30 4 لتر': (FluidKind.engineOil, '20W30', 4, 'كستول'),
+      'كستول 10w 30 4 لتر': (FluidKind.engineOil, '10W30', 4, 'كستول'),
     };
     for (final e in cases.entries) {
       final r = readFluid(e.key);
@@ -68,12 +73,12 @@ void main() {
       sourceRow: 2,
     );
     final f = p.plan!;
-    expect(f.productName, 'زيت كاسترول — 5W-30');
+    expect(f.productName, 'زيت كاسترول — 5W30');
     expect(f.liters, 40);
     expect(f.sellPerLiter, 8750);
     expect(f.buyPerLiter, 7500);
     expect([for (final u in f.units) u.factor], [4, 16]);
-    expect(f.units.first.name, 'جالون 4 لتر');
+    expect(f.units.first.name, '4 لترات');
     expect(f.units.first.barcode, '111');
     expect(f.units.first.price, 35000);
     expect(f.units.last.price, 136000);
@@ -135,5 +140,23 @@ void main() {
     expect([for (final u in gallon.units) u.barcode], ['G']);
     expect(can.units, isEmpty, reason: 'العلبة لتر واحد = الوحدة الأساسية');
     expect(gallon.baseBarcode, 'C', reason: 'باركود العلبة باركود اللتر');
+  });
+
+  test('الفلتر بنوعه في بطاقة تبديل الزيت', () {
+    expect(filterKindCode('فلتر زيت تويوتا'), 'engine');
+    expect(filterKindCode('فلتر هواء كيا'), 'air');
+    expect(filterKindCode('فلتر زيت كير اوتوماتيك'), 'gear');
+    expect(filterKindCode('فلتر مكيف'), isNull);
+    expect(filterKindCode('فلتر بنزين'), isNull);
+    expect(filterCategoryFor('engine'), 'فلتر المحرك');
+    expect(filterCategoryFor(null), 'فلتر');
+  });
+
+  test('أسماء العبوات كما في «إضافة منتج»', () {
+    expect(litersLabel(1), 'لتر');
+    expect(litersLabel(2), 'لتران');
+    expect(litersLabel(4), '4 لترات');
+    expect(litersLabel(20), '20 لتر');
+    expect(pieceUnitName('قطعة', 208), 'برميل 208 لتر');
   });
 }
