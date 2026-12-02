@@ -14,7 +14,7 @@
   "market": "US",
   "status": "done",
   "model_used": "gemini-3.1-flash-lite",
-  "notes": "The provided manual text does not contain specific capacity or specification data for the 6.2L engine.",
+  "notes": "The provided manual only contains capacity and specification data for the 5.3L engine. No data for the 6.2L engine is present in the provided text. The manual uses an Engine Oil Life System rather than fixed mileage intervals.",
   "engines_found": [
    {
     "engine": "5.3",
@@ -35,15 +35,19 @@
      "capacity_l": 16.8
     },
     "power_steering": null,
-    "differential": null,
+    "differential": {
+     "type": "SAE 75W-85 Synthetic Axle Lubricant (Rear) / SAE 75W-90 Synthetic Axle Lubricant (Front)",
+     "capacity_l": null
+    },
+    "interval_km": null,
+    "interval_km_severe": null,
     "quotes": {
      "oil": "Engine Oil with Filter 7.6 L 8.0 qt",
-     "viscosity": "Use SAE 0W-20 viscosity grade engine oil."
+     "viscosity": "Use SAE 0W-20 viscosity grade engine oil.",
+     "interval_severe": null
     },
     "checks_failed": [],
-    "dropped": [
-     "differential.type"
-    ],
+    "dropped": [],
     "ok": true
    },
    {
@@ -61,16 +65,19 @@
     "coolant": null,
     "power_steering": null,
     "differential": null,
+    "interval_km": null,
+    "interval_km_severe": null,
     "quotes": {
      "oil": null,
-     "viscosity": null
+     "viscosity": null,
+     "interval_severe": null
     },
     "checks_failed": [],
     "dropped": [],
     "ok": false
    }
   ],
-  "chars": 16855
+  "chars": 18779
  },
  {
   "make": "chevrolet",
@@ -88,7 +95,7 @@
   "market": "US",
   "status": "done",
   "model_used": "gemini-3.1-flash-lite",
-  "notes": "Capacities are listed as drain and refill with filter. Viscosity for 4.3L V6 allows 0W-30 in extreme cold. Coolant capacities are for 1500 series.",
+  "notes": "The manual uses an Engine Oil Life System to determine oil change intervals based on driving conditions; no fixed mileage interval is provided for normal or severe use.",
   "engines_found": [
    {
     "engine": "4.3",
@@ -102,15 +109,15 @@
     "cvt": null,
     "manual_gear": null,
     "brake": null,
-    "coolant": {
-     "type": "DEX-COOL",
-     "capacity_l": 15.1
-    },
+    "coolant": null,
     "power_steering": null,
     "differential": null,
+    "interval_km": null,
+    "interval_km_severe": null,
     "quotes": {
      "oil": "4.3L V6 5.7 L 6.0 qt",
-     "viscosity": "Use SAE 5W-30 viscosity grade for the 4.3L V6, and 6.0L V8 engines."
+     "viscosity": "Use SAE 5W-30 viscosity grade for the 4.3L V6, and 6.0L V8 engines.",
+     "interval_severe": null
     },
     "checks_failed": [],
     "dropped": [],
@@ -128,15 +135,15 @@
     "cvt": null,
     "manual_gear": null,
     "brake": null,
-    "coolant": {
-     "type": "DEX-COOL",
-     "capacity_l": 15.7
-    },
+    "coolant": null,
     "power_steering": null,
     "differential": null,
+    "interval_km": null,
+    "interval_km_severe": null,
     "quotes": {
      "oil": "5.3L V8; 6.2L V8 7.6 L 8.0 qt",
-     "viscosity": "Use SAE 0W-20 viscosity grade for the 5.3L and 6.2L V8 engines."
+     "viscosity": "Use SAE 0W-20 viscosity grade for the 5.3L and 6.2L V8 engines.",
+     "interval_severe": null
     },
     "checks_failed": [],
     "dropped": [],
@@ -154,21 +161,21 @@
     "cvt": null,
     "manual_gear": null,
     "brake": null,
-    "coolant": {
-     "type": "DEX-COOL",
-     "capacity_l": 15.7
-    },
+    "coolant": null,
     "power_steering": null,
     "differential": null,
+    "interval_km": null,
+    "interval_km_severe": null,
     "quotes": {
      "oil": "5.3L V8; 6.2L V8 7.6 L 8.0 qt",
-     "viscosity": "Use SAE 0W-20 viscosity grade for the 5.3L and 6.2L V8 engines."
+     "viscosity": "Use SAE 0W-20 viscosity grade for the 5.3L and 6.2L V8 engines.",
+     "interval_severe": null
     },
     "checks_failed": [],
     "dropped": [],
     "ok": true
    }
   ],
-  "chars": 26776
+  "chars": 28817
  }
 ]

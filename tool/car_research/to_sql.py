@@ -74,19 +74,29 @@ def visc_fix(e: dict) -> None:
         e['viscosity_primary'] = re.sub(r'W-?', 'W-', e['viscosity_primary'])
 
 
+def interval(e: dict) -> str:
+    """العراق حر وغبار = استعمال قاسي: الفترة القاسية إن ذكرها الدليل، والعادية في notes."""
+    sev, norm_ = e.get('interval_km_severe'), e.get('interval_km')
+    if sev and norm_ and int(norm_) != int(sev):
+        e['engine_name'] = f"{e.get('engine_name') or ''} | الفترة العادية {int(norm_)} كم، والقاسية (حر وغبار) {int(sev)} كم"
+    v = sev or norm_
+    return str(int(v)) if v and 1000 <= int(v) <= 50000 else 'null'
+
+
 def sql(job, e, market) -> str:
     visc_fix(e)
     make, model, yf, yt, engine = norm(job['make']), norm(job['model']), job['year_from'], job['year_to'], eng(e['engine'])
     src = [{'url': job['url'], 'title': job['doc'], 'official': True, 'market': market,
             'quote': ((e.get('quotes') or {}).get('oil') or '')[:200]}]
-    notes = f"official:{market} {e.get('engine_name') or ''}".strip()
+    iv = interval(e)  # قبل notes: يضيف الفترة العادية/القاسية إلى engine_name
+    notes = f"official:{market} {e.get('engine_name') or ''}".strip()[:400]
     where = (f"make={q(make)} and model={q(model)} and engine={q(engine)} and year_from<={yt} and year_to>={yf} "
              f"and (not coalesce(locked,false) or coalesce(notes,'') like 'official:%')")
     return (f"with old as (delete from public.assistant_car_specs where {where} returning hits, oil_filter_refs)\n"
             f"insert into public.assistant_car_specs (make, model, year_from, year_to, engine, fuel, oil_capacity_l, viscosity_primary, "
             f"viscosity_alt, oil_spec, oil_filter_refs, interval_km, notes, sources, confidence, locked, hits, fluids, updated_at)\n"
             f"select {q(make)}, {q(model)}, {yf}, {yt}, {q(engine)}, {q(job.get('fuel'))}, {float(e['capacity_l'])}, "
-            f"{q(e.get('viscosity_primary'))}, {q(e.get('viscosity_alt'))}, {q(e.get('oil_spec'))}, (select coalesce(jsonb_agg(distinct x), '[]'::jsonb) from old, jsonb_array_elements(coalesce(old.oil_filter_refs, '[]'::jsonb)) x), null, {q(notes)}, "
+            f"{q(e.get('viscosity_primary'))}, {q(e.get('viscosity_alt'))}, {q(e.get('oil_spec'))}, (select coalesce(jsonb_agg(distinct x), '[]'::jsonb) from old, jsonb_array_elements(coalesce(old.oil_filter_refs, '[]'::jsonb)) x), {iv}, {q(notes)}, "
             f"{q(json.dumps(src, ensure_ascii=False))}::jsonb, 'verified', true, (select coalesce(sum(hits),0) from old), "
             f"{q(json.dumps(fluids(e), ensure_ascii=False))}::jsonb, now();")
 

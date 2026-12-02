@@ -19,6 +19,12 @@ import 'package:naboo/services/tenant_context.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:naboo/services/oil_product_grades_repository.dart';
+import 'package:naboo/utils/iqd_money.dart';
+import 'package:naboo/verticals/oil_change/models/oil_change_filter_kind.dart';
+import 'package:naboo/verticals/oil_change/services/oil_change_filter_catalog_repository.dart';
+import 'package:naboo/verticals/oil_change/services/oil_filter_stock_catalog.dart';
+
 import '../oil_change/helpers/oil_change_test_harness.dart';
 
 void main() {
@@ -130,21 +136,27 @@ void main() {
       (await db.rawQuery('SELECT COUNT(*) c FROM products')).first['c'],
       before,
     );
+    // ينجح الاستيراد دائماً: يُرفض فقط ما ليس مادة (بلا اسم).
     expect(p.rows.map((r) => r.action).toList(), [
       PreviewAction.insert,
+      PreviewAction.insert,
       PreviewAction.reject,
-      PreviewAction.reject,
-      PreviewAction.reject,
-      PreviewAction.reject,
+      PreviewAction.insert,
+      PreviewAction.insert,
       PreviewAction.insert,
       PreviewAction.insert,
     ]);
     expect(p.rows.map((r) => r.reject).whereType<RejectReason>().toList(), [
-      RejectReason.duplicateBarcodeInFile,
       RejectReason.noName,
-      RejectReason.noPrice,
-      RejectReason.badPrice,
     ]);
+    expect(p.rows[1].draft!.barcode, isEmpty);
+    expect(
+      p.rows[1].warnings,
+      contains(PreviewWarning.barcodeDroppedDuplicate),
+    );
+    expect(p.rows[3].draft!.sellPrice, 0);
+    expect(p.rows[3].warnings, contains(PreviewWarning.noPriceZero));
+    expect(p.rows[4].warnings, contains(PreviewWarning.noPriceZero));
     expect(p.rows[0].draft!.pack!.factor, 4);
     expect(p.rows[0].draft!.buyPrice, 25000);
     expect(p.rows[5].warnings, contains(PreviewWarning.sellBelowBuy));
@@ -595,6 +607,9 @@ void main() {
         ['زيت كاسترول 10W-40 4 لتر', '8003', '28000', '33000', '2', 'زيوت'],
         ['زيت محرك فرط - برميل 208 لتر', '8004', null, '1500000', '1', 'زيوت'],
         ['فلتر زيت تويوتا', '8005', '3000', '5000', '20', 'فلاتر'],
+        ['فلتر هواء كيا', '8006', '4000', '7000', '5', 'فلاتر'],
+        ['هيدروليك توتال 68 - 20 لتر', '8007', '80000', '100000', '3', 'زيوت'],
+        ['ماء راديتر أخضر 4 لتر', '8008', '4000', '6000', '8', 'سوائل'],
       ]);
       final p = await ProductPreviewBuilder.build(
         db: await h.database,
@@ -610,12 +625,17 @@ void main() {
       expect(byRow[5]!.warnings, contains(PreviewWarning.fluidNeedsReview));
       expect(byRow[6]!.draft!.fluid, isNull);
 
+      expect(byRow[6]!.warnings, contains(PreviewWarning.filterForCard));
+      expect(byRow[6]!.draft!.category, 'فلتر المحرك');
+      expect(byRow[7]!.draft!.category, 'فلتر الهواء');
+
       final r = await commit(p);
-      expect(r.inserted, 4);
+      expect(r.inserted, 7);
+      expect(r.failures, isEmpty);
       final db = await h.database;
       final parent = await product('زيت كاسترول');
       expect(parent['variantKind'], 3);
-      final g530 = await product('زيت كاسترول — 5W-30');
+      final g530 = await product('زيت كاسترول — 5W30');
       expect(g530['parentProductId'], parent['id']);
       expect(g530['barcode'], '8002');
       expect((g530['qty'] as num).toDouble(), 46);
@@ -633,13 +653,67 @@ void main() {
         whereArgs: [parent['id']],
         orderBy: 'sortOrder',
       );
-      expect([for (final g in grades) g['viscosity']], ['5W-30', '10W-40']);
+      expect([for (final g in grades) g['viscosity']], ['5W30', '10W40']);
       expect((await product('زيت محرك فرط - برميل 208 لتر'))['qty'], 1);
 
+      // كما تحفظ «إضافة منتج»: وحدة «لتر» صريحة، والجالون «4 لترات».
+      final units = await db.query(
+        'product_unit_variants',
+        columns: ['unitName', 'factorToBase'],
+        where: 'productId = ? AND isActive = 1',
+        whereArgs: [g530['id']],
+      );
+      expect(units.map((u) => u['unitName']), containsAll(['لتر', '4 لترات']));
+
+      // تصل إلى بطاقة تبديل الزيت: الزيت بلزوجاته، والهيدروليك بدرجته.
+      final oils = await OilProductGradesRepository.instance.listOilPickLines();
+      expect(
+        {
+          for (final l in oils.where((l) => l.parentName == 'زيت كاسترول'))
+            l.viscosity,
+        },
+        {'5W30', '10W40'},
+      );
+      final hyd = await OilProductGradesRepository.instance
+          .listHydraulicPickLines();
+      expect(hyd.single.parentName, 'هيدروليك توتال');
+      expect(hyd.single.viscosity, 'ISO VG 68');
+      expect(
+        (await product('هيدروليك توتال — ISO VG 68'))['qty'],
+        60,
+        reason: '3 دبات × 20 لتر',
+      );
+      // ماء الراديتر صنف باللتر مثل «حجم (لتر كأساس)» في إضافة منتج.
+      final coolant = await product('ماء راديتر أخضر');
+      expect(coolant['stockBaseKind'], 3);
+      expect((coolant['qty'] as num).toDouble(), 32);
+
+      // الفلاتر: في المخزون بتصنيف نوعها، وفي «قائمة الفلاتر» للبطاقة.
+      final fromStock = await OilFilterStockCatalog.load(
+        OilChangeFilterKind.builtins,
+      );
+      expect(
+        {for (final e in fromStock) '${e.kind.code}:${e.name}'},
+        {'engine:فلتر زيت تويوتا', 'air:فلتر هواء كيا'},
+      );
+      final catalog = await OilChangeFilterCatalogRepository.instance
+          .listActive();
+      expect(
+        {for (final e in catalog) '${e.kind.code}:${e.name}:${e.priceFils}'},
+        {
+          'engine:فلتر زيت تويوتا:${IqdMoney.toFils(5000)}',
+          'air:فلتر هواء كيا:${IqdMoney.toFils(7000)}',
+        },
+      );
+
       final u = await ImportUndo().undo(r.batchId, tenantId: tenantId);
-      expect(u.removed, 4);
+      expect(u.removed, 7);
       expect((await product('زيت كاسترول'))['isActive'], 0);
-      expect((await product('زيت كاسترول — 5W-30'))['isActive'], 0);
+      expect((await product('زيت كاسترول — 5W30'))['isActive'], 0);
+      expect(
+        await OilChangeFilterCatalogRepository.instance.listActive(),
+        isEmpty,
+      );
       final left = await db.query(
         'product_oil_grades',
         where: 'parentProductId = ? AND deleted_at IS NULL',
@@ -648,6 +722,58 @@ void main() {
       expect(left, isEmpty);
     },
   );
+
+  test('لزوجة موجودة في المحل: تُضاف الكمية عليها، والتراجع يرجعها', () async {
+    final db = await h.database;
+    Future<ImportPreview> oilPreview(List<List<String?>> rows) {
+      final t = RawTable.fromGrid('المربع', [
+        ['اسم المادة', 'الباركود', 'سعر البيع', 'الكمية'],
+        ...rows,
+      ]);
+      return ProductPreviewBuilder.build(
+        db: db,
+        table: t,
+        mapping: ColumnMapper.suggest(t),
+        tenantId: tenantId,
+        fluidShop: true,
+      );
+    }
+
+    final r1 = await commit(
+      await oilPreview([
+        ['زيت كاسترول 5W-30 4 لتر', '8001', '35000', '10'],
+      ]),
+    );
+    expect(r1.inserted, 1);
+    expect(
+      ((await product('زيت كاسترول — 5W30'))['qty'] as num).toDouble(),
+      40,
+    );
+
+    final p2 = await oilPreview([
+      ['زيت كاسترول 5w30 4 لتر', '', '35000', '2'],
+    ]);
+    expect(p2.rows.single.warnings, contains(PreviewWarning.fluidGradeAddQty));
+    final r2 = await commit(p2);
+    expect(r2.updated, 1);
+    expect(r2.inserted, 0);
+    expect(r2.failures, isEmpty);
+    expect(
+      ((await product('زيت كاسترول — 5W30'))['qty'] as num).toDouble(),
+      48,
+    );
+    final grades = await db.query(
+      'product_oil_grades',
+      where: 'deleted_at IS NULL',
+    );
+    expect(grades, hasLength(1));
+
+    await ImportUndo().undo(r2.batchId, tenantId: tenantId);
+    expect(
+      ((await product('زيت كاسترول — 5W30'))['qty'] as num).toDouble(),
+      40,
+    );
+  });
 
   test('التراجع ممنوع بعد 7 أيام', () {
     final old = DateTime.now().toUtc().subtract(const Duration(days: 8));

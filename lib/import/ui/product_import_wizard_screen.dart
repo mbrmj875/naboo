@@ -29,6 +29,7 @@ import '../raw_table.dart';
 import '../sources/import_file_reader.dart';
 import '../staging_store.dart';
 import '../undo.dart';
+import 'import_row_edit_sheet.dart';
 import 'rejected_rows_csv.dart';
 import '../import_reject_log.dart';
 import '../incoming/incoming_import_file.dart';
@@ -1440,6 +1441,17 @@ class _ProductImportWizardScreenState extends State<ProductImportWizardScreen> {
                     ),
                   ),
                 ),
+                if (r.action == PreviewAction.insert && d != null)
+                  IconButton(
+                    tooltip: 'تعديلها',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () async {
+                      if (await showImportRowEditSheet(context, r) && mounted) {
+                        setState(() {});
+                      }
+                    },
+                    icon: const Icon(Icons.edit_rounded, size: 20),
+                  ),
                 if (r.action != PreviewAction.reject &&
                     r.action != PreviewAction.unchanged)
                   IconButton(

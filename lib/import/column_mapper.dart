@@ -110,6 +110,17 @@ class ColumnMapper {
       'itemcode',
       'barcodetext',
     ],
+    ProductField.brand: [
+      'الماركة',
+      'ماركة',
+      'الماركه',
+      'ماركه',
+      'العلامة التجارية',
+      'العلامه التجاريه',
+      'brand',
+      'brandname',
+      'make',
+    ],
     ProductField.category: [
       'التصنيف',
       'تصنيف',

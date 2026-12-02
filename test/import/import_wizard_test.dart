@@ -64,14 +64,12 @@ void main() {
       expect(bytes.take(3), [0xEF, 0xBB, 0xBF]);
       final lines = const LineSplitter().convert(utf8.decode(bytes.sublist(3)));
       expect(lines.first, 'رقم السطر,السبب,اسم المادة,سعر البيع,ملاحظة');
-      expect(lines, hasLength(4));
+      // السعر غير المقروء لا يُرفض بعد الآن: يدخل بسعر صفر مع سبب.
+      expect(lines, hasLength(3));
       expect(lines[1], '3,بلا اسم,,2000,بلا اسم');
-      expect(
-        lines[2],
-        '4,سعر البيع غير صالح,"فلتر, هواء",مجاني,"فيه ""فاصلة"""',
-      );
-      expect(lines[3], '5,سبب تجريبي,شمعة,3000,');
-      expect(rejectedRowsCount(p, failures: failures), 3);
+      expect(lines[2], '5,سبب تجريبي,شمعة,3000,');
+      expect(rejectedRowsCount(p, failures: failures), 2);
+      expect(p.rows[2].warnings, contains(PreviewWarning.noPriceZero));
     },
   );
 
@@ -130,23 +128,23 @@ void main() {
       await tester.pump();
     }
     expect(find.text('المواد الموجودة في المحل'), findsOneWidget);
-    expect(find.text('جديدة 2'), findsOneWidget);
-    expect(find.text('مرفوض 2'), findsOneWidget);
-    expect(find.text('حفظ: 2 جديدة · 0 تحديث'), findsOneWidget);
+    // «بلا سعر» تدخل بسعر صفر مع سبب؛ يُرفض سطر المجموع وحده.
+    expect(find.text('جديدة 3'), findsOneWidget);
+    expect(find.text('مرفوض 1'), findsOneWidget);
+    expect(find.text('حفظ: 3 جديدة · 0 تحديث'), findsOneWidget);
     expect(find.textContaining('بيع 15,000'), findsOneWidget);
 
-    await tester.tap(find.text('مرفوض 2'));
+    await tester.tap(find.text('مرفوض 1'));
     await tester.pump();
-    expect(find.textContaining('بلا سعر بيع'), findsOneWidget);
     expect(find.textContaining('سطر مجموع'), findsOneWidget);
     expect(find.text('مشاركة المرفوض كملف لتصحيحه'), findsOneWidget);
 
     // استبعاد مادة يُنقص زر الحفظ.
-    await tester.tap(find.text('جديدة 2'));
+    await tester.tap(find.text('جديدة 3'));
     await tester.pump();
     await tester.tap(find.byTooltip('استبعادها').first);
     await tester.pump();
-    expect(find.text('حفظ: 1 جديدة · 0 تحديث'), findsOneWidget);
+    expect(find.text('حفظ: 2 جديدة · 0 تحديث'), findsOneWidget);
 
     // تغيير السياسة يعيد المعاينة، ويبقى الاستبعاد كما اختاره.
     await tester.tap(find.text('تُضاف'));
@@ -156,7 +154,7 @@ void main() {
       );
       await tester.pump();
     }
-    expect(find.text('حفظ: 1 جديدة · 0 تحديث'), findsOneWidget);
+    expect(find.text('حفظ: 2 جديدة · 0 تحديث'), findsOneWidget);
 
     // لم يُكتب شيء في القاعدة قبل الحفظ.
     final n = await tester.runAsync(() async {

@@ -23,6 +23,7 @@ enum ProductField {
   privatePrice,
   packWholesale,
   packPrivate,
+  brand,
 }
 
 extension ProductFieldInfo on ProductField {
@@ -48,6 +49,7 @@ extension ProductFieldInfo on ProductField {
     ProductField.privatePrice => 'السعر الخاص',
     ProductField.packWholesale => 'سعر جملة العبوة',
     ProductField.packPrivate => 'السعر الخاص للعبوة',
+    ProductField.brand => 'الماركة',
   };
 
   /// بلا اسم لا تُعرف المادة، وبلا سعر بيع لا تُباع.

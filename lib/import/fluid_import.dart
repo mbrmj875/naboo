@@ -31,7 +31,7 @@ class FluidRead {
 
   final FluidKind kind;
 
-  /// «5W-30» للمحرك، «68» للهيدروليك.
+  /// بشكل شاشة «إضافة منتج»: «5W30» للمحرك، «ISO VG 68» للهيدروليك.
   final String? viscosity;
 
   /// لترات القطعة الواحدة (الجالون 4، البرميل 208).
@@ -69,14 +69,16 @@ class FluidPlan {
   });
 
   final FluidKind kind;
-  final String family;
-  final String? viscosity;
+
+  /// تُعدَّل من بطاقة المعاينة قبل الحفظ.
+  String family;
+  String? viscosity;
 
   /// المخزون باللتر.
   double liters;
   double sellPerLiter;
   double? buyPerLiter;
-  final List<FluidUnit> units;
+  List<FluidUnit> units;
 
   /// أسطر الملف التي دُمجت هنا (عبوات أخرى للزيت نفسه).
   final List<int> sourceRows;
@@ -87,7 +89,7 @@ class FluidPlan {
   /// باركود اللتر نفسه (علبة لتر واحد، أو مادة باللتر أصلاً).
   String? baseBarcode;
 
-  /// اسم صنف المخزون في نابو: «زيت كاسترول — 5W-30».
+  /// اسم صنف المخزون في نابو: «زيت كاسترول — 5W30».
   String get productName => viscosity == null ? family : '$family — $viscosity';
 
   String get summaryAr {
@@ -163,17 +165,18 @@ FluidRead readFluid(String name, {String category = ''}) {
   String? visc;
   final v = _visc.firstMatch(s);
   if (v != null) {
-    visc = '${int.parse(v.group(1)!)}W-${v.group(2)}';
+    // كما في قوالب «إضافة منتج» (kCommonOilViscosities): 5W30 بلا شرطة.
+    visc = '${int.parse(v.group(1)!)}W${v.group(2)}';
     rest = rest.replaceFirst(v.group(0)!, ' ');
   } else if (kind == FluidKind.hydraulic) {
     final iso = _iso.firstMatch(s);
     if (iso != null) {
-      visc = iso.group(1);
+      visc = 'ISO VG ${iso.group(1)}';
       rest = rest.replaceFirst(iso.group(0)!, ' ');
     } else {
       final g = _hydGrade.firstMatch(s);
       if (g != null) {
-        visc = g.group(1);
+        visc = 'ISO VG ${g.group(1)}';
         rest = rest.replaceFirst(g.group(0)!, ' ');
       }
     }
@@ -217,15 +220,47 @@ String _restoreCase(String original, String lowered) {
   ].join(' ');
 }
 
-/// اسم عبوة القطعة: وحدة المربع إن كانت لها معنى، وإلا «عبوة 4 لتر».
-String pieceUnitName(String? unit, double liters) {
-  final u = unit?.trim() ?? '';
-  if (liters >= 150) return 'برميل ${_n(liters)} لتر';
-  if (u.isEmpty || RegExp(r'^(قطعه|قطعة|حبه|حبة|عدد|pcs?)$').hasMatch(u)) {
-    return liters == 4 ? 'جالون 4 لتر' : 'عبوة ${_n(liters)} لتر';
+/// اسم العبوة باللترات كما في قوالب «إضافة منتج» (kOilPackPresets):
+/// «لتر»، «لتران»، «4 لترات»، «20 لتر».
+String litersLabel(double liters) {
+  if (liters == 1) return 'لتر';
+  if (liters == 2) return 'لتران';
+  if (liters == liters.truncateToDouble() && liters >= 3 && liters <= 10) {
+    return '${liters.toInt()} لترات';
   }
-  return u.contains(RegExp(r'\d')) ? u : '$u ${_n(liters)} لتر';
+  return '${_n(liters)} لتر';
 }
+
+/// اسم عبوة القطعة كما في «إضافة منتج»: «4 لترات»، والبرميل «برميل 208 لتر».
+String pieceUnitName(String? unit, double liters) {
+  if (liters >= 150) return 'برميل ${_n(liters)} لتر';
+  return litersLabel(liters);
+}
+
+/// نوع الفلتر في بطاقة تبديل الزيت (رموز OilChangeFilterKind): «engine»
+/// و«air» و«gear»، أو null لفلتر آخر (مكيف، بنزين، ديزل…).
+String? filterKindCode(String name) {
+  final s = _digits(name).toLowerCase();
+  if (RegExp(
+    r'مكيف|كابين|cabin|بنزين|ديزل|سولار|وقود|fuel|ماء|مياه',
+  ).hasMatch(s)) {
+    return null;
+  }
+  if (RegExp(r'كير|جير|قير|gear|ناقل|اوتوماتيك|أوتوماتيك|atf').hasMatch(s)) {
+    return 'gear';
+  }
+  if (RegExp(r'هواء|هوا(?=\s|$)|air').hasMatch(s)) return 'air';
+  if (RegExp(r'زيت|محرك|مكينه|مكينة|oil|engine').hasMatch(s)) return 'engine';
+  return null;
+}
+
+/// اسم تصنيف الفلتر كما تعرفه بطاقة تبديل الزيت حين تأخذ من المخزون.
+String filterCategoryFor(String? kindCode) => switch (kindCode) {
+  'engine' => 'فلتر المحرك',
+  'air' => 'فلتر الهواء',
+  'gear' => 'فلتر الكير',
+  _ => 'فلتر',
+};
 
 /// يحوّل سطراً إلى خطة لتر، أو null مع السبب إن لم يكتمل الفهم.
 ///
@@ -284,7 +319,7 @@ String pieceUnitName(String? unit, double liters) {
   if (pack != null) {
     units.add(
       FluidUnit(
-        '${pack.unitName} ${_n(pack.factor * perPiece)} لتر',
+        '${pack.unitName} ${litersLabel(pack.factor * perPiece)}',
         pack.factor * perPiece,
         price: packPrice,
         barcode: packBarcode,
@@ -296,7 +331,7 @@ String pieceUnitName(String? unit, double liters) {
       FluidUnit(
         pack2.unitName.contains(RegExp(r'\d'))
             ? pack2.unitName
-            : '${pack2.unitName} ${_n(pack2.factor * perPiece)} لتر',
+            : '${pack2.unitName} ${litersLabel(pack2.factor * perPiece)}',
         pack2.factor * perPiece,
         price: pack2Price,
         barcode: pack2Barcode,

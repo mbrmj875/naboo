@@ -1,3 +1,4 @@
+import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/fluid_grade_sale_option.dart';
@@ -11,7 +12,8 @@ import 'tenant_context_service.dart';
 /// عائلات الزيت: منتج أب + لزوجات + أصناف مخزون فرعية.
 class OilProductGradesRepository {
   OilProductGradesRepository._();
-  static final OilProductGradesRepository instance = OilProductGradesRepository._();
+  static final OilProductGradesRepository instance =
+      OilProductGradesRepository._();
 
   final DatabaseHelper _dbHelper = DatabaseHelper();
   final ProductRepository _products = ProductRepository();
@@ -78,7 +80,9 @@ class OilProductGradesRepository {
     return out;
   }
 
-  Future<List<Map<String, dynamic>>> listGradesForParent(int parentProductId) async {
+  Future<List<Map<String, dynamic>>> listGradesForParent(
+    int parentProductId,
+  ) async {
     final tid = await _tenantId();
     final db = await _dbHelper.database;
     return db.query(
@@ -265,16 +269,15 @@ class OilProductGradesRepository {
     int? brandId,
     int? warehouseId,
     double lowStockThreshold = 0,
-  }) =>
-      createFluidFamily(
-        variantKind: ProductVariantKind.hydraulicFamily,
-        familyName: familyName,
-        grades: grades,
-        categoryId: categoryId,
-        brandId: brandId,
-        warehouseId: warehouseId,
-        lowStockThreshold: lowStockThreshold,
-      );
+  }) => createFluidFamily(
+    variantKind: ProductVariantKind.hydraulicFamily,
+    familyName: familyName,
+    grades: grades,
+    categoryId: categoryId,
+    brandId: brandId,
+    warehouseId: warehouseId,
+    lowStockThreshold: lowStockThreshold,
+  );
 
   Future<int> createOilFamily({
     required String familyName,
@@ -283,16 +286,15 @@ class OilProductGradesRepository {
     int? brandId,
     int? warehouseId,
     double lowStockThreshold = 0,
-  }) =>
-      createFluidFamily(
-        variantKind: ProductVariantKind.oilFamily,
-        familyName: familyName,
-        grades: grades,
-        categoryId: categoryId,
-        brandId: brandId,
-        warehouseId: warehouseId,
-        lowStockThreshold: lowStockThreshold,
-      );
+  }) => createFluidFamily(
+    variantKind: ProductVariantKind.oilFamily,
+    familyName: familyName,
+    grades: grades,
+    categoryId: categoryId,
+    brandId: brandId,
+    warehouseId: warehouseId,
+    lowStockThreshold: lowStockThreshold,
+  );
 
   Future<int> createFluidFamily({
     required int variantKind,
@@ -375,7 +377,65 @@ class OilProductGradesRepository {
     );
   }
 
+  /// للاستيراد: منتج العائلة الأب داخل معاملة المستدعي، كما في
+  /// [createFluidFamily] تماماً (بلا مخزون، لتر، نوع العائلة).
+  Future<int> insertFamilyParentInTxn(
+    DatabaseExecutor txn, {
+    required int variantKind,
+    required String familyName,
+    required int tenantId,
+    int? categoryId,
+    int? brandId,
+  }) {
+    final name = familyName.trim();
+    if (name.isEmpty) throw StateError('family_name_required');
+    return _products.insertProductComplete(
+      name: name,
+      tenantId: tenantId,
+      buyPrice: 0,
+      sellPrice: 0,
+      qty: 0,
+      lowStockThreshold: 0,
+      trackInventory: 0,
+      stockBaseKind: 3,
+      variantKind: variantKind,
+      categoryId: categoryId,
+      brandId: brandId,
+      inTransaction: txn,
+    );
+  }
+
+  /// للاستيراد: لزوجات جديدة في عائلة داخل معاملة المستدعي، بنفس حفظ شاشة
+  /// «إضافة منتج» ([_insertGrades]). يعيد صنف المخزون لكل لزوجة.
+  Future<List<int>> insertGradesInTxn(
+    DatabaseExecutor txn, {
+    required int parentId,
+    required String familyName,
+    required List<OilGradeInput> grades,
+    required int tenantId,
+    int? categoryId,
+    int? brandId,
+  }) async {
+    final order = await txn.rawQuery(
+      'SELECT COUNT(*) AS c FROM product_oil_grades WHERE parentProductId = ?',
+      [parentId],
+    );
+    return _insertGrades(
+      parentId: parentId,
+      familyName: familyName.trim(),
+      grades: grades,
+      tid: tenantId,
+      now: DateTime.now().toUtc().toIso8601String(),
+      categoryId: categoryId,
+      brandId: brandId,
+      lowStockThreshold: 0,
+      sortStart: (order.first['c'] as num?)?.toInt() ?? 0,
+      exec: txn,
+    );
+  }
+
   Future<List<int>> _insertGrades({
+    DatabaseExecutor? exec,
     required int parentId,
     required String familyName,
     required List<OilGradeInput> grades,
@@ -388,18 +448,16 @@ class OilProductGradesRepository {
     required int sortStart,
   }) async {
     final ids = <int>[];
-    final db = await _dbHelper.database;
+    final DatabaseExecutor db = exec ?? await _dbHelper.database;
     for (var i = 0; i < grades.length; i++) {
       final g = grades[i];
       final vis = g.viscosity.trim();
       if (vis.isEmpty) throw StateError('viscosity_required');
 
-      final extraPacks = g.packs
-          .where((p) {
-            final n = p.unitName.trim().toLowerCase();
-            return n != 'لتر' && n != 'l';
-          })
-          .toList();
+      final extraPacks = g.packs.where((p) {
+        final n = p.unitName.trim().toLowerCase();
+        return n != 'لتر' && n != 'l';
+      }).toList();
       final extra = <OilGradePackInput>[
         OilGradePackInput(
           unitName: 'لتر',
@@ -428,6 +486,7 @@ class OilProductGradesRepository {
         warehouseId: warehouseId,
         extraUnits: extra,
         markupPercent: g.markupPercent,
+        inTransaction: exec,
       );
 
       await db.insert('product_oil_grades', {
@@ -444,7 +503,6 @@ class OilProductGradesRepository {
     }
     return ids;
   }
-
 
   /// تحميل لزوجات/درجات العائلة للتعديل (مع أصناف المخزون المرتبطة).
   Future<List<FluidGradeEditSnapshot>> loadGradeSnapshotsForParent(
@@ -585,12 +643,10 @@ class OilProductGradesRepository {
         }
       }
 
-      final extraPacks = g.packs
-          .where((p) {
-            final n = p.unitName.trim().toLowerCase();
-            return n != 'لتر' && n != 'l';
-          })
-          .toList();
+      final extraPacks = g.packs.where((p) {
+        final n = p.unitName.trim().toLowerCase();
+        return n != 'لتر' && n != 'l';
+      }).toList();
       final extra = <OilGradePackInput>[
         OilGradePackInput(
           unitName: 'لتر',
@@ -630,11 +686,7 @@ class OilProductGradesRepository {
         if (gradeId > 0) {
           await db.update(
             'product_oil_grades',
-            {
-              'viscosity': vis,
-              'sortOrder': i,
-              'updatedAt': now,
-            },
+            {'viscosity': vis, 'sortOrder': i, 'updatedAt': now},
             where: 'id = ? AND tenantId = ?',
             whereArgs: [gradeId, tid],
           );
@@ -819,7 +871,8 @@ OilPickLine? matchOilPickLineByName(
   required String name,
   String? viscosity,
 }) {
-  String norm(String s) => s.trim().toLowerCase().replaceAll(RegExp(r'\s+'), '');
+  String norm(String s) =>
+      s.trim().toLowerCase().replaceAll(RegExp(r'\s+'), '');
   final n = norm(name);
   if (n.isEmpty) return null;
   final v = norm(viscosity ?? '');

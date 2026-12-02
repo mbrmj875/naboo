@@ -1,0 +1,86 @@
+[
+ {
+  "make": "toyota",
+  "model": "corolla",
+  "year_from": 2014,
+  "year_to": 2019,
+  "engines": [
+   "1.8"
+  ],
+  "url": "https://www.toyota.ca/content/dam/toyota/documents/manuals/en/OM12J84U/OM12J84U.pdf",
+  "doc": "Toyota Corolla (E170) Owner's Manual OM12J84U (Toyota Canada)",
+  "official": true,
+  "market": "US"
+ },
+ {
+  "make": "toyota",
+  "model": "camry",
+  "year_from": 2012,
+  "year_to": 2017,
+  "engines": [
+   "2.5",
+   "3.5"
+  ],
+  "url": "https://www.toyota.ca/content/dam/toyota/documents/manuals/en/OM33B27U/OM33B27U.pdf",
+  "doc": "Toyota Camry (XV50) Owner's Manual OM33B27U (Toyota Canada)",
+  "official": true,
+  "market": "US"
+ },
+ {
+  "make": "toyota",
+  "model": "camry",
+  "year_from": 2018,
+  "year_to": 2024,
+  "engines": [
+   "2.5",
+   "3.5"
+  ],
+  "url": "https://www.toyota.ca/content/dam/toyota/documents/manuals/en/OM06259U/OM06259U.pdf",
+  "doc": "Toyota Camry (XV70) Owner's Manual OM06259U (Toyota Canada)",
+  "official": true,
+  "market": "US"
+ },
+ {
+  "make": "ram",
+  "model": "1500",
+  "year_from": 2019,
+  "year_to": 2024,
+  "engines": [
+   "3.6",
+   "5.7"
+  ],
+  "url": "https://vehicleinfo.mopar.com/assets/publications/en-us/Ram/2022/1500_DT/P132845_22_DT_OM_EN_USC_DIGITAL.pdf",
+  "doc": "2022 Ram 1500 (DT) Owner's Manual (Mopar)",
+  "official": true,
+  "market": "US"
+ },
+ {
+  "make": "ram",
+  "model": "1500",
+  "year_from": 2013,
+  "year_to": 2018,
+  "engines": [
+   "3.6",
+   "5.7"
+  ],
+  "url": "https://vehicleinfo.mopar.com/assets/publications/en-us/Ram/2021/1500_Classic/P135665_21_DS_OM_EN_USC_DIGITAL.pdf",
+  "doc": "2021 Ram 1500 Classic (DS) Owner's Manual (Mopar)",
+  "official": true,
+  "market": "US"
+ },
+ {
+  "make": "dodge",
+  "model": "charger",
+  "year_from": 2015,
+  "year_to": 2023,
+  "engines": [
+   "3.6",
+   "5.7",
+   "6.4"
+  ],
+  "url": "https://vehicleinfo.mopar.com/assets/publications/en-us/Dodge/2023/Charger/5735565_23_LD_OM_EN_USC_DIGITAL_E3.pdf",
+  "doc": "2023 Dodge Charger (LD) Owner's Manual (Mopar)",
+  "official": true,
+  "market": "US"
+ }
+]
