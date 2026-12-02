@@ -4,6 +4,7 @@ import '../services/product_repository.dart';
 import '../utils/arabic_search_match.dart';
 import 'column_mapper.dart';
 import 'entity_schema.dart';
+import 'fluid_import.dart';
 import 'normalizers/numbers.dart';
 import 'normalizers/packs.dart';
 import 'product_similarity.dart';
@@ -34,6 +35,7 @@ enum RejectReason {
   barcodeTaken,
   ambiguousName,
   totalRow,
+  mergedFluid,
 }
 
 String rejectReasonAr(RejectReason r) => switch (r) {
@@ -45,6 +47,8 @@ String rejectReasonAr(RejectReason r) => switch (r) {
   RejectReason.barcodeTaken => 'الباركود مستعمل لمادة أو وحدة أخرى',
   RejectReason.ambiguousName => 'الاسم يطابق أكثر من مادة في المحل',
   RejectReason.totalRow => 'سطر مجموع — ليس مادة',
+  RejectReason.mergedFluid =>
+    'عبوة أخرى لزيت في سطر سابق — دُمجت معه (لتراتها وباركودها هناك)',
 };
 
 enum PreviewWarning {
@@ -62,6 +66,8 @@ enum PreviewWarning {
   mergedBefore,
   categorySuggested,
   packFromName,
+  fluidConverted,
+  fluidNeedsReview,
 }
 
 String previewWarningAr(PreviewWarning w) => switch (w) {
@@ -84,6 +90,10 @@ String previewWarningAr(PreviewWarning w) => switch (w) {
   PreviewWarning.categorySuggested =>
     'التصنيف مقترح من مواد مشابهة في المحل — تأكد',
   PreviewWarning.packFromName => 'العبوة قُرئت من اسم المادة — تأكد',
+  PreviewWarning.fluidConverted =>
+    'زيت: يدخل باللتر مع لزوجته وعبواته — تأكد من اللزوجة واللترات',
+  PreviewWarning.fluidNeedsReview =>
+    'زيت لم يُفهم كاملاً من اسمه — يدخل مادة عادية بالقطعة، راجعه',
 };
 
 /// سياسة تحديث المواد الموجودة.
@@ -132,6 +142,14 @@ class ProductDraft {
     this.packPrice,
     this.supplier,
     this.minQty,
+    this.packBarcode,
+    this.pack2,
+    this.pack2Price,
+    this.pack2Barcode,
+    this.wholesalePrice,
+    this.privatePrice,
+    this.packWholesale,
+    this.packPrivate,
   });
 
   final String name;
@@ -148,6 +166,24 @@ class ProductDraft {
   final double? packPrice;
   final String? supplier;
   final double? minQty;
+
+  /// باركود العبوة الكبرى، والعبوة الوسطى (كارتون ← دبة ← لتر).
+  final String? packBarcode;
+  final ParsedPack? pack2;
+  final double? pack2Price;
+  final String? pack2Barcode;
+
+  /// قائمتا «الجملة» و«الخاص»: للوحدة الأساسية وللعبوة الكبرى.
+  final double? wholesalePrice;
+  final double? privatePrice;
+  final double? packWholesale;
+  final double? packPrivate;
+
+  /// محل تبديل الزيت: الزيت باللتر ولزوجته وعبواته (null = مادة عادية).
+  FluidPlan? fluid;
+
+  /// لماذا بقي زيتٌ مادةً عادية.
+  String? fluidReviewAr;
 
   String get nameKey => normalizeArabicSearchText(name);
 
@@ -275,6 +311,9 @@ class ProductPreviewBuilder {
     required ColumnMapping mapping,
     required int tenantId,
     ImportPolicy policy = const ImportPolicy(),
+
+    /// محل تبديل زيت: الزيوت تُحوَّل إلى لتر ولزوجات.
+    bool fluidShop = false,
   }) async {
     final shop = await _ShopIndex.load(db, tenantId);
     final rows = <PreviewRow>[];
@@ -400,6 +439,40 @@ class ProductPreviewBuilder {
         }
       }
 
+      double? money(ProductField f) {
+        final raw = cell(r, f);
+        if (raw == null) return null;
+        final v = parseImportNumber(raw).value;
+        return v != null && v > 0 ? v : null;
+      }
+
+      // العبوة الثانية (الوسطى): لها معنى فقط مع وحدة أساسية وعدد صحيح.
+      ParsedPack? pack2;
+      final pack2Raw = cell(r, ProductField.pack2);
+      final pack2SizeRaw = cell(r, ProductField.pack2Size);
+      if (pack2Raw != null || pack2SizeRaw != null) {
+        pack2 = pack2Raw == null ? null : parsePack(pack2Raw);
+        if (pack2 == null && pack2SizeRaw != null) {
+          final n = parseImportNumber(
+            pack2SizeRaw,
+            kind: NumberKind.quantity,
+          ).value;
+          if (n != null && n > 1) {
+            pack2 = ParsedPack((pack2Raw ?? 'عبوة').trim(), n);
+          }
+        }
+        if (pack2 == null || (pack != null && pack2.factor == pack.factor)) {
+          warnings.add(PreviewWarning.unreadablePack);
+          pack2 = null;
+        }
+      }
+      final packBarcode = pack == null
+          ? ''
+          : normalizeBarcode(cell(r, ProductField.packBarcode));
+      final pack2Barcode = pack2 == null
+          ? ''
+          : normalizeBarcode(cell(r, ProductField.pack2Barcode));
+
       double? minQty;
       final minRaw = cell(r, ProductField.minQty);
       if (minRaw != null) {
@@ -420,6 +493,14 @@ class ProductPreviewBuilder {
         packPrice: packPrice,
         supplier: cell(r, ProductField.supplier),
         minQty: minQty,
+        packBarcode: packBarcode.isEmpty ? null : packBarcode,
+        pack2: pack2,
+        pack2Price: pack2 == null ? null : money(ProductField.pack2Price),
+        pack2Barcode: pack2Barcode.isEmpty ? null : pack2Barcode,
+        wholesalePrice: money(ProductField.wholesalePrice),
+        privatePrice: money(ProductField.privatePrice),
+        packWholesale: pack == null ? null : money(ProductField.packWholesale),
+        packPrivate: pack == null ? null : money(ProductField.packPrivate),
       );
 
       if (barcode.isNotEmpty) {
@@ -515,6 +596,7 @@ class ProductPreviewBuilder {
       if (mergeAgain) mergeAgainRows.add(row);
     }
 
+    if (fluidShop) applyFluids(rows);
     _flagOutliers(rows);
     final preview = ImportPreview(
       table: table,
@@ -527,6 +609,58 @@ class ProductPreviewBuilder {
       chooseMerge(preview, r, merge: true);
     }
     return preview;
+  }
+
+  /// الزيوت الجديدة باللتر: كل سطر يُفهم، وعبوات الزيت الواحد (علبة 1 لتر
+  /// وجالون 4 لتر بنفس الاسم واللزوجة) تُدمج في أول سطر لها.
+  static void applyFluids(List<PreviewRow> rows) {
+    final firstOf = <String, int>{};
+    for (var i = 0; i < rows.length; i++) {
+      final r = rows[i];
+      final d = r.draft;
+      if (r.action != PreviewAction.insert || d == null) continue;
+      final p = planFluid(
+        name: d.name,
+        category: d.category,
+        unit: d.unit,
+        sellPrice: d.sellPrice,
+        buyPrice: d.buyPrice,
+        qty: d.qty,
+        barcode: d.barcode,
+        pack: d.pack,
+        packPrice: d.packPrice,
+        packBarcode: d.packBarcode,
+        pack2: d.pack2,
+        pack2Price: d.pack2Price,
+        pack2Barcode: d.pack2Barcode,
+        sourceRow: r.sourceRow,
+      );
+      if (p.needsReviewAr != null) {
+        d.fluidReviewAr = p.needsReviewAr;
+        r.warnings.add(PreviewWarning.fluidNeedsReview);
+        continue;
+      }
+      final plan = p.plan;
+      if (plan == null) continue;
+      final key = normalizeArabicSearchText(
+        '${plan.kind.name} ${plan.family} ${plan.viscosity ?? ''}',
+      );
+      final at = firstOf[key];
+      if (at == null) {
+        firstOf[key] = i;
+        d.fluid = plan;
+        r.warnings.add(PreviewWarning.fluidConverted);
+        continue;
+      }
+      mergeFluid(rows[at].draft!.fluid!, plan);
+      rows[i] = PreviewRow(
+        sourceRow: r.sourceRow,
+        raw: r.raw,
+        action: PreviewAction.reject,
+        reject: RejectReason.mergedFluid,
+        draft: d,
+      );
+    }
   }
 
   /// يحوّل سطراً «مادة جديدة» إلى «تحديث» للمادة المشابهة، أو العكس.

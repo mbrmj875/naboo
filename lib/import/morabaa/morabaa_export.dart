@@ -19,6 +19,10 @@ class MorabaaTotals {
     this.suppliers = 0,
     this.suppliersBalance = 0,
     this.other = 0,
+    this.usdRate,
+    this.usdItems = 0,
+    this.usdAccounts = 0,
+    this.packedItems = 0,
   });
 
   final int products;
@@ -28,6 +32,14 @@ class MorabaaTotals {
   final int suppliers;
   final double suppliersBalance;
   final int other;
+
+  /// سعر الدولار في المربع نفسه (Currencys.Price)، به حُوّلت المبالغ.
+  final double? usdRate;
+  final int usdItems;
+  final int usdAccounts;
+
+  /// مواد بكارتون أو دبة: صارت وحدة أساسية + عبوة.
+  final int packedItems;
 }
 
 class MorabaaExport {
@@ -124,6 +136,10 @@ class MorabaaExport {
         suppliers: i(t['suppliers']),
         suppliersBalance: d(t['suppliers_balance']),
         other: i(t['other']),
+        usdRate: t['usd_rate'] == null ? null : d(t['usd_rate']),
+        usdItems: i(t['usd_items']),
+        usdAccounts: i(t['usd_accounts']),
+        packedItems: i(t['packed_items']),
       ),
       otherTypes: _list(j['other_types']),
       warnings: _list(j['warnings']),

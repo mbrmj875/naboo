@@ -67,6 +67,9 @@ class _ProductImportWizardScreenState extends State<ProductImportWizardScreen> {
   // المصدر
   List<Map<String, Object?>> _batches = const [];
   bool _supermarket = false;
+
+  /// محل تبديل زيت: الزيوت تدخل باللتر ولزوجاتها.
+  bool _oilShop = false;
   final _paste = TextEditingController();
   bool _pasteOpen = false;
 
@@ -138,10 +141,10 @@ class _ProductImportWizardScreenState extends State<ProductImportWizardScreen> {
         AppSettingsRepository.instance,
       );
       if (mounted) {
-        setState(
-          () => _supermarket =
-              setup.businessVertical == BusinessVertical.supermarket,
-        );
+        setState(() {
+          _supermarket = setup.businessVertical == BusinessVertical.supermarket;
+          _oilShop = setup.businessVertical == BusinessVertical.oilChange;
+        });
       }
     } catch (_) {
       // فشل قراءة التخصص: قاعدة السوبرماركت تبقى مخفية.
@@ -383,6 +386,7 @@ class _ProductImportWizardScreenState extends State<ProductImportWizardScreen> {
         mapping: _mapping!,
         tenantId: _tenantId,
         policy: _policy,
+        fluidShop: _oilShop,
       );
       if (!mounted) return;
       _skipped.clear();
@@ -1400,6 +1404,12 @@ class _ProductImportWizardScreenState extends State<ProductImportWizardScreen> {
           if (d.packLabel != null) d.packLabel!,
         ].join(' · '),
       );
+      final fl = d.fluid;
+      if (fl != null && r.action == PreviewAction.insert) {
+        lines.add('يدخل: ${fl.productName} — ${fl.summaryAr}');
+      } else if (d.fluidReviewAr != null) {
+        lines.add(d.fluidReviewAr!);
+      }
       if (r.existing != null && r.changes.isNotEmpty) {
         lines.add('يتغير: ${_changesAr(r)}');
       }
