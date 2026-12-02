@@ -78,6 +78,7 @@ enum PreviewWarning {
   fluidGradeAddQty,
   filterForCard,
   editedByOwner,
+  fluidAssumedLiter,
 }
 
 String previewWarningAr(PreviewWarning w) => switch (w) {
@@ -116,6 +117,8 @@ String previewWarningAr(PreviewWarning w) => switch (w) {
   PreviewWarning.filterForCard =>
     'فلتر: يدخل في تصنيف نوعه ويُضاف لقائمة فلاتر بطاقة تبديل الزيت',
   PreviewWarning.editedByOwner => 'عدّلتَها قبل الحفظ',
+  PreviewWarning.fluidAssumedLiter =>
+    'لا حجم في الاسم — عُدّ السعر سعر لتر والكمية لترات، تأكد (وعدّلها إن كانت عبوة)',
 };
 
 /// سياسة تحديث المواد الموجودة.
@@ -695,6 +698,7 @@ class ProductPreviewBuilder {
         firstOf[key] = i;
         d.fluid = plan;
         r.warnings.add(PreviewWarning.fluidConverted);
+        if (plan.assumedLiter) r.warnings.add(PreviewWarning.fluidAssumedLiter);
         continue;
       }
       mergeFluid(rows[at].draft!.fluid!, plan);
