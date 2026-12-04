@@ -2,8 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:naboo/verticals/oil_change/services/wa_oil_followup_scheduler.dart';
-import 'package:naboo/verticals/oil_change/widgets/wa_reminder_consent_tile.dart';
-import 'package:flutter/material.dart';
+import 'package:naboo/verticals/oil_change/services/wa_followup_period.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -65,6 +64,25 @@ void main() {
     expect(names().last, 'wa_followup_schedule_job');
   });
 
+  // الخطأ الحقيقي من السيرفر (17 نوفمبر – 4 ديسمبر 2026): رد 404 من PostgREST.
+  test(
+    'دالة الموافقة غير موجودة (PGRST202) → التذكير يُجدول رغم ذلك',
+    () async {
+      respond = (fn) {
+        if (fn == 'wa_recipient_consent_set') {
+          throw const PostgrestException(
+            message:
+                'Could not find the function public.wa_recipient_consent_set'
+                '(p_consented, p_phone) in the schema cache',
+            code: 'PGRST202',
+          );
+        }
+      };
+      await enqueue(build(), consent: true);
+      expect(names(), ['wa_recipient_consent_set', 'wa_followup_schedule_job']);
+    },
+  );
+
   test('انقطاع الشبكة لا يضيّع التذكير ويحفظ وقت الحفظ الأصلي', () async {
     final s = build();
     respond = (fn) => throw const SocketException('offline');
@@ -117,35 +135,142 @@ void main() {
     expect(calls, isEmpty);
   });
 
-  Future<Switch> pumpTile(
-    WidgetTester t,
-    WaRecipientConsentStatus prior,
-    bool value,
-  ) async {
-    await t.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: WaReminderConsentTile(
-          value: value,
-          prior: prior,
-          onChanged: (_) {},
-        ),
-      ),
-    ));
-    return t.widget<Switch>(find.byType(Switch));
-  }
+  Future<void> enqueueCar(
+    WaOilFollowupScheduler s, {
+    WaFollowupChoice? override,
+    int id = 9,
+  }) => s.enqueueAfterSave(
+    orderId: id,
+    customerPhone: '07701234567',
+    order: const {'createdAt': '2026-12-04T10:00:00.000Z'},
+    storeTitle: 'المحل',
+    consent: true,
+    plateKey: '12345بصرة',
+    plateDisplay: '12345 البصرة',
+    override: override,
+  );
 
-  testWidgets('طلب الزبون الإيقاف لا يلغيه الموظف', (t) async {
-    final sw =
-        await pumpTile(t, WaRecipientConsentStatus.customerOptedOut, true);
-    expect(sw.value, false);
-    expect(sw.onChanged, isNull);
+  test('اللوحة ومدة السيارة ووقت الزيارة تصل دالة الحجز', () async {
+    await enqueueCar(
+      build(),
+      override: WaFollowupChoice.custom(const WaFollowupPeriod(10, 'day')),
+    );
+    final p = calls.last.$2;
+    expect(calls.last.$1, 'wa_followup_schedule_job');
+    expect(p['p_plate_key'], '12345بصرة');
+    expect(p['p_plate_display'], '12345 البصرة');
+    expect(p['p_visit_at'], '2026-12-04T10:00:00.000Z');
+    expect(p['p_override'], {'mode': 'custom', 'value': 10, 'unit': 'day'});
   });
 
-  testWidgets('رفض سابق عند الموظف يمكن تفعيله إذا وافق الزبون', (t) async {
-    final sw =
-        await pumpTile(t, WaRecipientConsentStatus.staffDeclined, false);
-    expect(sw.value, false);
-    expect(sw.onChanged, isNotNull);
-    expect(find.textContaining('رفض الزبون'), findsOneWidget);
+  test(
+    'بلا تغيير من الموظف → p_override فارغ فتبقى مدة السيارة المحفوظة',
+    () async {
+      await enqueueCar(build());
+      expect(calls.last.$2.containsKey('p_override'), isTrue);
+      expect(calls.last.$2['p_override'], isNull);
+    },
+  );
+
+  test('«بلا تذكير» و«الافتراضي» بشكلهما على السيرفر', () {
+    expect(WaFollowupChoice.off.toJson(), {'mode': 'off'});
+    expect(WaFollowupChoice.shopDefault.toJson(), {'mode': 'default'});
+  });
+
+  test('سيرفر قبل الترحيل (PGRST202) → حجز بقاعدة المحل لا ضياع', () async {
+    respond = (fn) => null;
+    final s = WaOilFollowupScheduler.forTest((fn, params) async {
+      calls.add((fn, params));
+      if (fn == 'wa_followup_schedule_job' &&
+          params.containsKey('p_plate_key')) {
+        throw const PostgrestException(
+          message:
+              'Could not find the function public.wa_followup_schedule_job',
+          code: 'PGRST202',
+        );
+      }
+      return fn == 'wa_recipient_consent_set' ? 'consented' : null;
+    }, 'u1');
+    await enqueueCar(s);
+    final jobs = calls
+        .where((c) => c.$1 == 'wa_followup_schedule_job')
+        .toList();
+    expect(jobs, hasLength(2));
+    expect(jobs.last.$2.containsKey('p_plate_key'), isFalse);
+  });
+
+  test('انقطاع الشبكة يحفظ اختيار السيارة ويعيده كما هو', () async {
+    final s = build();
+    respond = (fn) => throw const SocketException('offline');
+    await enqueueCar(s, override: WaFollowupChoice.off);
+
+    calls.clear();
+    respond = (fn) => fn == 'wa_recipient_consent_set' ? 'consented' : null;
+    await s.flushPending();
+    expect(calls.last.$2['p_override'], {'mode': 'off'});
+    expect(calls.last.$2['p_plate_key'], '12345بصرة');
+  });
+
+  test('معلومات البطاقة من السيرفر', () async {
+    respond = (fn) => {
+      'enabled': true,
+      'rule': {'value': 3, 'unit': 'month'},
+      'rule_due': '2027-03-04T05:00:00+00:00',
+      'override': {'mode': 'custom', 'value': 10, 'unit': 'day'},
+      'override_due': '2026-12-14T05:00:00+00:00',
+      'opted_out': false,
+    };
+    final info = await build().cardInfo(plateKey: 'x123', phone: '07701234567');
+    expect(info!.enabled, isTrue);
+    expect(info.rule, const WaFollowupPeriod(3, 'month'));
+    expect(
+      info.saved,
+      WaFollowupChoice.custom(const WaFollowupPeriod(10, 'day')),
+    );
+    expect(info.savedDue, DateTime.utc(2026, 12, 14, 5).toLocal());
+    expect(calls.single.$2, {'p_plate_key': 'x123', 'p_phone': '07701234567'});
+  });
+
+  test('«بلا تذكير» المحفوظ للسيارة يُقرأ كما هو', () {
+    final info = WaFollowupCardInfo.fromJson({
+      'enabled': true,
+      'override': {'mode': 'off', 'value': null, 'unit': null},
+    });
+    expect(info.saved, WaFollowupChoice.off);
+  });
+
+  test('فشل القراءة لا يرمي', () async {
+    respond = (fn) => throw const SocketException('offline');
+    expect(await build().cardInfo(plateKey: 'x123'), isNull);
+    expect(await build().duePreview(const WaFollowupPeriod(2, 'week')), isNull);
+  });
+
+  test('أسماء المدد بالعربي', () {
+    expect(waFollowupPeriodLabel(1, 'month'), 'شهر');
+    expect(waFollowupPeriodLabel(2, 'week'), 'أسبوعان');
+    expect(waFollowupPeriodLabel(3, 'month'), '3 أشهر');
+    expect(waFollowupPeriodLabel(10, 'day'), '10 أيام');
+    expect(waFollowupPeriodLabel(40, 'day'), '40 يوماً');
+    expect(waFollowupPeriodLabel(1, 'day'), 'يوم واحد');
+  });
+
+  test('حدود المدة مثل السيرفر', () {
+    expect(const WaFollowupPeriod(730, 'day').isValidForCar, isTrue);
+    expect(const WaFollowupPeriod(731, 'day').isValidForCar, isFalse);
+    expect(const WaFollowupPeriod(24, 'month').isValidForCar, isTrue);
+    expect(const WaFollowupPeriod(25, 'month').isValidForCar, isFalse);
+    expect(const WaFollowupPeriod(0, 'week').isValidForCar, isFalse);
+    expect(const WaFollowupPeriod(1, 'year').isValidForCar, isFalse);
+  });
+
+  test('تاريخ التذكير بالأشهر العراقية', () {
+    expect(
+      waFollowupDueLabel(DateTime(2027, 1, 17, 8), withTime: true),
+      'الأحد 17 كانون الثاني 2027، 8:00 صباحاً',
+    );
+    expect(
+      waFollowupDueLabel(DateTime(2026, 12, 5, 15, 30)),
+      'السبت 5 كانون الأول 2026، 3:30 مساءً',
+    );
   });
 }

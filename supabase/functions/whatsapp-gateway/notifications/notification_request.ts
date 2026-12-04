@@ -6,6 +6,8 @@ export enum TemplateKey {
   oilChangeCard = 'oil_change_card',
   oilChangeFollowup = 'oil_change_followup',
   debtReminder = 'debt_reminder',
+  /** قوالب أسطر بطاقة الغيار oil_card_l{N}_ar — لا تُرسل وحدها؛ القناة تختارها لبطاقة الغيار. */
+  oilCardLines = 'oil_card_lines',
 }
 
 export type NotificationChannel = 'whatsapp' | 'push' | 'email' | 'sms';

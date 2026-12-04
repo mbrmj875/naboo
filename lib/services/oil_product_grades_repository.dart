@@ -18,6 +18,22 @@ class OilProductGradesRepository {
   final DatabaseHelper _dbHelper = DatabaseHelper();
   final ProductRepository _products = ProductRepository();
 
+  /// اسم يدل على زيت محرك: يبدأ بـ«زيت/دهن» أو فيه لزوجة مثل 5W-30.
+  static final _oilName = RegExp(
+    r'^\s*(زيت|دهن)(\s|$)|(^|[^0-9a-z])\d{1,2}\s*w\s*-?\s*\d{2}($|[^0-9])',
+    caseSensitive: false,
+  );
+  static final _notEngineOil = RegExp(
+    'هيدرو|هايدرو|hydraul|atf|دبل|مبرد|رادي|راديتر|رادياتر|كولانت|coolant|'
+    'antifreeze|انتي ?فريز|فرامل|brake|ماء|مياه|منظف|cleaner|غسيل',
+    caseSensitive: false,
+  );
+
+  /// صنف مفرد بنوع «لتر» يظهر في قائمة الزيوت فقط إذا كان اسمه اسم زيت
+  /// (قرار المالك 2026-12-02): ملمّع الرادياتر وغيره باللتر ليس زيتاً.
+  static bool isEngineOilName(String name) =>
+      _oilName.hasMatch(name) && !_notEngineOil.hasMatch(name);
+
   Future<int> _tenantId() async {
     final t = TenantContextService.instance;
     if (!t.loaded) await t.load();
@@ -211,6 +227,7 @@ class OilProductGradesRepository {
         [tid, limit],
       );
       for (final r in singles) {
+        if (!isEngineOilName((r['name'] ?? '').toString())) continue;
         final pid = (r['id'] as num).toInt();
         out.add(
           OilPickLine(

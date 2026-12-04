@@ -5,8 +5,9 @@ import 'package:flutter/material.dart';
 
 /// سطر صغير ثابت أعلى لوحة المالك: «آخر مزامنة: قبل … دقائق».
 ///
-/// عند انقطاع الشبكة الفعلي يصير تنبيهاً: الأرقام من هذا الجهاز فقط حتى
-/// آخر مزامنة — فلا يظن المالك أنها تشمل مبيعات الأجهزة الأخرى.
+/// عند انقطاع الشبكة الفعلي تصير الأيقونة حمراء ويقول السطر: الأرقام من هذا
+/// الجهاز فقط حتى آخر مزامنة — فلا يظن المالك أنها تشمل مبيعات الأجهزة الأخرى.
+/// بلا شريط أحمر.
 class OwnerDataStatusLine extends StatefulWidget {
   const OwnerDataStatusLine({
     super.key,
@@ -61,7 +62,10 @@ class _OwnerDataStatusLineState extends State<OwnerDataStatusLine> {
         final text = syncing ? 'جارٍ المزامنة… · $base' : base;
         final cs = Theme.of(context).colorScheme;
         final offline = widget.isOffline;
-        final fg = offline ? cs.onErrorContainer : cs.onSurfaceVariant;
+        // بلا شريط أحمر عند الانقطاع (طلب صاحب المشروع 2026-12-02): السطر يبقى
+        // صغيراً كما هو، والأيقونة وحدها حمراء.
+        final fg = cs.onSurfaceVariant;
+        const offlineIcon = Color(0xFFEF4444);
         final line = Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -81,7 +85,7 @@ class _OwnerDataStatusLineState extends State<OwnerDataStatusLine> {
                           ? Icons.wifi_off_rounded
                           : Icons.cloud_done_outlined,
                       size: 16,
-                      color: fg,
+                      color: offline ? offlineIcon : fg,
                     ),
             ),
             const SizedBox(width: 6),
@@ -91,7 +95,7 @@ class _OwnerDataStatusLineState extends State<OwnerDataStatusLine> {
                 softWrap: true,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: fg,
-                  fontWeight: offline ? FontWeight.w700 : FontWeight.w500,
+                  fontWeight: FontWeight.w500,
                   height: 1.35,
                 ),
               ),
@@ -105,21 +109,7 @@ class _OwnerDataStatusLineState extends State<OwnerDataStatusLine> {
           child: ExcludeSemantics(
             child: Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(14, 2, 14, 6),
-              child: offline
-                  ? DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: cs.errorContainer,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                        child: line,
-                      ),
-                    )
-                  : line,
+              child: line,
             ),
           ),
         );

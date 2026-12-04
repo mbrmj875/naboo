@@ -13,6 +13,7 @@ import '../../theme/design_tokens.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/screen_layout.dart';
 import 'customer_debt_linking_screen.dart';
+import '../../verticals/oil_change/widgets/wa_kind_messages_section.dart';
 
 final _numFmt = NumberFormat('#,##0', 'en');
 
@@ -364,6 +365,11 @@ class _DebtSettingsScreenState extends State<DebtSettingsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        // رسائل تذكير الديون أولاً: لمن أُرسلت وما وصل وما لم يصل.
+                        WaKindMessagesSection(
+                          kind: WaMessageKind.debt,
+                          hideWhenEmpty: !_isAuto(_data.reminderMode),
+                        ),
                         _introBanner(),
                         const SizedBox(height: 20),
                         _section(

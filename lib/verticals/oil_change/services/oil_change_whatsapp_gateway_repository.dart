@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../config/oil_change_whatsapp_config.dart';
@@ -51,10 +54,62 @@ class OilChangeWhatsappGatewayRepository {
     }
   }
 
+  static const _cachePrefix = 'wa_gateway_snapshot_v1:';
+
+  /// آخر حالة عرفها هذا الجهاز لحساب المستخدم الحالي — تُعرض بها صفحة
+  /// الربط فوراً (بإنترنت أو بدونه) قبل أن يرد الخادم. محلية للجهاز فقط.
+  Future<WhatsappGatewaySnapshot?> cachedSnapshot() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return null;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('$_cachePrefix${user.id}');
+      if (raw == null || raw.isEmpty) return null;
+      final m = jsonDecode(raw);
+      if (m is! Map) return null;
+      final rec = m['record'];
+      if (rec is! Map) return null;
+      return WhatsappGatewaySnapshot(
+        record: TenantWhatsappGatewayRecord.fromMap(
+          Map<String, dynamic>.from(rec),
+        ),
+        reminderReady: m['reminder_ready'] is bool
+            ? m['reminder_ready'] as bool
+            : null,
+        onboardingStep: m['onboarding_step'] as String?,
+        onboardingError: m['onboarding_error'] as String?,
+      );
+    } catch (e) {
+      AppLogger.warn('oil_change_wa_gateway', 'snapshot read failed: $e');
+      return null;
+    }
+  }
+
+  Future<void> saveSnapshot(WhatsappGatewaySnapshot s) async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        '$_cachePrefix${user.id}',
+        jsonEncode({
+          'record': s.record.toMap(),
+          'reminder_ready': s.reminderReady,
+          'onboarding_step': s.onboardingStep,
+          'onboarding_error': s.onboardingError,
+        }),
+      );
+    } catch (e) {
+      AppLogger.warn('oil_change_wa_gateway', 'snapshot save failed: $e');
+    }
+  }
+
   /// يستدعي Edge Function `status` / `ready_status` ودمج الحالة المحسوبة.
-  Future<TenantWhatsappGatewayRecord?> refreshStatusFromServer() async {
-    final ready =
-        await OilChangeWhatsappGatewayService.instance.fetchReadyStatus();
+  /// [ready] نتيجة جاهزة لتجنّب مكالمة ثانية للخادم.
+  Future<TenantWhatsappGatewayRecord?> refreshStatusFromServer({
+    WhatsappGatewayStatusResult? ready,
+  }) async {
+    ready ??= await OilChangeWhatsappGatewayService.instance.fetchReadyStatus();
     final row = await fetchForCurrentUser();
     if (row == null) return null;
     if (!ready.ok) return row;
@@ -104,4 +159,19 @@ class OilChangeWhatsappGatewayRepository {
     }
     return OilChangeWhatsappGatewayService.instance.reportDisconnected();
   }
+}
+
+/// حالة واتساب المحفوظة على الجهاز لعرض صفحة الربط فوراً.
+class WhatsappGatewaySnapshot {
+  const WhatsappGatewaySnapshot({
+    required this.record,
+    this.reminderReady,
+    this.onboardingStep,
+    this.onboardingError,
+  });
+
+  final TenantWhatsappGatewayRecord record;
+  final bool? reminderReady;
+  final String? onboardingStep;
+  final String? onboardingError;
 }

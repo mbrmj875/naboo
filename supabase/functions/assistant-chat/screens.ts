@@ -25,6 +25,7 @@ export const SCREEN_IDS: ReadonlyArray<readonly [string, string]> = [
   ["app_oil_whatsapp_queue", "زبائن واتساب"],
   ["app_oil_whatsapp_followup", "متابعة الزبائن بواتساب"],
   ["app_oil_whatsapp_wallet", "محفظة رسائل واتساب"],
+  ["app_oil_whatsapp_campaigns", "الرسائل الجماعية"],
   ["app_inventory", "المخزون"],
   ["app_inventory_products", "قائمة المنتجات"],
   ["app_add_product", "إضافة منتج"],

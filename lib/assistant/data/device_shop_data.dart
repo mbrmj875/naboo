@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
 import '../../models/product_variant_kind.dart';
+import '../../services/oil_product_grades_repository.dart';
 import '../../services/product_repository.dart';
 import '../../services/customer_search_index.dart';
 import '../../services/database_helper.dart';
@@ -65,9 +66,12 @@ class DeviceShopData implements AssistantShopData {
     if (family == ProductVariantKind.hydraulicFamily) return 'hydraulic';
     if (family == ProductVariantKind.oilFamily) return 'oil';
     if (_filterName.hasMatch(name)) return 'filter';
-    if ((stockBaseKind as num?)?.toInt() == StockBaseKind.volumeLiter || _oilName.hasMatch(name)) {
-      return _hydraulicName.hasMatch(name) ? 'hydraulic' : 'oil';
+    // نوع «لتر» وحده لا يجعل الصنف زيتاً (ملمّع رادياتر مثلاً): الاسم هو الحكم.
+    final liter = (stockBaseKind as num?)?.toInt() == StockBaseKind.volumeLiter;
+    if (_hydraulicName.hasMatch(name) && (liter || _oilName.hasMatch(name))) {
+      return 'hydraulic';
     }
+    if (OilProductGradesRepository.isEngineOilName(name)) return 'oil';
     return 'general';
   }
 

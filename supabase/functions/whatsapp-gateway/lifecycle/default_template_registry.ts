@@ -13,6 +13,8 @@ export type DefaultTemplateSpec = {
   /** ترتيب متغيّرات القالب: paramKeys[i] يقابل {{i+1}} في النص. */
   paramKeys: string[];
   exampleBodyParams: string[];
+  /** رأس صورة (بطاقة الغيار صورةً): يُرفع بصورة مثال ويُرسل بصورة. */
+  headerImage?: boolean;
 };
 
 const RATING_ASK = '⭐ تقييمكم يهمّنا:\n' +

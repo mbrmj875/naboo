@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../utils/app_logger.dart';
+import 'wa_device_cache.dart';
 
 /// صفحة «ما يقوله المجيب للزبائن» وقوائمه (ب7، ق83–ق85، ق90).
 ///
@@ -194,7 +197,22 @@ class WhatsappResponderRepository {
     final uid = _uid;
     if (uid == null) return WhatsappResponderProfile();
     final row = await _db.from('whatsapp_responder_profiles').select().eq('tenant_user_id', uid).maybeSingle();
+    if (_clientOverride == null) {
+      unawaited(WaDeviceCache.write('responder_profile', {'row': row}));
+    }
     return row == null ? WhatsappResponderProfile() : WhatsappResponderProfile.fromMap(row);
+  }
+
+  /// آخر ملف محفوظ على الجهاز — للعرض الفوري. null إن لم يُحفظ بعد.
+  Future<WhatsappResponderProfile?> loadProfileCached() async {
+    final m = WaDeviceCache.asMap(await WaDeviceCache.read('responder_profile'));
+    if (m == null) return null;
+    final row = WaDeviceCache.asMap(m['row']);
+    try {
+      return row == null ? WhatsappResponderProfile() : WhatsappResponderProfile.fromMap(row);
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> saveProfile(WhatsappResponderProfile p) async {

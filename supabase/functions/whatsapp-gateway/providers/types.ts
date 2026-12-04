@@ -51,6 +51,14 @@ export type SendTemplateInput = {
   bodyParameters: string[];
   /** Dualhook/Graph: معرّف رقم الهاتف عند Meta */
   phoneNumberId?: string;
+  /** صورة رأس القالب: تُرفع لواتساب أولاً ثم تُرسل بمعرّفها (الرابط لا يصل). */
+  headerImage?: TemplateHeaderImage;
+};
+
+export type TemplateHeaderImage = {
+  bytes: Uint8Array;
+  mimeType: string;
+  filename: string;
 };
 
 export type SendTextInput = {
@@ -80,6 +88,9 @@ export type EnsureTemplateInput = {
   category: 'utility' | 'marketing' | 'authentication';
   bodyText: string;
   exampleBodyParams: string[];
+  /** قالب برأس صورة: صورة المثال التي تراجعها ميتا. */
+  headerImageExample?: { bytes: Uint8Array; mimeType: string };  /** سطر تذييل ثابت تحت النص (بلا متغيرات، 60 حرفاً) — للرسائل التسويقية: «للإيقاف أرسل: إيقاف». */
+  footerText?: string;
 };
 
 export type EnsureTemplateResult = {

@@ -651,6 +651,49 @@ export async function resolveWabaAssetsFromTokenWithRetry(
   return last;
 }
 
+/**
+ * رفع صورة مثال لرأس القالب (Resumable Upload) → header_handle تراجعه ميتا.
+ * ثبت في المرحلة 0 بمفاتيح نابو (META_APP_ID + توكن الحساب).
+ */
+export async function uploadTemplateHeaderExample(args: {
+  appId: string;
+  accessToken: string;
+  bytes: Uint8Array;
+  mimeType: string;
+}): Promise<{ handle?: string; detail?: string }> {
+  try {
+    const ext = args.mimeType === 'image/jpeg' ? 'jpg' : 'png';
+    const start = await fetch(
+      `${GRAPH}/${encodeURIComponent(args.appId)}/uploads` +
+        `?file_name=oil_card_example.${ext}` +
+        `&file_length=${args.bytes.length}` +
+        `&file_type=${encodeURIComponent(args.mimeType)}`,
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${args.accessToken}` },
+        signal: AbortSignal.timeout(30_000),
+      },
+    );
+    const s = await start.json().catch(() => ({})) as Record<string, unknown>;
+    const sessionId = String(s.id ?? '');
+    if (!sessionId) {
+      return { detail: `header_upload_start_${start.status}` };
+    }
+    const up = await fetch(`${GRAPH}/${sessionId}`, {
+      method: 'POST',
+      headers: { Authorization: `OAuth ${args.accessToken}`, file_offset: '0' },
+      body: new Blob([args.bytes as BlobPart]),
+      signal: AbortSignal.timeout(60_000),
+    });
+    const u = await up.json().catch(() => ({})) as Record<string, unknown>;
+    const handle = String(u.h ?? '');
+    if (!handle) return { detail: `header_upload_${up.status}` };
+    return { handle };
+  } catch (e) {
+    return { detail: `header_upload_error: ${String(e).slice(0, 160)}` };
+  }
+}
+
 export async function createWabaMessageTemplate(args: {
   wabaId: string;
   accessToken: string;
@@ -659,6 +702,10 @@ export async function createWabaMessageTemplate(args: {
   category: string;
   bodyText: string;
   exampleBodyParams: string[];
+  /** معرّف صورة المثال من [uploadTemplateHeaderExample] لقالب برأس صورة. */
+  headerImageHandle?: string;
+  /** تذييل ثابت اختياري (بلا متغيرات). */
+  footerText?: string;
 }): Promise<EnsureTemplateResult> {
   const wabaId = args.wabaId.trim();
   if (!wabaId) return { ok: false, detail: 'waba_missing' };
@@ -675,7 +722,19 @@ export async function createWabaMessageTemplate(args: {
     language: args.language,
     category: args.category.toUpperCase(),
     parameter_format: 'POSITIONAL',
-    components: [component],
+    components: [
+      ...(args.headerImageHandle
+        ? [{
+          type: 'HEADER',
+          format: 'IMAGE',
+          example: { header_handle: [args.headerImageHandle] },
+        }]
+        : []),
+      component,
+      ...(args.footerText?.trim()
+        ? [{ type: 'FOOTER', text: args.footerText.trim().slice(0, 60) }]
+        : []),
+    ],
   };
 
   const res = await graphJson(

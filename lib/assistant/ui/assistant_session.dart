@@ -36,6 +36,7 @@ import '../tools/extra_tools.dart';
 import '../tools/read_tools.dart';
 import '../tools/setup_status_tool.dart';
 import '../tools/ui_tools.dart';
+import '../tools/wa_campaign_tools.dart';
 import 'assistant_controller.dart';
 import 'assistant_context_scope.dart';
 import 'assistant_guide_card.dart';
@@ -158,6 +159,7 @@ class AssistantSession {
       ...buildExtraTools(shopData, canOpen: (r) => canOpenRoute(r)),
       ...buildExecTools(shopData, exec, canOpen: (r) => canOpenRoute(r)),
       ProposePurchaseCostTool(canOpen: (r) => canOpenRoute(r)),
+      ...buildWaCampaignTools(canOpen: (r) => canOpenRoute(r)),
     ]) {
       if (!registry.has(t.name)) registry.register(t);
     }

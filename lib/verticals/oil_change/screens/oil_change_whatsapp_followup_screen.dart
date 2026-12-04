@@ -11,6 +11,8 @@ import '../models/wa_oil_followup_rule.dart';
 import '../services/wa_oil_followup_copy.dart';
 import '../services/wa_oil_followup_service.dart';
 import '../widgets/oil_change_form_theme.dart';
+import '../widgets/wa_car_overrides_section.dart';
+import '../widgets/wa_kind_messages_section.dart';
 
 /// تذكير واتساب بعد غيار الزيت — مدة + نص + قالب ميتا.
 class OilChangeWhatsappFollowupScreen extends StatefulWidget {
@@ -60,7 +62,7 @@ class _OilChangeWhatsappFollowupScreenState
       _dirty = true;
       if (mounted) setState(() {});
     });
-    unawaited(_reload());
+    unawaited(_reload(initial: true));
   }
 
   @override
@@ -69,27 +71,50 @@ class _OilChangeWhatsappFollowupScreenState
     super.dispose();
   }
 
-  Future<void> _reload() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final snap = await WaOilFollowupService.instance.load(
+  void _apply(WaOilFollowupSnapshot snap) {
+    _snap = snap;
+    // لا نمسح ما بدأ صاحب المحل يكتبه.
+    if (!_dirty) {
+      _draft = snap.rule.clampDelay();
+      _messageController.text = snap.rule.bodyTemplate;
+      _dirty = false;
+    }
+  }
+
+  /// [initial]: يعرض آخر حالة محفوظة على الجهاز فوراً ثم يحدّث من الخادم
+  /// بهدوء. بلا إنترنت تبقى المحفوظة معروضة.
+  Future<void> _reload({bool initial = false}) async {
+    if (initial) {
+      final cached = await WaOilFollowupService.instance.loadCached(
         isOfficialTransport: widget.isOfficialTransport,
       );
+      if (cached != null && mounted) {
+        setState(() {
+          _apply(cached);
+          _loading = false;
+        });
+      }
+    }
+    if (_snap == null) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
+    try {
+      final snap = await WaOilFollowupService.instance
+          .load(isOfficialTransport: widget.isOfficialTransport)
+          .timeout(const Duration(seconds: 15));
       if (!mounted) return;
       setState(() {
-        _snap = snap;
-        _draft = snap.rule.clampDelay();
-        _messageController.text = snap.rule.bodyTemplate;
+        _apply(snap);
         _loading = false;
-        _dirty = false;
+        _error = null;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e;
+        if (_snap == null) _error = e;
         _loading = false;
       });
     }
@@ -327,7 +352,9 @@ class _OilChangeWhatsappFollowupScreenState
             _dirty = true;
           }),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 14),
+        const WaKindMessagesSection(kind: WaMessageKind.followup),
+        const SizedBox(height: 4),
         const _SectionLabel(text: 'متى نرسل الرسالة؟'),
         const SizedBox(height: 10),
         _DelayCard(
@@ -347,6 +374,10 @@ class _OilChangeWhatsappFollowupScreenState
             _dirty = true;
           }),
         ),
+        const SizedBox(height: 18),
+        const _SectionLabel(text: 'سيارات بمدة خاصة'),
+        const SizedBox(height: 10),
+        const WaCarOverridesSection(),
         const SizedBox(height: 18),
         const _SectionLabel(text: 'ماذا نقول للزبون؟'),
         const SizedBox(height: 10),

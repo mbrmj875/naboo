@@ -52,6 +52,18 @@ int _gridCrossAxisCountForWidth(double crossExtent) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
+/// يفتح شاشة تعديل، وإن رجعت true (حفظ أو تحويل إلى لزوجة) تُحدَّث القائمة
+/// بالبحث نفسه، فلا يحتاج صاحب المحل إلى إعادة البحث ليرى التغيير.
+@visibleForTesting
+Future<void> openThenRefreshOnChange(
+  BuildContext context,
+  Route<bool> route,
+  Future<void> Function() refresh,
+) async {
+  final changed = await Navigator.push<bool>(context, route);
+  if (changed == true && context.mounted) await refresh();
+}
+
 class InventoryProductsScreen extends StatefulWidget {
   const InventoryProductsScreen({super.key});
   @override
@@ -2198,11 +2210,12 @@ class _ProductCardState extends State<_ProductCard> {
             borderRadius: BorderRadius.circular(12),
             onTap: () {
               if (id == null) return;
-              Navigator.push<void>(
+              openThenRefreshOnChange(
                 context,
-                MaterialPageRoute<void>(
+                MaterialPageRoute<bool>(
                   builder: (_) => ProductEditScreen(productId: id),
                 ),
+                () => context.read<InventoryProductsProvider>().refresh(),
               );
             },
             onSecondaryTap: id == null

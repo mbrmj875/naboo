@@ -1,0 +1,77 @@
+[
+ {
+  "make": "hyundai",
+  "model": "elantra",
+  "year_from": 2008,
+  "year_to": 2008,
+  "engines": [
+   "1.6",
+   "1.8",
+   "2.0"
+  ],
+  "url": "https://owners.hyundaiusa.com/content/dam/hyundai/us/myhyundai/manuals/glovebox-manual/2008/elantra/2008_Hyundai_Elantra_OM.pdf",
+  "doc": "2008 Hyundai Elantra Owner's Manual (Hyundai, US)",
+  "official": true,
+  "market": "US"
+ },
+ {
+  "make": "hyundai",
+  "model": "elantra",
+  "year_from": 2014,
+  "year_to": 2014,
+  "engines": [
+   "1.6",
+   "1.8",
+   "2.0"
+  ],
+  "url": "https://owners.hyundaiusa.com/content/dam/hyundai/us/myhyundai/manuals/glovebox-manual/2014/elantra/2014-Elantra-Owners-Manual.pdf",
+  "doc": "2014 Hyundai Elantra Owner's Manual (Hyundai, US)",
+  "official": true,
+  "market": "US"
+ },
+ {
+  "make": "hyundai",
+  "model": "elantra",
+  "year_from": 2016,
+  "year_to": 2016,
+  "engines": [
+   "1.6",
+   "1.8",
+   "2.0"
+  ],
+  "url": "https://owners.hyundaiusa.com/content/dam/hyundai/us/myhyundai/manuals/glovebox-manual/2016/elantra/2016_Hyundai_Elantra_OM.pdf",
+  "doc": "2016 Hyundai Elantra Owner's Manual (Hyundai, US)",
+  "official": true,
+  "market": "US"
+ },
+ {
+  "make": "hyundai",
+  "model": "elantra",
+  "year_from": 2017,
+  "year_to": 2017,
+  "engines": [
+   "1.6",
+   "1.8",
+   "2.0"
+  ],
+  "url": "https://owners.hyundaiusa.com/content/dam/hyundai/us/myhyundai/manuals/glovebox-manual/2017/elantra/2017_Hyundai_Elantra_OM.pdf",
+  "doc": "2017 Hyundai Elantra Owner's Manual (Hyundai, US)",
+  "official": true,
+  "market": "US"
+ },
+ {
+  "make": "hyundai",
+  "model": "elantra",
+  "year_from": 2019,
+  "year_to": 2019,
+  "engines": [
+   "1.6",
+   "1.8",
+   "2.0"
+  ],
+  "url": "https://owners.hyundaiusa.com/content/dam/hyundai/us/myhyundai/manuals/glovebox-manual/2019/Elantra/2019%20AD%20OM.pdf",
+  "doc": "2019 Hyundai Elantra Owner's Manual (Hyundai, US)",
+  "official": true,
+  "market": "US"
+ }
+]

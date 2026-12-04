@@ -9,6 +9,7 @@ import '../../providers/notification_provider.dart';
 import '../../providers/shift_provider.dart';
 import '../../screens/shift/close_shift_dialog.dart';
 import '../../services/auth/auth_network_guard.dart';
+import '../../services/auth/cloud_session_link_state.dart';
 import '../../services/cloud_sync_service.dart';
 import '../../services/marketplace/marketplace_merchant_bootstrap_service.dart';
 import '../../services/sync_queue_service.dart';
@@ -74,6 +75,9 @@ class ShellShiftButton extends StatelessWidget {
   }
 }
 
+/// لون أيقونة السيرفر حين لا يمكن الوصول إليه.
+const Color kServerDownIconColor = Color(0xFFEF4444);
+
 /// زر التزامن السحابي — شارة حمراء عند فشل آخر محاولة، والضغط يزامن فوراً.
 class ShellSyncButton extends StatelessWidget {
   const ShellSyncButton({
@@ -115,21 +119,35 @@ class ShellSyncButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<String?>(
-      valueListenable: CloudSyncService.instance.lastError,
-      builder: (context, lastError, _) {
+    final link = CloudSessionLinkController.instance;
+    return ListenableBuilder(
+      listenable: Listenable.merge([CloudSyncService.instance.lastError, link]),
+      builder: (context, _) {
+        final lastError = CloudSyncService.instance.lastError.value;
         final hasError = lastError != null && lastError.isNotEmpty;
+        // انقطاع الإنترنت أو تعثّر السيرفر: الأيقونة نفسها حمراء، بلا شريط.
+        final serverDown = cloudServerUnreachable(
+          phase: link.phase,
+          offline: link.offline,
+        );
         return Stack(
           clipBehavior: Clip.none,
           alignment: Alignment.center,
           children: [
             IconButton(
-              style: shellBarActionStyle(context),
+              style: shellBarActionStyle(
+                context,
+                foreground: serverDown ? kServerDownIconColor : null,
+              ),
               icon: Icon(
-                hasError ? Icons.cloud_off_outlined : Icons.cloud_sync_outlined,
+                hasError || serverDown
+                    ? Icons.cloud_off_outlined
+                    : Icons.cloud_sync_outlined,
                 size: 20,
               ),
-              tooltip: hasError ? 'تزامن — فشل آخر محاولة' : 'تزامن سحابي',
+              tooltip: serverDown
+                  ? 'لا اتصال بالسيرفر — العمل محفوظ على الجهاز'
+                  : (hasError ? 'تزامن — فشل آخر محاولة' : 'تزامن سحابي'),
               onPressed: () async {
                 final messenger = ScaffoldMessenger.of(context);
                 final cs = Theme.of(context).colorScheme;
@@ -214,7 +232,7 @@ class ShellSyncButton extends StatelessWidget {
                 }
               },
             ),
-            if (hasError)
+            if (hasError && !serverDown)
               PositionedDirectional(
                 end: 6,
                 top: 6,

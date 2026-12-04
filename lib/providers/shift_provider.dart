@@ -84,7 +84,8 @@ class ShiftProvider extends ChangeNotifier {
       declaredClosingCash: declaredClosingCash,
     );
     await refresh(forStaffUserId: staffId);
-    if (_active != null) {
+    // وردية أخرى قديمة لنفس الموظف قد تظهر بعدها؛ الخطأ فقط إن بقيت هذه نفسها.
+    if ((_active?['id'] as num?)?.toInt() == shiftId) {
       throw StateError('تعذّر إغلاق الوردية — ما زالت وردية مفتوحة');
     }
   }

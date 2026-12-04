@@ -2,6 +2,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 
 import '../../../utils/iqd_money.dart';
 import '../../../utils/iraqi_currency_format.dart';
+import 'oil_card_lines.dart';
 import 'oil_change_filter_format.dart';
 import 'oil_order_has_oil.dart';
 import 'oil_odometer_unit.dart';
@@ -136,6 +137,17 @@ Map<String, String> buildOilChangeCardTemplateParams({
     params['store_phone'] = sanitizeWhatsappTemplateParam(phoneLine);
   }
   if (maps.isNotEmpty) params['store_maps'] = maps;
+  // قالب الأسطر: سطر لكل ما حدث فقط — البوابة تختار القالب حسب عددها،
+  // وتعود للمفاتيح أعلاه إن لم يكن قالب الأسطر معتمداً بعد.
+  params.addAll(
+    oilCardLinesAsTemplateParams(
+      buildOilCardLines(
+        order: order,
+        productsSummary: productsSummary,
+        priorOpenDebtFils: priorOpenDebtFils,
+      ),
+    ),
+  );
   return params;
 }
 
@@ -179,6 +191,9 @@ String buildOilChangeAutoWhatsAppMessage({
   required String storeTitle,
   String storeFooter = '',
   bool includeRatingAsk = true,
+  String productsSummary = '',
+  int priorOpenDebtFils = 0,
+  Set<String> hiddenFields = const {},
 }) {
   final shop = storeTitle.trim().isEmpty ? 'المحل' : storeTitle.trim();
   final customer =
@@ -191,7 +206,24 @@ String buildOilChangeAutoWhatsAppMessage({
     ..writeln('شكراً لزيارتكم *$shop* ل${_autoVisitWork(order)} 🙏')
     ..writeln();
 
-  _appendCardDetails(buf, order: order, storeFooter: storeFooter);
+  final created = DateTime.tryParse((order['createdAt'] ?? '').toString());
+  if (created != null) {
+    final dateLine = DateFormat('d/M/y', 'ar').format(created.toLocal());
+    buf.writeln('📆 *التاريخ:* $dateLine');
+  }
+  // نفس أسطر القالب الرسمي — ما لم يحدث لا يُكتب.
+  for (final line in buildOilCardLines(
+    order: order,
+    productsSummary: productsSummary,
+    priorOpenDebtFils: priorOpenDebtFils,
+    hiddenFields: hiddenFields,
+  )) {
+    buf.writeln(line.text);
+  }
+
+  final footer = storeFooter.trim();
+  buf.writeln();
+  buf.writeln(footer.isNotEmpty ? footer : 'نراكم عند موعد الصيانة القادمة ✨');
 
   if (includeRatingAsk) {
     buf.writeln();

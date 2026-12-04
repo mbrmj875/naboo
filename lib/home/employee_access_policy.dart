@@ -98,6 +98,8 @@ class EmployeeAccessPolicy {
       case AppContentRoutes.settingsSubscriptionAccount:
       case AppContentRoutes.settingsDashboardLayout:
       case AppContentRoutes.settingsOilHub:
+      // الرسائل الجماعية تصرف من رصيد المحل.
+      case AppContentRoutes.oilWhatsappCampaigns:
         return PermissionKeys.settingsApp;
       default:
         return null;

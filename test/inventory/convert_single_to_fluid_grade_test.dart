@@ -142,4 +142,26 @@ void main() {
       );
     },
   );
+
+  test('صنف لتر مفرد ليس زيتاً لا يظهر في قائمة زيوت البطاقة', () async {
+    Future<int> liter(String name) => ProductRepository().insertProductComplete(
+      name: name,
+      barcode: '',
+      buyPrice: 1000,
+      sellPrice: 2000,
+      qty: 10,
+      lowStockThreshold: 0,
+      stockBaseKind: 3,
+    );
+    await liter('ملمع رادياتر');
+    await liter('ماء رادياتر أخضر');
+    final oil = await liter('زيت شل 10W40');
+
+    final lines = await OilProductGradesRepository.instance.listOilPickLines();
+    expect(lines.map((l) => l.linkedProductId), [oil]);
+    expect(
+      await OilProductGradesRepository.instance.listHydraulicPickLines(),
+      isEmpty,
+    );
+  });
 }

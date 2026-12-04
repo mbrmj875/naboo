@@ -17,6 +17,8 @@ import '../utils/oil_change_whatsapp_notify_classifier.dart';
 import '../services/oil_change_whatsapp_card_pdf.dart';
 import '../services/oil_change_whatsapp_gateway_repository.dart';
 import '../services/oil_change_whatsapp_gateway_service.dart';
+import 'oil_change_whatsapp_card_image.dart';
+import 'oil_card_whatsapp_settings.dart';
 import '../services/oil_change_whatsapp_outbox.dart';
 import '../services/oil_change_whatsapp_status_store.dart';
 
@@ -38,11 +40,17 @@ class OilChangeWhatsappNotifyService {
     bool includeRatingAsk = true,
     String productsSummary = '',
     PrintSettingsData? printSettings,
+
     /// تصحيح رقم على نفس البطاقة — يجب تجاوز مانع التكرار حسب orderId.
     bool phoneCorrectionResend = false,
+
     /// دين العميل السابق بعد ما سُدِّد من البيع؛ يدخل خانة «المتبقي».
     int priorOpenDebtFils = 0,
   }) async {
+    // الأسطر التي أخفاها المحل من «شكل بطاقة واتساب» — لرسالة QR الحرة؛
+    // البوابة تطبّقها بنفسها على القالب الرسمي.
+    final uid = Supabase.instance.client.auth.currentUser?.id ?? '';
+    final shape = await OilCardWhatsappSettingsService.instance.load(uid);
     final templateParams = buildOilChangeCardTemplateParams(
       order: order,
       priorOpenDebtFils: priorOpenDebtFils,
@@ -61,11 +69,14 @@ class OilChangeWhatsappNotifyService {
       storeTitle: storeTitle,
       storeFooter: storeFooter,
       includeRatingAsk: includeRatingAsk,
+      productsSummary: productsSummary,
+      priorOpenDebtFils: priorOpenDebtFils,
+      hiddenFields: shape.hiddenFields,
     );
     final customerName =
         (order['customerNameSnapshot'] ?? '').toString().trim().isEmpty
-            ? 'عميلنا الكريم'
-            : (order['customerNameSnapshot'] ?? '').toString().trim();
+        ? 'عميلنا الكريم'
+        : (order['customerNameSnapshot'] ?? '').toString().trim();
     final technician = (order['technicianName'] ?? '').toString().trim();
 
     final outcome = await _sendOilChangeCard(
@@ -125,8 +136,7 @@ class OilChangeWhatsappNotifyService {
       if (gate?.isOfficialTransport == true) {
         // تصحيح الهاتف على نفس orderId: بدون resend تُرجع البوابة idempotent_hit
         // وتظن أن الرسالة وصلت بينما الرقم الجديد لم يستلم شيئاً.
-        final attemptId =
-            phoneCorrectionResend ? const Uuid().v4() : null;
+        final attemptId = phoneCorrectionResend ? const Uuid().v4() : null;
         if (phoneCorrectionResend) {
           AppLogger.info(
             'oil_change_wa',
@@ -134,18 +144,32 @@ class OilChangeWhatsappNotifyService {
                 'orderId=$orderId attempt=$attemptId',
           );
         }
-        final sent =
-            await OilChangeWhatsappGatewayService.instance.sendOilChangeCard(
-          customerPhone: customerPhone,
-          customerName: customerName,
-          shopName: storeTitle,
-          detailsBlock: details,
-          templateParams: templateParams,
-          orderId: orderId,
-          employeeName: technician,
-          resend: phoneCorrectionResend,
-          attemptId: attemptId,
-        );
+        // وضع الصورة: إيصال المحل صورةً رأساً للقالب. فشل/بطء → نص فوراً.
+        final imagePath = await OilChangeWhatsappCardImageService.instance
+            .prepare(
+              userId: Supabase.instance.client.auth.currentUser!.id,
+              invoiceId: invoiceId,
+              orderId: orderId,
+              printSettings: printSettings,
+            );
+        final sent = await OilChangeWhatsappGatewayService.instance
+            .sendOilChangeCard(
+              customerPhone: customerPhone,
+              customerName: customerName,
+              shopName: storeTitle,
+              detailsBlock: details,
+              templateParams: imagePath == null
+                  ? templateParams
+                  : {
+                      ...templateParams,
+                      OilChangeWhatsappCardImageService.templateParamKey:
+                          imagePath,
+                    },
+              orderId: orderId,
+              employeeName: technician,
+              resend: phoneCorrectionResend,
+              attemptId: attemptId,
+            );
         final viaGateway = _mapGatewaySend(sent);
         if (viaGateway != null) {
           await _persistGatewayStatus(viaGateway);
@@ -159,13 +183,14 @@ class OilChangeWhatsappNotifyService {
             final settings = printSettings;
             if (settings != null) {
               unawaited(
-                OilChangeWhatsappCardPdfService.instance.prepareAfterOfficialCard(
-                  customerPhone: customerPhone,
-                  order: order,
-                  printSettings: settings,
-                  templateParams: templateParams,
-                  orderId: orderId,
-                ),
+                OilChangeWhatsappCardPdfService.instance
+                    .prepareAfterOfficialCard(
+                      customerPhone: customerPhone,
+                      order: order,
+                      printSettings: settings,
+                      templateParams: templateParams,
+                      orderId: orderId,
+                    ),
               );
             }
             return viaGateway;
@@ -187,8 +212,8 @@ class OilChangeWhatsappNotifyService {
             return OilChangeWhatsappNotifyOutcome(
               reason: viaGateway.reason,
               httpStatus: viaGateway.httpStatus,
-              skipLocalOutbox: viaGateway.reason !=
-                      OilChangeWhatsappNotifyReason.noInternet,
+              skipLocalOutbox:
+                  viaGateway.reason != OilChangeWhatsappNotifyReason.noInternet,
             );
           }
         }
@@ -262,7 +287,8 @@ class OilChangeWhatsappNotifyService {
           return viaGateway;
         }
         // إن فشل بسبب إعداد ناقص فقط نكمل لـ n8n؛ غير ذلك نعيد نتيجة البوابة.
-        final tryN8nFallback = viaGateway.reason ==
+        final tryN8nFallback =
+            viaGateway.reason ==
                 OilChangeWhatsappNotifyReason.skippedNotConfigured ||
             gateway.reason == 'whats360_not_ready' ||
             gateway.reason == 'cloud_not_ready';
@@ -286,8 +312,8 @@ class OilChangeWhatsappNotifyService {
     }
 
     final tenantId = TenantContext.instance.tenantId?.trim();
-    final instanceName =
-        await OilChangeWhatsappGatewayRepository.instance.resolveInstanceName();
+    final instanceName = await OilChangeWhatsappGatewayRepository.instance
+        .resolveInstanceName();
     final orderMap = order ?? const <String, dynamic>{};
     final body = <String, dynamic>{
       'webhook_secret': OilChangeWhatsappConfig.webhookSecret,
@@ -422,7 +448,9 @@ class OilChangeWhatsappNotifyService {
     );
   }
 
-  Future<void> _persistGatewayStatus(OilChangeWhatsappNotifyOutcome outcome) async {
+  Future<void> _persistGatewayStatus(
+    OilChangeWhatsappNotifyOutcome outcome,
+  ) async {
     if (outcome.marksGatewayConnected) {
       await OilChangeWhatsappStatusStore.instance.markConnected();
       return;

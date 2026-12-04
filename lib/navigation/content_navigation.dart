@@ -141,6 +141,7 @@ abstract class AppContentRoutes {
   static const oilWhatsappWallet = 'app_oil_whatsapp_wallet';
   static const oilWhatsappResponder = 'app_oil_whatsapp_responder';
   static const oilWhatsappQueue = 'app_oil_whatsapp_queue';
+  static const oilWhatsappCampaigns = 'app_oil_whatsapp_campaigns';
   static const carWashCreate = 'app_car_wash_create';
   static const carWashServices = 'app_car_wash_services';
   static const pharmacyInvoices = 'app_pharmacy_invoices';
@@ -878,6 +879,8 @@ String breadcrumbFallbackTitleForRouteId(String id) {
       return 'ما يقوله المجيب للزبائن';
     case AppContentRoutes.oilWhatsappQueue:
       return 'زبائن واتساب';
+    case AppContentRoutes.oilWhatsappCampaigns:
+      return 'الرسائل الجماعية';
     case AppContentRoutes.pharmacyInvoices:
       return 'فواتير الصيدلية';
     case AppContentRoutes.restaurantFloor:

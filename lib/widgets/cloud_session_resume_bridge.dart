@@ -167,41 +167,13 @@ class CloudSessionSurface extends StatelessWidget {
           deviceOwnerBound: auth.deviceOwnerBound,
           offline: link.offline,
         );
-        final offlineLocked = shouldShowCloudOfflineLockedBanner(
-          phase: link.phase,
-          deviceOwnerBound: auth.deviceOwnerBound,
-          offline: link.offline,
-        );
-        final banner = shouldShowCloudDegradedBanner(
-          phase: link.phase,
-          deviceOwnerBound: auth.deviceOwnerBound,
-          gateVisible: gate,
-        );
-        // الشريط يدفع التطبيق للأسفل بدل أن يغطي شريطه العلوي (البحث
-        // والوردية والمزامنة). التطبيق يبقى في الموضع نفسه من الشجرة دائماً،
-        // فظهور الشريط واختفاؤه لا يعيدان بناء الشاشات.
+        // لا أشرطة نصية عند انقطاع الإنترنت أو تعثّر السيرفر: أيقونة التزامن
+        // في الشريط العلوي تصبح حمراء ([cloudServerUnreachable]). التطبيق يبقى
+        // في الموضع نفسه من الشجرة دائماً، فظهور الحاجز لا يعيد بناء الشاشات.
         return Stack(
           fit: StackFit.expand,
           children: [
-            Column(
-              children: [
-                if (offlineLocked)
-                  const CloudOfflineLockedBanner()
-                else
-                  const SizedBox.shrink(),
-                if (banner)
-                  const CloudDegradedBanner()
-                else
-                  const SizedBox.shrink(),
-                Expanded(
-                  child: MediaQuery.removePadding(
-                    context: context,
-                    removeTop: banner || offlineLocked,
-                    child: child,
-                  ),
-                ),
-              ],
-            ),
+            child,
             if (gate) const Positioned.fill(child: CloudReconnectGate()),
           ],
         );

@@ -36,6 +36,7 @@ import '../../owner/utils/owner_debt_reminder.dart';
 import '../../owner/utils/owner_purchase_request_pdf.dart';
 import '../../owner/widgets/charts/owner_dashboard_analytics_panel.dart';
 import '../../owner/widgets/owner_data_status_line.dart';
+import '../../owner/widgets/owner_open_shift_banner.dart';
 import '../../owner/theme/owner_dashboard_tokens.dart';
 import '../../owner/widgets/owner_dashboard_panel_expand_control.dart';
 import '../../owner/widgets/v4/owner_oil_dashboard_v4.dart';
@@ -1124,6 +1125,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
               isOffline: center.isOffline,
               syncing: _isSyncing,
             ),
+            const OwnerOpenShiftBanner(),
             OwnerPartialStatusBanner(
               status: center.screenStatus,
               snapshot: snapshot,
@@ -1298,6 +1300,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
               ),
               if (_isSyncing) const _SyncTrustBanner(),
               const OwnerPhoneBanner(),
+              const OwnerOpenShiftBanner(),
               OwnerDataStatusLine(
                 lastSyncAt: CloudSyncService.instance.lastSyncAt,
                 isOffline: center.isOffline,

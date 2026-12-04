@@ -57,7 +57,7 @@ def rows(path: str):
     for job in json.load(open(path)):
         if job.get('status') != 'done':
             continue
-        market = 'ME' if job.get('market', 'ME') == 'ME' else 'US'
+        market = job.get('market', 'ME') if job.get('market', 'ME') in ('ME', 'US', 'INTL') else 'US'
         for e in job.get('engines_found', []):
             if not e.get('ok') or not eng(e.get('engine', '')):
                 continue

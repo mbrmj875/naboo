@@ -12,6 +12,58 @@ import { resolveTemplateSpecs } from '../../lifecycle/default_template_registry.
 import { loadFollowupTemplateSpec } from '../../lifecycle/followup_template.ts';
 import { computeReadyState } from '../../lifecycle/ready_state.ts';
 import { TemplateKey } from '../notification_request.ts';
+import type { DefaultTemplateSpec } from '../../lifecycle/default_template_registry.ts';
+import {
+  buildOilCardLines,
+  fitOilCardLines,
+  hasOilCardLines,
+  loadApprovedOilCardLineTemplates,
+  loadOilCardHiddenFields,
+  oilCardLineTemplate,
+  oilCardSlotKey,
+} from '../../lifecycle/oil_card_lines.ts';
+import {
+  chooseOilCardImage,
+  type OilCardImage,
+  OIL_CARD_IMAGE_PARAM,
+  oilCardImageTemplate,
+  removeOilCardImage,
+  validOilCardImagePath,
+} from '../../lifecycle/oil_card_image.ts';
+
+/**
+ * قالب الأسطر بعدد ما حدث في الزيارة، إن كان معتمداً لهذا المحل. غير معتمد
+ * (أو لا أسطر) → null، فتبقى البطاقة على قالبها القديم كما كانت.
+ */
+export async function chooseOilCardLineTemplate(
+  supabase: SupabaseClient,
+  tenantUserId: string,
+  provider: string,
+  source: Record<string, string>,
+): Promise<{ spec: DefaultTemplateSpec; variables: Record<string, string> } | null> {
+  try {
+    const hidden = await loadOilCardHiddenFields(supabase, tenantUserId);
+    const customer = paramAt(source, 'customer', 0);
+    const shop = paramAt(source, 'shop', 1);
+    const lines = fitOilCardLines(buildOilCardLines(source, hidden), customer, shop);
+    if (lines.length === 0) return null;
+    const spec = oilCardLineTemplate(lines.length);
+    const approved = await loadApprovedOilCardLineTemplates(
+      supabase,
+      tenantUserId,
+      provider,
+    );
+    if (!approved.has(spec.name)) return null;
+    const variables: Record<string, string> = { ...source };
+    lines.forEach((line, i) => {
+      variables[oilCardSlotKey(i + 1)] = line;
+    });
+    return { spec, variables };
+  } catch (e) {
+    console.warn('oil card lines choice', String(e).slice(0, 160));
+    return null;
+  }
+}
 
 /** ميتا ترفض معاملاً فارغاً، فالحقل الغائب يصبح شرطة. */
 function paramAt(
@@ -22,6 +74,11 @@ function paramAt(
   const raw = variables[key] ?? variables[String(index + 1)] ?? '';
   const value = String(raw).trim();
   return value || '-';
+}
+
+/** تعذّر رفع صورة الرأس لواتساب — البطاقة تذهب بالأسطر بدلها. */
+function headerImageFailed(detail?: string): boolean {
+  return (detail ?? '').startsWith('header_image_upload_failed');
 }
 
 /** القالب غير موجود على WABA المحل أو عدد معاملاته مختلف — جرّب البديل. */
@@ -106,6 +163,33 @@ export async function dispatchWhatsappChannel(
     }
 
     let specs = resolveTemplateSpecs(request.templateKey);
+    let variables = request.variables;
+    if (
+      request.templateKey === TemplateKey.oilChangeCard &&
+      hasOilCardLines(request.variables)
+    ) {
+      const lineChoice = await chooseOilCardLineTemplate(
+        supabase,
+        request.tenantUserId,
+        transportId,
+        request.variables,
+      );
+      if (lineChoice) {
+        specs = [lineChoice.spec, ...specs];
+        variables = lineChoice.variables;
+      }
+    }
+    // وضع الصورة: قبل الأسطر. غير معتمد أو لا صورة → تبقى الأسطر أولاً.
+    let headerImage: OilCardImage | null = null;
+    if (request.templateKey === TemplateKey.oilChangeCard) {
+      headerImage = await chooseOilCardImage(
+        supabase,
+        request.tenantUserId,
+        transportId,
+        request.variables,
+      );
+      if (headerImage) specs = [oilCardImageTemplate, ...specs];
+    }
     if (request.templateKey === TemplateKey.oilChangeFollowup) {
       const follow = await loadFollowupTemplateSpec(supabase, request.tenantUserId);
       specs = follow ? [follow] : [];
@@ -118,6 +202,8 @@ export async function dispatchWhatsappChannel(
     };
 
     for (const spec of specs) {
+      const image = spec.headerImage ? headerImage : null;
+      if (spec.headerImage && !image) continue;
       const sent = await provider.sendTemplate({
         tenantUserId: request.tenantUserId,
         fromPhoneE164: from || phoneNumberId,
@@ -125,9 +211,16 @@ export async function dispatchWhatsappChannel(
         templateName: spec.name,
         language: spec.language,
         bodyParameters: spec.paramKeys.map((key, i) =>
-          paramAt(request.variables, key, i)
+          paramAt(variables, key, i)
         ),
         phoneNumberId: phoneNumberId || undefined,
+        headerImage: image
+          ? {
+            bytes: image.bytes,
+            mimeType: image.mimeType,
+            filename: image.path.split('/').pop() ?? 'oil_card.png',
+          }
+          : undefined,
       });
       last = {
         ok: sent.ok,
@@ -139,10 +232,23 @@ export async function dispatchWhatsappChannel(
         errorCode: sent.errorCode,
         httpStatus: sent.httpStatus,
       };
-      if (sent.ok || !templateMismatch(sent.detail)) return last;
+      const fallThrough = templateMismatch(sent.detail) ||
+        (image != null && headerImageFailed(sent.detail));
+      if (sent.ok || !fallThrough) break;
       console.warn(`template ${spec.name} unusable: ${sent.detail}`);
     }
 
+    // الصورة صارت عند واتساب (أو لن تُعاد المحاولة) — لا نبقي نسختنا.
+    if (headerImage && (last.ok || !last.retryable)) {
+      await removeOilCardImage(supabase, headerImage.path);
+    } else if (!headerImage && request.templateKey === TemplateKey.oilChangeCard) {
+      // صورة لم تُستعمل (قالبها غير معتمد بعد، أو وضع النص) — لا تبقى يتيمة.
+      const unused = validOilCardImagePath(
+        request.tenantUserId,
+        request.variables[OIL_CARD_IMAGE_PARAM],
+      );
+      if (unused) await removeOilCardImage(supabase, unused);
+    }
     return last;
   }
 

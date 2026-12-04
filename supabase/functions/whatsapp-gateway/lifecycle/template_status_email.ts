@@ -47,6 +47,9 @@ export async function maybeNotifyTemplateStatus(
   if (!provider || provider === 'evolution' || provider === 'waha' || provider === 'whats360') {
     return;
   }
+  // قوالب أسطر بطاقة الغيار شأن نابو الداخلي: البطاقة تعمل بالقالب القديم حتى
+  // تُعتمد، فلا نُغرق المحل ببريد لكل قالب منها.
+  if (args.templateKey === 'oil_card_lines') return;
   const kind = kindForTransition({
     previousStatus: args.previousStatus,
     nextStatus: args.nextStatus,

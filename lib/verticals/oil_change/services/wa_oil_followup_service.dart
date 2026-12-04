@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/wa_oil_followup_job.dart';
 import '../models/wa_oil_followup_rule.dart';
 import 'oil_change_whatsapp_gateway_service.dart';
 import 'wa_oil_followup_copy.dart';
+import 'wa_device_cache.dart';
 
 enum WaFollowupTemplateUiStatus {
   none,
@@ -79,39 +82,11 @@ class WaOilFollowupService {
           .select()
           .eq('tenant_user_id', uid)
           .maybeSingle();
-
-      var rule = ruleRow != null
-          ? WaOilFollowupRule.fromMap(Map<String, dynamic>.from(ruleRow))
-          : WaOilFollowupRule.defaults();
-      rule = WaOilFollowupRule(
-        enabled: rule.enabled,
-        delayValue: rule.delayValue,
-        delayUnit: rule.delayUnit,
-        quietHours: rule.quietHours,
-        bodyTemplate: WaOilFollowupCopy.ensureDefault(
-          rule.bodyTemplate,
-          rule.delayUnit,
-        ),
-      );
-
       final tplRows = await _client
           .from('tenant_whatsapp_templates')
           .select('status, last_error, template_key')
           .eq('tenant_user_id', uid)
           .eq('template_key', 'oil_change_followup');
-
-      String? lastErr;
-      var tplStatus = WaFollowupTemplateUiStatus.none;
-      if (!isOfficialTransport) {
-        tplStatus = WaFollowupTemplateUiStatus.qrReady;
-      } else if (tplRows is List && tplRows.isNotEmpty) {
-        final row = Map<String, dynamic>.from(tplRows.first as Map);
-        lastErr = row['last_error']?.toString();
-        tplStatus = _mapTemplateStatus(row['status']?.toString());
-      } else if (rule.bodyTemplate.trim().isNotEmpty) {
-        tplStatus = WaFollowupTemplateUiStatus.draft;
-      }
-
       final jobsRaw = await _client
           .from('wa_oil_followup_jobs')
           .select()
@@ -119,18 +94,13 @@ class WaOilFollowupService {
           .inFilter('status', ['queued', 'sending', 'skipped_no_wallet', 'skipped_no_template'])
           .order('due_at', ascending: true)
           .limit(5);
-
-      final jobs = (jobsRaw as List<dynamic>)
-          .map((e) => WaOilFollowupJob.fromMap(Map<String, dynamic>.from(e as Map)))
-          .toList();
-
-      return WaOilFollowupSnapshot(
-        rule: rule,
-        templateStatus: tplStatus,
-        templateLastError: lastErr,
-        upcoming: jobs,
-        isOfficialTransport: isOfficialTransport,
-      );
+      final raw = <String, dynamic>{
+        'rule': ruleRow,
+        'tpl': (tplRows as List).isEmpty ? null : tplRows.first,
+        'jobs': jobsRaw,
+      };
+      unawaited(WaDeviceCache.write('followup', raw));
+      return _build(raw, isOfficialTransport);
     } on PostgrestException catch (e) {
       if (_isMissingSchema(e)) {
         return WaOilFollowupSnapshot(
@@ -144,8 +114,76 @@ class WaOilFollowupService {
     }
   }
 
+  /// آخر حالة محفوظة على الجهاز — للعرض الفوري قبل رد الخادم.
+  Future<WaOilFollowupSnapshot?> loadCached({
+    bool isOfficialTransport = true,
+  }) async {
+    final raw = WaDeviceCache.asMap(await WaDeviceCache.read('followup'));
+    if (raw == null) return null;
+    try {
+      return _build(raw, isOfficialTransport);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<WaOilFollowupSummary?> loadSummaryCached({
+    bool isOfficialTransport = true,
+  }) async {
+    final snap = await loadCached(isOfficialTransport: isOfficialTransport);
+    return snap == null ? null : _summary(snap);
+  }
+
+  WaOilFollowupSnapshot _build(
+    Map<String, dynamic> raw,
+    bool isOfficialTransport,
+  ) {
+    final ruleRow = raw['rule'];
+    var rule = ruleRow != null
+        ? WaOilFollowupRule.fromMap(Map<String, dynamic>.from(ruleRow))
+        : WaOilFollowupRule.defaults();
+    rule = WaOilFollowupRule(
+      enabled: rule.enabled,
+      delayValue: rule.delayValue,
+      delayUnit: rule.delayUnit,
+      quietHours: rule.quietHours,
+      bodyTemplate: WaOilFollowupCopy.ensureDefault(
+        rule.bodyTemplate,
+        rule.delayUnit,
+      ),
+    );
+
+    final tpl = raw['tpl'];
+    String? lastErr;
+    var tplStatus = WaFollowupTemplateUiStatus.none;
+    if (!isOfficialTransport) {
+      tplStatus = WaFollowupTemplateUiStatus.qrReady;
+    } else if (tpl is Map) {
+      final row = Map<String, dynamic>.from(tpl);
+      lastErr = row['last_error']?.toString();
+      tplStatus = _mapTemplateStatus(row['status']?.toString());
+    } else if (rule.bodyTemplate.trim().isNotEmpty) {
+      tplStatus = WaFollowupTemplateUiStatus.draft;
+    }
+
+    final jobs = ((raw['jobs'] as List<dynamic>?) ?? const [])
+        .map((e) => WaOilFollowupJob.fromMap(Map<String, dynamic>.from(e as Map)))
+        .toList();
+
+    return WaOilFollowupSnapshot(
+      rule: rule,
+      templateStatus: tplStatus,
+      templateLastError: lastErr,
+      upcoming: jobs,
+      isOfficialTransport: isOfficialTransport,
+    );
+  }
+
   Future<WaOilFollowupSummary> loadSummary({bool isOfficialTransport = true}) async {
-    final snap = await load(isOfficialTransport: isOfficialTransport);
+    return _summary(await load(isOfficialTransport: isOfficialTransport));
+  }
+
+  WaOilFollowupSummary _summary(WaOilFollowupSnapshot snap) {
     return WaOilFollowupSummary(
       enabled: snap.rule.enabled,
       delayValue: snap.rule.delayValue,

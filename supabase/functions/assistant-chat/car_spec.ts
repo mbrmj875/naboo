@@ -292,15 +292,23 @@ function toRow(r: SpecRow, make: string, model: string): Record<string, unknown>
   return {
     model: `${make} ${model} ${years}`.trim(),
     capacity_l: r.oil_capacity_l == null ? undefined : Number(r.oil_capacity_l),
-    oil: r.viscosity_primary ?? undefined,
-    oil_alt: r.viscosity_alt ?? undefined,
+    // الوسم داخل اللزوجة نفسها: النموذج كان يُسقط oil_note أحياناً (جارجر 2026-12-02).
+    oil: r.viscosity_primary
+      ? String(r.notes ?? '').startsWith('official:US') ? `${r.viscosity_primary} ${US_VISC_TAG}` : r.viscosity_primary
+      : undefined,
+    oil_alt: allowedAlt(r),
     spec: r.oil_spec ?? undefined,
-    filter: Array.isArray(r.oil_filter_refs) && r.oil_filter_refs.length ? (r.oil_filter_refs as string[]).join('، ') : undefined,
-    interval_km: r.interval_km ?? undefined,
-    ...intervalNote(r.notes),
+    // رقم واحد للفلتر (نقاش Instinct 2026-12-02): أربعة أرقام تربك العامل.
+    filter: Array.isArray(r.oil_filter_refs) && r.oil_filter_refs.length ? String(r.oil_filter_refs[0]) : undefined,
+    // فترة من مواقع الزيوت (15 ألف) لا تصلح لحر العراق؛ بلا دليل رسمي نعطي فترة الاستعمال القاسي التقديرية.
+    // الدليل الأمريكي فترته بالأميال لطرق أمريكا (8000 كم)، لا تصلح للعراق: نعطي التقدير العراقي.
+    ...(off.source && !String(r.notes ?? '').startsWith('official:US') && (r.interval_km || intervalNote(r.notes).interval_note)
+      ? { interval_km: r.interval_km ?? undefined, ...intervalNote(r.notes) }
+      : { interval_note: IRAQ_INTERVAL_GUESS }),
     engine: r.engine ?? undefined,
-    ...fluidCols(r.fluids as Fluids | null | undefined),
-    ...off,
+    // بلا دليل رسمي: نوع السائل فقط بلا كمية، فالكمية من مواقع غير رسمية تُقال بثقة كاذبة.
+    ...fluidCols(r.fluids as Fluids | null | undefined, !off.source),
+    ...(off.source ? off : UNOFFICIAL_NOTES),
     confidence: r.confidence,
     sources: r.sources ?? [],
   };
@@ -316,6 +324,13 @@ export function officialNote(notes: unknown): Record<string, string> {
   // دليل المالك لا يذكر رقم الفلتر؛ رقمه من مواقع القطع.
   const filter_note = 'رقم الفلتر من مواقع القطع لا من الدليل الرسمي';
   if (n.startsWith('official:ME')) return { source: 'دليل المالك الرسمي (الشرق الأوسط)', filter_note };
+  // دليل رسمي لسوق غير خليجي يذكر العراق في جدول الزيوت (مثل ألميرا N17 من موقع نيسان جنوب أفريقيا).
+  if (n.startsWith('official:INTL')) {
+    return {
+      source: 'دليل نيسان الرسمي لسوق غير خليجي (موقع نيسان جنوب أفريقيا)، وجدول الزيوت فيه يذكر العراق',
+      filter_note,
+    };
+  }
   if (n.startsWith('official:US')) {
     return {
       source: 'دليل المالك الرسمي الأمريكي',
@@ -326,10 +341,48 @@ export function officialNote(notes: unknown): Record<string, string> {
   return {};
 }
 
+/** يُلصق باللزوجة في صف الدليل الأمريكي. */
+export const US_VISC_TAG = '(حسب الدليل الأمريكي، قد تختلف للخليجي)';
+
+/** بلا دليل رسمي: فترة الاستعمال القاسي (حر وغبار) كما في أدلة الشرق الأوسط الرسمية (5000–7500 كم). */
+export const IRAQ_INTERVAL_GUESS = 'تقديري للعراق (حر وغبار): كل 5000 إلى 7500 كم، لأن الدليل لا يذكر فترة';
+
+/** كل اللزوجات البديلة: العمود يحمل واحدة، والبقية في notes («لزوجات مسموحة أيضاً في الدليل: 5W-30, 10W-30»). */
+export function allowedAlt(r: SpecRow): string | undefined {
+  const more = /لزوجات مسموحة أيضاً في الدليل: ([^|]+)/.exec(String(r.notes ?? ''))?.[1] ?? '';
+  const all = [String(r.viscosity_alt ?? ''), ...more.split(/[,،]/)].map((x) => normViscosity(x)).filter((x): x is string => !!x);
+  const uniq = [...new Set(all)].filter((x) => x !== normViscosity(String(r.viscosity_primary ?? '')));
+  return uniq.length ? uniq.join('، ') : undefined;
+}
+
+/** فرق كبير بين الدليل والمحلات (0.7 لتر فأكثر): غالباً محرك مختلف عن محرك الدليل. */
+export function capacityGap(official: unknown, shops: unknown): string | undefined {
+  const a = Number(official), b = Number(shops);
+  if (!(a > 0 && b > 0) || Math.abs(a - b) < 0.7) return undefined;
+  return `فرق كبير: الدليل ${a} لتر والمحلات ${Math.round(b * 10) / 10} لتر. قد يكون المحرك غير محرك الدليل، فتأكد من المحرك قبل الصب واملأ لحد علامة العصا`;
+}
+
+/** مدى السعة للصف غير الرسمي: من رقم المصدر ورقم المحلات. */
+export function capacityRange(row: Record<string, unknown>, shopsLiters?: number | null): string | undefined {
+  if (row.source || row.capacity_l == null) return undefined;
+  const a = Number(row.capacity_l);
+  const b = shopsLiters ? Math.round(Number(shopsLiters) * 10) / 10 : a;
+  const lo = Math.min(a, b), hi = Math.max(a, b);
+  const txt = hi - lo >= 0.15 ? `${lo.toFixed(1)}–${hi.toFixed(1)} لتر` : `حوالي ${lo.toFixed(1)} لتر`;
+  return `${txt} (غير مؤكد)، املأ لحد علامة العصا`;
+}
+
+/** وسوم الصف غير الرسمي (نقاش Instinct 2026-12-02): كل سطر يقول مصدره. */
+export const UNOFFICIAL_NOTES: Record<string, string> = {
+  oil_note: 'اللزوجة الشائعة لا الرسمية: غير مؤكد، تأكد من غطاء الزيت',
+  filter_note: 'رقم شائع من مواقع القطع، تحقق من الفلتر القديم',
+  fluids_note: 'أنواع السوائل غير مؤكدة وبلا كمية: املأ لحد العلامة',
+};
+
 /** الدليل الرسمي يذكر فترتين: العراق حر وغبار، فالمحفوظة هي فترة الاستعمال القاسي. */
 export function intervalNote(notes: unknown): Record<string, string> {
   const m = /الفترة العادية (\d+) كم، والقاسية \(حر وغبار\) (\d+) كم/.exec(String(notes ?? ''));
-  return m ? { interval_note: `فترة الغيار للظروف القاسية (حر وغبار العراق) ${m[2]} كم، والعادية في الدليل ${m[1]} كم` } : {};
+  return m ? { interval_note: `رسمي من الدليل: كل ${m[1]} كم بالاستعمال العادي، وكل ${m[2]} كم بالاستعمال القاسي (طرق ترابية أو غبار أو حر شديد أو مشاوير قصيرة). اذكر الاثنين ولا تختر عن العامل` } : {};
 }
 
 const FLUID_LABEL: Record<(typeof FLUID_KEYS)[number], string> = {
@@ -338,13 +391,13 @@ const FLUID_LABEL: Record<(typeof FLUID_KEYS)[number], string> = {
 };
 
 /** كل سائل نصاً واحداً جاهزاً للعرض: «ATF WS — 3.5 لتر». */
-export function fluidCols(f?: Fluids | null): Record<string, string> {
+export function fluidCols(f?: Fluids | null, typeOnly = false): Record<string, string> {
   const out: Record<string, string> = {};
   if (!f) return out;
   for (const k of FLUID_KEYS) {
     const x = f[k];
     if (!x?.type) continue;
-    out[FLUID_LABEL[k]] = [x.type, x.color, x.capacity_l ? `${x.capacity_l} لتر` : null].filter(Boolean).join(' — ');
+    out[FLUID_LABEL[k]] = [x.type, x.color, x.capacity_l && !typeOnly ? `${x.capacity_l} لتر` : null].filter(Boolean).join(' — ');
   }
   return out;
 }
@@ -379,7 +432,42 @@ export async function carSpec(q: CarQuery, deps: LookupDeps): Promise<{ result: 
   if (year) sel = sel.lte('year_from', year).gte('year_to', year);
   if (engine) sel = sel.eq('engine', engine);
   const found = await sel.order('hits', { ascending: false }).limit(5);
-  const rowsFound = (found.data ?? []) as SpecRow[];
+  let rowsFound = (found.data ?? []) as SpecRow[];
+  // المحلات تكتب سعة قريبة خطأً (صني 2020+ «1.5» ومحركها الرسمي 1.6 HR16DE): نأخذ الصف الرسمي الوحيد لتلك السنة.
+  let engineMismatch: string | undefined;
+  if (engine && !rowsFound.length && year) {
+    const alt = await deps.admin.from('assistant_car_specs').select('*').eq('make', mk).eq('model', model)
+      .lte('year_from', year).gte('year_to', year).like('notes', 'official:%').limit(3);
+    const offRows = (alt.data ?? []) as SpecRow[];
+    const near = offRows.length === 1 && Math.abs(Number(offRows[0].engine) - Number(engine)) <= 0.15 ? offRows[0] : undefined;
+    if (near) {
+      rowsFound = [near];
+      engineMismatch = `كُتب المحرك ${engine} والدليل الرسمي لهذه السنة لمحرك ${near.engine}. لا تعطِ الكمية كأنها مؤكدة: اسأل «${near.engine} لو ${engine}؟». إن كان ${near.engine} فالكمية من الدليل، وإن لم يتأكد فالكمية غير مؤكدة واملأ لحد علامة العصا`;
+    }
+  }
+  // المحرك غير مذكور وللسنة أكثر من محرك رسمي: نبدأ بالأشيع في بطاقات المحلات لتلك السنوات
+  // (سبورتاج 2023 في العراق 2.0 لا 1.6 تيربو)، لا بالأكثر سؤالاً.
+  let commonEngine: string | undefined;
+  const engs = new Set(rowsFound.map((r) => r.engine).filter(Boolean));
+  let unlistedEngines: string[] = [];
+  if (!engine && year && engs.size > 0) {
+    const ff = await deps.admin.from('assistant_field_facts').select('engine').eq('make', mk).eq('model', model)
+      .gte('year', year - 1).lte('year', year + 1).limit(500);
+    const n = new Map<string, number>();
+    const other = new Map<string, number>();
+    for (const r of (ff.data ?? []) as { engine?: string }[]) {
+      if (!r.engine) continue;
+      const m = engs.has(r.engine) ? n : other;
+      m.set(r.engine, (m.get(r.engine) ?? 0) + 1);
+    }
+    // إلنترا 2014: الدليل 1.8 و2.0، وفي العراق 1.6 كثير ولا يغطيه الدليل.
+    unlistedEngines = [...other.entries()].filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).map(([e]) => e);
+    const top = [...n.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (top && engs.size > 1) {
+      commonEngine = top[0];
+      rowsFound = [...rowsFound.filter((r) => r.engine === commonEngine), ...rowsFound.filter((r) => r.engine !== commonEngine)];
+    }
+  }
   const hit = rowsFound.find((r) => r.confidence === 'verified' || r.locked) ?? rowsFound[0];
   const otherEngines = engine ? [] : [...new Set(rowsFound.map((r) => r.engine).filter((e) => e && e !== hit?.engine))];
   const extraGuide = { from: 'guide', ...(otherEngines.length ? { other_engines: otherEngines, note: 'المحرك غير محدد: هذا الأشيع، واذكر البقية' } : {}) };
@@ -387,7 +475,24 @@ export async function carSpec(q: CarQuery, deps: LookupDeps): Promise<{ result: 
   // الدليل القديم فيه زيت المحرك فقط: يُعاد البحث مرة لملء بقية السوائل.
   if (trusted && (hit.fluids || deps.noRefresh)) {
     await deps.admin.from('assistant_car_specs').update({ hits: Number(hit.hits ?? 0) + 1 }).eq('id', hit.id);
-    return { result: ok([toRow(hit, mk, model)], extraGuide), usage: ZERO_USAGE, usedWeb: false };
+    const row = toRow(hit, mk, model);
+    if (engineMismatch) {
+      // محركان مختلفان (HR15DE 3.0 لتر وHR16DE 4.1): الكمية مشروطة بالمحرك، لا جواباً مؤكداً.
+      row.engine_note = engineMismatch;
+      if (row.capacity_l != null) row.capacity_if_engine = `${row.capacity_l} لتر إذا كان المحرك ${hit.engine}`;
+      delete row.capacity_l;
+    }
+    // التاهو 5.3 و6.2 بنفس الزيت والكمية في الدليل: الجواب للمحركين، بلا سؤال على العامل.
+    const sameAll = otherEngines.length > 0 && rowsFound.every((r) => (r.confidence === 'verified' || r.locked) &&
+      Number(r.oil_capacity_l) === Number(hit.oil_capacity_l) && r.viscosity_primary === hit.viscosity_primary);
+    if (commonEngine && commonEngine === hit.engine && !sameAll) row.engine_pick = `المحرك لم يُذكر، و${hit.engine} هو الأشيع في محلات نابو لهذه السنوات`;
+    if (!engine && !sameAll && otherEngines.length) {
+      const others = rowsFound.filter((r) => r.engine && r.engine !== hit.engine && (r.confidence === 'verified' || r.locked) && r.oil_capacity_l);
+      if (others.length) row.other_engines_capacity = `لو محركها غير ${hit.engine} فالكمية تختلف: ` + others.map((r) => `${r.engine}: ${Number(r.oil_capacity_l)} لتر${r.viscosity_primary && r.viscosity_primary !== hit.viscosity_primary ? ` ${r.viscosity_primary}` : ''}`).join('، ');
+    }
+    if (unlistedEngines.length) row.unlisted_engine = `في المحلات محرك ${unlistedEngines.join(' و')} أيضاً والدليل لا يغطيه: إن كان المحرك ${unlistedEngines.join(' أو ')} فهذه الكمية لا تنطبق، واسأل عن المحرك`;
+    if (sameAll) row.same_all_engines = `نفس الزيت والكمية لمحركات ${[hit.engine, ...otherEngines].join(' و')}`;
+    return { result: ok([row], sameAll ? { from: 'guide' } : extraGuide), usage: ZERO_USAGE, usedWeb: false };
   }
 
   // مصدر واحد حديث (أقل من 30 يوماً) بسوائله: لا يُعاد البحث مع كل سؤال، فلا تتكرر الكلفة.

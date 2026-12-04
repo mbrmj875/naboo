@@ -142,6 +142,30 @@ class OilChangeWhatsappGatewayService {
   /// تذكير الدين التلقائي: يرفع القالب لمراجعة ميتا (المعتمد لا يُعاد).
   /// الحالة: approved | pending | rejected | none | not_official، أو null
   /// إن تعذّر الاتصال.
+  /// رفع قالب رسالة جماعية للمحل إلى ميتا (رقم المحل الخاص فقط).
+  Future<({bool ok, String? status, String? messageAr})> submitCampaignTemplate(
+    String templateId,
+  ) async {
+    final data = await _invoke({
+      'action': 'submit_campaign_template',
+      'template_id': templateId,
+    });
+    return (
+      ok: data?['ok'] == true,
+      status: data?['status']?.toString(),
+      messageAr: data?['message_ar']?.toString(),
+    );
+  }
+
+  /// يسأل ميتا عن حالة قوالب الرسائل الجماعية المعلّقة (أو كلها).
+  Future<int> refreshCampaignTemplates({bool all = false}) async {
+    final data = await _invoke({
+      'action': 'campaign_template_status',
+      'all': all,
+    });
+    return (data?['changed'] as num?)?.toInt() ?? 0;
+  }
+
   Future<String?> submitDebtReminderTemplate() async {
     final data = await _invoke({'action': 'submit_debt_reminder_template'});
     return data?['status']?.toString();

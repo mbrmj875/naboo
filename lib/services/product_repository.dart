@@ -754,8 +754,56 @@ class ProductRepository {
         whereArgs: [productId],
       );
       await _enqueueProductMutation(txn, productId, 'UPDATE');
+      await _syncFluidParentActive(txn, productId);
     });
     CloudSyncService.instance.scheduleSyncSoon();
+  }
+
+  /// أب عائلة الزيت/الهيدروليك نشط ما دامت فيه لزوجة نشطة: حذف آخر لزوجة
+  /// يعطّله (وإلا بقي أباً فارغاً مخفياً لا يُحذف من أي شاشة)، وإرجاع لزوجة
+  /// يعيده. يُزامَن كأي تعديل على المنتج.
+  Future<void> _syncFluidParentActive(DatabaseExecutor txn, int childId) async {
+    final child = await txn.query(
+      'products',
+      columns: ['parentProductId'],
+      where: 'id = ?',
+      whereArgs: [childId],
+      limit: 1,
+    );
+    final parentId =
+        child.isEmpty ? null : (child.first['parentProductId'] as num?)?.toInt();
+    if (parentId == null || parentId <= 0) return;
+    final parent = await txn.query(
+      'products',
+      columns: ['isActive', 'variantKind'],
+      where: 'id = ?',
+      whereArgs: [parentId],
+      limit: 1,
+    );
+    if (parent.isEmpty) return;
+    final kind = (parent.first['variantKind'] as num?)?.toInt() ?? 0;
+    if (kind != ProductVariantKind.hydraulicFamily &&
+        kind != ProductVariantKind.oilFamily) {
+      return;
+    }
+    final alive = Sqflite.firstIntValue(
+          await txn.rawQuery(
+            'SELECT COUNT(*) FROM products '
+            'WHERE parentProductId = ? AND IFNULL(isActive, 1) = 1',
+            [parentId],
+          ),
+        ) ??
+        0;
+    final want = alive > 0 ? 1 : 0;
+    final now = (parent.first['isActive'] as num?)?.toInt() ?? 1;
+    if (now == want) return;
+    await txn.update(
+      'products',
+      {'isActive': want, 'updatedAt': DateTime.now().toIso8601String()},
+      where: 'id = ?',
+      whereArgs: [parentId],
+    );
+    await _enqueueProductMutation(txn, parentId, 'UPDATE');
   }
 
 
@@ -1699,6 +1747,7 @@ class ProductRepository {
         whereArgs: [productId],
       );
       await _enqueueProductMutation(txn, productId, 'UPDATE');
+      await _syncFluidParentActive(txn, productId);
     });
     CloudSyncService.instance.scheduleSyncSoon();
     await BusinessAuditLogService.instance.record(

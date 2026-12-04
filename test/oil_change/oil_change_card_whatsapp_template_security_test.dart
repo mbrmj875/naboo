@@ -59,7 +59,12 @@ void main() {
         productsSummary: 'فلتر هواء K&N',
       );
 
-      expect(params.keys.toSet(), _requiredTemplateKeys);
+      // المفاتيح القديمة كاملة (احتياط القالب الطويل) + أسطر القالب الجديد line_*.
+      expect(
+        params.keys.where((k) => !k.startsWith('line_')).toSet(),
+        _requiredTemplateKeys,
+      );
+      expect(params.keys.where((k) => k.startsWith('line_')), isNotEmpty);
       for (final entry in params.entries) {
         expect(
           _isMetaSafeParam(entry.value),

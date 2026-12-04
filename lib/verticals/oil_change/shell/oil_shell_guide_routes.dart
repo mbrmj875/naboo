@@ -35,6 +35,7 @@ import '../screens/oil_change_form_screen.dart';
 import '../screens/oil_change_ratings_screen.dart';
 import '../screens/oil_change_service_form_screen.dart';
 import '../screens/oil_change_services_screen.dart';
+import '../screens/oil_change_whatsapp_campaigns_screen.dart';
 import '../screens/oil_change_whatsapp_connect_screen.dart';
 import '../screens/oil_change_whatsapp_messages_screen.dart';
 import '../screens/whatsapp_customer_queue_screen.dart';
@@ -70,6 +71,10 @@ final Map<String, OilGuideRoute> _extras = {
   AppContentRoutes.oilWhatsappResponder: OilGuideRoute(
     (_) => const WhatsappResponderPageScreen(),
     parentRouteId: AppContentRoutes.oilWhatsappMessages,
+  ),
+  AppContentRoutes.oilWhatsappCampaigns: OilGuideRoute(
+    (_) => const OilChangeWhatsappCampaignsScreen(),
+    parentRouteId: AppContentRoutes.oilWhatsappConnect,
   ),
   AppContentRoutes.oilWhatsappQueue: OilGuideRoute(
     (_) => const WhatsappCustomerQueueScreen(),

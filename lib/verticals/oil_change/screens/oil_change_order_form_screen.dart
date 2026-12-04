@@ -93,7 +93,8 @@ import '../services/oil_change_checkout_service.dart';
 import '../services/oil_change_post_sale_service.dart';
 import '../services/oil_change_whatsapp_notify_service.dart';
 import '../services/wa_oil_followup_scheduler.dart';
-import '../widgets/wa_reminder_consent_tile.dart';
+import '../services/wa_followup_period.dart';
+import '../widgets/wa_reminder_line.dart';
 import '../utils/oil_change_whatsapp_user_messages.dart';
 import '../services/oil_change_product_scan.dart';
 import '../../../utils/customer_phone_launch.dart';
@@ -364,9 +365,13 @@ class _OilChangeOrderFormScreenState extends State<OilChangeOrderFormScreen> {
   bool? _waAutoAfterSave;
   bool? _waManualAfterSave;
   bool? _waAskRatingAfterSave;
-  bool _waReminderConsent = true;
-  WaRecipientConsentStatus _waReminderPrior = WaRecipientConsentStatus.none;
-  String _waReminderCheckedPhone = '';
+  /// سطر التذكير: ما على السيرفر لهذه السيارة/الزبون، واختيار الموظف في هذه البطاقة.
+  WaFollowupCardInfo? _waReminderInfo;
+  bool _waReminderLoading = false;
+  WaReminderPick? _waReminderPick;
+  String? _waReminderInfoKey;
+  int _waReminderSeq = 0;
+  Timer? _waReminderDebounce;
   Timer? _plateVehicleSyncDebounce;
   bool _vehicleSyncInFlight = false;
   bool _vehicleSyncQueued = false;
@@ -475,7 +480,10 @@ class _OilChangeOrderFormScreenState extends State<OilChangeOrderFormScreen> {
     // مسار العداد: القراءة السابقة من سجل السيارة، والتنبيه إن قلّت.
     _deviceSerial.addListener(_schedulePreviousOdometer);
     _odometerCurrent.addListener(_onOdometerCurrentChanged);
-    _customerPhone.addListener(_onCustomerPhoneForReminder);
+    _customerPhone.addListener(_onReminderInputsChanged);
+    _deviceSerial.addListener(_onReminderInputsChanged);
+    // مدة المحل تظهر في السطر من أول فتح، قبل كتابة اللوحة أو الهاتف.
+    _onReminderInputsChanged();
     _customerPhone.addListener(_onCustomerPhoneForLink);
     unawaited(WaOilFollowupScheduler.instance.flushPending());
     // لا مزامنة زيارة تلقائية عند الكتابة في الاسم — التعبئة فقط باختيار من قائمة الاقتراحات.
@@ -685,17 +693,53 @@ class _OilChangeOrderFormScreenState extends State<OilChangeOrderFormScreen> {
     );
   }
 
-  /// زبون سبق أن رفض لا يعود مشتركًا لأن الخيار مفعّل تلقائيًا.
-  Future<void> _onCustomerPhoneForReminder() async {
-    final phone = _customerPhone.text.trim();
-    if (phone.length != 11 || phone == _waReminderCheckedPhone) return;
-    _waReminderCheckedPhone = phone;
-    final prior = await WaOilFollowupScheduler.instance.recipientConsentStatus(phone);
-    if (!mounted || _customerPhone.text.trim() != phone) return;
-    setState(() {
-      _waReminderPrior = prior;
-      _waReminderConsent = prior == WaRecipientConsentStatus.none;
+  /// لوحة السيارة كما يُحفظ بها التذكير (نفس توحيد البحث باللوحة).
+  String get _waReminderPlateKey =>
+      OilChangeLookupNormalize.normalizePlateKey(_deviceSerial.text);
+
+  /// مدة السيارة المحفوظة وحالة الزبون تُقرأ من السيرفر كلما تغيّرت اللوحة أو الهاتف.
+  void _onReminderInputsChanged() {
+    _waReminderDebounce?.cancel();
+    _waReminderDebounce = Timer(const Duration(milliseconds: 600), () {
+      unawaited(_loadReminderInfo());
     });
+  }
+
+  Future<void> _loadReminderInfo({bool force = false}) async {
+    final plate = _waReminderPlateKey;
+    final phone = _customerPhone.text.trim();
+    final key = '${plate.length >= 3 ? plate : ''}|${phone.length == 11 ? phone : ''}';
+    if (!force && key == _waReminderInfoKey) return;
+    _waReminderInfoKey = key;
+    final seq = ++_waReminderSeq;
+    if (mounted) setState(() => _waReminderLoading = true);
+    final info = await WaOilFollowupScheduler.instance.cardInfo(
+      plateKey: plate.length >= 3 ? plate : null,
+      phone: phone.length == 11 ? phone : null,
+    );
+    if (!mounted || seq != _waReminderSeq) return;
+    setState(() {
+      _waReminderInfo = info;
+      _waReminderLoading = false;
+      // تعذر الاتصال: يُعاد المحاولة عند التغيير التالي.
+      if (info == null) _waReminderInfoKey = null;
+    });
+  }
+
+  Future<void> _openReminderPeriodSheet() async {
+    final current =
+        _waReminderPick?.choice ?? _waReminderInfo?.saved ?? WaFollowupChoice.shopDefault;
+    if (_waReminderInfo == null && !_waReminderLoading) {
+      unawaited(_loadReminderInfo(force: true));
+    }
+    final pick = await WaReminderPeriodSheet.show(
+      context,
+      info: _waReminderInfo,
+      current: current,
+      plateLabel: _deviceSerial.text.trim(),
+    );
+    if (pick == null || !mounted) return;
+    setState(() => _waReminderPick = pick);
   }
 
   Future<void> _warmPostSaveSettings() async {
@@ -3590,7 +3634,9 @@ class _OilChangeOrderFormScreenState extends State<OilChangeOrderFormScreen> {
     _guideListenable?.removeListener(_onGuideControllerChanged);
     _guideListenable = null;
     _customerName.removeListener(_onCustomerNameTyped);
-    _customerPhone.removeListener(_onCustomerPhoneForReminder);
+    _customerPhone.removeListener(_onReminderInputsChanged);
+    _deviceSerial.removeListener(_onReminderInputsChanged);
+    _waReminderDebounce?.cancel();
     _customerPhone.removeListener(_onCustomerPhoneForLink);
     _customerName.dispose();
     _customerFocus.dispose();

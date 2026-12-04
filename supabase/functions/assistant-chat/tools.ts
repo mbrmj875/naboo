@@ -334,6 +334,39 @@ export const TOOL_DEFS: Record<string, ToolDef> = {
       note: str('ملاحظة إن ذكرها'),
     }, ['amount', 'type']),
   },
+  campaign_status: {
+    description: 'الرسائل الجماعية (عروض وتهاني لزبائن المحل بواتساب): هل متاحة للمحل، عدد الزبائن برقم واتساب، رصيد الرسائل، الرسالة الجارية وتقدمها وسبب توقفها، آخر الرسائل، والقوالب المعتمدة والتي تنتظر واتساب والجاهزة. كل زبون = رسالتين من الرصيد.',
+    parameters: obj({}),
+  },
+  campaign_audience: {
+    description: 'كم زبون يصله اختيار معيّن وكم يكلف قبل الإرسال: كل الزبائن (بلا معطيات)، أو الغائبون أكثر من absent_days يوماً، و/أو أصحاب سيارات معيّنة. list_cars=true يرجع السيارات المسجلة وعدد زبائن كل منها.',
+    parameters: obj({
+      absent_days: int('غائب عن المحل أكثر من هذه الأيام، إن قالها'),
+      cars: { type: 'array', items: { type: 'string' }, maxItems: 10, description: 'أسماء السيارات كما قالها (كامري، النترا…)' },
+      list_cars: bool('اعرض السيارات المسجلة فقط'),
+    }),
+  },
+  propose_campaign: {
+    description: 'اعرض بطاقة رسالة جماعية (عرض/تهنئة لزبائن المحل) بالقالب والعدد والكلفة والرسالة كما تصل، ليضغط صاحب المحل «أرسل». لا ترسل شيئاً بنفسك. إن رجع ask_template فاسأل «أي قالب؟» والأزرار تظهر. ask_offer: اسأل عن العرض نفسه (يظهر مكان {العرض}). no_approved_template: قل لا قالب معتمد بعد، واقترح قالباً جاهزاً من ready_templates (propose_campaign_template). campaign_running: رسالة سابقة لم تنتهِ. insufficient_balance: اذكر المطلوب والرصيد ودلّه على المحفظة. not_allowed: يحتاج رقم واتساب خاص بالمحل. no_recipients / no_car_match: قل ذلك. عند النجاح قل «جهّزت البطاقة… اضغط «أرسل»» واذكر العدد والكلفة.',
+    parameters: obj({
+      template: str('اسم القالب المعتمد كما قاله أو كما في الأزرار'),
+      offer: str('نص العرض كما قاله (سطر واحد)'),
+      absent_days: int('للغائبين أكثر من هذه الأيام فقط'),
+      cars: { type: 'array', items: { type: 'string' }, maxItems: 10, description: 'لأصحاب هذه السيارات فقط' },
+    }),
+  },
+  propose_campaign_control: {
+    description: 'بطاقة لإلغاء باقي الرسالة الجماعية الجارية (cancel) أو إكمال رسالة متوقفة بعد حل سببها (resume). no_open_campaign: لا رسالة جارية.',
+    parameters: obj({ action: str('cancel أو resume', { enum: ['cancel', 'resume'] }) }, ['action']),
+  },
+  propose_campaign_template: {
+    description: 'بطاقة لرفع قالب رسالة جماعية لواتساب للموافقة: قالب جاهز باسمه (ready)، أو نص يكتبه صاحب المحل (title + body) بالمتغيرات {الاسم} {المحل} {السيارة} {العرض} فقط. لا يبدأ النص ولا ينتهي بمتغير. إن رجع problem فاقرأه له واقترح تصحيحاً. ask_ready: اسأل أي قالب جاهز والأزرار تظهر.',
+    parameters: obj({
+      ready: str('اسم القالب الجاهز'),
+      title: str('اسم قالبه الخاص'),
+      body: str('نص قالبه الخاص كما أملاه'),
+    }),
+  },
   propose_debt_payment: {
     description: 'اعرض بطاقة تسديد دين زبون (استلام مبلغ منه) ليؤكدها المستخدم. إن رجع ask_amount فاسأل عن المبلغ وحده واذكر الدين. إن رجع ask_customer فاسأل «أي واحد؟» بجملة والأزرار تظهر له، ثم أعد الاستدعاء بالاسم الذي اختاره. إن رجع no_debt فقل ما عليه دين. إن رجع not_linked فقل إن دينه مسجّل بالاسم بلا بطاقة زبون، يسدّده من شاشة الديون بعد ربطه. لا تقل «جهزت البطاقة» إلا إذا رجع awaiting_confirm. لا تخمّن المبلغ.',
     parameters: obj({

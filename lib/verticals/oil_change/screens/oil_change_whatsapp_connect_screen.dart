@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -23,9 +24,8 @@ import '../widgets/oil_change_form_theme.dart';
 import '../widgets/oil_change_owner_pin_confirm_dialog.dart';
 import '../widgets/whatsapp_connect_method_picker.dart';
 import '../widgets/whatsapp_official_connect_panel.dart';
-import 'oil_change_whatsapp_followup_screen.dart';
+import 'oil_change_whatsapp_messages_hub_screen.dart';
 import 'oil_change_whatsapp_wallet_screen.dart';
-import '../services/wa_oil_followup_service.dart';
 
 /// شاشة ربط واتساب المحل — ثلاث طرق: Meta مباشرة / رقم نابو الرسمي / QR.
 class OilChangeWhatsappConnectScreen extends StatefulWidget {
@@ -88,12 +88,26 @@ class _OilChangeWhatsappConnectScreenState
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    // آخر ما رأته الصفحة (بعد ربط أو فصل) يصبح بداية الفتح القادم.
+    final rec = _record;
+    if (rec != null) {
+      unawaited(OilChangeWhatsappGatewayRepository.instance.saveSnapshot(
+        WhatsappGatewaySnapshot(
+          record: rec,
+          reminderReady: _reminderReady,
+          onboardingStep: _onboardingStep,
+          onboardingError: _onboardingError,
+        ),
+      ));
+    }
     _pollTimer?.cancel();
     _qrRefreshTimer?.cancel();
     _readyPollTimer?.cancel();
     super.dispose();
   }
 
+  /// يعرض الصفحة فوراً من آخر حالة محفوظة على الجهاز، ثم يحدّثها من الخادم
+  /// بهدوء. بلا حالة محفوظة (أول فتح) ينتظر الخادم مدة قصيرة فقط.
   Future<void> _bootstrap() async {
     setState(() {
       _loading = true;
@@ -109,14 +123,73 @@ class _OilChangeWhatsappConnectScreenState
       return;
     }
 
-    await OilChangeWhatsappGatewayService.instance.provision();
-    _record = await OilChangeWhatsappGatewayRepository.instance
-        .refreshStatusFromServer();
-    _selectedMethod = WhatsappConnectMethodX.fromRecord(_record);
-    unawaited(_loadServerStatus());
+    final repo = OilChangeWhatsappGatewayRepository.instance;
+    final cached = await repo.cachedSnapshot();
+    if (!mounted) return;
+    if (cached != null) {
+      setState(() {
+        _reminderReady = cached.reminderReady;
+        _onboardingStep = cached.onboardingStep;
+        _onboardingError = cached.onboardingError;
+        _applyRecord(cached.record, fromServer: false);
+        _loading = false;
+      });
+    }
 
-    if (_connected) {
+    final refresh = _refreshFromServer();
+    if (cached == null) {
+      // أول فتح على هذا الجهاز: لا نعلّق الصفحة على شبكة بطيئة أو مقطوعة.
+      await refresh.timeout(const Duration(seconds: 6), onTimeout: () {});
+      if (!mounted) return;
+      if (_loading) setState(() => _loading = false);
+    }
+  }
+
+  /// تحديث هادئ من الخادم: لا مؤشر تحميل، ولا يغيّر مساراً بدأه المستخدم.
+  Future<void> _refreshFromServer() async {
+    final repo = OilChangeWhatsappGatewayRepository.instance;
+    final svc = OilChangeWhatsappGatewayService.instance;
+    await svc.provision();
+    final ready = await svc.fetchReadyStatus();
+    final record = await repo.refreshStatusFromServer(ready: ready);
+    if (!mounted || record == null) return;
+
+    if (record.isConnected ||
+        record.readyState == WhatsappReadyState.ready) {
       await OilChangeWhatsappStatusStore.instance.markConnected();
+    } else {
+      await OilChangeWhatsappStatusStore.instance.markDisconnectedLocalOnly();
+    }
+    final snapshot = WhatsappGatewaySnapshot(
+      record: record,
+      reminderReady: ready.ok ? ready.reminderReady : _reminderReady,
+      onboardingStep: ready.ok ? ready.onboardingStep : _onboardingStep,
+      onboardingError: ready.ok ? ready.onboardingError : _onboardingError,
+    );
+    unawaited(repo.saveSnapshot(snapshot));
+    if (!mounted) return;
+    setState(() {
+      _reminderReady = snapshot.reminderReady;
+      _onboardingStep = snapshot.onboardingStep;
+      _onboardingError = snapshot.onboardingError;
+      // المستخدم بدأ ربطاً أثناء التحميل: لا نقلب شاشته.
+      if (_busy || _showConnectFlow || _onboardingUrl != null) {
+        _record = record;
+      } else {
+        _applyRecord(record, fromServer: true);
+      }
+      _loading = false;
+    });
+  }
+
+  /// يضبط حالة الصفحة من سجل (محفوظ أو من الخادم). داخل setState.
+  void _applyRecord(
+    TenantWhatsappGatewayRecord record, {
+    required bool fromServer,
+  }) {
+    _record = record;
+    _selectedMethod = WhatsappConnectMethodX.fromRecord(_record);
+    if (_connected) {
       _pollTimer?.cancel();
       _readyPollTimer?.cancel();
       _showConnectFlow = false;
@@ -124,35 +197,27 @@ class _OilChangeWhatsappConnectScreenState
       _qrBase64 = null;
       _pairingCode = null;
       _onboardingUrl = null;
-    } else {
-      await OilChangeWhatsappStatusStore.instance.markDisconnectedLocalOnly();
-      _showConnectFlow = false;
-      _qrBase64 = null;
-      _pairingCode = null;
-      _pollTimer?.cancel();
-      if (_officialPreparing) {
-        _showOfficialFlow = true;
-        _officialMessage = _record?.readyStateLabelAr ??
-            'جاري تجهيز خدمة واتساب…';
-        _startReadyPolling();
-      } else if (
-        _record?.provider == TenantWhatsappProvider.cloudApi &&
-        !_connected
-      ) {
-        // مسار Meta: أظهر لوحة الرسمي لا واتس360 ولا اختيار الطرق فقط.
-        _showOfficialFlow = true;
-        _selectedMethod = WhatsappConnectMethod.metaDirect;
-        _officialMessage =
-            'لم يكتمل الربط مع Meta بعد. اتبع الخطوات لإكماله.';
-        _readyPollTimer?.cancel();
-      } else {
-        _showOfficialFlow = false;
-        _readyPollTimer?.cancel();
-      }
+      return;
     }
-
-    if (!mounted) return;
-    setState(() => _loading = false);
+    _showConnectFlow = false;
+    _qrBase64 = null;
+    _pairingCode = null;
+    _pollTimer?.cancel();
+    if (_officialPreparing) {
+      _showOfficialFlow = true;
+      _officialMessage =
+          _record?.readyStateLabelAr ?? 'جاري تجهيز خدمة واتساب…';
+      if (fromServer) _startReadyPolling();
+    } else if (_record?.provider == TenantWhatsappProvider.cloudApi) {
+      // مسار Meta: أظهر لوحة الرسمي لا واتس360 ولا اختيار الطرق فقط.
+      _showOfficialFlow = true;
+      _selectedMethod = WhatsappConnectMethod.metaDirect;
+      _officialMessage = 'لم يكتمل الربط مع Meta بعد. اتبع الخطوات لإكماله.';
+      _readyPollTimer?.cancel();
+    } else {
+      _showOfficialFlow = false;
+      _readyPollTimer?.cancel();
+    }
   }
 
   Future<void> _continueWithSelectedMethod() async {
@@ -295,17 +360,6 @@ class _OilChangeWhatsappConnectScreenState
         const SnackBar(content: Text('تعذّر فتح صفحة Meta.')),
       );
     }
-  }
-
-  Future<void> _loadServerStatus() async {
-    final result =
-        await OilChangeWhatsappGatewayService.instance.fetchReadyStatus();
-    if (!mounted || !result.ok) return;
-    setState(() {
-      _reminderReady = result.reminderReady;
-      _onboardingStep = result.onboardingStep;
-      _onboardingError = result.onboardingError;
-    });
   }
 
   void _startReadyPolling() {
@@ -816,6 +870,8 @@ class _OilChangeWhatsappConnectScreenState
                             isOfficialTransport: _guideConnectedPreview
                                 ? true
                                 : _record?.isOfficialTransport == true,
+                            provider: _record?.provider ??
+                                TenantWhatsappProvider.dualhook,
                             onDisconnect: _guideConnectedPreview
                                 ? () {}
                                 : () => unawaited(_disconnectWithPin()),
@@ -1031,6 +1087,7 @@ class _ConnectedPanel extends StatefulWidget {
     required this.methodLabel,
     required this.usesQr,
     required this.isOfficialTransport,
+    this.provider = TenantWhatsappProvider.dualhook,
     required this.onDisconnect,
     required this.onRelink,
   });
@@ -1042,6 +1099,7 @@ class _ConnectedPanel extends StatefulWidget {
   final String methodLabel;
   final bool usesQr;
   final bool isOfficialTransport;
+  final TenantWhatsappProvider provider;
   final VoidCallback onDisconnect;
   final VoidCallback onRelink;
 
@@ -1052,49 +1110,48 @@ class _ConnectedPanel extends StatefulWidget {
 class _ConnectedPanelState extends State<_ConnectedPanel> {
   int? _balance;
   bool _walletLoading = true;
-  WaOilFollowupSummary? _followupSummary;
-  bool _followupLoading = true;
 
   @override
   void initState() {
     super.initState();
     unawaited(_loadBalance());
-    unawaited(_loadFollowupSummary());
   }
 
-  Future<void> _loadFollowupSummary() async {
-    try {
-      final snap = await WaOilFollowupService.instance.loadSummary(
-        isOfficialTransport: widget.isOfficialTransport,
-      );
-      if (!mounted) return;
-      setState(() {
-        _followupSummary = snap;
-        _followupLoading = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _followupSummary = null;
-        _followupLoading = false;
-      });
-    }
-  }
+  static String _balanceKey(String uid) => 'wa_wallet_balance_v1:$uid';
 
+  /// يعرض آخر رصيد معروف على هذا الجهاز فوراً، ثم يقرأ الرصيد من الخادم.
+  /// بلا إنترنت يبقى الرصيد المحفوظ بدل «جاري قراءة الرصيد…» بلا نهاية.
   Future<void> _loadBalance() async {
+    final uid = Supabase.instance.client.auth.currentUser?.id;
+    SharedPreferences? prefs;
+    if (uid != null) {
+      try {
+        prefs = await SharedPreferences.getInstance();
+        final cached = prefs.getInt(_balanceKey(uid));
+        if (cached != null && mounted && _walletLoading) {
+          setState(() {
+            _balance = cached;
+            _walletLoading = false;
+          });
+        }
+      } catch (_) {}
+    }
     try {
-      final snap = await WaMessageWalletService.instance.load();
+      final snap = await WaMessageWalletService.instance
+          .load()
+          .timeout(const Duration(seconds: 12));
       if (!mounted) return;
+      final fresh = snap.schemaMissing ? null : snap.balance;
+      if (fresh != null && uid != null) {
+        unawaited(prefs?.setInt(_balanceKey(uid), fresh));
+      }
       setState(() {
-        _balance = snap.schemaMissing ? null : snap.balance;
+        _balance = fresh ?? _balance;
         _walletLoading = false;
       });
     } catch (_) {
       if (!mounted) return;
-      setState(() {
-        _balance = null;
-        _walletLoading = false;
-      });
+      setState(() => _walletLoading = false);
     }
   }
 
@@ -1276,14 +1333,12 @@ class _ConnectedPanelState extends State<_ConnectedPanel> {
         const SizedBox(height: 10),
         GuideAnchor(
           id: OilGuideAnchors.waFollowup,
-          child: _FollowupDetailsTile(
-            summary: _followupSummary,
-            loading: _followupLoading,
-            onTap: () async {
-              await OilChangeWhatsappFollowupScreen.open(context, isOfficialTransport: widget.isOfficialTransport);
-              if (!mounted) return;
-              await _loadFollowupSummary();
-            },
+          child: _MessagesHubTile(
+            onTap: () => OilChangeWhatsappMessagesHubScreen.open(
+              context,
+              provider: widget.provider,
+              isOfficialTransport: widget.isOfficialTransport,
+            ),
           ),
         ),
       ],
@@ -1291,59 +1346,20 @@ class _ConnectedPanelState extends State<_ConnectedPanel> {
   }
 }
 
-class _FollowupDetailsTile extends StatelessWidget {
-  const _FollowupDetailsTile({
-    required this.summary,
-    required this.loading,
-    required this.onTap,
-  });
+/// «رسائل واتساب» — كل رسالة تصل الزبون في صفحة واحدة (بدل بلاطتي الشكل والتذكير).
+class _MessagesHubTile extends StatelessWidget {
+  const _MessagesHubTile({required this.onTap});
 
-  final WaOilFollowupSummary? summary;
-  final bool loading;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final s = summary;
-    final accent = s == null || s.schemaMissing
-        ? OilChangeFormTheme.gold
-        : !s.enabled
-            ? const Color(0xFFEA580C)
-            : s.templateStatus == WaFollowupTemplateUiStatus.approved ||
-                    s.templateStatus == WaFollowupTemplateUiStatus.qrReady
-                ? AppSemanticColors.success
-                : s.templateStatus == WaFollowupTemplateUiStatus.pending
-                    ? AppSemanticColors.info
-                    : s.templateStatus == WaFollowupTemplateUiStatus.rejected
-                        ? cs.error
-                        : OilChangeFormTheme.gold;
-
-    String subtitle;
-    if (loading) {
-      subtitle = 'جاري قراءة التذكير…';
-    } else if (s == null || s.schemaMissing) {
-      subtitle = 'التذكير التلقائي · اضغط للضبط';
-    } else if (!s.enabled) {
-      subtitle = 'متوقف — اضغط للتشغيل والضبط';
-    } else if (s.templateStatus == WaFollowupTemplateUiStatus.pending) {
-      subtitle = 'بعد كل غيار · بانتظار موافقة واتساب';
-    } else if (s.templateStatus == WaFollowupTemplateUiStatus.rejected) {
-      subtitle = 'ميتا رفضت القالب — اضغط للتعديل';
-    } else if (s.templateStatus == WaFollowupTemplateUiStatus.draft) {
-      subtitle = 'مضبوط · أرسل القالب للمراجعة حتى يشتغل';
-    } else {
-      subtitle =
-          'يعمل · بعد كل غيار نرسل بعد ${s.delayUnit.labelAr(s.delayValue)}';
-    }
-
-    final badge = s == null || s.schemaMissing
-        ? null
-        : s.delayUnit.badgeShort(s.delayValue);
-
+    const accent = OilChangeFormTheme.gold;
     return Material(
       color: Colors.transparent,
       child: InkWell(
+        key: const ValueKey('wa-messages-hub-tile'),
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
         child: Ink(
@@ -1369,7 +1385,7 @@ class _FollowupDetailsTile extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: accent.withValues(alpha: 0.16),
                 ),
-                child: Icon(Icons.schedule_send_rounded, color: accent),
+                child: const Icon(Icons.mark_chat_read_rounded, color: accent),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1377,7 +1393,7 @@ class _FollowupDetailsTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'تذكير الزبون بعد الغيار',
+                      'رسائل واتساب',
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 15,
@@ -1386,7 +1402,7 @@ class _FollowupDetailsTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      subtitle,
+                      'كل ما يصل زبائنك: البطاقة، التذكير، الديون، الردود',
                       style: TextStyle(
                         fontSize: 12.5,
                         height: 1.3,
@@ -1396,22 +1412,6 @@ class _FollowupDetailsTile extends StatelessWidget {
                   ],
                 ),
               ),
-              if (badge != null && !loading)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    badge,
-                    style: TextStyle(fontWeight: FontWeight.w900, color: accent),
-                  ),
-                ),
-              const SizedBox(width: 4),
               Icon(Icons.chevron_left_rounded, color: cs.onSurfaceVariant),
             ],
           ),

@@ -74,5 +74,10 @@ void main() {
     expect(k('سائل تبريد أخضر 4 لتر'), 'general');
     expect(k('زيتون'), 'general');
     expect(k('كفر 205/55R16'), 'general');
+    // نوع «لتر» وحده لا يجعله زيتاً (قرار المالك 2026-12-02).
+    expect(k('ملمع رادياتر', 3), 'general');
+    expect(k('ماء رادياتر أخضر', 3), 'general');
+    expect(k('هيدروليك توتال', 3), 'hydraulic');
+    expect(k('زيت شل 10W40', 3), 'oil');
   });
 }

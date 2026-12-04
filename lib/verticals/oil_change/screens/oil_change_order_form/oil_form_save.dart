@@ -511,7 +511,11 @@ extension _OilFormSave on _OilChangeOrderFormScreenState {
       waAuto: waAuto,
       waManual: waManual,
       waAskRating: _waAskRatingAfterSave ?? true,
-      waReminderConsent: amending ? null : _waReminderConsent,
+      // كل زبون مشمول بالتذكير؛ «بلا تذكير» صار اختياراً للسيارة في النافذة.
+      waReminderConsent: amending ? null : true,
+      waReminderPlateKey: _waReminderPlateKey,
+      waReminderPlateDisplay: _deviceSerial.text.trim(),
+      waReminderOverride: amending ? null : _waReminderPick?.choice,
       priorOpenDebtFils: _priorOpenDebtFilsAtCheckout,
       isEdit: widget.isEdit,
       wasSuspendedSave: wasSuspendedSave,
@@ -746,6 +750,9 @@ extension _OilFormSave on _OilChangeOrderFormScreenState {
             order: job.order,
             storeTitle: job.printSettings.storeTitleLine,
             consent: job.waReminderConsent,
+            plateKey: job.waReminderPlateKey,
+            plateDisplay: job.waReminderPlateDisplay,
+            override: job.waReminderOverride,
           );
         } catch (_) {}
       }

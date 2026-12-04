@@ -1,3 +1,4 @@
+import { US_VISC_TAG } from './car_spec.ts';
 /**
  * ق3/ق4 (docs/specs/assistant_field_learning_plan_ar.md):
  * - ما تضعه المحلات فعلاً (من بطاقاتها) يُذكر بعد الرسمي، ولا يغيّره أبداً.
@@ -58,6 +59,7 @@ export function applyOrigin(row: Record<string, unknown>, notes: string, origin?
   const out: Record<string, unknown> = { ...row, origin: ORIGIN_AR[origin as Origin] };
   if (origin === 'us' && notes.startsWith('official:US')) {
     delete out.oil_note;
+    if (typeof out.oil === 'string') out.oil = out.oil.replace(` ${US_VISC_TAG}`, '');
     out.origin_note = 'السيارة أمريكية والدليل أمريكي رسمي: اللزوجة والكمية تنطبقان عليها';
   } else if (origin === 'us' && notes.startsWith('official:ME')) {
     out.origin_note = 'هذا دليل الشرق الأوسط والسيارة أمريكية: الأمريكي قد يطلب لزوجة أخف، تأكد من غطاء الزيت';

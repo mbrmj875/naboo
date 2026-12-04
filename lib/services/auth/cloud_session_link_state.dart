@@ -46,6 +46,15 @@ bool shouldShowCloudOfflineLockedBanner({
   return phase == CloudSessionLinkPhase.locked && offline && deviceOwnerBound;
 }
 
+/// السيرفر غير متاح الآن (لا إنترنت أو فشل مؤقت): أيقونة التزامن في الشريط
+/// العلوي تصبح حمراء بدل أي شريط يدفع الشاشة (طلب صاحب المشروع 2026-12-02).
+bool cloudServerUnreachable({
+  required CloudSessionLinkPhase phase,
+  required bool offline,
+}) {
+  return offline || phase == CloudSessionLinkPhase.degraded;
+}
+
 /// إعادة الربط تقبل حساب مالك هذا الجهاز فقط — لا يُربط جهاز متجر بحساب آخر.
 bool cloudReconnectAccountMatches({
   required String deviceOwnerUid,

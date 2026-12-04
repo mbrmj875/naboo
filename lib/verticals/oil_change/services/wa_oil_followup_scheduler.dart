@@ -6,14 +6,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../utils/app_logger.dart';
+import 'wa_followup_period.dart';
 
-/// ما سبق تسجيله لهذا الزبون عند هذا المتجر.
-enum WaRecipientConsentStatus { none, staffDeclined, customerOptedOut }
-
-typedef WaFollowupRpc = Future<dynamic> Function(
-  String fn,
-  Map<String, dynamic> params,
-);
+typedef WaFollowupRpc =
+    Future<dynamic> Function(String fn, Map<String, dynamic> params);
 
 /// جدولة تذكير بعد حفظ بطاقة غيار — مستقل عن إرسال البطاقة الفوري.
 ///
@@ -50,14 +46,21 @@ class WaOilFollowupScheduler {
     return _client.rpc(fn, params: params);
   }
 
-  /// [consent]: true أبلغ الموظف الزبون، false رفض الزبون فلا تذكير،
-  /// null تصحيح بطاقة فلا تتغير موافقته.
+  /// [consent]: true بطاقة جديدة (الزبون مشمول؛ لا يلغي طلبه الإيقاف بنفسه)،
+  /// false رفض صريح، null تصحيح بطاقة فلا تتغير موافقته.
+  ///
+  /// [plateKey]: لوحة السيارة الموحّدة — بها يُعرف تذكير الزيارة الأقدم فيُلغى،
+  /// وتُقرأ مدة السيارة المحفوظة. [override]: اختيار الموظف في النافذة الآن
+  /// (null = لم يغيّر، فيبقى المحفوظ للسيارة أو مدة المحل).
   Future<void> enqueueAfterSave({
     required int? orderId,
     required String customerPhone,
     required Map<String, dynamic> order,
     required String storeTitle,
     bool? consent,
+    String? plateKey,
+    String? plateDisplay,
+    WaFollowupChoice? override,
   }) async {
     final uid = _uid;
     if (uid == null || orderId == null || orderId <= 0) return;
@@ -86,6 +89,12 @@ class WaOilFollowupScheduler {
       'payload': payload,
       'saved_at': DateTime.now().toUtc().toIso8601String(),
       'consent': consent,
+      if (plateKey != null && plateKey.trim().isNotEmpty) ...{
+        'plate_key': plateKey.trim(),
+        'plate_display': plateDisplay?.trim(),
+        'visit_at': _visitAt(order),
+        'override': override?.toJson(),
+      },
     };
     await flushPending();
     if (await _deliver(entry)) return;
@@ -123,12 +132,30 @@ class WaOilFollowupScheduler {
         final status = await _setConsent(entry['phone'] as String, consent);
         if (status == 'opted_out') return true;
       }
-      await _rpc('wa_followup_schedule_job', {
+      final legacy = {
         'p_order_ref': entry['order_ref'],
         'p_phone': entry['phone'],
         'p_payload': entry['payload'],
         'p_saved_at': entry['saved_at'],
-      });
+      };
+      if (entry['plate_key'] == null) {
+        await _rpc('wa_followup_schedule_job', legacy);
+        return true;
+      }
+      try {
+        await _rpc('wa_followup_schedule_job', {
+          ...legacy,
+          'p_plate_key': entry['plate_key'],
+          'p_plate_display': entry['plate_display'],
+          'p_visit_at': entry['visit_at'],
+          'p_override': entry['override'],
+        });
+      } on PostgrestException catch (e) {
+        // سيرفر قبل ترحيل 20261208: الحجز بقاعدة المحل أفضل من لا تذكير.
+        if (!_isMissingSchema(e)) rethrow;
+        AppLogger.warn('wa_followup', 'per-car params missing — legacy call');
+        await _rpc('wa_followup_schedule_job', legacy);
+      }
       return true;
     } on PostgrestException catch (e) {
       if (_isMissingSchema(e)) {
@@ -169,28 +196,39 @@ class WaOilFollowupScheduler {
     );
   }
 
-  /// فشل القراءة لا يغيّر الخيار، ويبقى منع الإرسال عند الخادم.
-  Future<WaRecipientConsentStatus> recipientConsentStatus(String phone) async {
-    final uid = _uid;
-    final digits = phone.replaceAll(RegExp(r'\D'), '');
-    if (uid == null || digits.length < 8) return WaRecipientConsentStatus.none;
-    final key =
-        digits.length > 10 ? digits.substring(digits.length - 10) : digits;
+  /// ما يعرضه سطر التذكير في البطاقة. null عند تعذر القراءة (بلا شبكة مثلاً).
+  Future<WaFollowupCardInfo?> cardInfo({
+    String? plateKey,
+    String? phone,
+  }) async {
+    if (_uid == null) return null;
     try {
-      final row = await _client
-          .from('wa_recipient_consent')
-          .select('status, source')
-          .eq('tenant_user_id', uid)
-          .eq('phone_key', key)
-          .maybeSingle();
-      if (row == null || row['status'] != 'opted_out') {
-        return WaRecipientConsentStatus.none;
-      }
-      return row['source'] == 'customer_reply'
-          ? WaRecipientConsentStatus.customerOptedOut
-          : WaRecipientConsentStatus.staffDeclined;
-    } catch (_) {
-      return WaRecipientConsentStatus.none;
+      final res = await _rpc('wa_followup_card_info', {
+        'p_plate_key': (plateKey ?? '').trim().isEmpty
+            ? null
+            : plateKey!.trim(),
+        'p_phone': (phone ?? '').trim().isEmpty ? null : phone!.trim(),
+      }).timeout(const Duration(seconds: 8));
+      if (res is! Map) return null;
+      return WaFollowupCardInfo.fromJson(Map<String, dynamic>.from(res));
+    } catch (e) {
+      AppLogger.warn('wa_followup', 'card info failed: $e');
+      return null;
+    }
+  }
+
+  /// موعد التذكير لمدة ما لو حُفظت البطاقة الآن — من دالة الحجز نفسها على السيرفر.
+  Future<DateTime?> duePreview(WaFollowupPeriod period) async {
+    if (_uid == null) return null;
+    try {
+      final res = await _rpc('wa_followup_due_preview', {
+        'p_value': period.value,
+        'p_unit': period.unit,
+      }).timeout(const Duration(seconds: 8));
+      return res == null ? null : DateTime.tryParse(res.toString())?.toLocal();
+    } catch (e) {
+      AppLogger.warn('wa_followup', 'due preview failed: $e');
+      return null;
     }
   }
 
@@ -201,6 +239,13 @@ class WaOilFollowupScheduler {
     ].where((s) => s.isNotEmpty);
     if (parts.isEmpty) return 'سيارتكم';
     return parts.join(' · ');
+  }
+
+  /// وقت الزيارة (UTC) — به تُعرف الزيارة الأحدث لنفس السيارة.
+  static String? _visitAt(Map<String, dynamic> order) {
+    final raw = order['createdAt'] ?? order['created_at'] ?? order['date'];
+    final dt = DateTime.tryParse(raw?.toString() ?? '');
+    return (dt ?? DateTime.now()).toUtc().toIso8601String();
   }
 
   static String _visitDate(Map<String, dynamic> order) {
@@ -214,8 +259,14 @@ class WaOilFollowupScheduler {
 
   bool _isMissingSchema(PostgrestException e) {
     final m = (e.message).toLowerCase();
+    // PGRST202/205: الدالة أو الجدول غير موجود في PostgREST (رد 404). بدونها
+    // ضاعت كل التذكيرات من 17 إلى 4 كانون الأول 2026 لأن غياب دالة الموافقة
+    // لم يُعرف كـ«غير موجود» فسقطت الجدولة بصمت.
     return e.code == '42P01' ||
         e.code == '42883' ||
+        e.code == 'PGRST202' ||
+        e.code == 'PGRST205' ||
+        m.contains('could not find') ||
         m.contains('wa_followup') ||
         m.contains('does not exist');
   }

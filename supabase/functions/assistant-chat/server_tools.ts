@@ -10,6 +10,7 @@ import { chat, type Usage, ZERO_USAGE } from '../_shared/llm.ts';
 import { sendOpsMail } from '../_shared/ops_mail.ts';
 import { sanitizeForLog } from '../_shared/sanitize.ts';
 import { carSpec, type LookupDeps, norm, normEngine, normMake } from './car_spec.ts';
+import { capacityGap, capacityRange } from './car_spec.ts';
 import { applyOrigin, ORIGINS, originGuess, practiceSummary, vehicleKey } from './field_practice.ts';
 import { decodeVin } from './vin.ts';
 import { checkMemoryText, MEMORY_LIMIT } from './knowledge.ts';
@@ -236,7 +237,29 @@ async function carSpecIraq(
     p_make: sMake, p_model: norm(sModel), p_engine: eng,
     p_odo: Number.isFinite(odo) && odo > 0 ? Math.round(odo) : null,
   });
-  const practice = practiceSummary(stats);
+  let practice = practiceSummary(stats);
+  let statsUsed = stats as { liters_median?: number } | null;
+  // محلات قليلة لهذا المحرك: نأخذ عُرف كل محركات الموديل، ونقول ذلك.
+  if (!practice && eng) {
+    const { data: all } = await ctx.admin.rpc('assistant_field_stats', {
+      p_make: sMake, p_model: norm(sModel), p_engine: null,
+      p_odo: Number.isFinite(odo) && odo > 0 ? Math.round(odo) : null,
+    });
+    const p2 = practiceSummary(all);
+    if (p2) { practice = { ...p2, scope: 'عُرف المحلات لكل محركات الموديل، لا لهذا المحرك وحده' }; statsUsed = all as typeof statsUsed; }
+  }
+  if (!q.engine && row.engine && !row.same_all_engines && !row.engine_pick) row.engine_note = `المحرك لم يُذكر، والجواب لمحرك ${row.engine}: اسأل عن المحرك إن لم تتأكد`;
+  // لزوجة المحلات غير المذكورة في الدليل (سبورتاج 2023: الدليل 5W-30 والمحلات 10W-30): تُقال عُرفاً لا بديلاً معتمداً.
+  if (practice && /دليل|رسمي/.test(String(row.source ?? ''))) {
+    const manual = new Set(JSON.stringify([row.oil, row.oil_alt, row.allowed_alt, row.viscosity_alt]).match(/\d+W-\d+/g) ?? []);
+    const off = ((statsUsed as { viscosity?: { v: string }[] } | null)?.viscosity ?? []).map((x) => x.v).filter((v) => v && !manual.has(v));
+    if (manual.size && off.length) practice = { ...practice, not_in_manual: `${off.join(' و')}: عُرف المحلات، وغير مذكورة في الدليل لهذا المحرك` };
+  }
+  const gap = capacityGap(row.capacity_l, statsUsed?.liters_median);
+  if (gap) row.capacity_gap = gap;
+  // بلا دليل رسمي: السعة مدى بين المصدر وعُرف المحلات، لا رقماً واحداً يوهم بالدقة.
+  const range = capacityRange(row, statsUsed?.liters_median);
+  if (range) { row.capacity_range = range; delete row.capacity_l; }
   const extra = (res.extra ?? {}) as Record<string, unknown>;
   return { ...out, result: { ...res, rows: [row, ...rows.slice(1)], extra: { ...extra, ...(practice ? { field_practice: practice } : {}) } } };
 }

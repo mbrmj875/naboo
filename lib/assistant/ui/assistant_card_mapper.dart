@@ -336,6 +336,55 @@ abstract final class AssistantCardMapper {
           confirmLabel: 'انقل',
           doneText: 'انسجل سند التحويل.',
         );
+      case 'propose_campaign':
+        final id = r.extra['action_id']?.toString();
+        if (id == null) return null;
+        return AssistantConfirmCard(
+          title: 'رسالة جماعية: ${_s(r.extra['template'])}',
+          actionId: id,
+          facts: [
+            ('لمن', _s(r.extra['who'])),
+            ('عدد الزبائن', _num(r.extra['customers'])),
+            ('يُخصم من الرصيد', '${_num(r.extra['messages_needed'])} رسالة'),
+            ('رصيدك', '${_num(r.extra['balance_messages'])} رسالة'),
+            if (r.extra['offer'] != null) ('العرض', _s(r.extra['offer'])),
+            ('هكذا تصل', _s(r.extra['sample'])),
+          ],
+          warnings: [
+            'تُرسل بين 10 صباحاً و9 مساءً على دفعات. من لم تصله يرجع رصيده.',
+            if (r.extra['cars_not_found'] is List) 'ما لقيت بالسجل: ${(r.extra['cars_not_found'] as List).join('، ')}',
+          ],
+          confirmLabel: 'أرسل لـ ${_num(r.extra['customers'])} زبون',
+          doneText: 'بدأت الرسالة الجماعية. تابعها من «الرسائل الجماعية».',
+        );
+      case 'propose_campaign_control':
+        final id = r.extra['action_id']?.toString();
+        if (id == null) return null;
+        final cancel = r.extra['action'] == 'cancel';
+        return AssistantConfirmCard(
+          title: '${cancel ? 'إلغاء' : 'إكمال'}: ${_s(r.extra['title'])}',
+          actionId: id,
+          facts: [
+            ('الحالة', _s(r.extra['status'])),
+            ('أُرسلت', '${_num(r.extra['sent'])} من ${_num(r.extra['total'])}'),
+            ('بقي', _num(r.extra['remaining'])),
+            if (r.extra['pause_reason'] != null) ('سبب التوقف', _s(r.extra['pause_reason'])),
+          ],
+          warnings: [if (cancel) 'ما أُرسل لا يرجع. الباقي لا يُرسل ولا يُخصم.'],
+          confirmLabel: cancel ? 'ألغِ الباقي' : 'أكمل الإرسال',
+          doneText: cancel ? 'أُلغي الباقي.' : 'تكمل الإرسال.',
+        );
+      case 'propose_campaign_template':
+        final id = r.extra['action_id']?.toString();
+        if (id == null) return null;
+        return AssistantConfirmCard(
+          title: 'قالب: ${_s(r.extra['title'])}',
+          actionId: id,
+          facts: [('هكذا تصل (مثال)', _s(r.extra['sample']))],
+          warnings: const ['واتساب يراجع القالب قبل استعماله، عادة خلال دقائق.'],
+          confirmLabel: 'أرسله لواتساب',
+          doneText: 'انرسل القالب لواتساب للموافقة.',
+        );
       case 'propose_purchase_cost':
         final id = r.extra['action_id']?.toString();
         if (id == null) return null;

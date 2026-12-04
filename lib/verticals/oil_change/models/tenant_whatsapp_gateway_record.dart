@@ -107,6 +107,34 @@ class TenantWhatsappGatewayRecord {
     );
   }
 
+  /// للحفظ على الجهاز — يقرأه [fromMap] كما هو (مع ready_state الصريحة).
+  Map<String, dynamic> toMap() => {
+        'evolution_instance_name': evolutionInstanceName,
+        'status': switch (status) {
+          TenantWhatsappGatewayStatus.connecting => 'connecting',
+          TenantWhatsappGatewayStatus.connected => 'connected',
+          TenantWhatsappGatewayStatus.disconnected => 'disconnected',
+          TenantWhatsappGatewayStatus.unknown => '',
+        },
+        'whatsapp_phone': whatsappPhone,
+        'updated_at': updatedAt?.toIso8601String(),
+        'whatsapp_provider': switch (provider) {
+          TenantWhatsappProvider.waha => 'waha',
+          TenantWhatsappProvider.evolution => 'evolution',
+          TenantWhatsappProvider.cloudApi => 'cloud_api',
+          TenantWhatsappProvider.whats360 => 'whats360',
+          TenantWhatsappProvider.ycloud => 'ycloud',
+          TenantWhatsappProvider.dualhook => 'dualhook',
+        },
+        'cloud_setup_status': cloudSetupStatus,
+        'ready_state': switch (readyState) {
+          WhatsappReadyState.ready => 'ready',
+          WhatsappReadyState.preparing => 'preparing',
+          WhatsappReadyState.disconnected => 'disconnected',
+        },
+        'rating_auto_reply': ratingAutoReply,
+      };
+
   static WhatsappReadyState _deriveReadyState({
     required TenantWhatsappGatewayStatus status,
     required String cloudSetup,

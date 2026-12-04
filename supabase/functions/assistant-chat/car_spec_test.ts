@@ -1,5 +1,5 @@
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { carSpec, grade, isOfficial, normMake, normViscosity, intervalNote, officialNote, parseFacts, pickFilterRefs } from './car_spec.ts';
+import { allowedAlt, capacityRange, carSpec, grade, UNOFFICIAL_NOTES, isOfficial, normMake, normViscosity, intervalNote, officialNote, parseFacts, pickFilterRefs } from './car_spec.ts';
 import { parseWebSources } from '../_shared/llm.ts';
 
 const toyota = 'https://www.toyota.com/owners/manual';
@@ -62,15 +62,16 @@ Deno.test('web sources are read from server_tool_calls whatever the nesting', ()
 });
 
 /** قاعدة وهمية بقدر ما يستعمله carSpec. */
-function fakeAdmin(rows: Record<string, unknown>[], aliases: Record<string, unknown>[] = []) {
+function fakeAdmin(rows: Record<string, unknown>[], aliases: Record<string, unknown>[] = [], facts: Record<string, unknown>[] = []) {
   const writes: { op: string; row: Record<string, unknown> }[] = [];
   const q = (table: string) => {
-    let data: Record<string, unknown>[] = table === 'assistant_car_specs' ? rows : table === 'assistant_car_aliases' ? aliases : [];
+    let data: Record<string, unknown>[] = table === 'assistant_car_specs' ? rows : table === 'assistant_car_aliases' ? aliases : table === 'assistant_field_facts' ? facts : [];
     const api: Record<string, unknown> = {
       select: () => api,
       eq: (k: string, v: unknown) => ((data = data.filter((r) => r[k] === v)), api),
       lte: (k: string, v: number) => ((data = data.filter((r) => Number(r[k]) <= v)), api),
       gte: (k: string, v: number) => ((data = data.filter((r) => Number(r[k]) >= v)), api),
+      like: (k: string, v: string) => ((data = data.filter((r) => String(r[k] ?? '').startsWith(v.replace('%', '')))), api),
       order: () => api,
       limit: () => Promise.resolve({ data }),
       maybeSingle: () => Promise.resolve({ data: data[0] ?? null }),
@@ -156,7 +157,8 @@ Deno.test('car_spec: a trusted row without fluids is searched once, oil kept, fl
   });
   const row = (r.result.rows as Record<string, unknown>[])[0];
   assertEquals(row.capacity_l, 4.4); // المقفول لا يتغيّر
-  assertEquals(row.gear_oil, 'Toyota ATF WS — 3.5 لتر');
+  assertEquals(row.gear_oil, 'Toyota ATF WS'); // بلا دليل رسمي: النوع فقط بلا كمية
+  assertEquals(row.fluids_note, UNOFFICIAL_NOTES.fluids_note);
   assertEquals(row.brake_fluid, 'DOT 3');
   assertEquals(row.coolant, 'Toyota SLLC — وردي');
   assertEquals(writes[0].op, 'update');
@@ -231,6 +233,7 @@ Deno.test('isOfficial: the maker must be a whole domain label, not part of a for
 Deno.test('officialNote: US manual rows warn that viscosity is American', () => {
   assertEquals(officialNote('official:ME').source, 'دليل المالك الرسمي (الشرق الأوسط)');
   assert(officialNote('official:US').oil_note.includes('الدليل الأمريكي'));
+  assert(officialNote('official:INTL x').source.includes('غير خليجي'));
   assertEquals(officialNote('from guide'), {});
 });
 
@@ -257,6 +260,68 @@ Deno.test('car_spec: a recent single-source row with fluids answers without a ne
 
 Deno.test('intervalNote: the severe-use interval is explained', () => {
   const n = intervalNote('official:ME Smartstream | الفترة العادية 15000 كم، والقاسية (حر وغبار) 7500 كم');
-  assertEquals(n.interval_note, 'فترة الغيار للظروف القاسية (حر وغبار العراق) 7500 كم، والعادية في الدليل 15000 كم');
+  assertEquals(n.interval_note, 'رسمي من الدليل: كل 15000 كم بالاستعمال العادي، وكل 7500 كم بالاستعمال القاسي (طرق ترابية أو غبار أو حر شديد أو مشاوير قصيرة). اذكر الاثنين ولا تختر عن العامل');
   assertEquals(intervalNote('official:US'), {});
+});
+
+Deno.test('بلا دليل رسمي: السعة مدى بين المصدر والمحلات، والرسمي يبقى رقماً', () => {
+  assertEquals(capacityRange({ capacity_l: 3 }, 3.2), '3.0–3.2 لتر (غير مؤكد)، املأ لحد علامة العصا');
+  assertEquals(capacityRange({ capacity_l: 4.2 }, 4.25), 'حوالي 4.2 لتر (غير مؤكد)، املأ لحد علامة العصا');
+  assertEquals(capacityRange({ capacity_l: 3.5 }, null), 'حوالي 3.5 لتر (غير مؤكد)، املأ لحد علامة العصا');
+  assertEquals(capacityRange({ capacity_l: 6.1, source: 'دليل المالك الرسمي (الشرق الأوسط)' }, 6.5), undefined);
+});
+
+Deno.test('كل اللزوجات المسموحة في الدليل تظهر بديلاً (لاندكروزر 300: 5W-20 و5W-30 و10W-30)', () => {
+  assertEquals(allowedAlt({ viscosity_primary: '0W-20', viscosity_alt: '5W-20', notes: 'official:ME V35A-FTS engine | لزوجات مسموحة أيضاً في الدليل: 5W-30, 10W-30' }), '5W-20، 5W-30، 10W-30');
+  assertEquals(allowedAlt({ viscosity_primary: '5W-30', viscosity_alt: null, notes: 'x' }), undefined);
+});
+
+Deno.test('capacityGap: فرق 0.7 لتر فأكثر فقط', async () => {
+  const { capacityGap } = await import('./car_spec.ts');
+  assert(capacityGap(4.1, 3.3)?.includes('فرق كبير'));
+  assertEquals(capacityGap(5.6, 5.8), undefined);
+  assertEquals(capacityGap(undefined, 3.3), undefined);
+});
+
+Deno.test('car_spec: صني 2022 «1.5» يأخذ الصف الرسمي 1.6 مع تنبيه ولا يبحث', async () => {
+  const { admin } = fakeAdmin([
+    { id: 9, make: 'nissan', model: 'sunny', year_from: 2020, year_to: 2025, engine: '1.6', oil_capacity_l: 4.1, viscosity_primary: '0W-20', confidence: 'verified', locked: true, hits: 0, sources: [], notes: 'official:US 1.6', fluids: { brake: { type: 'DOT 3' } } },
+  ]);
+  let searched = false;
+  const r = await carSpec({ make: 'nissan', model: 'sunny', year: 2022, engine: '1.5' }, { admin, search: () => ((searched = true), searchResult('{}')()) });
+  const row = (r.result.rows as Record<string, unknown>[])[0];
+  assert(!searched);
+  assertEquals(row.capacity_l, undefined);
+  assertEquals(row.capacity_if_engine, '4.1 لتر إذا كان المحرك 1.6');
+  assert(String(row.engine_note).includes('1.6 لو 1.5'));
+});
+
+Deno.test('car_spec: تاهو 2018 بلا محرك، 5.3 و6.2 بنفس الزيت: الجواب للمحركين بلا سؤال', async () => {
+  const base = { make: 'chevrolet', model: 'tahoe', year_from: 2015, year_to: 2020, oil_capacity_l: 7.6, viscosity_primary: '0W-20', confidence: 'verified', locked: true, hits: 0, sources: [], notes: 'official:US', fluids: { brake: { type: 'DOT 3' } } };
+  const { admin } = fakeAdmin([{ ...base, id: 1, engine: '5.3' }, { ...base, id: 2, engine: '6.2' }]);
+  const r = await carSpec({ make: 'chevrolet', model: 'tahoe', year: 2018 }, { admin, search: searchResult('{}') });
+  const row = (r.result.rows as Record<string, unknown>[])[0];
+  assertEquals(row.same_all_engines, 'نفس الزيت والكمية لمحركات 5.3 و6.2');
+  assertEquals((r.result.extra as Record<string, unknown>)?.other_engines, undefined);
+});
+
+Deno.test('car_spec: سبورتاج 2023 بلا محرك يبدأ بالمحرك الأشيع في بطاقات المحلات', async () => {
+  const base = { make: 'kia', model: 'sportage', year_from: 2023, year_to: 2023, viscosity_primary: '5W-30', confidence: 'verified', locked: true, sources: [], notes: 'official:ME', fluids: { brake: { type: 'DOT 4' } } };
+  const facts = [2023, 2024, 2022].map((y) => ({ make: 'kia', model: 'sportage', year: y, engine: '2.0' })).concat([{ make: 'kia', model: 'sportage', year: 2023, engine: '1.6' }]);
+  const { admin } = fakeAdmin([{ ...base, id: 1, engine: '1.6', oil_capacity_l: 4.8, hits: 9 }, { ...base, id: 2, engine: '2.0', oil_capacity_l: 4.3, hits: 0 }], [], facts);
+  const r = await carSpec({ make: 'kia', model: 'sportage', year: 2023 }, { admin, search: searchResult('{}') });
+  const row = (r.result.rows as Record<string, unknown>[])[0];
+  assertEquals(row.capacity_l, 4.3);
+  assert(String(row.engine_pick).includes('2.0'));
+  assertEquals(row.other_engines_capacity, 'لو محركها غير 2.0 فالكمية تختلف: 1.6: 4.8 لتر');
+});
+
+Deno.test('car_spec: إلنترا 2014 بلا محرك ينبّه أن 1.6 الشائع في المحلات لا يغطيه الدليل', async () => {
+  const base = { make: 'hyundai', model: 'elantra', year_from: 2011, year_to: 2016, oil_capacity_l: 4.0, viscosity_primary: '5W-20', confidence: 'verified', locked: true, hits: 0, sources: [], notes: 'official:US', fluids: { brake: { type: 'DOT 3' } } };
+  const facts = [2013, 2014, 2015, 2014].map((y) => ({ make: 'hyundai', model: 'elantra', year: y, engine: '1.6' })).concat([{ make: 'hyundai', model: 'elantra', year: 2014, engine: '1.8' }]);
+  const { admin } = fakeAdmin([{ ...base, id: 1, engine: '1.8' }, { ...base, id: 2, engine: '2.0' }], [], facts);
+  const r = await carSpec({ make: 'hyundai', model: 'elantra', year: 2014 }, { admin, search: searchResult('{}') });
+  const row = (r.result.rows as Record<string, unknown>[])[0];
+  assert(String(row.unlisted_engine).includes('1.6'));
+  assert(row.same_all_engines);
 });

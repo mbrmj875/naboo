@@ -1,0 +1,144 @@
+[
+ {
+  "make": "kia",
+  "model": "sorento",
+  "year_from": 2021,
+  "year_to": 2021,
+  "engines": [
+   "2.5",
+   "3.5"
+  ],
+  "url": "https://ownersmanual.kia.com/full_webhelp/MQ4/2021/en_RG/topics/chapter8_9.html",
+  "doc": "2021 Kia Sorento Owner's Manual, general market with a Middle East column (Kia, en_RG)",
+  "official": true,
+  "market": "ME"
+ },
+ {
+  "make": "kia",
+  "model": "sorento",
+  "year_from": 2022,
+  "year_to": 2022,
+  "engines": [
+   "2.5",
+   "3.5"
+  ],
+  "url": "https://ownersmanual.kia.com/full_webhelp/MQ4/2022/en_RG/topics/chapter8_9.html",
+  "doc": "2022 Kia Sorento Owner's Manual, general market with a Middle East column (Kia, en_RG)",
+  "official": true,
+  "market": "ME"
+ },
+ {
+  "make": "kia",
+  "model": "sorento",
+  "year_from": 2023,
+  "year_to": 2023,
+  "engines": [
+   "2.5",
+   "3.5"
+  ],
+  "url": "https://ownersmanual.kia.com/full_webhelp/MQ4/2023/en_RG/topics/chapter8_9.html",
+  "doc": "2023 Kia Sorento Owner's Manual, general market with a Middle East column (Kia, en_RG)",
+  "official": true,
+  "market": "ME"
+ },
+ {
+  "make": "kia",
+  "model": "sorento",
+  "year_from": 2024,
+  "year_to": 2024,
+  "engines": [
+   "2.5",
+   "3.5"
+  ],
+  "url": "https://ownersmanual.kia.com/full_webhelp/MQ4/2024/en_RG/topics/chapter9_8.html",
+  "doc": "2024 Kia Sorento Owner's Manual, general market with a Middle East column (Kia, en_RG)",
+  "official": true,
+  "market": "ME"
+ },
+ {
+  "make": "kia",
+  "model": "sorento",
+  "year_from": 2025,
+  "year_to": 2025,
+  "engines": [
+   "2.5",
+   "3.5"
+  ],
+  "url": "https://ownersmanual.kia.com/full_webhelp/MQ4/2025/en_RG/topics/chapter9_8.html",
+  "doc": "2025 Kia Sorento Owner's Manual, general market with a Middle East column (Kia, en_RG)",
+  "official": true,
+  "market": "ME"
+ },
+ {
+  "make": "kia",
+  "model": "sportage",
+  "year_from": 2022,
+  "year_to": 2022,
+  "engines": [
+   "1.6",
+   "2.0",
+   "2.5"
+  ],
+  "url": "https://ownersmanual.kia.com/full_webhelp/NQ5/2022/en_RG/topics/chapter9_8.html",
+  "doc": "2022 Kia Sportage Owner's Manual, general market with a Middle East column (Kia, en_RG)",
+  "official": true,
+  "market": "ME"
+ },
+ {
+  "make": "kia",
+  "model": "sportage",
+  "year_from": 2023,
+  "year_to": 2023,
+  "engines": [
+   "1.6",
+   "2.0",
+   "2.5"
+  ],
+  "url": "https://ownersmanual.kia.com/full_webhelp/NQ5/2023/en_RG/topics/chapter9_8.html",
+  "doc": "2023 Kia Sportage Owner's Manual, general market with a Middle East column (Kia, en_RG)",
+  "official": true,
+  "market": "ME"
+ },
+ {
+  "make": "kia",
+  "model": "cerato",
+  "year_from": 2022,
+  "year_to": 2022,
+  "engines": [
+   "1.6",
+   "2.0"
+  ],
+  "url": "https://ownersmanual.kia.com/full_webhelp/BD/2022/en_RG/topics/chapter9_8.html",
+  "doc": "2022 Kia Cerato Owner's Manual, general market with a Middle East column (Kia, en_RG)",
+  "official": true,
+  "market": "ME"
+ },
+ {
+  "make": "kia",
+  "model": "seltos",
+  "year_from": 2022,
+  "year_to": 2022,
+  "engines": [
+   "1.6",
+   "2.0"
+  ],
+  "url": "https://ownersmanual.kia.com/full_webhelp/SP2I/2022/en_RG/topics/chapter9_8.html",
+  "doc": "2022 Kia Seltos Owner's Manual, general market with a Middle East column (Kia, en_RG)",
+  "official": true,
+  "market": "ME"
+ },
+ {
+  "make": "kia",
+  "model": "seltos",
+  "year_from": 2023,
+  "year_to": 2023,
+  "engines": [
+   "1.6",
+   "2.0"
+  ],
+  "url": "https://ownersmanual.kia.com/full_webhelp/SP2I/2023/en_RG/topics/chapter9_8.html",
+  "doc": "2023 Kia Seltos Owner's Manual, general market with a Middle East column (Kia, en_RG)",
+  "official": true,
+  "market": "ME"
+ }
+]

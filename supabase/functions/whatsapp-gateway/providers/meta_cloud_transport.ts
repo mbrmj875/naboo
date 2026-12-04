@@ -14,11 +14,16 @@ import type {
   TemplateRemoteStatus,
   WhatsAppProvider,
 } from './types.ts';
-import { cloudSendText, resolveGraphAccessToken } from '../cloud_api.ts';
+import {
+  cloudSendText,
+  cloudUploadMedia,
+  resolveGraphAccessToken,
+} from '../cloud_api.ts';
 import { graphErrorCodes } from '../failure_policy.ts';
 import { signEsState } from '../es_state.ts';
 import {
   createWabaMessageTemplate,
+  uploadTemplateHeaderExample,
   exchangeEmbeddedSignupCode,
   exchangeLongLivedToken,
   fetchPhoneDisplay,
@@ -331,6 +336,32 @@ export const metaCloudTransport: WhatsAppProvider = {
       type: 'text',
       text: sanitizeTemplateParam(text),
     }));
+    const components: Array<Record<string, unknown>> = [];
+    if (input.headerImage) {
+      // بالمعرّف لا بالرابط: الرابط قبلته ميتا ولم يصل للهاتف (المرحلة 0).
+      const media = await cloudUploadMedia({
+        userId: input.tenantUserId,
+        phoneNumberId: phoneId,
+        bytes: input.headerImage.bytes,
+        mimeType: input.headerImage.mimeType,
+        filename: input.headerImage.filename,
+      });
+      if (!media.ok || !media.mediaId) {
+        return {
+          ok: false,
+          detail: `header_image_upload_failed: ${media.detail ?? ''}`.slice(0, 300),
+          httpStatus: media.httpStatus,
+          retryable: false,
+        };
+      }
+      components.push({
+        type: 'header',
+        parameters: [{ type: 'image', image: { id: media.mediaId } }],
+      });
+    }
+    if (bodyParams.length) {
+      components.push({ type: 'body', parameters: bodyParams });
+    }
     try {
       const res = await fetch(
         `${GRAPH}/${encodeURIComponent(phoneId)}/messages`,
@@ -347,9 +378,7 @@ export const metaCloudTransport: WhatsAppProvider = {
             template: {
               name: input.templateName,
               language: { code: input.language },
-              components: bodyParams.length
-                ? [{ type: 'body', parameters: bodyParams }]
-                : [],
+              components,
             },
           }),
           signal: AbortSignal.timeout(20_000),
@@ -408,7 +437,22 @@ export const metaCloudTransport: WhatsAppProvider = {
       };
     }
 
+    let headerImageHandle: string | undefined;
+    if (input.headerImageExample) {
+      const appId = metaAppId();
+      if (!appId) return { ok: false, detail: 'meta_app_id_missing' };
+      const up = await uploadTemplateHeaderExample({
+        appId,
+        accessToken: token,
+        bytes: input.headerImageExample.bytes,
+        mimeType: input.headerImageExample.mimeType,
+      });
+      if (!up.handle) return { ok: false, detail: up.detail ?? 'header_upload_failed' };
+      headerImageHandle = up.handle;
+    }
+
     return await createWabaMessageTemplate({
+      headerImageHandle,
       wabaId: input.wabaId,
       accessToken: token,
       templateName: input.templateName,
@@ -416,6 +460,7 @@ export const metaCloudTransport: WhatsAppProvider = {
       category: input.category,
       bodyText: input.bodyText,
       exampleBodyParams: input.exampleBodyParams,
+      footerText: input.footerText,
     });
   },
 

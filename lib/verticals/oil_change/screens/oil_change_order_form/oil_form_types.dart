@@ -39,6 +39,9 @@ class _OilPostSaveJob {
     required this.waManual,
     required this.waAskRating,
     this.waReminderConsent,
+    this.waReminderPlateKey,
+    this.waReminderPlateDisplay,
+    this.waReminderOverride,
     required this.priorOpenDebtFils,
     required this.isEdit,
     this.wasSuspendedSave = false,
@@ -60,6 +63,13 @@ class _OilPostSaveJob {
 
   /// null عند تصحيح بطاقة صدرت: لا يُعرض الخيار ولا تتغير موافقة الزبون.
   final bool? waReminderConsent;
+
+  /// لوحة السيارة الموحّدة للتذكير (مدة السيارة وإلغاء تذكير الزيارة الأقدم).
+  final String? waReminderPlateKey;
+  final String? waReminderPlateDisplay;
+
+  /// اختيار الموظف في نافذة التذكير لهذه البطاقة (null = لم يغيّر).
+  final WaFollowupChoice? waReminderOverride;
   final int priorOpenDebtFils;
   final bool isEdit;
   /// حفظ كتعليق (بطاقة جديدة أو إعادة تعليق).

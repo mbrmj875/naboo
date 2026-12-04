@@ -7,6 +7,7 @@ import '../../../theme/design_tokens.dart';
 import '../services/whatsapp_responder_repository.dart';
 import '../widgets/oil_change_form_theme.dart';
 import 'whatsapp_customer_queue_screen.dart';
+import '../widgets/wa_kind_messages_section.dart';
 
 /// «ما يقوله المجيب للزبائن» (ق83): ما يعرفه مجيب واتساب عن المحل، وما يذكره،
 /// وأسلوبه. مطفأ = المجيب الحالي كما هو.
@@ -56,27 +57,47 @@ class _WhatsappResponderPageScreenState extends State<WhatsappResponderPageScree
     super.dispose();
   }
 
+  void _apply(WhatsappResponderProfile p) {
+    // لا نمسح ما بدأ صاحب المحل يعدّله.
+    if (_dirty) return;
+    _hours.text = p.hours;
+    _duration.text = p.serviceDuration;
+    _offer.text = p.offerText;
+    _p = p;
+  }
+
+  /// يعرض آخر ملف محفوظ على الجهاز فوراً ثم يحدّث من الخادم بهدوء.
   Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    if (_p == null && widget.repository == null) {
+      final cached = await _repo.loadProfileCached();
+      if (cached != null && mounted) {
+        setState(() {
+          _apply(cached);
+          _loading = false;
+        });
+      }
+    }
+    if (_p == null) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
-      final p = await _repo.loadProfile();
-      _hours.text = p.hours;
-      _duration.text = p.serviceDuration;
-      _offer.text = p.offerText;
+      final p = await _repo.loadProfile().timeout(const Duration(seconds: 15));
       if (!mounted) return;
       setState(() {
-        _p = p;
+        _apply(p);
         _loading = false;
-        _dirty = false;
+        _error = null;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'تعذّر تحميل صفحة المجيب. تأكد من الاتصال.';
+        if (_p == null) {
+          _error = 'تعذّر تحميل صفحة المجيب. تأكد من الاتصال.';
+        }
       });
     }
   }
@@ -216,6 +237,7 @@ class _WhatsappResponderPageScreenState extends State<WhatsappResponderPageScree
             ),
           ),
         ),
+        const WaKindMessagesSection(kind: WaMessageKind.replies),
         _Section(
           title: 'معلومات المحل',
           children: [

@@ -17,7 +17,13 @@ import '../../utils/numeric_format.dart';
 import '../../widgets/inputs/app_price_input.dart';
 
 /// إغلاق الوردية: عرض الرصيد تلقائياً، جرد الصندوق، المبلغ المسحوب، وملخص الفواتير.
-Future<void> showCloseShiftDialog(BuildContext context) async {
+///
+/// [onClosed] يستبدل الانتقال الافتراضي لفتح وردية جديدة (المالك حين يغلق
+/// وردية موظف يبقى في لوحته).
+Future<void> showCloseShiftDialog(
+  BuildContext context, {
+  ValueChanged<String>? onClosed,
+}) async {
   final shift = context.read<ShiftProvider>().activeShift;
   if (shift == null) {
     ScaffoldMessenger.of(
@@ -34,7 +40,7 @@ Future<void> showCloseShiftDialog(BuildContext context) async {
     barrierDismissible: false,
     builder: (ctx) => _CloseShiftDialog(
       shiftId: shiftId,
-      onClosedSuccess: (String detail) {
+      onClosedSuccess: onClosed ?? (String detail) {
         nav.pushReplacementNamed('/open-shift');
         WidgetsBinding.instance.addPostFrameCallback((_) {
           final rootCtx = appRootNavigatorKey.currentContext;

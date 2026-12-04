@@ -315,6 +315,15 @@ const List<AppScreenSpec> oilScreenMap = [
     parentRouteId: AppContentRoutes.oilWhatsappConnect,
     tasks: ['معرفة الرصيد'],
   ),
+  AppScreenSpec(
+    routeId: AppContentRoutes.oilWhatsappCampaigns,
+    title: 'الرسائل الجماعية',
+    group: ScreenGroup.whatsapp,
+    purpose: 'رسالة عرض أو تهنئة لكل الزبائن أو الغائبين أو أصحاب سيارة معيّنة، بقوالب يوافق عليها واتساب، مع العدد والكلفة قبل الإرسال وتقدم الإرسال ومن لم تصله',
+    howToReach: 'ربط واتساب المحل ← رسائل واتساب ← الرسائل الجماعية',
+    parentRouteId: AppContentRoutes.oilWhatsappConnect,
+    tasks: ['إرسال عرض لكل الزبائن', 'تذكير الزبائن الغائبين', 'استعمال قالب جاهز', 'كتابة قالب خاص', 'إلغاء رسالة جماعية جارية'],
+  ),
 
   // ── المخزون ──────────────────────────────────────────────────────────
   AppScreenSpec(

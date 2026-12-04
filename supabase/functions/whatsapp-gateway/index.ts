@@ -47,6 +47,19 @@ import {
 } from './lifecycle/ready_state.ts';
 import { syncTemplateStatusesForTenant } from './lifecycle/template_lifecycle_service.ts';
 import { ensureDefaultTemplatesForTenant } from './lifecycle/template_lifecycle_service.ts';
+import { ensureOilCardLineTemplates } from './lifecycle/template_lifecycle_service.ts';
+
+/** قوالب أسطر البطاقة إضافة: فشلها لا يوقف حالة الجاهزية ولا البطاقة القديمة. */
+async function ensureOilCardLineTemplatesSafe(
+  supabase: Parameters<typeof ensureOilCardLineTemplates>[0],
+  userId: string,
+): Promise<void> {
+  try {
+    await ensureOilCardLineTemplates(supabase, userId);
+  } catch (e) {
+    console.warn('oil card line templates', String(e).slice(0, 160));
+  }
+}
 import { notifyOilChangeCard } from './notifications/notifiers/oil_change_card_notifier.ts';
 import { requireAdmin, writeClient } from './admin_client.ts';
 import { readSendBlock } from './send_block.ts';
@@ -114,6 +127,8 @@ type GatewayAction =
   | 'submit_debt_reminder_template'
   | 'debt_reminder_status'
   | 'send_debt_reminder'
+  | 'submit_campaign_template'
+  | 'campaign_template_status'
   | 'send_oil_change_card'
   | 'send_connect_test'
   | 'dismiss_failed_message';
@@ -152,6 +167,10 @@ type RequestBody = {
   employee_name?: string;
   /** إعادة إرسال يدوية من سجل الرسائل — لا يمنعها مفتاح التكرار. */
   resend?: boolean;
+  /** قالب رسالة جماعية (wa_campaign_templates.id). */
+  template_id?: string;
+  /** campaign_template_status: كل القوالب لا المعلّقة فقط. */
+  all?: boolean;
   /** تذكير الدين: مفتاح ثابت من التطبيق («عميل|يوم الاستحقاق»). */
   reminder_key?: string;
   amount_text?: string;
@@ -261,6 +280,7 @@ Deno.serve(async (req) => {
   if (action === 'ready_status') {
     // إن وُجد WABA ولم تُنشأ القوالب بعد — أنشرها ثم زامن الحالة.
     await ensureDefaultTemplatesForTenant(supabase, user.id);
+    await ensureOilCardLineTemplatesSafe(supabase, user.id);
     await syncTemplateStatusesForTenant(supabase, user.id);
     const ready = await computeReadyState(supabase, user.id);
     // «الرقم متصل» لا يعني أن قالب التذكير معتمد.
@@ -283,6 +303,7 @@ Deno.serve(async (req) => {
 
   if (action === 'sync_templates') {
     await ensureDefaultTemplatesForTenant(supabase, user.id);
+    await ensureOilCardLineTemplatesSafe(supabase, user.id);
     await syncTemplateStatusesForTenant(supabase, user.id);
     const ready = await computeReadyState(supabase, user.id);
     return Response.json({
@@ -303,6 +324,22 @@ Deno.serve(async (req) => {
       bodyTemplate,
     );
     return Response.json(result, { status: result.ok ? 200 : 400 });
+  }
+
+  if (action === 'submit_campaign_template' || action === 'campaign_template_status') {
+    const camp = await import('./lifecycle/campaign_template.ts');
+    if (action === 'submit_campaign_template') {
+      const templateId = (body.template_id ?? '').toString().trim();
+      if (!templateId) {
+        return Response.json({ ok: false, error: 'missing_template_id' }, { status: 400 });
+      }
+      const r = await camp.submitCampaignTemplate(supabase, user.id, templateId);
+      return Response.json(r, { status: r.ok ? 200 : 400 });
+    }
+    const r = await camp.refreshCampaignTemplateStatuses(supabase, user.id, {
+      all: body.all === true,
+    });
+    return Response.json(r);
   }
 
   if (

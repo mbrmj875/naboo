@@ -1109,7 +1109,9 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
     _minSellPriceCtrl.addListener(_onSellOrMinManualEdit);
     _reconcilePharmacySession();
     _loadRefs().then((_) {
-      if (mounted && widget.forPurchase) _restorePurchaseDraft();
+      if (mounted && (widget.forPurchase || widget.purchaseStockType != null)) {
+        _restorePurchaseDraft();
+      }
     });
     final ap = widget.assistantPrefill;
     if (ap != null) {

@@ -1,0 +1,30 @@
+[
+ {
+  "make": "kia",
+  "model": "cerato",
+  "year_from": 2023,
+  "year_to": 2023,
+  "engines": [
+   "1.6",
+   "2.0"
+  ],
+  "url": "https://ownersmanual.kia.com/full_webhelp/BD/2023/en_RG/topics/chapter9_8.html",
+  "doc": "2023 Kia Cerato Owner's Manual, general market with a Middle East column (Kia, en_RG)",
+  "official": true,
+  "market": "ME"
+ },
+ {
+  "make": "kia",
+  "model": "cerato",
+  "year_from": 2024,
+  "year_to": 2024,
+  "engines": [
+   "1.6",
+   "2.0"
+  ],
+  "url": "https://ownersmanual.kia.com/full_webhelp/BD/2024/en_RG/topics/chapter9_8.html",
+  "doc": "2024 Kia Cerato Owner's Manual, general market with a Middle East column (Kia, en_RG)",
+  "official": true,
+  "market": "ME"
+ }
+]

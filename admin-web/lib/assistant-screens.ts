@@ -25,6 +25,7 @@ export const ASSISTANT_SCREENS: AssistantScreen[] = [
   { routeId: "app_oil_whatsapp_queue", title: "زبائن واتساب", group: "واتساب" },
   { routeId: "app_oil_whatsapp_followup", title: "متابعة الزبائن بواتساب", group: "واتساب" },
   { routeId: "app_oil_whatsapp_wallet", title: "محفظة رسائل واتساب", group: "واتساب" },
+  { routeId: "app_oil_whatsapp_campaigns", title: "الرسائل الجماعية", group: "واتساب" },
   { routeId: "app_inventory", title: "المخزون", group: "المخزون" },
   { routeId: "app_inventory_products", title: "قائمة المنتجات", group: "المخزون" },
   { routeId: "app_add_product", title: "إضافة منتج", group: "المخزون" },

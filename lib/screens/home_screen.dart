@@ -109,6 +109,7 @@ import '../models/invoice.dart';
 import '../services/database_helper.dart';
 import '../services/session_resume_context.dart';
 import '../services/product_repository.dart';
+import '../services/auth/cloud_session_link_state.dart';
 import '../services/cloud_sync_service.dart';
 import '../services/permission_service.dart';
 import '../providers/global_barcode_route_bridge.dart';
@@ -2641,21 +2642,34 @@ class _HomeScreenState extends State<HomeScreen>
   /// زر التزامن السحابي — يستمع لـ [CloudSyncService.lastError] لإظهار شارة
   /// تحذير حمراء عند الفشل، والضغط يطلق [syncNow] فوراً.
   Widget _appBarSyncButton() {
-    return ValueListenableBuilder<String?>(
-      valueListenable: CloudSyncService.instance.lastError,
-      builder: (context, lastError, _) {
+    final link = CloudSessionLinkController.instance;
+    return ListenableBuilder(
+      listenable: Listenable.merge([CloudSyncService.instance.lastError, link]),
+      builder: (context, _) {
+        final lastError = CloudSyncService.instance.lastError.value;
         final hasError = lastError != null && lastError.isNotEmpty;
+        // انقطاع الإنترنت أو تعثّر السيرفر: الأيقونة نفسها حمراء، بلا شريط.
+        final serverDown = cloudServerUnreachable(
+          phase: link.phase,
+          offline: link.offline,
+        );
         return Stack(
           clipBehavior: Clip.none,
           alignment: Alignment.center,
           children: [
             IconButton(
-              style: _homeAppBarActionStyle(),
+              style: _homeAppBarActionStyle(
+                foreground: serverDown ? const Color(0xFFEF4444) : null,
+              ),
               icon: Icon(
-                hasError ? Icons.cloud_off_outlined : Icons.cloud_sync_outlined,
+                hasError || serverDown
+                    ? Icons.cloud_off_outlined
+                    : Icons.cloud_sync_outlined,
                 size: 20,
               ),
-              tooltip: hasError ? 'تزامن — فشل آخر محاولة' : 'تزامن سحابي',
+              tooltip: serverDown
+                  ? 'لا اتصال بالسيرفر — العمل محفوظ على الجهاز'
+                  : (hasError ? 'تزامن — فشل آخر محاولة' : 'تزامن سحابي'),
               onPressed: () async {
                 final messenger = ScaffoldMessenger.of(context);
                 final cs = Theme.of(context).colorScheme;
@@ -2731,7 +2745,7 @@ class _HomeScreenState extends State<HomeScreen>
                 }
               },
             ),
-            if (hasError)
+            if (hasError && !serverDown)
               PositionedDirectional(
                 end: 6,
                 top: 6,

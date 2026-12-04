@@ -1,0 +1,105 @@
+[
+ {
+  "make": "toyota",
+  "model": "hilux",
+  "year_from": 2016,
+  "year_to": 2025,
+  "engines": [
+   "2.7",
+   "4.0",
+   "2.4",
+   "2.8"
+  ],
+  "url": "https://dam.alfuttaim.com/wps/wcm/connect/26347a81-b2f2-4a4f-a7cd-ad249b3bcb0f/TOYOTA_HILUX_EN_OM_OM0K404E_compressed.pdf?MOD=AJPERES&CONVERT_TO=url&CACHEID=ROOTWORKSPACE-26347a81-b2f2-4a4f-a7cd-ad249b3bcb0f-q4sULiZ&mformat=true",
+  "doc": "Toyota Hilux (AN120/130) Owner's Manual OM0K404E General (Toyota UAE / Al-Futtaim)",
+  "official": true,
+  "market": "ME"
+ },
+ {
+  "make": "toyota",
+  "model": "fortuner",
+  "year_from": 2016,
+  "year_to": 2025,
+  "engines": [
+   "2.7",
+   "4.0"
+  ],
+  "url": "https://dam.alfuttaim.com/wps/wcm/connect/8a725bad-137b-4ec5-9724-191af613323c/TOYOTA_FORTUNER_EN_OM_OM0K451E.pdf?MOD=AJPERES&CONVERT_TO=url&CACHEID=ROOTWORKSPACE-8a725bad-137b-4ec5-9724-191af613323c-pYoGtrT&mformat=true",
+  "doc": "Toyota Fortuner Owner's Manual OM0K451E General (Toyota UAE)",
+  "official": true,
+  "market": "ME"
+ },
+ {
+  "make": "toyota",
+  "model": "corolla",
+  "year_from": 2019,
+  "year_to": 2025,
+  "engines": [
+   "1.6",
+   "1.8",
+   "2.0"
+  ],
+  "url": "https://dam.alfuttaim.com/wps/wcm/connect/d4685973-e450-4a7c-b7d7-52ce99ae2283/TOYOTA_COROLLA_EN_OM_OM12M43E+%281%29.pdf?MOD=AJPERES&CONVERT_TO=url&CACHEID=ROOTWORKSPACE-d4685973-e450-4a7c-b7d7-52ce99ae2283-p-9an-l&mformat=true",
+  "doc": "Toyota Corolla (E210) Owner's Manual OM12M43E General (Toyota UAE)",
+  "official": true,
+  "market": "ME"
+ },
+ {
+  "make": "toyota",
+  "model": "camry",
+  "year_from": 2018,
+  "year_to": 2024,
+  "engines": [
+   "2.5",
+   "3.5"
+  ],
+  "url": "https://dam.alfuttaim.com/wps/wcm/connect/991d723d-eba4-4c8d-b21b-b1b1c76b2b5a/TOYOTA_CAMRY_EN_OM_OM33F01E.pdf?MOD=AJPERES&CONVERT_TO=url&CACHEID=ROOTWORKSPACE-991d723d-eba4-4c8d-b21b-b1b1c76b2b5a-pLAvPm3&mformat=true",
+  "doc": "Toyota Camry (XV70) Owner's Manual OM33F01E General (Toyota UAE)",
+  "official": true,
+  "market": "ME"
+ },
+ {
+  "make": "toyota",
+  "model": "hiace",
+  "year_from": 2019,
+  "year_to": 2025,
+  "engines": [
+   "3.5",
+   "2.8"
+  ],
+  "url": "https://dam.alfuttaim.com/wps/wcm/connect/ce8df0ad-62ef-49ba-bc86-dfc5b7d80853/TOYOTA_HIACE-GRANVIA_EN_OM_OM26A39W.pdf?MOD=AJPERES&CONVERT_TO=url&CACHEID=ROOTWORKSPACE-ce8df0ad-62ef-49ba-bc86-dfc5b7d80853-pEBFVcG&mformat=true",
+  "doc": "Toyota Hiace/Granvia Owner's Manual OM26A39W (Toyota UAE)",
+  "official": true,
+  "market": "ME"
+ },
+ {
+  "make": "toyota",
+  "model": "land cruiser 70",
+  "year_from": 2007,
+  "year_to": 2025,
+  "engines": [
+   "4.0",
+   "4.5",
+   "2.8"
+  ],
+  "url": "https://dam.alfuttaim.com/wps/wcm/connect/8c91e418-b9ed-4bef-92f8-cfbd2c54909a/TOYOTA_LC70_PICKUP_EN_OM_OM60S35W.pdf?MOD=AJPERES&CONVERT_TO=url&CACHEID=ROOTWORKSPACE-8c91e418-b9ed-4bef-92f8-cfbd2c54909a-q2L81oP&mformat=true",
+  "doc": "Toyota Land Cruiser 70 Pickup Owner's Manual OM60S35W (Toyota UAE)",
+  "official": true,
+  "market": "ME"
+ },
+ {
+  "make": "toyota",
+  "model": "land cruiser",
+  "year_from": 2022,
+  "year_to": 2025,
+  "engines": [
+   "4.0",
+   "3.5",
+   "3.3"
+  ],
+  "url": "https://dam.alfuttaim.com/dx/api/dam/v1/collections/9c8bd88c-8cd0-416f-9263-66f830efa619/items/121f728b-d4d8-4001-9a97-06c8625de033/renditions/4dde14bc-eabb-4770-9aa2-6f92b20f99c0?binary=true&mformat=true",
+  "doc": "Toyota Land Cruiser 300 Owner's Manual OM60S14E General (Toyota UAE / Al-Futtaim)",
+  "official": true,
+  "market": "ME"
+ }
+]

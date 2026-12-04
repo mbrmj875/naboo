@@ -14,6 +14,60 @@ import {
 } from './default_template_registry.ts';
 import { writeClient } from '../admin_client.ts';
 import { maybeNotifyTemplateStatus } from './template_status_email.ts';
+import {
+  OIL_CARD_LINES_TEMPLATE_KEY,
+  oilCardLineTemplates,
+} from './oil_card_lines.ts';
+import { oilCardImageExampleBytes, oilCardImageTemplate } from './oil_card_image.ts';
+
+/** قوالب بطاقة الغيار الجديدة: 8 أسطر + قالب الصورة، بنفس المفتاح. */
+const OIL_CARD_SHAPE_TEMPLATES: DefaultTemplateSpec[] = [
+  ...oilCardLineTemplates,
+  oilCardImageTemplate,
+];
+
+/** لا نعيد رفع قالب أسطر فشل/رُفض قبل هذه المدة — حتى لا تكلّف كل فتحة شاشة نداءات لميتا. */
+const LINE_TEMPLATE_RETRY_MS = 6 * 60 * 60 * 1000;
+
+/**
+ * يرفع قوالب أسطر بطاقة الغيار الناقصة فقط. ما له صف معتمد أو قيد المراجعة
+ * لا يُلمس (الويب هوك والمزامنة يحدّثانه)، فالمحل الجاهز لا يكلّف أي نداء.
+ */
+export async function ensureOilCardLineTemplates(
+  supabase: SupabaseClient,
+  tenantUserId: string,
+  now: number = Date.now(),
+): Promise<{ submitted: number }> {
+  const db = writeClient(supabase);
+  const { data: gate } = await db
+    .from('tenant_whatsapp_gateways')
+    .select('whatsapp_provider, cloud_waba_id')
+    .eq('user_id', tenantUserId)
+    .maybeSingle();
+  const providerId = parseTransportId(gate?.whatsapp_provider);
+  if (!isOfficialTemplateTransport(providerId)) return { submitted: 0 };
+  if (!String(gate?.cloud_waba_id ?? '').trim()) return { submitted: 0 };
+
+  const { data: rows } = await db
+    .from('tenant_whatsapp_templates')
+    .select('template_name, status, template_id, updated_at')
+    .eq('tenant_user_id', tenantUserId)
+    .eq('provider', providerId)
+    .eq('template_key', OIL_CARD_LINES_TEMPLATE_KEY);
+  const byName = new Map((rows ?? []).map((r) => [String(r.template_name), r]));
+  const missing = OIL_CARD_SHAPE_TEMPLATES.filter((spec) => {
+    const row = byName.get(spec.name);
+    if (!row) return true;
+    const status = String(row.status ?? 'none');
+    if (status === 'approved') return false;
+    if (status === 'pending' && row.template_id) return false;
+    const updated = Date.parse(String(row.updated_at ?? '')) || 0;
+    return now - updated > LINE_TEMPLATE_RETRY_MS;
+  });
+  if (missing.length === 0) return { submitted: 0 };
+  await ensureDefaultTemplatesForTenant(db, tenantUserId, missing);
+  return { submitted: missing.length };
+}
 
 export async function ensureDefaultTemplatesForTenant(
   supabase: SupabaseClient,
@@ -82,6 +136,9 @@ export async function ensureDefaultTemplatesForTenant(
       category: spec.category,
       bodyText: spec.bodyText,
       exampleBodyParams: spec.exampleBodyParams,
+      headerImageExample: spec.headerImage
+        ? { bytes: oilCardImageExampleBytes(), mimeType: 'image/png' }
+        : undefined,
     });
 
     let status: 'pending' | 'approved' | 'rejected' | 'none' = 'pending';
@@ -110,6 +167,7 @@ export async function ensureDefaultTemplatesForTenant(
       status,
       templateId: templateId ?? undefined,
       lastError: ensured.ok ? null : (ensured.detail ?? null),
+      bodyText: spec.bodyText,
     });
     await maybeNotifyTemplateStatus(db, {
       tenantUserId,
@@ -153,6 +211,11 @@ export async function syncTemplateStatusesForTenant(
 
   for (const row of rows ?? []) {
     if (String(row.status) === 'approved') continue;
+    // قالب أسطر مرفوض لا يتغيّر بالسؤال؛ ensureOilCardLineTemplates يعيد رفعه بمهلة.
+    if (
+      String(row.template_key) === OIL_CARD_LINES_TEMPLATE_KEY &&
+      String(row.status) === 'rejected'
+    ) continue;
     const remote = await provider.getTemplateStatus({
       tenantUserId,
       wabaId,
@@ -199,11 +262,13 @@ async function upsertTemplateRow(
     status: string;
     templateId?: string;
     lastError?: string | null;
+    bodyText?: string;
   },
 ): Promise<void> {
   const now = new Date().toISOString();
   await supabase.from('tenant_whatsapp_templates').upsert(
     {
+      ...(args.bodyText ? { body_text: args.bodyText } : {}),
       tenant_user_id: args.tenantUserId,
       provider: args.provider,
       template_key: args.templateKey,

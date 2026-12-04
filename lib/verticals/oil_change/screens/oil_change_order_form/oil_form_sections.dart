@@ -2493,10 +2493,11 @@ extension _OilFormSections on _OilChangeOrderFormScreenState {
                             ],
                           ),
                           if (!widget.amendInvoicedOrder && _waAutoAfterSave != false)
-                            WaReminderConsentTile(
-                              value: _waReminderConsent,
-                              prior: _waReminderPrior,
-                              onChanged: busy ? null : (v) => _rebuild(() => _waReminderConsent = v),
+                            WaReminderLine(
+                              info: _waReminderInfo,
+                              loading: _waReminderLoading,
+                              pick: _waReminderPick,
+                              onTap: busy ? null : _openReminderPeriodSheet,
                             ),
                         ],
                       ),
