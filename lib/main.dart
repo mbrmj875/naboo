@@ -10,6 +10,9 @@ import 'utils/app_logger.dart';
 import 'config/google_oauth_config.dart';
 import 'storage/sqlite_desktop_init.dart'
     if (dart.library.html) 'storage/sqlite_desktop_init_web.dart';
+import 'storage/prefs_resilience.dart'
+    if (dart.library.html) 'storage/prefs_resilience_web.dart';
+import 'services/auth/safe_pkce_storage.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:app_links/app_links.dart';
@@ -212,6 +215,9 @@ void _registerTenantRevokeHandler() {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // ويندوز: ملف إعدادات لا يتلف عند الانطفاء المفاجئ (14-12-2026).
+  // قبل أي استدعاء لـ SharedPreferences.
+  installResilientPrefsStore();
   if (kDebugMode) {
     // #region agent log
     DebugNdjsonLogger.log(
@@ -277,6 +283,8 @@ void main() async {
         autoRefreshToken: true,
         // نعالج deep links يدوياً (ويب + موبايل) مع try/catch — تجنب crash PKCE.
         detectSessionInUri: false,
+        // رمز PKCE لا يعلق إذا تعذّرت الإعدادات (دخول Google ورمز البريد).
+        pkceAsyncStorage: SafePkceAsyncStorage(),
         // ويندوز (البند 5.3): مكتبة التخزين الآمن كانت تعلق الإقلاع لأنها تعمل
         // على خيط النافذة. الجلسة الآن مشفرة بـ DPAPI في عزلة خلفية بمهلة،
         // وإن تعذر التشفير تبقى نصاً كما كانت.

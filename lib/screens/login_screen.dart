@@ -29,6 +29,14 @@ import '../utils/screen_layout.dart';
 import '../widgets/inputs/pin_four_boxes_field.dart';
 import '../widgets/raw_keyboard_inset.dart';
 
+
+/// مهلة الدخول بالبريد والرمز قبل فك قفل الأزرار (14-12-2026).
+const Duration kLoginStepTimeout = Duration(seconds: 30);
+
+const String kLoginTimeoutMessage =
+    'تأخر الدخول ولم يكتمل. تأكد من الإنترنت ثم حاول مرة أخرى، '
+    'وإن كان حسابك مسجلاً بـ Google فاضغط زر «الدخول بـ Google».';
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -383,10 +391,33 @@ class _LoginScreenState extends State<LoginScreen>
     final nav = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     messenger.clearSnackBars();
-    final success = await auth.login(
-      _usernameController.text.trim(),
-      _passwordController.text.trim(),
-    );
+    // حد زمني: لا يدور المؤشر بلا نهاية إذا علقت خطوة (14-12-2026).
+    bool success;
+    try {
+      success = await auth
+          .login(
+            _usernameController.text.trim(),
+            _passwordController.text.trim(),
+          )
+          .timeout(kLoginStepTimeout);
+    } on TimeoutException {
+      AppLogger.warn('Login', 'login timed out after $kLoginStepTimeout');
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      _showAuthFeedback(kLoginTimeoutMessage, warning: true);
+      return;
+    } catch (e, st) {
+      AppLogger.error('Login', 'login threw', e, st);
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      _showAuthFeedback(
+        _isNetworkFailure(e)
+            ? AuthUserMessages.networkUnavailable
+            : kLoginTimeoutMessage,
+        warning: true,
+      );
+      return;
+    }
     if (!mounted) return;
     if (!success) {
       setState(() => _isLoading = false);

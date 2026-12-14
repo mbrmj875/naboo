@@ -59,6 +59,8 @@ import '../owner/services/business_audit_log_service.dart';
 import '../owner/services/owner_alert_cloud_sync_service.dart';
 import '../owner/services/owner_fcm_listener_service.dart';
 import '../services/marketplace/marketplace_merchant_bootstrap_service.dart';
+import '../storage/prefs_resilience.dart'
+    if (dart.library.html) '../storage/prefs_resilience_web.dart';
 
 /// عند true: غياب RPC `assert_identity_link_allowed` يوقف Google sign-in.
 /// للتطوير المحلي فقط: `--dart-define=STRICT_RPC=false`
@@ -486,6 +488,32 @@ class AuthProvider extends ChangeNotifier {
       await prefs.setString(_prefDeviceBoundAt, DateTime.now().toIso8601String());
     }
     _deviceOwnerBound = true;
+    // نسخة ثانية في ملف منفصل (ويندوز) لو تلف ملف الإعدادات كله.
+    await saveDeviceBindingBackup({
+      _prefDeviceOwnerBound: 'true',
+      if (ownerUid.isNotEmpty) _prefDeviceOwnerSupabaseUid: ownerUid,
+      _prefDeviceBoundAt: prefs.getString(_prefDeviceBoundAt) ?? '',
+    });
+  }
+
+  /// ويندوز: إذا وُجد ملف الإعدادات تالفاً بلا نسخة سليمة، يُعاد الربط
+  /// من النسخة الثانية فيطلب الجهاز PIN بدل شاشة الدخول (14-12-2026).
+  Future<void> _restoreBindingAfterPrefsLoss(SharedPreferences prefs) async {
+    if (!prefsStartedEmptyAfterCorruption) return;
+    if (prefs.getBool(_prefDeviceOwnerBound) ?? false) return;
+    final backup = await readDeviceBindingBackup();
+    if (backup[_prefDeviceOwnerBound] != 'true') return;
+    final uid = (backup[_prefDeviceOwnerSupabaseUid] ?? '').trim();
+    if (uid.isEmpty) return;
+    AuthSessionDiagnostics.instance.noteEvent(
+      'device_binding_restored_after_prefs_loss',
+      source: 'prefs_resilience',
+    );
+    AppLogger.warn('AuthProvider', 'restored device binding after prefs loss');
+    await prefs.setBool(_prefDeviceOwnerBound, true);
+    await prefs.setString(_prefDeviceOwnerSupabaseUid, uid);
+    final at = backup[_prefDeviceBoundAt] ?? '';
+    if (at.isNotEmpty) await prefs.setString(_prefDeviceBoundAt, at);
   }
 
   Future<void> clearDeviceOwnerBinding() async {
@@ -503,6 +531,7 @@ class AuthProvider extends ChangeNotifier {
       await prefs.setString(_prefLastDataOwner, dataOwner);
     }
     await prefs.remove(_prefActiveDataOwner);
+    await clearDeviceBindingBackup();
     _deviceOwnerBound = false;
     notifyListeners();
   }
@@ -557,9 +586,16 @@ class AuthProvider extends ChangeNotifier {
   /// استعادة الجلسة بعد إعادة تشغيل التطبيق.
   Future<void> restoreSession() async {
     final prefs = await SharedPreferences.getInstance();
+    await _restoreBindingAfterPrefsLoss(prefs);
     _deviceOwnerBound = prefs.getBool(_prefDeviceOwnerBound) ?? false;
     final deviceOwnerUid = (prefs.getString(_prefDeviceOwnerSupabaseUid) ?? '').trim();
     if (_deviceOwnerBound && deviceOwnerUid.isNotEmpty) {
+      // الأجهزة المربوطة قبل 2.2.51 تأخذ نسختها الثانية هنا.
+      await saveDeviceBindingBackup({
+        _prefDeviceOwnerBound: 'true',
+        _prefDeviceOwnerSupabaseUid: deviceOwnerUid,
+        _prefDeviceBoundAt: prefs.getString(_prefDeviceBoundAt) ?? '',
+      });
       await _db.ensureDeviceOwnerRole(deviceOwnerUid);
       await _db.pruneCloudStaffShadowUsers();
       final cloudKey = 'cloud:$deviceOwnerUid';

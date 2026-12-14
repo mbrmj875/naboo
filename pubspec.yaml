@@ -1,7 +1,7 @@
 name: naboo
 description: Naboo — multi-vertical store management (pharmacy, retail, oil change, and more)
 publish_to: 'none'
-version: 2.2.50+274
+version: 2.2.51+275
 
 environment:
   sdk: '>=3.11.0 <4.0.0'
@@ -24,6 +24,7 @@ dependencies:
   path: ^1.8.3
   path_provider: ^2.1.2
   shared_preferences: ^2.2.0
+  shared_preferences_platform_interface: ^2.4.1
   flutter_secure_storage: ^8.1.0
   # تشفير جلسة ويندوز بـ DPAPI عبر FFI في عزلة خلفية (البند 5.3).
   ffi: ^2.2.0

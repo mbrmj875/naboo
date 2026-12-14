@@ -39,17 +39,34 @@ Future<DesktopOAuthLoopbackResult> completeGoogleOAuthViaLoopback(
   }
 
   try {
-    final res = await auth.getOAuthSignInUrl(
-      provider: OAuthProvider.google,
-      redirectTo: windowsOAuthLoopbackRedirect,
-    );
-    final launched = await launchUrl(
-      Uri.parse(res.url),
-      mode: LaunchMode.externalApplication,
-    );
+    // حد زمني لكل خطوة قبل المتصفح: لا انتظار صامت (14-12-2026).
+    final OAuthResponse res;
+    try {
+      res = await auth
+          .getOAuthSignInUrl(
+            provider: OAuthProvider.google,
+            redirectTo: windowsOAuthLoopbackRedirect,
+          )
+          .timeout(const Duration(seconds: 15));
+    } on TimeoutException {
+      AppLogger.warn('DesktopOAuth', 'getOAuthSignInUrl timed out');
+      return DesktopOAuthLoopbackResult.failed(
+        'تعذر تجهيز دخول Google على هذا الجهاز. أغلق نابو وأعد فتحه ثم حاول مرة أخرى.',
+      );
+    }
+    bool launched;
+    try {
+      launched = await launchUrl(
+        Uri.parse(res.url),
+        mode: LaunchMode.externalApplication,
+      ).timeout(const Duration(seconds: 15));
+    } on TimeoutException {
+      AppLogger.warn('DesktopOAuth', 'launchUrl timed out');
+      launched = false;
+    }
     if (!launched) {
       return DesktopOAuthLoopbackResult.failed(
-        'تعذر فتح صفحة Google.',
+        'تعذر فتح صفحة Google. تأكد أن متصفحاً افتراضياً مضبوط في ويندوز.',
       );
     }
 
