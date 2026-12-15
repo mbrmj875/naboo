@@ -89,6 +89,61 @@ class _OilChangeWhatsappWalletScreenState
     setState(() => _qty = next);
   }
 
+  /// كتابة العدد مباشرة: أقل شيء [WaWalletSnapshot.minQty] وبخطوة [WaWalletSnapshot.stepQty].
+  Future<void> _typeQty(WaWalletSnapshot snap) async {
+    final ctrl = TextEditingController(text: '$_qty');
+    final typed = await showDialog<int>(
+      context: context,
+      builder: (d) {
+        String? err;
+        return StatefulBuilder(
+          builder: (d, setD) {
+            void done() {
+              final n = int.tryParse(ctrl.text.trim());
+              final problem = waPackQtyProblemAr(
+                n,
+                minQty: snap.minQty,
+                stepQty: snap.stepQty,
+                maxQty: snap.maxQty,
+              );
+              if (problem != null) {
+                setD(() => err = problem);
+                return;
+              }
+              Navigator.pop(d, n);
+            }
+
+            return AlertDialog(
+              title: const Text('عدد الرسائل في الشهر'),
+              content: TextField(
+                controller: ctrl,
+                autofocus: true,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                onSubmitted: (_) => done(),
+                decoration: InputDecoration(
+                  helperText:
+                      'أقل شيء ${snap.minQty}، ويزيد ${snap.stepQty} ${snap.stepQty}',
+                  errorText: err,
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(d),
+                  child: const Text('إلغاء'),
+                ),
+                FilledButton(onPressed: done, child: const Text('تم')),
+              ],
+            );
+          },
+        );
+      },
+    );
+    ctrl.dispose();
+    if (typed == null || !mounted) return;
+    setState(() => _qty = typed);
+  }
+
   Future<void> _submitOrder() async {
     final snap = _snap;
     if (snap == null || snap.schemaMissing || _submitting) return;
@@ -198,6 +253,7 @@ class _OilChangeWhatsappWalletScreenState
             qty: snap.activeSubscriptionQty!,
             months: snap.monthsCredited ?? 0,
             endsAt: snap.subscriptionEndsAt,
+            nextCreditAt: snap.subscriptionNextCreditAt,
             dateFmt: _dateFmt,
           ),
         ],
@@ -214,6 +270,8 @@ class _OilChangeWhatsappWalletScreenState
           onPlus: () => _bumpQty(1),
           canMinus: _qty > snap.minQty,
           canPlus: _qty < snap.maxQty,
+          stepQty: snap.stepQty,
+          onTapNumber: () => unawaited(_typeQty(snap)),
         ),
         const SizedBox(height: 16),
         _BillingToggle(
@@ -416,6 +474,8 @@ class _QtyStepper extends StatelessWidget {
     required this.onPlus,
     required this.canMinus,
     required this.canPlus,
+    required this.onTapNumber,
+    required this.stepQty,
   });
 
   final int qty;
@@ -423,6 +483,8 @@ class _QtyStepper extends StatelessWidget {
   final VoidCallback onPlus;
   final bool canMinus;
   final bool canPlus;
+  final VoidCallback onTapNumber;
+  final int stepQty;
 
   @override
   Widget build(BuildContext context) {
@@ -443,7 +505,13 @@ class _QtyStepper extends StatelessWidget {
             onTap: canMinus ? onMinus : null,
           ),
           Expanded(
-            child: AnimatedSwitcher(
+            child: Semantics(
+              button: true,
+              label: 'اكتب عدد الرسائل',
+              child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: onTapNumber,
+              child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 160),
               transitionBuilder: (child, anim) =>
                   FadeTransition(opacity: anim, child: child),
@@ -460,15 +528,24 @@ class _QtyStepper extends StatelessWidget {
                             ),
                   ),
                   Text(
-                    'رسالة / شهر',
+                    'رسالة / شهر · اضغط لكتابة العدد',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
                       color: OilChangeFormTheme.secondaryText(context),
                     ),
                   ),
+                  Text(
+                    'تزيد $stepQty كل ضغطة',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: OilChangeFormTheme.secondaryText(context),
+                    ),
+                  ),
                 ],
               ),
+            ),
+            ),
             ),
           ),
           _RoundIconBtn(
@@ -789,12 +866,14 @@ class _SubscriptionChip extends StatelessWidget {
     required this.months,
     required this.endsAt,
     required this.dateFmt,
+    this.nextCreditAt,
   });
 
   final int qty;
   final int months;
   final DateTime? endsAt;
   final DateFormat dateFmt;
+  final DateTime? nextCreditAt;
 
   @override
   Widget build(BuildContext context) {
@@ -808,7 +887,8 @@ class _SubscriptionChip extends StatelessWidget {
       child: Text(
         'اشتراك سنوي نشط: $qty رسالة/شهر'
         '${months > 0 ? ' · شُحن $months من 12' : ''}'
-        '${endsAt != null ? ' · حتى ${dateFmt.format(endsAt!)}' : ''}',
+        '${endsAt != null ? ' · حتى ${dateFmt.format(endsAt!)}' : ''}'
+        '${nextCreditAt != null ? '\nالشحنة القادمة تلقائياً: ${dateFmt.format(nextCreditAt!)}' : ''}',
         style: const TextStyle(height: 1.35, fontWeight: FontWeight.w600),
       ),
     );

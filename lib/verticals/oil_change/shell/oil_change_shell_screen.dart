@@ -167,7 +167,8 @@ class _OilChangeShellScreenState extends State<OilChangeShellScreen>
     _barcodeBridge ??= context.read<GlobalBarcodeRouteBridge>();
     if (_barcodeAttached) return;
     _barcodeAttached = true;
-    _barcodeBridge!.attach(_handleScannedCode);
+    // الدهن: شاشة مخفية خلف وحدة أخرى لا تأخذ المسح.
+    _barcodeBridge!.attach(_handleScannedCode, skipHiddenWhen: () => true);
     final pending = GlobalBarcodeRouteBridge.takePendingScan();
     if (pending != null && pending.trim().isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -472,6 +473,12 @@ class _OilChangeShellScreenState extends State<OilChangeShellScreen>
       title: 'مسح QR / Barcode',
     );
     if (!mounted || code == null || code.trim().isEmpty) return;
+    // نفس طريق القارئ: البطاقة الظاهرة أو حقل الباركود يأخذه أولاً.
+    final bridge = _barcodeBridge;
+    if (bridge != null) {
+      await bridge.dispatch(code.trim());
+      return;
+    }
     await _handleScannedCode(code.trim());
   }
 
@@ -637,6 +644,17 @@ class _OilChangeShellScreenState extends State<OilChangeShellScreen>
         await (_shell.visibleNavigator ?? Navigator.of(context)).push<void>(
           route,
         );
+      },
+      openOilDirectSale: () async {
+        const id = AppContentRoutes.oilDirectSale;
+        final builder = _oilRouteBuilder(id);
+        if (builder == null) return false;
+        final policy = _policy();
+        final allowed =
+            !policy.blockedByRestrictedMode(id) && policy.canOpen(id);
+        // بلا صلاحية: نفس رسالة الفتح من القائمة.
+        _openGuarded(id, 'بيع مباشر', builder);
+        return allowed;
       },
     );
   }

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../providers/theme_provider.dart';
 import '../../utils/screen_layout.dart';
+import 'add_product_fields_settings_screen.dart';
 import 'product_settings_screen.dart';
 import 'barcode_settings_screen.dart';
 import 'categories_settings_screen.dart';
@@ -73,6 +74,19 @@ class _InventorySettingsScreenState extends State<InventorySettingsScreen> {
                         context,
                         MaterialPageRoute<void>(
                           builder: (_) => const ProductSettingsScreen(),
+                        ),
+                      ),
+                    ),
+                    _SubSettingItem(
+                      icon: Icons.visibility_outlined,
+                      title: 'حقول إضافة منتج',
+                      desc: 'إظهار وإخفاء الوصف والصورة والسمات وباقي الحقول',
+                      color: AppColors.accentGold,
+                      onTap: () => Navigator.push<void>(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              const AddProductFieldsSettingsScreen(),
                         ),
                       ),
                     ),

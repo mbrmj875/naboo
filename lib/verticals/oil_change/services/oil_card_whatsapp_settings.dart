@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../utils/app_logger.dart';
 import '../models/tenant_whatsapp_gateway_record.dart';
+import '../utils/oil_card_lines.dart';
 import 'wa_device_cache.dart';
 
 /// شكل بطاقة الغيار على واتساب لكل محل — جدول `wa_oil_card_settings`.
@@ -18,6 +19,9 @@ class OilCardWhatsappSettings {
   const OilCardWhatsappSettings({
     this.mode = OilCardWhatsappMode.image,
     this.hiddenFields = const {},
+    this.fieldOrder = const [],
+    this.fieldLabels = const {},
+    this.ratingAsk = true,
   });
 
   /// لا صف = صورة، ولا أسطر مخفية.
@@ -26,20 +30,52 @@ class OilCardWhatsappSettings {
   final OilCardWhatsappMode mode;
   final Set<String> hiddenFields;
 
+  /// ترتيب المحل لأسطر الرسالة النصية (فارغ = الترتيب الثابت).
+  final List<String> fieldOrder;
+
+  /// عنوان المحل لكل سطر بدل الرمز والعنوان الافتراضيين (مثل «زيت المحرك»).
+  final Map<String, String> fieldLabels;
+
+  /// يُلحق طلب التقييم بآخر الرسالة.
+  final bool ratingAsk;
+
   bool get isImage => mode == OilCardWhatsappMode.image;
 
   OilCardWhatsappSettings copyWith({
     OilCardWhatsappMode? mode,
     Set<String>? hiddenFields,
+    List<String>? fieldOrder,
+    Map<String, String>? fieldLabels,
+    bool? ratingAsk,
   }) => OilCardWhatsappSettings(
     mode: mode ?? this.mode,
     hiddenFields: hiddenFields ?? this.hiddenFields,
+    fieldOrder: fieldOrder ?? this.fieldOrder,
+    fieldLabels: fieldLabels ?? this.fieldLabels,
+    ratingAsk: ratingAsk ?? this.ratingAsk,
   );
 
   factory OilCardWhatsappSettings.fromRow(Map<String, dynamic>? row) {
     if (row == null) return defaults;
     final raw = row['hidden_fields'];
+    final rawOrder = row['field_order'];
+    final rawLabels = row['field_labels'];
     return OilCardWhatsappSettings(
+      fieldOrder: rawOrder is List
+          ? rawOrder
+                .map((e) => e.toString())
+                .where(oilCardLineKeys.contains)
+                .toList()
+          : const [],
+      fieldLabels: rawLabels is Map
+          ? {
+              for (final e in rawLabels.entries)
+                if (oilCardLineKeys.contains(e.key.toString()) &&
+                    cleanOilCardLabel('${e.value}').isNotEmpty)
+                  e.key.toString(): cleanOilCardLabel('${e.value}'),
+            }
+          : const {},
+      ratingAsk: row['rating_ask'] != false,
       mode: row['mode'] == 'text'
           ? OilCardWhatsappMode.text
           : OilCardWhatsappMode.image,
@@ -59,6 +95,13 @@ class OilCardWhatsappSettings {
       for (final k in oilCardHideableFields.keys)
         if (hiddenFields.contains(k)) k,
     ],
+    'field_order': fieldOrder,
+    'field_labels': {
+      for (final e in fieldLabels.entries)
+        if (cleanOilCardLabel(e.value).isNotEmpty)
+          e.key: cleanOilCardLabel(e.value),
+    },
+    'rating_ask': ratingAsk,
     'updated_at': DateTime.now().toUtc().toIso8601String(),
   };
 
@@ -66,19 +109,42 @@ class OilCardWhatsappSettings {
   bool operator ==(Object other) =>
       other is OilCardWhatsappSettings &&
       other.mode == mode &&
-      setEquals(other.hiddenFields, hiddenFields);
+      other.ratingAsk == ratingAsk &&
+      setEquals(other.hiddenFields, hiddenFields) &&
+      listEquals(other.fieldOrder, fieldOrder) &&
+      mapEquals(other.fieldLabels, fieldLabels);
 
   @override
-  int get hashCode => Object.hash(mode, Object.hashAllUnordered(hiddenFields));
+  int get hashCode => Object.hash(
+    mode,
+    ratingAsk,
+    Object.hashAllUnordered(hiddenFields),
+    Object.hashAll(fieldOrder),
+    Object.hashAllUnordered(fieldLabels.entries.map((e) => '${e.key}=${e.value}')),
+  );
 }
 
-/// الأسطر التي يستطيع صاحب المحل إخفاءها دائماً (بقية الأسطر هي جوهر الزيارة).
-/// المفاتيح تطابق `oilCardLineKeys` وقيد الجدول.
-const Map<String, String> oilCardHideableFields = {
-  'employee': 'اسم الفني',
-  'notes': 'الملاحظات',
+/// أسماء الحقول بالعربي لشاشة الترتيب، بالترتيب الثابت.
+const Map<String, String> oilCardFieldNamesAr = {
+  'car': 'السيارة واللوحة',
+  'odometer': 'العداد والغيار القادم',
+  'oil': 'الزيت',
+  'hyd_gear': 'هيدروليك القير',
+  'hyd_power': 'هيدروليك الباور',
+  'filters': 'الفلاتر',
+  'products': 'المنتجات',
+  'services': 'الخدمات',
   'discount': 'السعر قبل التخفيض والخصم',
   'payment': 'الإجمالي والمدفوع والمتبقي',
+  'employee': 'اسم الفني',
+  'notes': 'الملاحظات',
+};
+
+/// الأسطر التي يستطيع صاحب المحل إخفاءها: كلها إلا السيارة (جوهر البطاقة).
+/// المفاتيح تطابق `oilCardLineKeys` وقيد الجدول.
+final Map<String, String> oilCardHideableFields = {
+  for (final e in oilCardFieldNamesAr.entries)
+    if (e.key != 'car') e.key: e.value,
 };
 
 /// حالة قوالب البطاقة عند واتساب لهذا المحل على مزوده الحالي.
@@ -245,7 +311,7 @@ class OilCardWhatsappSettingsService {
   static Future<Map<String, dynamic>?> _readRow(String userId) =>
       Supabase.instance.client
           .from('wa_oil_card_settings')
-          .select('mode, hidden_fields')
+          .select('mode, hidden_fields, field_order, field_labels, rating_ask')
           .eq('tenant_user_id', userId)
           .maybeSingle();
 

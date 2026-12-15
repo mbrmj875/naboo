@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -9,6 +10,9 @@ import '../models/print_settings_data.dart';
 import '../providers/print_settings_provider.dart';
 import '../services/effective_store_branding.dart';
 import '../widgets/app_color_picker_dialog.dart';
+import 'car_sticker.dart';
+import 'car_sticker_printer.dart';
+import 'car_sticker_templates.dart';
 import 'printer_connection.dart';
 import 'receipt_builders.dart';
 import 'receipt_design.dart';
@@ -18,6 +22,8 @@ import 'receipt_preview.dart';
 import 'receipt_printer.dart';
 import 'receipt_renderer.dart';
 import 'transports/bluetooth_transport.dart';
+
+part 'printing_center_sticker.dart';
 
 /// قسم «الطباعة»: ربط طابعة هذا الجهاز، وقالب إيصال لكل عمل مع معاينة حية.
 class PrintingCenterScreen extends StatefulWidget {
@@ -32,7 +38,12 @@ class PrintingCenterScreen extends StatefulWidget {
 
 class _PrintingCenterScreenState extends State<PrintingCenterScreen> {
   PrinterConnection? _conn;
+  LabelPrinterConnection? _label;
+  _PrintingMode _mode = _PrintingMode.receipt;
   late ReceiptKind _kind = widget.kinds.first;
+
+  /// ملصق السيارة لبطاقة غيار الزيت فقط.
+  bool get _hasSticker => widget.kinds.contains(ReceiptKind.oilChange);
   final _samples = <ReceiptKind, ReceiptDocument>{};
   bool _testing = false;
 
@@ -54,7 +65,13 @@ class _PrintingCenterScreenState extends State<PrintingCenterScreen> {
     final prov = context.read<PrintSettingsProvider>();
     if (!prov.isReady) await prov.load();
     final c = await PrinterConnection.load(legacy: prov.data);
-    if (mounted) setState(() => _conn = c);
+    final l = await LabelPrinterConnection.load();
+    if (mounted) {
+      setState(() {
+        _conn = c;
+        _label = l;
+      });
+    }
   }
 
   /// يعيد حساب بيانات المحل عند تغيّر الإعدادات .
@@ -118,7 +135,96 @@ class _PrintingCenterScreenState extends State<PrintingCenterScreen> {
     final pending = _pendingDesign;
     _designTimer?.cancel();
     if (pending != null) unawaited(_saveDesignWith(_provider, pending));
+    final sticker = _pendingSticker;
+    _stickerTimer?.cancel();
+    if (sticker != null) unawaited(_saveStickerWith(_provider, sticker));
     super.dispose();
+  }
+
+  // ------------------------------------------------------- ملصق السيارة
+
+  CarStickerDesign? _pendingSticker;
+  Timer? _stickerTimer;
+  bool _stickerTesting = false;
+
+  CarStickerDesign _sticker(PrintSettingsData s) =>
+      _pendingSticker ?? ReceiptTemplates(s.receiptTemplates).stickerDesign;
+
+  void _changeSticker(CarStickerDesign d) {
+    setState(() => _pendingSticker = d);
+    _stickerTimer?.cancel();
+    _stickerTimer = Timer(
+      const Duration(milliseconds: 450),
+      () => _saveSticker(d),
+    );
+  }
+
+  static Future<void> _saveStickerWith(
+    PrintSettingsProvider prov,
+    CarStickerDesign d,
+  ) => prov.save(
+    prov.data.copyWith(
+      receiptTemplates: ReceiptTemplates(
+        prov.data.receiptTemplates,
+      ).withStickerDesign(d),
+    ),
+  );
+
+  Future<void> _saveSticker(CarStickerDesign d) async {
+    await _saveStickerWith(_provider, d);
+    if (mounted && identical(_pendingSticker, d)) {
+      setState(() => _pendingSticker = null);
+    }
+  }
+
+  Future<void> _setLabel(LabelPrinterConnection c) async {
+    setState(() => _label = c);
+    await c.save();
+  }
+
+  CarStickerData _stickerSample(PrintSettingsData s) => CarStickerData(
+    url: CarStickerData.sampleUrl,
+    storeName: s.storeTitleLine.trim(),
+    plate: CarStickerData.samplePlate,
+    logoBytes: s.storeLogoBytes,
+  );
+
+  Future<void> _testSticker(PrintSettingsData settings) async {
+    final conn = _label;
+    if (conn == null) return;
+    setState(() => _stickerTesting = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final r = await CarStickerPrinter.print(
+      _stickerSample(settings),
+      _sticker(settings),
+      conn,
+    );
+    if (!mounted) return;
+    setState(() => _stickerTesting = false);
+    messenger.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        content: Text(
+          r.ok
+              ? 'أُرسل ملصق تجريبي. إن لم يخرج أو خرج رموزاً غريبة جرّب لغة أخرى للطابعة.'
+              : r.message ?? 'تعذرت طباعة الملصق.',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _shareSticker(PrintSettingsData settings) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await CarStickerPrinter.sharePdf(
+        _stickerSample(settings),
+        _sticker(settings),
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('تعذّرت مشاركة الملصق.')),
+      );
+    }
   }
 
   late final PrintSettingsProvider _provider = context
@@ -199,6 +305,54 @@ class _PrintingCenterScreenState extends State<PrintingCenterScreen> {
               );
             }
             final settings = _effective(prov.data);
+            final label = _label ?? const LabelPrinterConnection();
+            final modeSwitch = _hasSticker
+                ? [
+                    _ModeSwitch(
+                      mode: _mode,
+                      onChanged: (m) => setState(() => _mode = m),
+                    ),
+                    const SizedBox(height: 16),
+                  ]
+                : const <Widget>[];
+            if (_hasSticker && _mode == _PrintingMode.sticker) {
+              final data = _stickerSample(settings);
+              final sticker = _sticker(settings);
+              return _layout(
+                lead: modeSwitch.length + 1,
+                preview: _StickerPreview(
+                  data: data,
+                  design: sticker,
+                  monochrome: label.isDirect,
+                  onShare: () => _shareSticker(settings),
+                ),
+                controls: [
+                  ...modeSwitch,
+                  _LabelPrinterCard(
+                    conn: label,
+                    testing: _stickerTesting,
+                    onChanged: _setLabel,
+                    onTest: label.isConfigured
+                        ? () => _testSticker(settings)
+                        : null,
+                  ),
+                  const SizedBox(height: 20),
+                  _StickerGalleryCard(
+                    data: data,
+                    design: sticker,
+                    monochrome: label.isDirect,
+                    onPick: _changeSticker,
+                  ),
+                  const SizedBox(height: 20),
+                  _StickerStyleCard(
+                    design: sticker,
+                    monochrome: label.isDirect,
+                    logoBytes: settings.storeLogoBytes,
+                    onChanged: _changeSticker,
+                  ),
+                ],
+              );
+            }
             final preview = _PreviewPanel(
               kind: _kind,
               kinds: widget.kinds,
@@ -211,6 +365,7 @@ class _PrintingCenterScreenState extends State<PrintingCenterScreen> {
               monochrome: conn.isThermal,
             );
             final controls = [
+              ...modeSwitch,
               _PrinterCard(
                 conn: conn,
                 testing: _testing,
@@ -253,57 +408,67 @@ class _PrintingCenterScreenState extends State<PrintingCenterScreen> {
                   onChanged: (t) => _saveTemplate(k, t),
                 ),
             ];
-            return LayoutBuilder(
-              builder: (context, c) {
-                if (c.maxWidth >= _sideBySide) {
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: ListView(
-                          padding: const EdgeInsets.all(20),
-                          children: controls,
-                        ),
-                      ),
-                      SizedBox(
-                        width: c.maxWidth >= 1200 ? 460 : 400,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.surfaceContainerLow,
-                            border: BorderDirectional(
-                              start: BorderSide(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.outlineVariant,
-                              ),
-                            ),
-                          ),
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.all(20),
-                            child: preview,
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                }
-                return ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-                  children: [
-                    ...controls.take(1),
-                    const SizedBox(height: 20),
-                    preview,
-                    const SizedBox(height: 4),
-                    ...controls.skip(1),
-                  ],
-                );
-              },
+            return _layout(
+              preview: preview,
+              controls: controls,
+              lead: modeSwitch.length + 1,
             );
           },
         ),
       ),
+    );
+  }
+
+  /// الإعدادات والمعاينة: جنباً إلى جنب على الشاشة العريضة، وعلى الهاتف
+  /// المعاينة بعد أول [lead] عنصر (المفتاح وبطاقة الطابعة).
+  Widget _layout({
+    required Widget preview,
+    required List<Widget> controls,
+    required int lead,
+  }) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        if (c.maxWidth >= _sideBySide) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.all(20),
+                  children: controls,
+                ),
+              ),
+              SizedBox(
+                width: c.maxWidth >= 1200 ? 460 : 400,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surfaceContainerLow,
+                    border: BorderDirectional(
+                      start: BorderSide(
+                        color: Theme.of(context).colorScheme.outlineVariant,
+                      ),
+                    ),
+                  ),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(20),
+                    child: preview,
+                  ),
+                ),
+              ),
+            ],
+          );
+        }
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          children: [
+            ...controls.take(lead),
+            const SizedBox(height: 20),
+            preview,
+            const SizedBox(height: 4),
+            ...controls.skip(lead),
+          ],
+        );
+      },
     );
   }
 }

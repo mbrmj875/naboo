@@ -2,6 +2,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 
 import '../../../utils/iqd_money.dart';
 import '../../../utils/iraqi_currency_format.dart';
+import '../services/oil_card_whatsapp_settings.dart';
 import 'oil_card_lines.dart';
 import 'oil_change_filter_format.dart';
 import 'oil_order_has_oil.dart';
@@ -46,6 +47,9 @@ Map<String, String> buildOilChangeCardTemplateParams({
   List<String> storePhones = const [],
   String? storeMapsUrl,
   int priorOpenDebtFils = 0,
+  Set<String> hiddenFields = const {},
+  List<String> fieldOrder = const [],
+  Map<String, String> fieldLabels = const {},
 }) {
   String text(Object? raw, {String fallback = oilChangeCardEmptyField}) {
     final v = (raw ?? '').toString().trim();
@@ -139,13 +143,20 @@ Map<String, String> buildOilChangeCardTemplateParams({
   if (maps.isNotEmpty) params['store_maps'] = maps;
   // قالب الأسطر: سطر لكل ما حدث فقط — البوابة تختار القالب حسب عددها،
   // وتعود للمفاتيح أعلاه إن لم يكن قالب الأسطر معتمداً بعد.
+  // ترتيب المحل أو عناوينه: الأسطر تُبنى هنا جاهزة وتُوضع في خانات البوابة
+  // بالترتيب (انظر oilCardLinesAsTemplateParams). بلا تخصيص: كما كانت.
+  final custom = fieldOrder.isNotEmpty || fieldLabels.isNotEmpty;
   params.addAll(
     oilCardLinesAsTemplateParams(
       buildOilCardLines(
         order: order,
         productsSummary: productsSummary,
         priorOpenDebtFils: priorOpenDebtFils,
+        hiddenFields: custom ? hiddenFields : const {},
+        fieldOrder: fieldOrder,
+        fieldLabels: fieldLabels,
       ),
+      hiddenFields: custom ? hiddenFields : null,
     ),
   );
   return params;
@@ -194,6 +205,8 @@ String buildOilChangeAutoWhatsAppMessage({
   String productsSummary = '',
   int priorOpenDebtFils = 0,
   Set<String> hiddenFields = const {},
+  List<String> fieldOrder = const [],
+  Map<String, String> fieldLabels = const {},
 }) {
   final shop = storeTitle.trim().isEmpty ? 'المحل' : storeTitle.trim();
   final customer =
@@ -217,6 +230,8 @@ String buildOilChangeAutoWhatsAppMessage({
     productsSummary: productsSummary,
     priorOpenDebtFils: priorOpenDebtFils,
     hiddenFields: hiddenFields,
+    fieldOrder: fieldOrder,
+    fieldLabels: fieldLabels,
   )) {
     buf.writeln(line.text);
   }
@@ -437,4 +452,54 @@ String? _hydraulicText({
 String _autoVisitWork(Map<String, dynamic> order) {
   final label = oilCardWorkLabel(order);
   return label == 'غيار زيت' ? 'غيار الزيت' : label;
+}
+
+
+/// قيم متغيرات «نصك الخاص» لبطاقة الغيار — نفس ما تحسبه البوابة
+/// (custom_text.ts): المعاملات، و{الزيت} مجمّعاً، و{التفاصيل} أسطر الزيارة
+/// بترتيب المحل وأسمائه. [detailsSeparator] سطر جديد للرسالة الحرة (QR).
+Map<String, String> oilCardCustomTextValues({
+  required Map<String, dynamic> order,
+  required String storeTitle,
+  required OilCardWhatsappSettings settings,
+  String productsSummary = '',
+  int priorOpenDebtFils = 0,
+  String detailsSeparator = ' · ',
+}) {
+  final params = buildOilChangeCardTemplateParams(
+    order: order,
+    storeTitle: storeTitle,
+    productsSummary: productsSummary,
+    priorOpenDebtFils: priorOpenDebtFils,
+  );
+  String v(String k) {
+    final x = (params[k] ?? '').trim();
+    return x == oilChangeCardEmptyField ? '' : x;
+  }
+
+  return {
+    for (final k in const [
+      'customer',
+      'shop',
+      'car',
+      'plate',
+      'odo_current',
+      'odo_next',
+      'total',
+      'remaining',
+      'employee',
+    ])
+      k: v(k),
+    'oil': [v('oil_brand'), v('oil_grade'), v('oil_size')]
+        .where((e) => e.isNotEmpty)
+        .join(' '),
+    'details': buildOilCardLines(
+      order: order,
+      productsSummary: productsSummary,
+      priorOpenDebtFils: priorOpenDebtFils,
+      hiddenFields: settings.hiddenFields,
+      fieldOrder: settings.fieldOrder,
+      fieldLabels: settings.fieldLabels,
+    ).map((l) => l.text).join(detailsSeparator),
+  };
 }

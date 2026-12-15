@@ -12,6 +12,8 @@ import '../services/wa_oil_followup_copy.dart';
 import '../services/wa_oil_followup_service.dart';
 import '../widgets/oil_change_form_theme.dart';
 import '../widgets/wa_car_overrides_section.dart';
+import '../services/wa_custom_text_service.dart';
+import '../widgets/wa_custom_text_section.dart';
 import '../widgets/wa_kind_messages_section.dart';
 
 /// تذكير واتساب بعد غيار الزيت — مدة + نص + قالب ميتا.
@@ -260,17 +262,12 @@ class _OilChangeWhatsappFollowupScreenState
 
   Widget _buildBottomBar(BuildContext context) {
     final snap = _snap!;
-    final pending = snap.templateStatus == WaFollowupTemplateUiStatus.pending &&
+    // الربط الرسمي: النص من «قوالب تذكير الغيار» (كل قالب يمر بميتا ويُختار
+    // يدوياً)، فهذا الزر يحفظ التوقيت والتفعيل فقط. §10 في الخطة.
+    final pending = !widget.isOfficialTransport &&
+        snap.templateStatus == WaFollowupTemplateUiStatus.pending &&
         (snap.templateLastError == null || snap.templateLastError!.trim().isEmpty);
-    final needMeta = widget.isOfficialTransport &&
-        (snap.templateStatus == WaFollowupTemplateUiStatus.draft ||
-            snap.templateStatus == WaFollowupTemplateUiStatus.rejected ||
-            _dirty);
-    final label = needMeta
-        ? 'إرسال القالب للمراجعة'
-        : pending
-            ? 'القالب قيد المراجعة'
-            : 'حفظ التذكير';
+    final label = pending ? 'القالب قيد المراجعة' : 'حفظ التذكير';
 
     return SafeArea(
       child: Padding(
@@ -281,7 +278,7 @@ class _OilChangeWhatsappFollowupScreenState
             FilledButton(
               onPressed: _saving || pending
                   ? null
-                  : () => unawaited(_save(submitMeta: needMeta)),
+                  : () => unawaited(_save()),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
                 backgroundColor: AppColors.primary,
@@ -381,6 +378,9 @@ class _OilChangeWhatsappFollowupScreenState
         const SizedBox(height: 18),
         const _SectionLabel(text: 'ماذا نقول للزبون؟'),
         const SizedBox(height: 10),
+        if (widget.isOfficialTransport)
+          const WaCustomTextSection(kind: WaCustomTextKind.followup)
+        else
         _MessageCard(
           controller: _messageController,
           preview: WaOilFollowupCopy.preview(template: _messageController.text),
@@ -413,8 +413,9 @@ class _OilChangeWhatsappFollowupScreenState
             }
           },
         ),
-        const SizedBox(height: 16),
-        _MetaStatusCard(
+        if (!widget.isOfficialTransport) const SizedBox(height: 16),
+        if (!widget.isOfficialTransport)
+          _MetaStatusCard(
           isOfficial: widget.isOfficialTransport,
           status: snap.templateStatus,
           lastError: snap.templateLastError,

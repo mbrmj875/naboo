@@ -97,6 +97,7 @@ import '../services/wa_followup_period.dart';
 import '../widgets/wa_reminder_line.dart';
 import '../utils/oil_change_whatsapp_user_messages.dart';
 import '../services/oil_change_product_scan.dart';
+import '../services/oil_scan_routing.dart';
 import '../../../utils/customer_phone_launch.dart';
 import '../../../utils/iqd_money.dart';
 import '../../../utils/iraqi_currency_format.dart';
@@ -3130,10 +3131,17 @@ class _OilChangeOrderFormScreenState extends State<OilChangeOrderFormScreen> {
     _barcodeBridge!.setBarcodePriorityHandler(this, _onOilChangeBarcodeScan);
   }
 
+  /// البطاقة الظاهرة تأخذ باركود المنتج ولا تنتقل أبداً للبيع المباشر.
+  /// الروابط (ملصق سيارة، إيصال) تمرّ إلى الموجّه. أثناء الحفظ أو التحميل
+  /// يُبتلع المسح بدل أن يذهب لشاشة أخرى.
   Future<bool> _onOilChangeBarcodeScan(String code) async {
     if (!mounted) return false;
-    if (_saving || _hydratingEdit || _prefillBootstrapInProgress) return false;
-    await _handleOilProductBarcode(code);
+    final take = OilScanRouting.cardTakes(
+      code,
+      busy: _saving || _hydratingEdit || _prefillBootstrapInProgress,
+    );
+    if (take == null) return false;
+    if (take) await _handleOilProductBarcode(code);
     return true;
   }
 

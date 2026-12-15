@@ -1,7 +1,7 @@
 name: naboo
 description: Naboo — multi-vertical store management (pharmacy, retail, oil change, and more)
 publish_to: 'none'
-version: 2.2.51+275
+version: 2.2.52+276
 
 environment:
   sdk: '>=3.11.0 <4.0.0'
@@ -120,6 +120,7 @@ flutter:
     - assets/images/splash_logo_mark.png
     - assets/images/splash_transparent.png
     - assets/images/whatsapp_glyph.png
+    - assets/images/naboo_mark.png
     - assets/sounds/stamp_sound.mp3
     - assets/sounds/success_chime.wav
     - assets/data/market_pos_seed.db.gz
@@ -172,6 +173,15 @@ flutter:
       fonts:
         - asset: assets/fonts/restaurant/Changa-Regular.ttf
         - asset: assets/fonts/restaurant/Changa-Bold.ttf
+          weight: 700
+    # اسم «نابو» بخط اليد على ملصق السيارة (رخصة OFL، من google/fonts).
+    - family: NabooHandEn
+      fonts:
+        - asset: assets/fonts/brand/Caveat-Bold.ttf
+          weight: 700
+    - family: NabooHandAr
+      fonts:
+        - asset: assets/fonts/brand/ArefRuqaa-Bold.ttf
           weight: 700
 
 flutter_launcher_icons:

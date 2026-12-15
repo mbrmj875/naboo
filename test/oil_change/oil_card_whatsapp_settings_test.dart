@@ -26,6 +26,22 @@ void main() {
       expect(s.hiddenFields, {'employee', 'notes'});
     });
 
+    test('الترتيب والأسماء: تُقرأ وتُكتب ويُرمى المفتاح الغريب', () {
+      final s = OilCardWhatsappSettings.fromRow({
+        'mode': 'text',
+        'hidden_fields': <String>[],
+        'field_order': ['oil', 'xx', 'car'],
+        'field_labels': {'oil': 'زيت المحرك:', 'xx': 'y', 'notes': '  '},
+        'rating_ask': false,
+      });
+      expect(s.fieldOrder, ['oil', 'car']);
+      expect(s.fieldLabels, {'oil': 'زيت المحرك'});
+      expect(s.ratingAsk, isFalse);
+      final row = s.toRow('u1');
+      expect(row['field_labels'], {'oil': 'زيت المحرك'});
+      expect(OilCardWhatsappSettings.fromRow(row), s);
+    });
+
     test('الكتابة: مفاتيح بترتيب ثابت وكلها ضمن قيد الجدول', () {
       final row = const OilCardWhatsappSettings(
         mode: OilCardWhatsappMode.text,
@@ -33,7 +49,9 @@ void main() {
       ).toRow('u1');
       expect(row['tenant_user_id'], 'u1');
       expect(row['mode'], 'text');
-      expect(row['hidden_fields'], ['employee', 'payment']);
+      expect(row['hidden_fields'], ['payment', 'employee']);
+      expect(row['field_order'], isEmpty);
+      expect(row['rating_ask'], isTrue);
       for (final k in oilCardHideableFields.keys) {
         expect(oilCardLineKeys, contains(k));
       }

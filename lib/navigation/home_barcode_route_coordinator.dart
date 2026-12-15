@@ -8,7 +8,6 @@ import 'package:provider/provider.dart';
 import '../models/invoice.dart';
 import '../providers/auth_provider.dart';
 import '../providers/business_features_provider.dart';
-import '../providers/global_barcode_route_bridge.dart';
 import '../providers/product_provider.dart';
 import '../providers/sale_draft_provider.dart';
 import '../screens/debts/customer_debt_detail_screen.dart';
@@ -27,12 +26,22 @@ import '../printing/receipt_model.dart';
 import '../services/business_setup_settings.dart';
 import '../verticals/car_wash/screens/car_wash_form_screen.dart';
 import '../verticals/car_wash/services/car_wash_services_repository.dart';
+import '../verticals/oil_change/screens/oil_change_direct_sale_screen.dart';
 import '../verticals/oil_change/screens/oil_change_form_screen.dart';
+import '../verticals/oil_change/services/oil_scan_routing.dart';
 import '../verticals/oil_change/services/oil_change_orders_repository.dart';
 import 'content_navigation.dart';
 import 'scanned_receipt_lookup.dart';
 
 typedef HomeBarcodeRouteOpener = Future<void> Function(Route<void> route);
+
+/// يفتح البيع المباشر في الدهن عبر صلاحيات الغلاف؛ `false` إن مُنع.
+typedef OilDirectSaleOpener = Future<bool> Function();
+
+/// ملصق سيارة → آخر بطاقة للسيارة. يملؤه «سجل السيارة» حين يُبنى جدول
+/// رموز الملصقات في الجهاز (`docs/specs/car_qr_record_plan_ar.md` 3.6).
+typedef CarStickerResolver =
+    Future<Map<String, dynamic>?> Function(String token);
 
 /// منطق مسح الباركود المشترك بين الرئيسية العامة والرئيسية الزيتية المستقلة.
 ///
@@ -46,11 +55,24 @@ abstract final class HomeBarcodeRouteCoordinator {
     String scanned, {
     required WidgetBuilder? oilCreateBuilder,
     required HomeBarcodeRouteOpener openRoute,
+    OilDirectSaleOpener? openOilDirectSale,
   }) async {
     final raw = scanned.trim();
     if (raw.isEmpty || !context.mounted) return;
 
     final features = context.read<BusinessFeaturesProvider>();
+    final oilOnly = features.data.enableOilChange && !features.data.enablePos;
+
+    final carToken = OilScanRouting.carStickerToken(raw);
+    if (carToken != null && oilOnly) {
+      await _newOilCardFromSticker(
+        context,
+        carToken,
+        oilCreateBuilder,
+        openRoute,
+      );
+      return;
+    }
     final invoiceId = tryParseInvoiceIdFromBarcode(raw);
     if (invoiceId != null) {
       if (!features.data.enablePos) return;
@@ -115,23 +137,10 @@ abstract final class HomeBarcodeRouteCoordinator {
     SchedulerBinding.instance.scheduleFrame();
 
     if (product != null) {
-      if (features.data.enableOilChange && !features.data.enablePos) {
-        if (oilCreateBuilder == null) return;
-        unawaited(
-          openRoute(
-            contentMaterialRoute<void>(
-              routeId: AppContentRoutes.oilChangeCreate,
-              breadcrumbTitle: 'بطاقة غيار زيت جديدة',
-              builder: oilCreateBuilder,
-            ),
-          ),
-        );
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!context.mounted) return;
-            unawaited(context.read<GlobalBarcodeRouteBridge>().dispatch(raw));
-          });
-        });
+      if (oilOnly) {
+        // الدهن خارج البطاقة: المنتج للبيع المباشر. البطاقة الظاهرة تأخذ
+        // المسح قبل الوصول إلى هنا (معالج الأولوية في الجسر).
+        await _openOilDirectSale(context, raw, openRoute, openOilDirectSale);
         return;
       }
 
@@ -171,6 +180,90 @@ abstract final class HomeBarcodeRouteCoordinator {
     final afterAdd = await productProvider.findProductByBarcode(raw);
     if (!context.mounted || afterAdd == null) return;
     draft.enqueueProductLine({'barcode': raw});
+  }
+
+  static Future<void> _openOilDirectSale(
+    BuildContext context,
+    String barcode,
+    HomeBarcodeRouteOpener openRoute,
+    OilDirectSaleOpener? openOilDirectSale,
+  ) async {
+    final scans = OilDirectSaleScans.instance..enqueue(barcode);
+    if (openOilDirectSale != null) {
+      if (!await openOilDirectSale()) scans.drain();
+      return;
+    }
+    _openAfterFrame(
+      context,
+      openRoute,
+      contentMaterialRoute<void>(
+        routeId: AppContentRoutes.oilDirectSale,
+        breadcrumbTitle: 'بيع مباشر',
+        builder: (_) => const OilChangeDirectSaleScreen(),
+      ),
+    );
+  }
+
+  /// يملؤه «سجل السيارة»: رمز الملصق → آخر بطاقة للسيارة.
+  static CarStickerResolver? carStickerResolver;
+
+  /// ملصق السيارة: بطاقة غيار جديدة من آخر زيارة، أو فارغة إن لم يُعرف الرمز.
+  static Future<void> _newOilCardFromSticker(
+    BuildContext context,
+    String token,
+    WidgetBuilder? oilCreateBuilder,
+    HomeBarcodeRouteOpener openRoute,
+  ) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    Map<String, dynamic>? latest;
+    try {
+      latest = await carStickerResolver?.call(token);
+    } catch (_) {
+      latest = null;
+    }
+    if (!context.mounted) return;
+    if (latest != null) {
+      final source = Map<String, dynamic>.from(latest);
+      final sourceId = (source['id'] as num?)?.toInt() ?? 0;
+      final today = sameDayTime(source);
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            today != null
+                ? '⚠ تم غيار لهذه السيارة اليوم — تأكد أنها ليست تكراراً.'
+                : 'بطاقة غيار جديدة من ملصق السيارة. اكتب العداد ثم احفظ.',
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      await openRoute(
+        contentMaterialRoute<void>(
+          routeId: AppContentRoutes.oilChangeCreate,
+          breadcrumbTitle: 'بطاقة غيار زيت جديدة',
+          builder: (_) => OilChangeFormScreen(
+            key: ValueKey('oil-sticker-$sourceId'),
+            prefillFromOrder: source,
+          ),
+        ),
+      );
+      return;
+    }
+    messenger?.showSnackBar(
+      const SnackBar(
+        content: Text(
+          'ملصق سيارة غير معروف في هذا الجهاز بعد. فُتحت بطاقة جديدة فارغة.',
+        ),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+    if (oilCreateBuilder == null) return;
+    await openRoute(
+      contentMaterialRoute<void>(
+        routeId: AppContentRoutes.oilChangeCreate,
+        breadcrumbTitle: 'بطاقة غيار زيت جديدة',
+        builder: oilCreateBuilder,
+      ),
+    );
   }
 
   static void _openAfterFrame(

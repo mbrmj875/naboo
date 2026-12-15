@@ -171,6 +171,38 @@ class OilChangeWhatsappGatewayService {
     return data?['status']?.toString();
   }
 
+  /// قوالب المحل (§10 في docs/specs/oil_card_text_custom_plan_ar.md):
+  /// [kind]: oil_card | debt | followup. يبني قالباً جديداً ويرفعه لميتا.
+  Future<Map<String, dynamic>> submitCustomText({
+    required String kind,
+    required String body,
+    String? title,
+  }) async =>
+      await _invoke({
+        'action': 'submit_custom_text',
+        'kind': kind,
+        'body': body,
+        if (title != null && title.trim().isNotEmpty) 'title': title.trim(),
+      }) ??
+      _offline;
+
+  /// القوالب والاختيارات بعد سؤال ميتا عن المنتظر منها.
+  Future<Map<String, dynamic>?> customTextStatus() =>
+      _invoke({'action': 'custom_text_status'});
+
+  /// قالب الإرسال لنوع: [id] قالب موافق عليه، أو null = الجاهز.
+  Future<Map<String, dynamic>> chooseCustomText({
+    required String kind,
+    required String? id,
+  }) async =>
+      await _invoke({'action': 'choose_custom_text', 'kind': kind, 'id': id}) ??
+      _offline;
+
+  Future<Map<String, dynamic>> deleteCustomText({required String id}) async =>
+      await _invoke({'action': 'delete_custom_text', 'id': id}) ?? _offline;
+
+  static const _offline = {'ok': false, 'message_ar': 'تعذّر الاتصال بخدمة واتساب.'};
+
   Future<String?> debtReminderTemplateStatus() async {
     final data = await _invoke({'action': 'debt_reminder_status'});
     if (data?['ok'] != true) return null;

@@ -8,10 +8,19 @@ void main() {
       expect(WaMessagePricing.monthlyIqd(1000), 25000);
     });
 
-    test('stepper clamps to multiples of 250', () {
-      expect(WaMessagePricing.clampQty(300), 250);
-      expect(WaMessagePricing.clampQty(400), 500);
-      expect(WaMessagePricing.clampQty(1000), 1000);
+    test('أقل شيء 1000 ويزيد 50 خمسين', () {
+      expect(WaMessagePricing.clampQty(300), 1000);
+      expect(WaMessagePricing.clampQty(1020), 1000);
+      expect(WaMessagePricing.clampQty(1030), 1050);
+      expect(WaMessagePricing.clampQty(1250), 1250);
+      expect(WaMessagePricing.clampQty(99999), 20000);
+    });
+
+    test('فحص العدد المكتوب', () {
+      expect(waPackQtyProblemAr(1100), isNull);
+      expect(waPackQtyProblemAr(950), contains('أقل شيء 1000'));
+      expect(waPackQtyProblemAr(1025), contains('1000 أو 1050'));
+      expect(waPackQtyProblemAr(null), isNotNull);
     });
 
     test('annual is two free months', () {
@@ -20,9 +29,9 @@ void main() {
       expect(WaMessagePricing.yearlySavingsIqd(1000), 50000);
     });
 
-    test('250 monthly is 6250', () {
-      expect(WaMessagePricing.monthlyIqd(250), 6250);
-      expect(WaMessagePricing.yearlyPayIqd(250), 62500);
+    test('1050 شهرياً 26250 وسنوياً 262500', () {
+      expect(WaMessagePricing.monthlyIqd(1050), 26250);
+      expect(WaMessagePricing.yearlyPayIqd(1050), 262500);
     });
   });
 }

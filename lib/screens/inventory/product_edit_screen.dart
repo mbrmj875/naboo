@@ -23,6 +23,7 @@ import '../../widgets/oil_variants/oil_viscosity_editor.dart';
 import '../../widgets/variants/variant_size_picker_sheet.dart';
 import '../../utils/iraqi_currency_format.dart';
 import '../../theme/app_corner_style.dart';
+import '../../services/add_product_fields.dart';
 import '../../services/app_settings_repository.dart';
 import '../../services/business_setup_settings.dart';
 import '../../utils/app_logger.dart';
@@ -196,6 +197,10 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
   bool _multiVariantEnabled = false;
   final List<_VariantColorDraft> _colorDrafts = [];
   bool _enableWeightSales = true;
+
+  /// «حقول إضافة منتج»: الباركود المخفي يبقى ظاهراً إن كان للصنف باركود.
+  AddProductFieldVisibility _fields = AddProductFieldVisibility.allVisible;
+  bool _hadBarcode = false;
   bool _enableClothingVariants = false;
 
   @override
@@ -370,6 +375,9 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
       final biz = await BusinessSetupSettingsData.load(AppSettingsRepository.instance);
       _enableWeightSales = biz.enableWeightSales;
       _enableClothingVariants = biz.enableClothingVariants;
+      _fields = await AddProductFieldVisibility.load(
+        AppSettingsRepository.instance,
+      );
     } catch (e, st) {
       AppLogger.error('ProductEdit', 'فشل تحميل إعدادات النشاط', e, st);
     }
@@ -382,6 +390,7 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
     double dnum(Object? v) => (v as num?)?.toDouble() ?? 0.0;
     _name.text = (p['name']?.toString() ?? '').trim();
     _barcode.text = (p['barcode']?.toString() ?? '').trim();
+    _hadBarcode = _barcode.text.isNotEmpty;
     _buy.text = dnum(p['buyPrice']).toStringAsFixed(0);
     _sell.text = dnum(p['sellPrice']).toStringAsFixed(0);
     _minSell.text = dnum(p['minSellPrice']).toStringAsFixed(0);
@@ -1523,13 +1532,18 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
                                 ? 'الاسم مطلوب'
                                 : null,
                           ),
-                          const SizedBox(height: 10),
-                          _field(
-                            label: 'الباركود (اختياري)',
-                            controller: _barcode,
-                            hint: 'SEED-...',
-                            keyboard: TextInputType.number,
-                          ),
+                          if (_fields.show(
+                            AddProductFields.barcode,
+                            hasValue: _hadBarcode,
+                          )) ...[
+                            const SizedBox(height: 10),
+                            _field(
+                              label: 'الباركود (اختياري)',
+                              controller: _barcode,
+                              hint: 'SEED-...',
+                              keyboard: TextInputType.number,
+                            ),
+                          ],
                           if (_isFluidFamilyChild &&
                               _fluidParentEditId != null) ...[
                             const SizedBox(height: 10),

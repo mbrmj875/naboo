@@ -10,6 +10,7 @@ import '../../../models/customer_record.dart';
 import '../../../models/invoice.dart';
 import '../../../navigation/content_navigation.dart';
 import '../../../providers/auth_provider.dart';
+import '../../../providers/global_barcode_route_bridge.dart';
 import '../../../screens/customers/customer_form_screen.dart';
 import '../../../services/customer_search_index.dart';
 import '../../../services/product_quick_pick_cache.dart';
@@ -22,6 +23,7 @@ import '../../../widgets/raw_keyboard_inset.dart';
 import '../models/oil_change_product_line.dart';
 import '../services/oil_change_direct_sale_service.dart';
 import '../services/oil_change_product_scan.dart';
+import '../services/oil_scan_routing.dart';
 import '../widgets/oil_change_customer_name_field.dart';
 import '../widgets/oil_change_form_theme.dart';
 import '../widgets/oil_change_log_stitch.dart';
@@ -66,10 +68,23 @@ class _OilChangeDirectSaleScreenState extends State<OilChangeDirectSaleScreen> {
   int? _customerId;
   bool _customerLinked = false;
   int? _completedInvoiceId;
+  GlobalBarcodeRouteBridge? _barcodeBridge;
+  bool _drainingScans = false;
 
   @override
   void initState() {
     super.initState();
+    OilDirectSaleScans.instance.addListener(_drainScans);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      try {
+        _barcodeBridge = context.read<GlobalBarcodeRouteBridge>()
+          ..setBarcodePriorityHandler(this, _onGlobalScan);
+      } on ProviderNotFoundException {
+        _barcodeBridge = null;
+      }
+      _drainScans();
+    });
     final cached = ProductQuickPickCache.instance.snapshot;
     if (cached != null) {
       _rows = cached;
@@ -124,7 +139,46 @@ class _OilChangeDirectSaleScreenState extends State<OilChangeDirectSaleScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // تعود الشاشة ظاهرة (من تحت صفحة أو وحدة أخرى): تسحب ما ينتظرها.
+    ModalRoute.isCurrentOf(context);
+    TickerMode.of(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _drainScans());
+  }
+
+  /// مسح القارئ وهذه الشاشة ظاهرة: المنتج للسلة، وما سواه للموجّه.
+  Future<bool> _onGlobalScan(String code) async {
+    if (!mounted) return false;
+    if (OilScanRouting.classify(code) != OilScanKind.product) return false;
+    if (_saving) return true;
+    await _handleBarcode(code.trim());
+    return true;
+  }
+
+  /// مسوحات وضعها الموجّه قبل فتح الشاشة (خارج البطاقة → البيع المباشر).
+  Future<void> _drainScans() async {
+    if (_drainingScans || !mounted) return;
+    if (!GlobalBarcodeRouteBridge.isOwnerShown(this)) return;
+    _drainingScans = true;
+    try {
+      while (mounted) {
+        final codes = OilDirectSaleScans.instance.drain();
+        if (codes.isEmpty) break;
+        for (final code in codes) {
+          if (!mounted) return;
+          await _handleBarcode(code);
+        }
+      }
+    } finally {
+      _drainingScans = false;
+    }
+  }
+
+  @override
   void dispose() {
+    OilDirectSaleScans.instance.removeListener(_drainScans);
+    _barcodeBridge?.clearBarcodePriorityHandler(this);
     _debounce?.cancel();
     _search.removeListener(_onSearchChanged);
     _search.dispose();

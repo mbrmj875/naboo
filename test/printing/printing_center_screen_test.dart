@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:naboo/models/print_settings_data.dart';
+import 'package:naboo/printing/car_sticker.dart';
+import 'package:naboo/printing/car_sticker_templates.dart';
 import 'package:naboo/printing/printing_center_screen.dart';
 import 'package:naboo/printing/receipt_design.dart';
 import 'package:naboo/printing/receipt_gallery.dart';
@@ -43,35 +45,44 @@ class _FakeSettings extends PrintSettingsProvider {
 Future<void> _loadFonts() async {
   const r = 'assets/fonts/restaurant';
   for (final (family, files) in [
-    ('Tajawal', ['assets/fonts/Tajawal-Regular.ttf', 'assets/fonts/Tajawal-Bold.ttf']),
+    (
+      'Tajawal',
+      ['assets/fonts/Tajawal-Regular.ttf', 'assets/fonts/Tajawal-Bold.ttf'],
+    ),
     ('Cairo', ['$r/Cairo-Regular.ttf', '$r/Cairo-Bold.ttf']),
     ('Amiri', ['$r/Amiri-Regular.ttf', '$r/Amiri-Bold.ttf']),
-    ('IBMPlexSansArabic', ['$r/IBMPlexSansArabic-Regular.ttf', '$r/IBMPlexSansArabic-Bold.ttf']),
+    (
+      'IBMPlexSansArabic',
+      ['$r/IBMPlexSansArabic-Regular.ttf', '$r/IBMPlexSansArabic-Bold.ttf'],
+    ),
     ('ReemKufi', ['$r/ReemKufi-Regular.ttf', '$r/ReemKufi-Bold.ttf']),
     ('Changa', ['$r/Changa-Regular.ttf', '$r/Changa-Bold.ttf']),
   ]) {
     final loader = FontLoader(family);
     for (final f in files) {
-      loader.addFont(Future.value(ByteData.sublistView(File(f).readAsBytesSync())));
+      loader.addFont(
+        Future.value(ByteData.sublistView(File(f).readAsBytesSync())),
+      );
     }
     await loader.load();
   }
 }
 
-Widget _host(_FakeSettings s, {bool dark = false}) => ChangeNotifierProvider<PrintSettingsProvider>.value(
-  value: s,
-  child: MaterialApp(
-    theme: ThemeData(
-      fontFamily: 'Tajawal',
-      useMaterial3: true,
-      brightness: dark ? Brightness.dark : Brightness.light,
-    ),
-    home: const RepaintBoundary(
-      key: ValueKey('shot'),
-      child: PrintingCenterScreen(),
-    ),
-  ),
-);
+Widget _host(_FakeSettings s, {bool dark = false}) =>
+    ChangeNotifierProvider<PrintSettingsProvider>.value(
+      value: s,
+      child: MaterialApp(
+        theme: ThemeData(
+          fontFamily: 'Tajawal',
+          useMaterial3: true,
+          brightness: dark ? Brightness.dark : Brightness.light,
+        ),
+        home: const RepaintBoundary(
+          key: ValueKey('shot'),
+          child: PrintingCenterScreen(),
+        ),
+      ),
+    );
 
 void main() {
   setUpAll(() async {
@@ -94,18 +105,24 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       final s = _FakeSettings();
       await tester.pumpWidget(_host(s));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
       await tester.pump();
       // اختيار طابعة شبكة يُظهر حقول العنوان.
       await tester.tap(find.byKey(const ValueKey('printer-type')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('طابعة شبكة (Wi-Fi / كابل)').last);
       await tester.pumpAndSettle();
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await tester.pump();
       expect(find.text('عنوان الطابعة (IP)'), findsOneWidget);
       // انتظار رسم المعاينة.
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 800)));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 800)),
+      );
       await tester.pump();
       expect(tester.takeException(), isNull);
       final dir = Platform.environment['SHOTS_DIR'];
@@ -124,38 +141,45 @@ void main() {
     });
   }
 
-  testWidgets('إطفاء الطباعة التلقائية للغسيل يُحفظ في قوالب المحل', (tester) async {
+  testWidgets('إطفاء الطباعة التلقائية للغسيل يُحفظ في قوالب المحل', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(412, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final s = _FakeSettings();
     await tester.pumpWidget(_host(s));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
     await tester.pump();
     final tile = find.widgetWithText(ExpansionTile, 'غسيل السيارات');
     await tester.ensureVisible(tile);
     await tester.tap(tile);
     await tester.pumpAndSettle();
-    final sw = find.descendant(
-      of: tile,
-      matching: find.byType(Switch),
-    );
+    final sw = find.descendant(of: tile, matching: find.byType(Switch));
     await tester.tap(sw);
     await tester.pumpAndSettle();
     expect(s.saves, 1);
     expect(
-      ReceiptTemplates(s.data.receiptTemplates).of(ReceiptKind.carWash).autoPrint,
+      ReceiptTemplates(
+        s.data.receiptTemplates,
+      ).of(ReceiptKind.carWash).autoPrint,
       isFalse,
     );
     expect(
-      ReceiptTemplates(s.data.receiptTemplates).of(ReceiptKind.oilChange).autoPrint,
+      ReceiptTemplates(
+        s.data.receiptTemplates,
+      ).of(ReceiptKind.oilChange).autoPrint,
       isTrue,
     );
   });
 
   Future<void> settle(WidgetTester tester, [int ms = 300]) async {
-    await tester.runAsync(() => Future<void>.delayed(Duration(milliseconds: ms)));
+    await tester.runAsync(
+      () => Future<void>.delayed(Duration(milliseconds: ms)),
+    );
     await tester.pump();
   }
 
@@ -163,7 +187,9 @@ void main() {
     final dir = Platform.environment['SHOTS_DIR'];
     if (dir == null) return;
     await tester.runAsync(() async {
-      final b = tester.renderObject<RenderRepaintBoundary>(find.byKey(const ValueKey('shot')));
+      final b = tester.renderObject<RenderRepaintBoundary>(
+        find.byKey(const ValueKey('shot')),
+      );
       final im = await b.toImage();
       final png = await im.toByteData(format: ui.ImageByteFormat.png);
       File('$dir/$name.png')
@@ -179,36 +205,41 @@ void main() {
       ('768', Size(768, 5200)),
       ('1280', Size(1280, 3600)),
     ]) {
-      testWidgets('كل الأقسام مفتوحة بلا فيضان على $label ${dark ? 'داكن' : 'فاتح'}', (tester) async {
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-        final s = _FakeSettings();
-        await tester.pumpWidget(_host(s, dark: dark));
-        await settle(tester);
-        await shot(tester, 'v2_${dark ? 'dark' : 'light'}_${label}_closed');
-        for (final k in [
-          'receipt-fold-gallery',
-          'receipt-fold-font',
-          'receipt-design-parts',
-          'receipt-fold-colors',
-          'receipt-fold-watermark',
-          'receipt-fold-qr',
-        ]) {
-          final f = find.byKey(ValueKey(k));
-          await tester.ensureVisible(f);
-          await tester.tap(f);
-          await tester.pumpAndSettle();
-        }
-        await settle(tester, 800);
-        expect(tester.takeException(), isNull);
-        await shot(tester, 'v2_${dark ? 'dark' : 'light'}_${label}_open');
-      });
+      testWidgets(
+        'كل الأقسام مفتوحة بلا فيضان على $label ${dark ? 'داكن' : 'فاتح'}',
+        (tester) async {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+          final s = _FakeSettings();
+          await tester.pumpWidget(_host(s, dark: dark));
+          await settle(tester);
+          await shot(tester, 'v2_${dark ? 'dark' : 'light'}_${label}_closed');
+          for (final k in [
+            'receipt-fold-gallery',
+            'receipt-fold-font',
+            'receipt-design-parts',
+            'receipt-fold-colors',
+            'receipt-fold-watermark',
+            'receipt-fold-qr',
+          ]) {
+            final f = find.byKey(ValueKey(k));
+            await tester.ensureVisible(f);
+            await tester.tap(f);
+            await tester.pumpAndSettle();
+          }
+          await settle(tester, 800);
+          expect(tester.takeException(), isNull);
+          await shot(tester, 'v2_${dark ? 'dark' : 'light'}_${label}_open');
+        },
+      );
     }
   }
 
-  testWidgets('الصناديق تحفظ التصميم مرة واحدة، والمعاينة تتغيّر فوراً', (tester) async {
+  testWidgets('الصناديق تحفظ التصميم مرة واحدة، والمعاينة تتغيّر فوراً', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(412, 3600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -225,7 +256,11 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    for (final k in ['receipt-design-parts', 'receipt-fold-watermark', 'receipt-fold-qr']) {
+    for (final k in [
+      'receipt-design-parts',
+      'receipt-fold-watermark',
+      'receipt-fold-qr',
+    ]) {
       final f = find.byKey(ValueKey(k));
       await tester.ensureVisible(f);
       await tester.tap(f);
@@ -234,7 +269,10 @@ void main() {
     await pick('receipt-items', ReceiptItemsStyle.grid.label);
     await pick('receipt-info', ReceiptInfoStyle.grid.label);
     await pick('receipt-wm', ReceiptWatermark.storeLogo.label);
-    await pick('receipt-wm-pattern', ReceiptWatermarkPattern.diagonalRight.label);
+    await pick(
+      'receipt-wm-pattern',
+      ReceiptWatermarkPattern.diagonalRight.label,
+    );
     await pick('receipt-qr-style', ReceiptQrStyle.dotsCircle.label);
     final logo = find.byKey(const ValueKey('receipt-qr-logo'));
     await tester.ensureVisible(logo);
@@ -327,5 +365,133 @@ void main() {
     expect(d.font, entry.font);
     await settle(tester, 800);
     expect(tester.takeException(), isNull);
+  });
+
+  // ------------------------------------------------------- ملصق السيارة
+
+  for (final dark in [false, true]) {
+    for (final (label, size) in const [
+      ('360', Size(360, 4200)),
+      ('412', Size(412, 4200)),
+      ('1280', Size(1280, 3000)),
+    ]) {
+      testWidgets(
+        'ملصق السيارة: كل الأقسام بلا فيضان على $label ${dark ? 'داكن' : 'فاتح'}',
+        (tester) async {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+          final s = _FakeSettings();
+          await tester.pumpWidget(_host(s, dark: dark));
+          await settle(tester);
+          await tester.tap(find.text('ملصق السيارة'));
+          await tester.pumpAndSettle();
+          expect(find.text('طابعة الملصقات'), findsOneWidget);
+          // طابعة شبكة: حقول العنوان ولغة الطابعة.
+          await tester.tap(find.byKey(const ValueKey('label-printer-type')));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('شبكة: Wi-Fi أو كابل شبكة').last);
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(const ValueKey('label-printer-host')),
+            findsOneWidget,
+          );
+          expect(
+            find.byKey(const ValueKey('label-printer-language')),
+            findsOneWidget,
+          );
+          for (final k in [
+            'sticker-fold-gallery',
+            'sticker-fold-size',
+            'sticker-fold-content',
+            'sticker-fold-font',
+            'sticker-fold-colors',
+            'sticker-fold-qr',
+          ]) {
+            final f = find.byKey(ValueKey(k));
+            await tester.ensureVisible(f);
+            await tester.tap(f);
+            await tester.pumpAndSettle();
+          }
+          await settle(tester, 1500);
+          expect(tester.takeException(), isNull);
+          expect(find.byKey(const ValueKey('sticker-preview')), findsOneWidget);
+          await shot(tester, 'sticker_${dark ? 'dark' : 'light'}_$label');
+          // طابعة الوصل لم تتغيّر.
+          final prefs = await SharedPreferences.getInstance();
+          expect(prefs.getString('naboo.printer_connection.v1'), isNull);
+          expect(prefs.getString('naboo.label_printer.v1'), contains('lan'));
+        },
+      );
+    }
+  }
+
+  testWidgets('ملصق السيارة: اختيار شكل يُحفظ في قوالب المحل مرة واحدة', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 4200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final s = _FakeSettings();
+    await tester.pumpWidget(_host(s));
+    await settle(tester);
+    await tester.tap(find.text('ملصق السيارة'));
+    await tester.pumpAndSettle();
+    final fold = find.byKey(const ValueKey('sticker-fold-gallery'));
+    await tester.ensureVisible(fold);
+    await tester.tap(fold);
+    await tester.pumpAndSettle();
+    final tile = find.byKey(const ValueKey('sticker-layout-banner'));
+    await tester.ensureVisible(tile);
+    await tester.tap(tile);
+    await tester.pump(const Duration(milliseconds: 500));
+    await settle(tester);
+    expect(s.saves, 1);
+    final d = ReceiptTemplates(s.data.receiptTemplates).stickerDesign;
+    expect(d.layout, StickerLayout.banner);
+    // تصميم الإيصال كما هو.
+    expect(s.data.receiptTemplates.containsKey('_design'), isFalse);
+  });
+
+  testWidgets('ملصق السيارة: اختيار قالب جاهز والسطر السفلي يُحفظان', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 4200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final s = _FakeSettings();
+    await tester.pumpWidget(_host(s));
+    await settle(tester);
+    await tester.tap(find.text('ملصق السيارة'));
+    await tester.pumpAndSettle();
+    final fold = find.byKey(const ValueKey('sticker-fold-gallery'));
+    await tester.ensureVisible(fold);
+    await tester.tap(fold);
+    await tester.pumpAndSettle();
+    final chip = find.byKey(const ValueKey('sticker-group-colorful'));
+    await tester.ensureVisible(chip);
+    await tester.tap(chip);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('sticker-template-clTeal')), findsOne);
+    expect(find.byKey(const ValueKey('sticker-template-idBand')), findsNothing);
+    final tile = find.byKey(const ValueKey('sticker-template-clTeal'));
+    await tester.ensureVisible(tile);
+    await tester.tap(tile);
+    await tester.pump(const Duration(milliseconds: 500));
+    await settle(tester);
+    await tester.enterText(
+      find.byKey(const ValueKey('sticker-gallery-caption')),
+      'غيار كل 5000 كم',
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    await settle(tester);
+    final d = ReceiptTemplates(s.data.receiptTemplates).stickerDesign;
+    expect(d.template, StickerTemplate.clTeal);
+    expect(d.caption, 'غيار كل 5000 كم');
+    // خيارات الترتيب الحر تختفي مع القالب.
+    expect(find.byKey(const ValueKey('sticker-fold-colors')), findsNothing);
   });
 }

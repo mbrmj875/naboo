@@ -51,12 +51,57 @@ class OilCardLine {
   String toString() => '$key: $text';
 }
 
-/// يبني أسطر البطاقة المعبأة فقط، بالترتيب الثابت، ويتخطى [hiddenFields].
+/// أطول عنوان يكتبه صاحب المحل لحقل.
+const int oilCardLabelMaxLength = 30;
+
+/// الترتيب الفعلي: ترتيب المحل أولاً (مفاتيح معروفة بلا تكرار)، ثم الباقي
+/// بالترتيب الثابت حتى لا يضيع حقل جديد لم يرتبه المحل.
+List<String> resolveOilCardFieldOrder(List<String> custom) {
+  final out = <String>[];
+  for (final k in custom) {
+    if (oilCardLineKeys.contains(k) && !out.contains(k)) out.add(k);
+  }
+  for (final k in oilCardLineKeys) {
+    if (!out.contains(k)) out.add(k);
+  }
+  return out;
+}
+
+/// عنوان صاحب المحل منظَّفاً: سطر واحد، بلا نجوم ولا نقطتين في آخره.
+String cleanOilCardLabel(String raw) {
+  var t = raw
+      .replaceAll(RegExp(r'[\r\n\t*_~]+'), ' ')
+      .replaceAll(RegExp(r' {2,}'), ' ')
+      .trim();
+  while (t.endsWith(':') || t.endsWith('：')) {
+    t = t.substring(0, t.length - 1).trim();
+  }
+  if (t.length > oilCardLabelMaxLength) {
+    t = t.substring(0, oilCardLabelMaxLength).trim();
+  }
+  return t;
+}
+
+/// يضع عنوان المحل مكان الرمز والعنوان الافتراضيين في أول السطر.
+String _applyLabel(String key, String text, String label) {
+  final l = cleanOilCardLabel(label);
+  if (l.isEmpty) return text;
+  if (key == 'payment') return text.replaceFirst('💰', '*$l:*');
+  final head = RegExp(r'^\S+ \*[^*]+:\*');
+  return head.hasMatch(text)
+      ? text.replaceFirst(head, '*$l:*')
+      : '*$l:* $text';
+}
+
+/// يبني أسطر البطاقة المعبأة فقط، بترتيب المحل [fieldOrder] (أو الثابت)،
+/// وبعناوينه [fieldLabels]، ويتخطى [hiddenFields].
 List<OilCardLine> buildOilCardLines({
   required Map<String, dynamic> order,
   String productsSummary = '',
   int priorOpenDebtFils = 0,
   Set<String> hiddenFields = const {},
+  List<String> fieldOrder = const [],
+  Map<String, String> fieldLabels = const {},
 }) {
   String s(String key) => (order[key] ?? '').toString().trim();
   String join(Iterable<String> parts, [String sep = _sep]) =>
@@ -174,17 +219,40 @@ List<OilCardLine> buildOilCardLines({
   if (notes.isNotEmpty) values['notes'] = '📝 *ملاحظات:* $notes';
 
   return [
-    for (final key in oilCardLineKeys)
+    for (final key in resolveOilCardFieldOrder(fieldOrder))
       if (values.containsKey(key) && !hiddenFields.contains(key))
-        OilCardLine(key, _oneLine(values[key]!)),
+        OilCardLine(
+          key,
+          _oneLine(_applyLabel(key, values[key]!, fieldLabels[key] ?? '')),
+        ),
   ];
 }
 
-/// الأسطر كمعاملات قالب: `line_car` → السطر. البوابة ترتبها وتدمجها وتختار
-/// القالب حسب عددها؛ المحل القديم بلا هذه المفاتيح يبقى على قالبه السابق.
-Map<String, String> oilCardLinesAsTemplateParams(List<OilCardLine> lines) => {
-  for (final line in lines) '$oilCardLineParamPrefix${line.key}': line.text,
-};
+/// الأسطر كمعاملات قالب: `line_car` → السطر. البوابة ترتبها بالترتيب الثابت
+/// وتدمجها وتختار القالب حسب عددها؛ المحل القديم بلا هذه المفاتيح يبقى على قالبه.
+///
+/// [hiddenFields]: لترتيب المحل الخاص. البوابة الحية ترتّب بالمفاتيح الثابتة
+/// وتخفي `hidden_fields` بنفسها، فنضع السطر رقم i (بترتيب المحل) في الخانة
+/// غير المخفية رقم i (بالترتيب الثابت). هكذا يصل الترتيب كما رتّبه المحل بلا
+/// تعديل البوابة، ولا تُسقط البوابة سطراً لأن خانته «مخفية».
+Map<String, String> oilCardLinesAsTemplateParams(
+  List<OilCardLine> lines, {
+  Set<String>? hiddenFields,
+}) {
+  if (hiddenFields == null) {
+    return {
+      for (final line in lines) '$oilCardLineParamPrefix${line.key}': line.text,
+    };
+  }
+  final slots = [
+    for (final k in oilCardLineKeys)
+      if (!hiddenFields.contains(k)) k,
+  ];
+  return {
+    for (var i = 0; i < lines.length && i < slots.length; i++)
+      '$oilCardLineParamPrefix${slots[i]}': lines[i].text,
+  };
+}
 
 bool _flag(Object? raw) {
   if (raw is bool) return raw;

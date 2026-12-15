@@ -1537,7 +1537,8 @@ class _HomeScreenState extends State<HomeScreen>
     _barcodeBridge ??= context.read<GlobalBarcodeRouteBridge>();
     if (!_barcodeBridgeAttached) {
       _barcodeBridgeAttached = true;
-      _barcodeBridge!.attach(_applyScannedCode);
+      // الدهن: شاشة مخفية خلف وحدة أخرى لا تأخذ مسح القارئ.
+      _barcodeBridge!.attach(_applyScannedCode, skipHiddenWhen: _oilOnlyScan);
       final pending = GlobalBarcodeRouteBridge.takePendingScan();
       if (pending != null && pending.trim().isNotEmpty) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -2060,7 +2061,25 @@ class _HomeScreenState extends State<HomeScreen>
           await Navigator.of(context).push<void>(route);
         }
       },
+      openOilDirectSale: () async {
+        if (!mounted) return false;
+        final saleBuilder = _oilRouteBuilder(AppContentRoutes.oilDirectSale);
+        if (saleBuilder == null) return false;
+        _pushInContentTagged(
+          AppContentRoutes.oilDirectSale,
+          'بيع مباشر',
+          saleBuilder,
+        );
+        return true;
+      },
     );
+  }
+
+  /// محل دهن بلا نقطة بيع: توجيه القارئ الخاص بالدهن.
+  bool _oilOnlyScan() {
+    if (!mounted) return false;
+    final f = context.read<BusinessFeaturesProvider>().data;
+    return f.enableOilChange && !f.enablePos;
   }
 
   /// يفتح الشاشة داخل مسار المحتوى مع معرّف ثابت: لا يُكرّر نفس الشاشة في المكدس.

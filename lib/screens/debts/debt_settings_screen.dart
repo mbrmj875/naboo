@@ -13,6 +13,8 @@ import '../../theme/design_tokens.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/screen_layout.dart';
 import 'customer_debt_linking_screen.dart';
+import '../../verticals/oil_change/services/wa_custom_text_service.dart';
+import '../../verticals/oil_change/widgets/wa_custom_text_section.dart';
 import '../../verticals/oil_change/widgets/wa_kind_messages_section.dart';
 
 final _numFmt = NumberFormat('#,##0', 'en');
@@ -500,6 +502,11 @@ class _DebtSettingsScreenState extends State<DebtSettingsScreen> {
                                       : _textPrimary,
                                   height: 1.4,
                                 ),
+                              ),
+                              const SizedBox(height: 12),
+                              const WaCustomTextSection(
+                                kind: WaCustomTextKind.debt,
+                                readyHintAr: 'رسالة تذكير الدين المعتمدة من نابو',
                               ),
                             ],
                           ],

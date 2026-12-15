@@ -20,10 +20,12 @@ import '../../models/new_product_extra_unit.dart';
 import '../../services/stock/purchase_product_draft.dart';
 import '../../widgets/oil_variants/oil_grade_draft.dart';
 import '../../widgets/oil_variants/oil_viscosity_editor.dart' show oilGradesFromDrafts;
+import '../../providers/global_barcode_route_bridge.dart';
 import '../../providers/product_provider.dart';
 import '../../providers/notification_provider.dart';
 import '../../services/app_settings_repository.dart';
 import '../../services/inventory_policy_settings.dart';
+import '../../services/add_product_fields.dart';
 import '../../services/inventory_product_settings.dart';
 import '../../services/product_repository.dart';
 import '../../services/product_variants_repository.dart';
@@ -207,9 +209,28 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
 
-  /// الوزن والتواريخ وتنبيه الصلاحية: مع «الحقول الإضافية» وإعدادها الخاص.
-  bool get _showDatesWeight =>
-      _uiSettings.addShowExtraFields && _uiSettings.addShowDatesWeight;
+  /// الوزن والتواريخ وتنبيه الصلاحية: من «حقول إضافة منتج». تظهر رغم
+  /// الإخفاء إن كان فيها قيمة (باركود GS1 أو دفعة صيدلية).
+  bool get _showDatesWeight => _shown(
+    AddProductFields.datesWeight,
+    hasValue:
+        _netWeightGramsCtrl.text.trim().isNotEmpty ||
+        _mfgDateCtrl.text.trim().isNotEmpty ||
+        _expDateCtrl.text.trim().isNotEmpty,
+  );
+
+  /// إعدادات المحل لحقول هذه الشاشة: المخفي يظهر إن كان فيه قيمة.
+  AddProductFieldVisibility _fields = AddProductFieldVisibility.allVisible;
+
+  /// حقل ظهر لأن فيه قيمة يبقى ظاهراً لو مُسحت، فلا يختفي أثناء الكتابة.
+  final Set<String> _shownForValue = {};
+
+  bool _shown(String id, {bool hasValue = false}) {
+    if (hasValue) _shownForValue.add(id);
+    return _fields.show(id, hasValue: _shownForValue.contains(id));
+  }
+
+  bool _hasText(TextEditingController c) => c.text.trim().isNotEmpty;
 
   VerticalFluidInventoryEditor? get _fluidInventoryEditor =>
       VerticalRegistry.instance
@@ -264,7 +285,6 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
 
   bool _saving = false;
   bool _loadingRefs = true;
-  String _productCodeHint = 'N1-…';
   List<String> _categoryOptions = [];
   List<String> _brandOptions = [];
   List<Map<String, dynamic>> _warehouseRows = [];
@@ -732,6 +752,31 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
     return _parseIqdMoney(_discountCtrl.text);
   }
 
+  /// التنقل بـ «التالي» يتخطى الحقول المخفية.
+  void _afterNameSubmitted() {
+    if (_shown(AddProductFields.description, hasValue: _hasText(_descCtrl))) {
+      _focusDesc.requestFocus();
+    } else if (_shown(
+      AddProductFields.category,
+      hasValue: _hasText(_categoryCtrl),
+    )) {
+      _focusCategory.requestFocus();
+    } else {
+      _afterBrandSubmitted();
+    }
+  }
+
+  void _afterBrandSubmitted() {
+    if (_shown(
+      AddProductFields.supplier,
+      hasValue: _hasText(_supplierCtrl) || _hasText(_supplierCodeCtrl),
+    )) {
+      _focusSupplier.requestFocus();
+    } else {
+      _goAfterSupplierCode();
+    }
+  }
+
   void _goAfterSupplierCode() {
     if (_uiSettings.addShowBarcodeField) {
       _focusBarcodeField.requestFocus();
@@ -1029,7 +1074,6 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
       }
       if (!mounted) return;
       final adv = _uiSettings.addShowAdvancedPricing;
-      final extra = _uiSettings.addShowExtraFields;
       final dates = _showDatesWeight;
       draft = PurchaseProductDraft(
         kind: PurchaseProductDraft.kindProduct,
@@ -1046,13 +1090,12 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
           'markup_percent': _markupPercent,
           'low_stock': low,
           'description': _descCtrl.text.trim().isEmpty ? null : _descCtrl.text,
-          'image_path': _uiSettings.addShowImageField ? _imagePath : null,
-          'internal_notes': extra && _internalNotesCtrl.text.trim().isNotEmpty
+          // الإخفاء عرض فقط: ما كُتب يُحفظ.
+          'image_path': _imagePath,
+          'internal_notes': _internalNotesCtrl.text.trim().isNotEmpty
               ? _internalNotesCtrl.text
               : null,
-          'tags': extra && _tagsCtrl.text.trim().isNotEmpty
-              ? _tagsCtrl.text
-              : null,
+          'tags': _tagsCtrl.text.trim().isNotEmpty ? _tagsCtrl.text : null,
           'tax_percent': adv && _uiSettings.addShowTaxField
               ? _effectiveTaxPercent
               : 0,
@@ -1104,6 +1147,9 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
     if (initial != null && initial.isNotEmpty) {
       _barcodeCtrl.text = initial;
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _attachScanToBarcodeField();
+    });
     _buyPriceCtrl.addListener(_onBuyPriceChangedForCostSuggest);
     _sellPriceCtrl.addListener(_onSellOrMinManualEdit);
     _minSellPriceCtrl.addListener(_onSellOrMinManualEdit);
@@ -1209,6 +1255,9 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
       final uiSettings = await InventoryProductSettingsData.load(
         AppSettingsRepository.instance,
       );
+      final fieldVis = await AddProductFieldVisibility.load(
+        AppSettingsRepository.instance,
+      );
       final bcSettings = await BarcodeSettingsData.load(
         AppSettingsRepository.instance,
       );
@@ -1222,7 +1271,6 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
       final extraCategories = await _verticalCategorySuggestions();
       if (!mounted) return;
       setState(() {
-        _productCodeHint = data.productCodeHint;
         _categoryOptions = _mergeCategoryOptions(
           data.categories,
           extraCategories,
@@ -1231,6 +1279,7 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
         _warehouseRows = data.warehouses;
         _supplierOptions = data.suppliers;
         _uiSettings = uiSettings;
+        _fields = fieldVis;
         _policy = policySettings;
         _enableWeightSales = bizSettings.enableWeightSales;
         _enableClothingVariants = bizSettings.enableClothingVariants;
@@ -1376,8 +1425,30 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
     setState(() => ctrl.text = _dateDisplay.format(picked));
   }
 
+  GlobalBarcodeRouteBridge? _scanBridge;
+
+  /// الدهن: مسح القارئ هنا يعبّئ حقل الباركود ولا ينقل لشاشة أخرى.
+  /// باقي التخصصات على سلوكها القديم (لا يُسجَّل شيء).
+  void _attachScanToBarcodeField() {
+    GlobalBarcodeRouteBridge bridge;
+    try {
+      bridge = context.read<GlobalBarcodeRouteBridge>();
+    } catch (_) {
+      return;
+    }
+    if (!bridge.skipsHiddenOwners) return;
+    _scanBridge = bridge
+      ..setBarcodePriorityHandler(this, (raw) async {
+        final code = raw.trim();
+        if (code.isEmpty || !mounted) return false;
+        setState(() => _barcodeCtrl.text = code);
+        return true;
+      });
+  }
+
   @override
   void dispose() {
+    _scanBridge?.clearBarcodePriorityHandler(this);
     try {
       context.read<GuideController>().removeListener(_onGuideStep);
     } catch (_) {}
@@ -1900,15 +1971,11 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
           lowStockThreshold: 0.0,
           warehouseId: _warehouseId,
           description: _descCtrl.text.trim().isEmpty ? null : _descCtrl.text,
-          imagePath: _uiSettings.addShowImageField ? _imagePath : null,
-          internalNotes:
-              _uiSettings.addShowExtraFields &&
-                      _internalNotesCtrl.text.trim().isNotEmpty
-                  ? _internalNotesCtrl.text
-                  : null,
-          tags: _uiSettings.addShowExtraFields && _tagsCtrl.text.trim().isNotEmpty
-              ? _tagsCtrl.text
+          imagePath: _imagePath,
+          internalNotes: _internalNotesCtrl.text.trim().isNotEmpty
+              ? _internalNotesCtrl.text
               : null,
+          tags: _tagsCtrl.text.trim().isNotEmpty ? _tagsCtrl.text : null,
           taxPercent:
               (_uiSettings.addShowAdvancedPricing && _uiSettings.addShowTaxField)
                   ? _effectiveTaxPercent
@@ -1991,15 +2058,11 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
           lowStockThreshold: low,
           warehouseId: _warehouseId,
           description: _descCtrl.text.trim().isEmpty ? null : _descCtrl.text,
-          imagePath: _uiSettings.addShowImageField ? _imagePath : null,
-          internalNotes:
-              _uiSettings.addShowExtraFields &&
-                      _internalNotesCtrl.text.trim().isNotEmpty
-                  ? _internalNotesCtrl.text
-                  : null,
-          tags: _uiSettings.addShowExtraFields && _tagsCtrl.text.trim().isNotEmpty
-              ? _tagsCtrl.text
+          imagePath: _imagePath,
+          internalNotes: _internalNotesCtrl.text.trim().isNotEmpty
+              ? _internalNotesCtrl.text
               : null,
+          tags: _tagsCtrl.text.trim().isNotEmpty ? _tagsCtrl.text : null,
           taxPercent:
               (_uiSettings.addShowAdvancedPricing && _uiSettings.addShowTaxField)
                   ? _effectiveTaxPercent
@@ -2049,15 +2112,11 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
           lowStockThreshold: low,
           warehouseId: _warehouseId,
           description: _descCtrl.text.trim().isEmpty ? null : _descCtrl.text,
-          imagePath: _uiSettings.addShowImageField ? _imagePath : null,
-          internalNotes:
-              _uiSettings.addShowExtraFields &&
-                      _internalNotesCtrl.text.trim().isNotEmpty
-                  ? _internalNotesCtrl.text
-                  : null,
-          tags: _uiSettings.addShowExtraFields && _tagsCtrl.text.trim().isNotEmpty
-              ? _tagsCtrl.text
+          imagePath: _imagePath,
+          internalNotes: _internalNotesCtrl.text.trim().isNotEmpty
+              ? _internalNotesCtrl.text
               : null,
+          tags: _tagsCtrl.text.trim().isNotEmpty ? _tagsCtrl.text : null,
           taxPercent:
               (_uiSettings.addShowAdvancedPricing && _uiSettings.addShowTaxField)
                   ? _effectiveTaxPercent
@@ -2215,6 +2274,7 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
     } else {
       _warehouseId = null;
     }
+    _shownForValue.clear();
     _regenerateBarcode();
     _pharmacySession?.resetForm();
     setState(() => _loadingRefs = true);
@@ -2225,17 +2285,20 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
       final uiSettings = await InventoryProductSettingsData.load(
         AppSettingsRepository.instance,
       );
+      final fieldVis = await AddProductFieldVisibility.load(
+        AppSettingsRepository.instance,
+      );
       final bcSettings = await BarcodeSettingsData.load(
         AppSettingsRepository.instance,
       );
       if (!mounted) return;
       setState(() {
-        _productCodeHint = data.productCodeHint;
         _categoryOptions = data.categories;
         _brandOptions = data.brands;
         _warehouseRows = data.warehouses;
         _supplierOptions = data.suppliers;
         _uiSettings = uiSettings;
+        _fields = fieldVis;
         _barcodeStandard = bcSettings.standard;
         _warehouseId = null;
         _trackInventory = uiSettings.addDefaultTrackInventory;
@@ -2818,7 +2881,6 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
   Widget _buildHandsetToolbar(BuildContext context) {
     final layout = context.screenLayout;
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final surfaceColor = isDark ? AppColors.primary : Colors.white;
     final narrow = layout.isNarrowWidth;
@@ -2850,16 +2912,6 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'رمز المنتج: $_productCodeHint',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: cs.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 6),
             Row(
               children: [
                 Expanded(
@@ -2936,7 +2988,6 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
   }
 
   Widget _buildWideToolbar(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final surfaceColor = isDark ? AppColors.primary : Colors.white;
     return Material(
@@ -2949,13 +3000,6 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(
-              'رمز المنتج: $_productCodeHint',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: cs.onSurfaceVariant,
-              ),
-            ),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -3121,80 +3165,41 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                flex: 3,
-                child: GuideAnchor(
-                  id: OilGuideAnchors.productFormName,
-                  child: AppInput(
-                    label: 'اسم المنتج',
-                    isRequired: true,
-                    controller: _nameCtrl,
-                    focusNode: _focusName,
-                    textInputAction: TextInputAction.next,
-                    onFieldSubmitted: (_) => _focusDesc.requestFocus(),
-                    textAlign: TextAlign.right,
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'الاسم مطلوب' : null,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              SizedBox(
-                width: 112,
-                child: _labeledField(
-                  context,
-                  label: 'SKU',
-                child: Container(
-                  height: 42,
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .surfaceContainerHighest
-                        .withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outlineVariant,
-                    ),
-                  ),
-                    child: Text(
-                      _productCodeHint,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
+          // رمز المنتج (SKU) يُولَّد عند الحفظ (N‹المحل›-‹الوقت›) ولا يُعرض هنا.
           GuideAnchor(
-            id: OilGuideAnchors.productFormDescription,
+            id: OilGuideAnchors.productFormName,
             child: AppInput(
-              label: 'الوصف',
-              controller: _descCtrl,
-              focusNode: _focusDesc,
+              label: 'اسم المنتج',
+              isRequired: true,
+              controller: _nameCtrl,
+              focusNode: _focusName,
+              textInputAction: TextInputAction.next,
+              onFieldSubmitted: (_) => _afterNameSubmitted(),
               textAlign: TextAlign.right,
-              minLines: 2,
-              maxLines: 4,
-              suffixIcon: ArabicSpeechMicButton(
-                controller: _descCtrl,
-                onTextUpdated: () => setState(() {}),
-              ),
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'الاسم مطلوب' : null,
             ),
           ),
           const SizedBox(height: 14),
-          if (_uiSettings.addShowImageField) ...[
+          if (_shown(AddProductFields.description, hasValue: _hasText(_descCtrl))) ...[
+            GuideAnchor(
+              id: OilGuideAnchors.productFormDescription,
+              child: AppInput(
+                label: 'الوصف',
+                controller: _descCtrl,
+                focusNode: _focusDesc,
+                textAlign: TextAlign.right,
+                minLines: 2,
+                maxLines: 4,
+                suffixIcon: ArabicSpeechMicButton(
+                  controller: _descCtrl,
+                  onTextUpdated: () => setState(() {}),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+          ],
+          if (_shown(AddProductFields.image, hasValue: _imagePath != null)) ...[
             GuideAnchor(
               id: OilGuideAnchors.productFormImage,
               child: _labeledField(
@@ -3232,9 +3237,20 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
                   options: _brandOptions,
                   hint: 'اكتب أو اختر من القائمة',
                   focusNode: _focusBrand,
-                  onFieldSubmitted: (_) => _focusSupplier.requestFocus(),
+                  onFieldSubmitted: (_) => _afterBrandSubmitted(),
                 ),
               );
+              final showCat = _shown(
+                AddProductFields.category,
+                hasValue: _hasText(_categoryCtrl),
+              );
+              final showBr = _shown(
+                AddProductFields.brand,
+                hasValue: _hasText(_brandCtrl),
+              );
+              if (!showCat && !showBr) return const SizedBox.shrink();
+              if (!showCat) return br;
+              if (!showBr) return cat;
               if (pairRow) {
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -3384,6 +3400,8 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
                 ),
               ),
               );
+              // المخزن المخفي يبقى على الافتراضي ويُحفظ معه.
+              if (!_shown(AddProductFields.warehouse)) return stockType;
               if (pairRow) {
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -3465,7 +3483,11 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
           ],
           if (_stockTypeUi != 2 &&
               _stockTypeUi != 3 &&
-              !_isFluidFamilyUi)
+              !_isFluidFamilyUi &&
+              _shown(
+                AddProductFields.extraUnits,
+                hasValue: _extraUnitVariants.isNotEmpty,
+              ))
             GuideAnchor(
               id: OilGuideAnchors.productFormExtraUnits,
               child: _saleExtraUnitsEditor(context),
@@ -3487,6 +3509,10 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
               child: _saleExtraUnitsEditor(context),
             ),
           ],
+          if (_shown(
+            AddProductFields.supplier,
+            hasValue: _hasText(_supplierCtrl) || _hasText(_supplierCodeCtrl),
+          )) ...[
           const SizedBox(height: 14),
           Text(
             'معلومات المورد',
@@ -3548,6 +3574,7 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
               );
             },
           ),
+          ],
           const SizedBox(height: 18),
           if (_uiSettings.addShowBarcodeField) _barcodeBlock(context),
         ],
@@ -4734,11 +4761,18 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _pricingFieldsRow(
-          context,
-          flex: const [1, 1, 1],
-          fields: [qty, low, weight],
-        ),
+        if (_shown(AddProductFields.lowStock))
+          _pricingFieldsRow(
+            context,
+            flex: const [1, 1, 1],
+            fields: [qty, low, weight],
+          )
+        else
+          _pricingFieldsRow(
+            context,
+            flex: const [1, 1],
+            fields: [qty, weight],
+          ),
         const SizedBox(height: 12),
         _pricingFieldsRow(
           context,
@@ -4766,8 +4800,17 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
     final isHandset = context.screenLayout.isHandsetForLayout;
     final showQtyLow =
         _trackInventory && !_multiVariantEnabled && !_isFluidFamilyUi;
-    final showExtra = _uiSettings.addShowExtraFields;
     final showDates = _showDatesWeight;
+    final showNotes = _shown(
+      AddProductFields.internalNotes,
+      hasValue: _hasText(_internalNotesCtrl),
+    );
+    final showTags = _shown(
+      AddProductFields.tags,
+      hasValue: _hasText(_tagsCtrl),
+    );
+    // التنبيه المخفي يبقى على قيمته الافتراضية ويُحفظ معها.
+    final showLow = _shown(AddProductFields.lowStock);
     final handsetSixGrid = isHandset && showQtyLow && showDates;
     return _sectionCard(
       context,
@@ -4883,6 +4926,7 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
                   subtitle: lowHint,
                 ),
                 );
+                if (!showLow) return q;
                 if (row) {
                   return Row(
                     children: [
@@ -4910,7 +4954,7 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
               style: TextStyle(color: cs.onSurfaceVariant),
             ),
           ],
-          if (showExtra) ...[
+          ...[
             if (!handsetSixGrid && showDates) ...[
               const SizedBox(height: 12),
               _labeledField(
@@ -5020,7 +5064,9 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
                 ),
               ),
             ],
-            if (handsetSixGrid) const SizedBox(height: 8),
+            if (handsetSixGrid && (showNotes || showTags))
+              const SizedBox(height: 8),
+            if (showNotes) ...[
             _labeledField(
               context,
               label: 'ملاحظات داخلية',
@@ -5039,6 +5085,8 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
               ),
             ),
             const SizedBox(height: 14),
+            ],
+            if (showTags)
             _labeledField(
               context,
               label: 'وسوم',

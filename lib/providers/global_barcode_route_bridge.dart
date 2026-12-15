@@ -18,35 +18,71 @@ class GlobalBarcodeRouteBridge {
 
   /// يُستهلك المسح قبل [attach] (مثلاً شاشة «تحديث منتج موجود»).
   /// [owner] يُمرَّر لضمان أن [clearBarcodePriorityHandler] لا يزيل معالج شاشة أخرى.
-  Object? _priorityOwner;
-  Future<bool> Function(String scanned)? _priorityHandler;
+  ///
+  /// في تخصص الدهن قائمة، الأحدث أولاً: إن أُغلقت شاشة فوق أخرى عاد معالج
+  /// التي تحتها بدل أن يضيع. باقي التخصصات خانة واحدة كما كانت.
+  final List<_PriorityEntry> _priority = [];
+
+  /// في تخصص الدهن: شاشة مخفية (وحدة حية في الخلفية أو صفحة تحت أخرى)
+  /// لا تأخذ المسح. باقي التخصصات على سلوكها القديم.
+  bool Function()? _skipHiddenWhen;
+
+  bool get _skipHiddenOwners => _skipHiddenWhen?.call() ?? false;
 
   static String? _pendingScan;
 
   bool get isAttached => _handler != null;
 
-  void attach(Future<void> Function(String scanned) handler) {
+  /// موجّه الدهن مربوط (الشاشات المخفية لا تأخذ المسح).
+  bool get skipsHiddenOwners => _skipHiddenOwners;
+
+  /// [skipHiddenWhen] يُسأل عند كل مسح (الميزات قد تُحمَّل بعد الربط).
+  void attach(
+    Future<void> Function(String scanned) handler, {
+    bool Function()? skipHiddenWhen,
+  }) {
     _handler = handler;
+    _skipHiddenWhen = skipHiddenWhen;
   }
 
   void detach() {
     _handler = null;
+    _skipHiddenWhen = null;
   }
 
-  /// إذا عادت [true] لا تُنفَّذ معالجة [HomeScreen] الافتراضية (بيع / إضافة منتج).
+  /// إذا عادت [true] لا تُنفَّذ معالجة [HomeScreen] الافتراضية (بيع / إضافة منتج).
   void setBarcodePriorityHandler(
     Object owner,
     Future<bool> Function(String scanned) handler,
   ) {
-    _priorityOwner = owner;
-    _priorityHandler = handler;
+    if (_skipHiddenOwners) {
+      _priority.removeWhere((e) => identical(e.owner, owner));
+    } else {
+      _priority.clear();
+    }
+    _priority.add(_PriorityEntry(owner, handler));
   }
 
   void clearBarcodePriorityHandler(Object owner) {
-    if (_priorityOwner == owner) {
-      _priorityOwner = null;
-      _priorityHandler = null;
-    }
+    _priority.removeWhere((e) => identical(e.owner, owner));
+  }
+
+  /// شاشة ظاهرة الآن: ليست في وحدة مخفية ولا تحت صفحة أخرى.
+  static bool isOwnerShown(Object owner) {
+    if (owner is! State) return true;
+    if (!owner.mounted) return false;
+    final ctx = owner.context;
+    var shown = true;
+    ctx.visitAncestorElements((e) {
+      final w = e.widget;
+      if ((w is TickerMode && !w.enabled) || (w is Offstage && w.offstage)) {
+        shown = false;
+        return false;
+      }
+      return true;
+    });
+    if (!shown) return false;
+    return ModalRoute.isCurrentOf(ctx) ?? true;
   }
 
   /// تُستدعى من [HomeScreen] بعد [attach] لتنفيذ مسح وُضع في الانتظار.
@@ -57,10 +93,13 @@ class GlobalBarcodeRouteBridge {
   }
 
   Future<void> dispatch(String scanned) async {
-    final p = _priorityHandler;
-    if (p != null) {
+    final entries = _skipHiddenOwners
+        ? _priority.reversed.toList()
+        : [if (_priority.isNotEmpty) _priority.last];
+    for (final entry in entries) {
+      if (_skipHiddenOwners && !isOwnerShown(entry.owner)) continue;
       try {
-        if (await p(scanned)) return;
+        if (await entry.handler(scanned)) return;
       } catch (e, st) {
         AppLogger.error(
           'GlobalBarcodeBridge',
@@ -69,6 +108,7 @@ class GlobalBarcodeRouteBridge {
           st,
         );
       }
+      if (!_skipHiddenOwners) break;
     }
     final h = _handler;
     if (h != null) {
@@ -107,4 +147,11 @@ class GlobalBarcodeRouteBridge {
     }
     // مسار آخر بدون جسر (نادر): إبقاء الانتظار حتى يُرفق [HomeScreen].
   }
+}
+
+class _PriorityEntry {
+  _PriorityEntry(this.owner, this.handler);
+
+  final Object owner;
+  final Future<bool> Function(String scanned) handler;
 }

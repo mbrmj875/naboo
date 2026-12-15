@@ -367,6 +367,38 @@ export const TOOL_DEFS: Record<string, ToolDef> = {
       body: str('نص قالبه الخاص كما أملاه'),
     }),
   },
+  whatsapp_texts_status: {
+    description: 'شكل رسائل واتساب التلقائية والمحفظة: وضع بطاقة الغيار (صورة/نص)، ترتيب حقولها وأسماؤها والمخفي، طلب التقييم، نص المحل الخاص لبطاقة الغيار ولتذكير الدين وحالته عند واتساب (معتمد/بانتظار/مرفوض) وهل يُستعمل، ورصيد الرسائل وأقرب انتهاء، والاشتراك السنوي وكم شُحن والشحنة القادمة. قاعدة الباقات: أقل باقة 1000 رسالة وتزيد 50، السنوي يُشحن تلقائياً كل شهر 12 مرة، والشهري ينتهي بعد 30 يوماً.',
+    parameters: obj({}),
+  },
+  propose_card_layout: {
+    description: 'بطاقة لتغيير شكل بطاقة الغيار النصية على واتساب: order ترتيب الحقول كما قاله (يكفي ما ذكره، والباقي بعده)، hide/show إخفاء أو إظهار حقول، label_field + label اسم جديد لحقل (label فارغ = الاسم الأصلي)، rating_ask طلب التقييم، reset للترتيب والأسماء الأصلية. الحقول: السيارة، العداد، الزيت، هيدروليك القير، هيدروليك الباور، الفلاتر، المنتجات، الخدمات، الخصم، الحساب، الفني، الملاحظات. السيارة لا تُخفى. unknown_fields: اذكر الحقول المتاحة. no_change: لا تغيير. لا يحتاج موافقة واتساب.',
+    parameters: obj({
+      order: { type: 'array', items: { type: 'string' }, maxItems: 12, description: 'أسماء الحقول بالترتيب الذي قاله' },
+      hide: { type: 'array', items: { type: 'string' }, maxItems: 12, description: 'حقول يخفيها' },
+      show: { type: 'array', items: { type: 'string' }, maxItems: 12, description: 'حقول يرجعها' },
+      label_field: str('الحقل الذي يغيّر اسمه'),
+      label: str('الاسم الجديد كما قاله'),
+      rating_ask: bool('طلب التقييم في آخر الرسالة'),
+      reset: bool('رجوع للترتيب والأسماء الأصلية'),
+    }),
+  },
+  propose_custom_text: {
+    description: 'بطاقة لقالب جديد يبنيه صاحب المحل لرسالة واتساب تلقائية: kind=oil_card (بطاقة الغيار) أو debt (تذكير الدين) أو followup (تذكير موعد الغيار). body النص كاملاً كما أملاه، بالمتغيرات المتاحة فقط: للبطاقة {الاسم} {المحل} {السيارة} {اللوحة} {العداد} {الغيار_القادم} {الزيت} {الإجمالي} {المتبقي} {الفني} {التفاصيل}؛ وللدين {الاسم} {المحل} {المبلغ} {منذ}؛ وللتذكير {الاسم} {المحل} {السيارة} {آخر_قراءة} {القراءة_اللاحقة} {تاريخ_الغيار}. title اسم اختياري له. يُرفع لميتا للموافقة، ولا يتغير ما يُرسل حتى توافق ميتا ثم يختاره هو (propose_template_choice). ممنوع كلمات الترويج (خصم، عرض…). ask_body: اسأله عن النص واقترح starter. problem: اقرأه واقترح تصحيحاً. limit_reached: عنده 5 قوالب، يحذف واحداً أولاً. needs_official_whatsapp: القوالب تحتاج ربط واتساب الرسمي.',
+    parameters: obj({
+      kind: str('oil_card أو debt أو followup', { enum: ['oil_card', 'debt', 'followup'] }),
+      body: str('نص الرسالة كاملاً'),
+      title: str('اسم القالب إن ذكره'),
+    }, ['kind']),
+  },
+  propose_template_choice: {
+    description: 'بطاقة لاختيار القالب الذي تُرسل به رسالة تلقائية (أو حذف قالب): kind=oil_card أو debt أو followup. template رقم القالب أو اسمه كما في whatsapp_texts_status، أو ready للرسالة الجاهزة (لا جاهز لتذكير الغيار). delete=true يحذفه من قوالبه ومن ميتا. not_approved_yet: ميتا لم توافق بعد فلا يُختار. ask_template: اسأله أي واحد والخيارات في options. in_use_choose_other_first: يختار غيره قبل حذفه. already_in_use: هو المستعمل أصلاً.',
+    parameters: obj({
+      kind: str('oil_card أو debt أو followup', { enum: ['oil_card', 'debt', 'followup'] }),
+      template: str('رقم القالب أو اسمه، أو ready'),
+      delete: bool('true = احذف القالب'),
+    }, ['kind', 'template']),
+  },
   propose_debt_payment: {
     description: 'اعرض بطاقة تسديد دين زبون (استلام مبلغ منه) ليؤكدها المستخدم. إن رجع ask_amount فاسأل عن المبلغ وحده واذكر الدين. إن رجع ask_customer فاسأل «أي واحد؟» بجملة والأزرار تظهر له، ثم أعد الاستدعاء بالاسم الذي اختاره. إن رجع no_debt فقل ما عليه دين. إن رجع not_linked فقل إن دينه مسجّل بالاسم بلا بطاقة زبون، يسدّده من شاشة الديون بعد ربطه. لا تقل «جهزت البطاقة» إلا إذا رجع awaiting_confirm. لا تخمّن المبلغ.',
     parameters: obj({
@@ -406,13 +438,13 @@ export const TOOL_DEFS: Record<string, ToolDef> = {
     }, ['kind']),
   },
   settings_get: {
-    description: 'إعدادات التطبيق التي تقدر تغيّرها، بقيمها الحالية: الوضع الداكن (dark_mode)، التنبيهات المختصرة (compact_snack)، الديون/البيع الآجل (debts_enabled، للمالك)، ألوان التطبيق (color_palette ومخططاتها). استدعها قبل التغيير إن لم تعرف القيمة الحالية.',
+    description: 'إعدادات التطبيق التي تقدر تغيّرها، بقيمها الحالية: الوضع الداكن (dark_mode)، التنبيهات المختصرة (compact_snack)، الديون/البيع الآجل (debts_enabled، للمالك)، ألوان التطبيق (color_palette ومخططاتها)، وحقول شاشة «إضافة منتج» (add_product_*، ظاهر أو مخفي، للمالك). استدعها قبل التغيير إن لم تعرف القيمة الحالية.',
     parameters: obj({}, []),
   },
   propose_setting_change: {
-    description: 'بطاقة تغيير إعداد «قبل ← بعد» ليؤكدها المستخدم، والتراجع متاح بعدها. «خلي الوضع داكن/ليلي» = dark_mode true، و«فاتح/نهاري» = false. color_palette بقيمة اسم المخطط (كحلي ملكي، منتصف الليل، محيط، غابة، نبيذي، فحمي، أردوازي، نحاسي). unchanged: الإعداد أصلاً هكذا. ask_value: اسأل أي مخطط والأزرار تظهر. أي إعداد غير هذه الأربعة: افتح شاشته بـ ui_navigate وقل إن التغيير بيده.',
+    description: 'بطاقة تغيير إعداد «قبل ← بعد» ليؤكدها المستخدم، والتراجع متاح بعدها. «خلي الوضع داكن/ليلي» = dark_mode true، و«فاتح/نهاري» = false. color_palette بقيمة اسم المخطط (كحلي ملكي، منتصف الليل، محيط، غابة، نبيذي، فحمي، أردوازي، نحاسي). unchanged: الإعداد أصلاً هكذا. ask_value: اسأل أي مخطط والأزرار تظهر. حقول «إضافة منتج» (للمالك): add_product_<الحقل> بـ true للإظهار وfalse للإخفاء: description الوصف، image الصورة، category التصنيف، brand الماركة، warehouse المخزن، extra_units وحدات البيع الإضافية، supplier معلومات المورد، barcode الباركود، advanced_pricing التسعير المتقدم، low_stock تنبيه النقص، dates_weight الوزن والتواريخ، internal_notes الملاحظات الداخلية، tags الوسوم (السمات). الاسم والسعران والكمية وتتبع المخزون أساسية لا تُخفى: قل ذلك بجملة. «أخفِ الوصف والصورة»: بطاقة لكل حقل في نفس الرد. أي إعداد غير هذه: افتح شاشته بـ ui_navigate وقل إن التغيير بيده.',
     parameters: obj({
-      setting: { type: 'string', enum: ['dark_mode', 'compact_snack', 'debts_enabled', 'color_palette'], description: 'الإعداد' },
+      setting: { type: 'string', enum: ['dark_mode', 'compact_snack', 'debts_enabled', 'color_palette', 'add_product_description', 'add_product_image', 'add_product_category', 'add_product_brand', 'add_product_warehouse', 'add_product_extra_units', 'add_product_supplier', 'add_product_barcode', 'add_product_advanced_pricing', 'add_product_low_stock', 'add_product_dates_weight', 'add_product_internal_notes', 'add_product_tags'], description: 'الإعداد' },
       value: str('القيمة: true أو false للمفاتيح، أو اسم المخطط للألوان'),
     }, ['setting', 'value']),
   },

@@ -59,6 +59,9 @@ class OilChangeWhatsappNotifyService {
       storeAddress: printSettings?.storeAddress ?? '',
       storePhones: printSettings?.storePhones ?? const [],
       storeMapsUrl: printSettings?.storeMapsUrl,
+      hiddenFields: shape.hiddenFields,
+      fieldOrder: shape.fieldOrder,
+      fieldLabels: shape.fieldLabels,
     );
     final details = buildOilChangeCardDetailsBlock(
       order: order,
@@ -68,10 +71,12 @@ class OilChangeWhatsappNotifyService {
       order: order,
       storeTitle: storeTitle,
       storeFooter: storeFooter,
-      includeRatingAsk: includeRatingAsk,
+      includeRatingAsk: includeRatingAsk && shape.ratingAsk,
       productsSummary: productsSummary,
       priorOpenDebtFils: priorOpenDebtFils,
       hiddenFields: shape.hiddenFields,
+      fieldOrder: shape.fieldOrder,
+      fieldLabels: shape.fieldLabels,
     );
     final customerName =
         (order['customerNameSnapshot'] ?? '').toString().trim().isEmpty

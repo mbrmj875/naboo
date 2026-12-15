@@ -5,6 +5,9 @@
 /// الموجود هنا تُفتح شاشته (ui_navigate) ويُكمله المستخدم بيده.
 library;
 
+import '../../navigation/content_navigation.dart';
+import '../../services/add_product_fields.dart';
+
 enum AssistantSettingKind { toggle, choice }
 
 class AssistantSettingSpec {
@@ -50,6 +53,11 @@ class AssistantSettingSpec {
     'نعم',
     'داكن',
     'ليلي',
+    'ظاهر',
+    'اظهر',
+    'أظهر',
+    'إظهار',
+    'اظهار',
   };
   static const _off = {
     'false',
@@ -64,6 +72,12 @@ class AssistantSettingSpec {
     'لا',
     'فاتح',
     'نهاري',
+    'مخفي',
+    'اخفي',
+    'أخفِ',
+    'اخف',
+    'إخفاء',
+    'اخفاء',
   };
 
   /// القيمة كما فهمها النموذج أو كما قالها المستخدم، أو null إن لم تُفهم.
@@ -95,7 +109,35 @@ abstract final class AssistantSettingsCatalog {
   static const debtsEnabled = 'debts_enabled';
   static const colorPalette = 'color_palette';
 
-  static const all = <AssistantSettingSpec>[
+  /// «حقول إضافة منتج»: مفتاح لكل حقل اختياري، مثل add_product_description.
+  static const addProductFieldPrefix = 'add_product_';
+
+  static String addProductFieldKey(String fieldId) =>
+      '$addProductFieldPrefix$fieldId';
+
+  /// معرّف الحقل من مفتاح الإعداد، أو null إن لم يكن من حقول إضافة منتج.
+  static String? addProductFieldId(String key) {
+    if (!key.startsWith(addProductFieldPrefix)) return null;
+    final id = key.substring(addProductFieldPrefix.length);
+    final spec = AddProductFields.byId(id);
+    return spec == null || spec.locked ? null : id;
+  }
+
+  static final all = <AssistantSettingSpec>[
+    ..._base,
+    for (final f in AddProductFields.optional)
+      AssistantSettingSpec(
+        key: addProductFieldKey(f.id),
+        label: 'حقل «${f.label}» في إضافة منتج',
+        kind: AssistantSettingKind.toggle,
+        routeId: AppContentRoutes.inventorySettings,
+        ownerOnly: true,
+        onLabel: 'ظاهر',
+        offLabel: 'مخفي',
+      ),
+  ];
+
+  static const _base = <AssistantSettingSpec>[
     AssistantSettingSpec(
       key: darkMode,
       label: 'الوضع الداكن',

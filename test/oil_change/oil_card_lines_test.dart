@@ -176,4 +176,58 @@ void main() {
     expect(msg, isNot(contains('الفلاتر')));
     expect(msg, isNot(contains('هيدروليك')));
   });
+
+  group('ترتيب المحل وأسماؤه (المرحلة أ)', () {
+    test('الترتيب كما رتّبه المحل، والباقي بعده بالترتيب الثابت', () {
+      final lines = buildOilCardLines(
+        order: _full(),
+        fieldOrder: const ['oil', 'payment', 'car'],
+      );
+      expect(_keys(lines).take(4), ['oil', 'payment', 'car', 'odometer']);
+      expect(lines.length, oilCardLineKeys.length - 1); // بلا منتجات
+    });
+
+    test('اسم المحل يحل محل الرمز والعنوان', () {
+      final byKey = {
+        for (final l in buildOilCardLines(
+          order: _full(),
+          fieldLabels: const {'oil': 'زيت المحرك 🛢️', 'payment': 'الحساب'},
+        ))
+          l.key: l.text,
+      };
+      expect(byKey['oil'], '*زيت المحرك 🛢️:* توتال · 10W40 · 4 لتر');
+      expect(byKey['payment'], startsWith('*الحساب:* *الإجمالي:*'));
+      expect(byKey['car'], startsWith('🚗 *السيارة:*'));
+    });
+
+    test('تنظيف الاسم: سطر واحد بلا نجوم ولا نقطتين', () {
+      expect(cleanOilCardLabel(' *زيت*\nالمحرك: '), 'زيت المحرك');
+      expect(cleanOilCardLabel('x' * 40).length, oilCardLabelMaxLength);
+    });
+
+    test('الخانات: السطر i في الخانة غير المخفية i فيصل بالترتيب', () {
+      final lines = buildOilCardLines(
+        order: _full(),
+        hiddenFields: const {'employee', 'notes'},
+        fieldOrder: const ['payment', 'oil'],
+      );
+      final params = oilCardLinesAsTemplateParams(
+        lines,
+        hiddenFields: const {'employee', 'notes'},
+      );
+      expect(params.keys, isNot(contains('line_employee')));
+      expect(params['line_car'], startsWith('💰'));
+      expect(params['line_odometer'], startsWith('🛢️'));
+      expect(params.length, lines.length);
+    });
+
+    test('بلا تخصيص: المعاملات بمفاتيحها كما كانت', () {
+      final params = buildOilChangeCardTemplateParams(
+        order: _full(),
+        storeTitle: 'المحل',
+      );
+      expect(params['line_oil'], startsWith('🛢️ *الزيت:*'));
+      expect(params['line_employee'], startsWith('👨‍🔧'));
+    });
+  });
 }

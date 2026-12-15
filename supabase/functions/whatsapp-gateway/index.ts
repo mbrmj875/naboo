@@ -129,6 +129,10 @@ type GatewayAction =
   | 'send_debt_reminder'
   | 'submit_campaign_template'
   | 'campaign_template_status'
+  | 'submit_custom_text'
+  | 'custom_text_status'
+  | 'choose_custom_text'
+  | 'delete_custom_text'
   | 'send_oil_change_card'
   | 'send_connect_test'
   | 'dismiss_failed_message';
@@ -324,6 +328,40 @@ Deno.serve(async (req) => {
       bodyTemplate,
     );
     return Response.json(result, { status: result.ok ? 200 : 400 });
+  }
+
+  if (
+    action === 'submit_custom_text' ||
+    action === 'custom_text_status' ||
+    action === 'choose_custom_text' ||
+    action === 'delete_custom_text'
+  ) {
+    const ct = await import('./lifecycle/custom_text.ts');
+    const raw = body as unknown as Record<string, unknown>;
+    const kind = String(raw.kind ?? '') as 'oil_card' | 'debt' | 'followup';
+    if (action === 'custom_text_status') {
+      return Response.json(await ct.customTextStatus(supabase, user.id));
+    }
+    if (action === 'delete_custom_text') {
+      const r = await ct.deleteCustomText(supabase, user.id, String(raw.id ?? ''));
+      return Response.json(r, { status: r.ok ? 200 : 400 });
+    }
+    if (!ct.CUSTOM_TEXT_KINDS.includes(kind)) {
+      return Response.json({ ok: false, error: 'bad_kind' }, { status: 400 });
+    }
+    if (action === 'choose_custom_text') {
+      const id = raw.id == null || raw.id === '' ? null : String(raw.id);
+      const r = await ct.chooseCustomTextFor(supabase, user.id, kind, id);
+      return Response.json(r, { status: r.ok ? 200 : 400 });
+    }
+    const r = await ct.submitCustomText(
+      supabase,
+      user.id,
+      kind,
+      String(raw.body ?? ''),
+      raw.title == null ? null : String(raw.title),
+    );
+    return Response.json(r, { status: r.ok ? 200 : 400 });
   }
 
   if (action === 'submit_campaign_template' || action === 'campaign_template_status') {

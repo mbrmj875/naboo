@@ -32,6 +32,8 @@ import '../../verticals/oil_change/screens/oil_change_detail_screen.dart';
 import '../../verticals/oil_change/screens/oil_change_direct_sale_screen.dart';
 import '../../screens/expenses/expenses_screen.dart';
 import '../../screens/inventory/add_product_screen.dart';
+import '../../services/add_product_fields.dart';
+import '../../services/app_settings_repository.dart';
 import '../../services/database_helper.dart';
 import '../../services/product_repository.dart';
 import '../../services/service_orders_sql_ops.dart';
@@ -677,8 +679,18 @@ class DeviceExecPort implements AssistantExecPort {
         c.read<BusinessFeaturesProvider>().data.enableDebts,
       AssistantSettingsCatalog.colorPalette =>
         c.read<SalePosSettingsProvider>().data.salePaletteId,
-      _ => null,
+      _ => await _readAddProductField(key),
     };
+  }
+
+  /// «حقول إضافة منتج»: نفس الحفظ الذي تستعمله شاشتها.
+  Future<bool?> _readAddProductField(String key) async {
+    final id = AssistantSettingsCatalog.addProductFieldId(key);
+    if (id == null) return null;
+    final v = await AddProductFieldVisibility.load(
+      AppSettingsRepository.instance,
+    );
+    return v.isOn(id);
   }
 
   @override
@@ -705,7 +717,13 @@ class DeviceExecPort implements AssistantExecPort {
             p.data.clearCustomPaletteFields().copyWith(salePaletteId: id),
           );
         default:
-          return 'هذا الإعداد ما أگدر أغيّره.';
+          final id = AssistantSettingsCatalog.addProductFieldId(key);
+          if (id == null) return 'هذا الإعداد ما أگدر أغيّره.';
+          await AddProductFieldVisibility.setShown(
+            AppSettingsRepository.instance,
+            id,
+            value == true,
+          );
       }
       return null;
     } catch (_) {

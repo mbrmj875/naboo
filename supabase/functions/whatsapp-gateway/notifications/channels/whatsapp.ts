@@ -10,6 +10,7 @@ import type {
 import { getWhatsAppProvider, parseTransportId } from '../../providers/registry.ts';
 import { resolveTemplateSpecs } from '../../lifecycle/default_template_registry.ts';
 import { loadFollowupTemplateSpec } from '../../lifecycle/followup_template.ts';
+import { chooseCustomText } from '../../lifecycle/custom_text.ts';
 import { computeReadyState } from '../../lifecycle/ready_state.ts';
 import { TemplateKey } from '../notification_request.ts';
 import type { DefaultTemplateSpec } from '../../lifecycle/default_template_registry.ts';
@@ -179,9 +180,34 @@ export async function dispatchWhatsappChannel(
         variables = lineChoice.variables;
       }
     }
+    // قالب المحل الذي اختاره المالك (بعد موافقة ميتا) قبل الجاهز، ويغلب وضع
+    // الصورة لأن المالك اختاره صراحة. لا اختيار = الجاهز كما هو (§10 في الخطة).
+    let customChosen = false;
+    if (
+      request.templateKey === TemplateKey.oilChangeCard ||
+      request.templateKey === TemplateKey.debtReminder ||
+      request.templateKey === TemplateKey.oilChangeFollowup
+    ) {
+      const custom = await chooseCustomText(
+        supabase,
+        request.tenantUserId,
+        transportId,
+        request.templateKey === TemplateKey.debtReminder
+          ? 'debt'
+          : request.templateKey === TemplateKey.oilChangeFollowup
+          ? 'followup'
+          : 'oil_card',
+        variables,
+      );
+      if (custom) {
+        customChosen = true;
+        specs = [custom.spec, ...specs];
+        variables = { ...variables, ...custom.variables };
+      }
+    }
     // وضع الصورة: قبل الأسطر. غير معتمد أو لا صورة → تبقى الأسطر أولاً.
     let headerImage: OilCardImage | null = null;
-    if (request.templateKey === TemplateKey.oilChangeCard) {
+    if (request.templateKey === TemplateKey.oilChangeCard && !customChosen) {
       headerImage = await chooseOilCardImage(
         supabase,
         request.tenantUserId,
@@ -191,8 +217,10 @@ export async function dispatchWhatsappChannel(
       if (headerImage) specs = [oilCardImageTemplate, ...specs];
     }
     if (request.templateKey === TemplateKey.oilChangeFollowup) {
+      // المختار أولاً، ثم قالب التذكير القديم oil_fu_… كما كان.
       const follow = await loadFollowupTemplateSpec(supabase, request.tenantUserId);
-      specs = follow ? [follow] : [];
+      const chosen = customChosen ? [specs[0]] : [];
+      specs = [...chosen, ...(follow && follow.name !== chosen[0]?.name ? [follow] : [])];
     }
     let last: NotificationDispatchResult & { retryable?: boolean } = {
       ok: false,

@@ -50,13 +50,35 @@ abstract final class BluetoothTransport {
     return [for (final d in list) BtPrinter(d.name, d.macAdress)];
   }
 
-  static Future<void> send(String address, Uint8List bytes) async {
+  /// عنوان الطابعة المتصلة الآن (حزمة الطباعة تتصل بطابعة واحدة فقط).
+  static String? _connectedTo;
+
+  /// كل المهام تمر بطابور واحد: الوصل ثم الملصق، لا يتداخلان على الاتصال.
+  static Future<void> _queue = Future.value();
+
+  /// يرسل [bytes] إلى الطابعة [address]. مع طابعتين (وصل وملصقات) يقطع
+  /// الاتصال بالأخرى ثم يتصل بهذه، فلا يخرج الملصق من طابعة الوصل.
+  static Future<void> send(String address, Uint8List bytes) {
+    final job = _queue.then((_) => _send(address, bytes));
+    _queue = job.catchError((_) {});
+    return job;
+  }
+
+  static Future<void> _send(String address, Uint8List bytes) async {
     final problem = await checkReady();
     if (problem != null) throw StateError(problem);
     var connected = await PrintBluetoothThermal.connectionStatus.timeout(
       const Duration(seconds: 5),
       onTimeout: () => false,
     );
+    // متصل بطابعة أخرى أو لا نعرف بأيها (اتصال قديم): نقطع ونتصل من جديد.
+    if (connected && _connectedTo != address) {
+      await PrintBluetoothThermal.disconnect;
+      _connectedTo = null;
+      connected = false;
+      // بعض الطابعات تحتاج لحظة بعد القطع قبل اتصال جديد.
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    }
     if (!connected) {
       connected = await PrintBluetoothThermal.connect(
         macPrinterAddress: address,
@@ -67,6 +89,7 @@ abstract final class BluetoothTransport {
         'تعذر الاتصال بالطابعة. تأكد أنها مشغّلة وقريبة وغير متصلة بجهاز آخر.',
       );
     }
+    _connectedTo = address;
     for (var i = 0; i < bytes.length; i += _chunk) {
       final end = i + _chunk < bytes.length ? i + _chunk : bytes.length;
       final ok = await PrintBluetoothThermal.writeBytes(
@@ -74,6 +97,7 @@ abstract final class BluetoothTransport {
       ).timeout(const Duration(seconds: 10), onTimeout: () => false);
       if (!ok) {
         await PrintBluetoothThermal.disconnect;
+        _connectedTo = null;
         throw StateError('انقطع الاتصال بالطابعة أثناء الطباعة.');
       }
       await Future<void>.delayed(const Duration(milliseconds: 12));

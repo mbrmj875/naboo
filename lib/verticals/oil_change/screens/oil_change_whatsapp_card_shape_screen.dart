@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../navigation/content_navigation.dart';
@@ -16,6 +16,8 @@ import '../services/oil_change_whatsapp_card_image.dart';
 import '../utils/oil_card_lines.dart';
 import '../utils/oil_change_auto_whatsapp_message.dart';
 import '../widgets/oil_change_form_theme.dart';
+import '../services/wa_custom_text_service.dart';
+import '../widgets/wa_custom_text_section.dart';
 import '../widgets/wa_kind_messages_section.dart';
 
 /// «شكل بطاقة واتساب» — المرحلة 4 من docs/specs/oil_card_whatsapp_shape_plan_ar.md.
@@ -372,35 +374,143 @@ class _OilChangeWhatsappCardShapeScreenState
           const _SectionTitle(
             'الأسطر في الرسالة',
             subtitle:
-                'ما لم يحدث في الزيارة لا يُكتب أصلاً. أطفئ ما لا تريد إرساله أبداً.',
+                'اسحب من ⠿ لترتيبها، واضغط القلم لتغيير اسم الحقل. '
+                'ما لم يحدث في الزيارة لا يُكتب أصلاً، وأطفئ ما لا تريد إرساله أبداً.',
           ),
           const SizedBox(height: 8),
           Container(
             decoration: OilChangeFormTheme.fieldContainerDecoration(context),
-            child: Column(
+            child: ReorderableListView(
+              key: const ValueKey('card-shape-lines'),
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              buildDefaultDragHandles: false,
+              onReorder: _saving ? (_, _) {} : _reorderField,
               children: [
-                for (final e in oilCardHideableFields.entries)
-                  SwitchListTile.adaptive(
-                    key: ValueKey('card-shape-line-${e.key}'),
-                    title: Text(
-                      e.value,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    value: !_settings.hiddenFields.contains(e.key),
-                    onChanged: _saving
-                        ? null
-                        : (show) {
-                            final hidden = {..._settings.hiddenFields};
-                            show ? hidden.remove(e.key) : hidden.add(e.key);
-                            _apply(_settings.copyWith(hiddenFields: hidden));
-                          },
+                for (final (i, key)
+                    in resolveOilCardFieldOrder(_settings.fieldOrder).indexed)
+                  _FieldRow(
+                    key: ValueKey('card-shape-line-$key'),
+                    index: i,
+                    name: oilCardFieldNamesAr[key] ?? key,
+                    label: _settings.fieldLabels[key],
+                    canHide: oilCardHideableFields.containsKey(key),
+                    shown: !_settings.hiddenFields.contains(key),
+                    enabled: !_saving,
+                    onShown: (show) {
+                      final hidden = {..._settings.hiddenFields};
+                      show ? hidden.remove(key) : hidden.add(key);
+                      _apply(_settings.copyWith(hiddenFields: hidden));
+                    },
+                    onEditLabel: () => unawaited(_editLabel(key)),
                   ),
               ],
             ),
           ),
+          if (_settings.fieldOrder.isNotEmpty ||
+              _settings.fieldLabels.isNotEmpty)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const ValueKey('card-shape-reset-order'),
+                onPressed: _saving
+                    ? null
+                    : () => _apply(
+                        _settings.copyWith(
+                          fieldOrder: const [],
+                          fieldLabels: const {},
+                        ),
+                      ),
+                icon: const Icon(Icons.restart_alt_rounded),
+                label: const Text('رجوع للترتيب والأسماء الأصلية'),
+              ),
+            ),
+          if (!widget.isOfficialTransport) ...[
+            const SizedBox(height: 8),
+            Container(
+              decoration: OilChangeFormTheme.fieldContainerDecoration(context),
+              child: SwitchListTile.adaptive(
+                key: const ValueKey('card-shape-rating'),
+                title: const Text(
+                  'طلب تقييم المحل في آخر الرسالة',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                value: _settings.ratingAsk,
+                onChanged: _saving
+                    ? null
+                    : (v) => _apply(_settings.copyWith(ratingAsk: v)),
+              ),
+            ),
+          ],
         ],
+        // في الوضعين: القالب الذي يختاره المالك يغلب الصورة والنص الجاهز (§10).
+        const SizedBox(height: 18),
+        WaCustomTextSection(
+          kind: WaCustomTextKind.oilCard,
+          previewValues: _customPreviewValues(),
+          readyHintAr: mode == OilCardWhatsappMode.image
+              ? 'صورة البطاقة كما تضبطها في هذه الصفحة'
+              : 'بالشكل والترتيب الذي تضبطه في هذه الصفحة',
+        ),
       ],
     );
+  }
+
+  /// قيم آخر بطاقة حقيقية لمعاينة «نصك الخاص».
+  Map<String, String> _customPreviewValues() {
+    if (_cards.isEmpty) return const {};
+    final card = _cards[_cardIndex];
+    return oilCardCustomTextValues(
+      order: card,
+      storeTitle: _storeTitle,
+      productsSummary: _productsSummary(card),
+      settings: _settings,
+    );
+  }
+
+  void _reorderField(int from, int to) {
+    final order = resolveOilCardFieldOrder(_settings.fieldOrder);
+    if (to > from) to -= 1;
+    final key = order.removeAt(from);
+    order.insert(to, key);
+    HapticFeedback.selectionClick();
+    unawaited(_apply(_settings.copyWith(fieldOrder: order)));
+  }
+
+  Future<void> _editLabel(String key) async {
+    final ctrl = TextEditingController(text: _settings.fieldLabels[key] ?? '');
+    final res = await showDialog<String>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: Text('اسم «${oilCardFieldNamesAr[key] ?? key}» في الرسالة'),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          maxLength: oilCardLabelMaxLength,
+          decoration: const InputDecoration(
+            hintText: 'مثل: زيت المحرك 🛢️',
+            helperText: 'اتركه فارغاً للاسم الأصلي',
+          ),
+          onSubmitted: (v) => Navigator.pop(d, v),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(d),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(d, ctrl.text),
+            child: const Text('حفظ'),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (res == null || !mounted) return;
+    final labels = {..._settings.fieldLabels};
+    final clean = cleanOilCardLabel(res);
+    clean.isEmpty ? labels.remove(key) : labels[key] = clean;
+    await _apply(_settings.copyWith(fieldLabels: labels));
   }
 
   Widget _preview(BuildContext context) {
@@ -500,6 +610,8 @@ class _OilChangeWhatsappCardShapeScreenState
         order: card,
         productsSummary: _productsSummary(card),
         hiddenFields: _settings.hiddenFields,
+        fieldOrder: _settings.fieldOrder,
+        fieldLabels: _settings.fieldLabels,
       ).map((l) => l.text).join('\n');
       return _WaText(
         'مرحباً $name،\nشكراً لزيارتكم *$shop* 🙏\n\n'
@@ -515,6 +627,81 @@ class _OilChangeWhatsappCardShapeScreenState
         storeFooter: _storeFooter,
         productsSummary: _productsSummary(card),
         hiddenFields: _settings.hiddenFields,
+        fieldOrder: _settings.fieldOrder,
+        fieldLabels: _settings.fieldLabels,
+        includeRatingAsk: _settings.ratingAsk,
+      ),
+    );
+  }
+}
+
+/// سطر حقل في قائمة الترتيب: مقبض سحب، الاسم (واسم المحل إن غيّره)، قلم، ومفتاح إظهار.
+class _FieldRow extends StatelessWidget {
+  const _FieldRow({
+    super.key,
+    required this.index,
+    required this.name,
+    required this.label,
+    required this.canHide,
+    required this.shown,
+    required this.enabled,
+    required this.onShown,
+    required this.onEditLabel,
+  });
+
+  final int index;
+  final String name;
+  final String? label;
+  final bool canHide;
+  final bool shown;
+  final bool enabled;
+  final ValueChanged<bool> onShown;
+  final VoidCallback onEditLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final custom = (label ?? '').isNotEmpty;
+    return Material(
+      type: MaterialType.transparency,
+      child: ListTile(
+        contentPadding: const EdgeInsetsDirectional.only(start: 4, end: 4),
+        leading: ReorderableDragStartListener(
+          index: index,
+          enabled: enabled,
+          child: Semantics(
+            label: 'اسحب لترتيب $name',
+            child: const SizedBox(
+              width: 44,
+              height: 44,
+              child: Icon(Icons.drag_indicator_rounded),
+            ),
+          ),
+        ),
+        title: Text(
+          custom ? label! : name,
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            color: shown ? null : OilChangeFormTheme.secondaryText(context),
+          ),
+        ),
+        subtitle: custom ? Text('بدل «$name»') : null,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              tooltip: 'غيّر اسم الحقل',
+              onPressed: enabled ? onEditLabel : null,
+              icon: const Icon(Icons.edit_outlined),
+            ),
+            if (canHide)
+              Switch.adaptive(
+                value: shown,
+                onChanged: enabled ? onShown : null,
+              )
+            else
+              const SizedBox(width: 56),
+          ],
+        ),
       ),
     );
   }

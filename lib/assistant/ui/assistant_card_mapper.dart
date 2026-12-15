@@ -374,6 +374,60 @@ abstract final class AssistantCardMapper {
           confirmLabel: cancel ? 'ألغِ الباقي' : 'أكمل الإرسال',
           doneText: cancel ? 'أُلغي الباقي.' : 'تكمل الإرسال.',
         );
+      case 'propose_card_layout':
+        final id = r.extra['action_id']?.toString();
+        if (id == null) return null;
+        return AssistantConfirmCard(
+          title: 'شكل بطاقة واتساب النصية',
+          actionId: id,
+          facts: [
+            ('الترتيب', _s(r.extra['order'])),
+            if (_s(r.extra['hidden']).isNotEmpty) ('مخفي', _s(r.extra['hidden'])),
+            ('طلب التقييم', r.extra['rating_ask'] == false ? 'لا' : 'نعم'),
+          ],
+          confirmLabel: 'احفظ',
+          doneText: 'حُفظ شكل البطاقة، ويصل الزبون من البطاقة القادمة.',
+        );
+      case 'propose_custom_text':
+        final id = r.extra['action_id']?.toString();
+        if (id == null) return null;
+        return AssistantConfirmCard(
+          title: 'قالب جديد: ${_s(r.extra['kind'])}',
+          actionId: id,
+          facts: [
+            if (r.extra['title'] != null) ('الاسم', _s(r.extra['title'])),
+            ('هكذا تصل (مثال)', _s(r.extra['sample'])),
+          ],
+          warnings: const [
+            'يُرسل لميتا للموافقة. لا يتغير ما يصل الزبائن حتى توافق ميتا ثم تختاره.',
+          ],
+          confirmLabel: 'أرسله لميتا',
+          doneText: 'انرسل القالب لميتا. بعد الموافقة يصلك إشعار لتختاره.',
+        );
+      case 'propose_template_choice':
+        final id = r.extra['action_id']?.toString();
+        if (id == null) return null;
+        if (r.extra['delete'] != null) {
+          return AssistantConfirmCard(
+            title: 'حذف قالب: ${_s(r.extra['kind'])}',
+            actionId: id,
+            facts: [('القالب', _s(r.extra['delete']))],
+            warnings: const ['يُحذف من قوالبك ومن ميتا.'],
+            confirmLabel: 'احذف',
+            doneText: 'حُذف القالب.',
+          );
+        }
+        return AssistantConfirmCard(
+          title: 'قالب الإرسال: ${_s(r.extra['kind'])}',
+          actionId: id,
+          facts: [
+            ('الآن', _s(r.extra['from'])),
+            ('يصير', _s(r.extra['to'])),
+            if (r.extra['sample'] != null) ('هكذا تصل (مثال)', _s(r.extra['sample'])),
+          ],
+          confirmLabel: 'غيّر',
+          doneText: 'صار الإرسال بـ«${_s(r.extra['to'])}» من الآن.',
+        );
       case 'propose_campaign_template':
         final id = r.extra['action_id']?.toString();
         if (id == null) return null;

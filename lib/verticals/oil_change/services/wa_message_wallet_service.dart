@@ -13,6 +13,7 @@ class WaWalletSnapshot {
     this.activeSubscriptionQty,
     this.monthsCredited,
     this.subscriptionEndsAt,
+    this.subscriptionNextCreditAt,
     this.unitPriceIqdX100 = WaMessagePricing.defaultUnitPriceIqdX100,
     this.annualFreeMonths = WaMessagePricing.defaultAnnualFreeMonths,
     this.minQty = WaMessagePricing.defaultMinQty,
@@ -32,6 +33,9 @@ class WaWalletSnapshot {
   final int? activeSubscriptionQty;
   final int? monthsCredited;
   final DateTime? subscriptionEndsAt;
+
+  /// موعد الشحنة الشهرية القادمة للاشتراك السنوي (null بعد آخر شحنة).
+  final DateTime? subscriptionNextCreditAt;
   final int unitPriceIqdX100;
   final int annualFreeMonths;
   final int minQty;
@@ -146,7 +150,7 @@ class WaMessageWalletService {
 
       final subs = await _client
           .from('wa_message_subscriptions')
-          .select('qty, months_credited, ends_at, status')
+          .select('qty, months_credited, ends_at, next_credit_at, status')
           .eq('tenant_user_id', uid)
           .eq('status', 'active')
           .order('created_at', ascending: false)
@@ -200,6 +204,10 @@ class WaMessageWalletService {
         subscriptionEndsAt: sub == null
             ? null
             : DateTime.tryParse(sub['ends_at']?.toString() ?? '')?.toLocal(),
+        subscriptionNextCreditAt: sub == null
+            ? null
+            : DateTime.tryParse(sub['next_credit_at']?.toString() ?? '')
+                ?.toLocal(),
         unitPriceIqdX100: _asInt(
           settings['unit_price_iqd_x100'],
           WaMessagePricing.defaultUnitPriceIqdX100,

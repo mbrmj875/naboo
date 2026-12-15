@@ -20,6 +20,8 @@ import '../services/tenant_context_service.dart';
 import '../widgets/app_notifications_sheet.dart';
 import 'server_notifications_repository.dart';
 import 'ui/daily_summary_sheet.dart';
+import '../verticals/oil_change/screens/oil_change_whatsapp_connect_screen.dart';
+import '../verticals/oil_change/screens/oil_change_whatsapp_wallet_screen.dart';
 
 /// يفتح الشاشة التي يخص الإشعار (خطة الإشعارات، خامسا البند 6: التوجيه).
 ///
@@ -147,6 +149,11 @@ class PushRouter {
         unawaited(nav.push(page(const OnlineOrdersScreen())));
       case 'subscription':
         openAccountSubscriptionScreen(ctx);
+      case 'wa_wallet':
+        unawaited(nav.push(page(const OilChangeWhatsappWalletScreen())));
+      case 'wa_templates':
+        // وافقت ميتا على قالب أو رفضته: صفحة واتساب ومنها «الرسائل» للاختيار.
+        unawaited(nav.push(page(const OilChangeWhatsappConnectScreen())));
       case 'daily_summary':
         final id = ids.isEmpty ? null : ids.first;
         if (id != null) await showDailySummarySheet(ctx, id);

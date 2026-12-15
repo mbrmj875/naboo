@@ -12,9 +12,9 @@ abstract final class WaMessagePricing {
   /// شهران مجاناً في الاشتراك السنوي (يدفع 10 أشهر).
   static const int defaultAnnualFreeMonths = 2;
 
-  static const int defaultMinQty = 250;
-  static const int defaultStepQty = 250;
-  static const int defaultMaxQty = 5000;
+  static const int defaultMinQty = 1000;
+  static const int defaultStepQty = 50;
+  static const int defaultMaxQty = 20000;
 
   static int clampQty(
     int qty, {
@@ -29,7 +29,7 @@ abstract final class WaMessagePricing {
     return minQty + (steps * stepQty).clamp(0, maxQty - minQty);
   }
 
-  /// شهري بالدينار الصحيح (مضاعفات 250 × 25 دائماً صحيحة).
+  /// شهري بالدينار الصحيح (مضاعفات 50 × 25 دائماً صحيحة).
   static int monthlyIqd(
     int qty, {
     int unitPriceIqdX100 = defaultUnitPriceIqdX100,
@@ -93,4 +93,21 @@ abstract final class WaMessagePricing {
     }
     return buf.toString();
   }
+}
+
+/// سبب رفض عدد مكتوب بالعربي، أو null إن كان صالحاً.
+String? waPackQtyProblemAr(
+  int? qty, {
+  int minQty = WaMessagePricing.defaultMinQty,
+  int stepQty = WaMessagePricing.defaultStepQty,
+  int maxQty = WaMessagePricing.defaultMaxQty,
+}) {
+  if (qty == null) return 'اكتب عدداً';
+  if (qty < minQty) return 'أقل شيء $minQty رسالة';
+  if (qty > maxQty) return 'أكثر شيء $maxQty رسالة';
+  if ((qty - minQty) % stepQty != 0) {
+    final down = qty - ((qty - minQty) % stepQty);
+    return 'العدد يزيد $stepQty $stepQty، مثل $down أو ${down + stepQty}';
+  }
+  return null;
 }
