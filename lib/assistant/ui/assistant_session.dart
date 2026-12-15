@@ -30,6 +30,8 @@ import '../data/device_shop_data.dart';
 import '../exec/assistant_prefill.dart';
 import '../exec/assistant_reminders.dart';
 import '../exec/device_exec_port.dart';
+import '../tools/bulk_product_tools.dart';
+import '../tools/car_record_tools.dart';
 import '../tools/purchase_cost_tool.dart';
 import '../tools/exec_tools.dart';
 import '../tools/extra_tools.dart';
@@ -162,6 +164,8 @@ class AssistantSession {
       ProposePurchaseCostTool(canOpen: (r) => canOpenRoute(r)),
       ...buildWaCampaignTools(canOpen: (r) => canOpenRoute(r)),
       ...buildWaMessageTextTools(canOpen: (r) => canOpenRoute(r)),
+      ...buildCarRecordTools(),
+      ...buildBulkProductTools(),
     ]) {
       if (!registry.has(t.name)) registry.register(t);
     }

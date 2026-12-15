@@ -288,11 +288,51 @@ class CarStickerDesign {
   int get hashCode => jsonEncode(toJson()).hashCode;
 }
 
+/// إعداد «سجل السيارة برمز QR» للمحل كله (خطة سجل السيارة 3.5 و3.7).
+/// يُحفظ مع قوالب المحل فيُزامَن بين أجهزته، والميزة مطفأة في البداية.
+class CarRecordSettings {
+  const CarRecordSettings({this.enabled = false, this.autoFirstVisit = true});
+
+  /// الطباعة التلقائية والسؤال بعد حفظ بطاقة الغيار.
+  final bool enabled;
+
+  /// سيارة بلا ملصق: يُطبع ملصقها تلقائياً. مطفأ = يُسأل الموظف.
+  final bool autoFirstVisit;
+
+  factory CarRecordSettings.fromJson(Object? raw) => raw is Map
+      ? CarRecordSettings(
+          enabled: raw['enabled'] == true,
+          autoFirstVisit: raw['autoFirstVisit'] != false,
+        )
+      : const CarRecordSettings();
+
+  Map<String, dynamic> toJson() => {
+    'enabled': enabled,
+    'autoFirstVisit': autoFirstVisit,
+  };
+
+  CarRecordSettings copyWith({bool? enabled, bool? autoFirstVisit}) =>
+      CarRecordSettings(
+        enabled: enabled ?? this.enabled,
+        autoFirstVisit: autoFirstVisit ?? this.autoFirstVisit,
+      );
+}
+
 /// قراءة تصميم الملصق وحفظه في قوالب المحل (`receiptTemplates._sticker`).
 extension CarStickerTemplates on ReceiptTemplates {
   static const _key = '_sticker';
 
   CarStickerDesign get stickerDesign => CarStickerDesign.fromJson(rawMap[_key]);
+
+  static const _recordKey = '_carRecord';
+
+  CarRecordSettings get carRecord =>
+      CarRecordSettings.fromJson(rawMap[_recordKey]);
+
+  Map<String, dynamic> withCarRecord(CarRecordSettings r) => {
+    ...rawMap,
+    _recordKey: r.toJson(),
+  };
 
   Map<String, dynamic> withStickerDesign(CarStickerDesign d) => {
     ...rawMap,

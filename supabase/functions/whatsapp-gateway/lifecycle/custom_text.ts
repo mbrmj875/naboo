@@ -21,6 +21,7 @@ import {
 import { writeClient } from '../admin_client.ts';
 import { resolveGraphAccessToken } from '../cloud_api.ts';
 import { sharedSenderConfig } from '../shared_sender.ts';
+import { isMetaRateLimited } from './template_lifecycle_service.ts';
 import { buildFollowupSpecFromArabic } from './followup_template.ts';
 import type { DefaultTemplateSpec } from './default_template_registry.ts';
 import { buildOilCardLines, loadOilCardHiddenFields } from './oil_card_lines.ts';
@@ -288,6 +289,8 @@ export type CustomTextResult = {
   message_ar?: string;
 };
 
+const RATE_LIMITED = 'meta_rate_limited';
+
 const NOT_OFFICIAL_AR =
   'قوالب المحل تمر بموافقة ميتا، فتحتاج ربط واتساب الرسمي. حتى ذلك تُرسل الرسالة الجاهزة.';
 
@@ -361,16 +364,22 @@ export async function submitCustomText(
     bodyText: spec.bodyText,
     exampleBodyParams: spec.exampleBodyParams,
   });
-  let status: string = ensured.ok ? (ensured.status ?? 'pending') : 'rejected';
-  let lastError: string | null = ensured.ok ? null : (ensured.detail ?? 'meta_rejected');
+  // زحام ميتا (#80008) ليس رفضاً: يبقى «قيد المراجعة» ويُعاد إرساله عند فتح القائمة.
+  const busy = !ensured.ok && isMetaRateLimited(ensured.detail);
+  let status: string = ensured.ok ? (ensured.status ?? 'pending') : busy ? 'pending' : 'rejected';
+  let lastError: string | null = ensured.ok
+    ? null
+    : busy
+    ? RATE_LIMITED
+    : (ensured.detail ?? 'meta_rejected');
   let templateId: string | undefined = ensured.templateId;
-  const remote = await provider.getTemplateStatus({
+  const remote = busy ? null : await provider.getTemplateStatus({
     tenantUserId,
     wabaId: gate.wabaId,
     templateName: spec.name,
     language: spec.language,
   });
-  if (remote.ok && remote.status !== 'unknown' && remote.status !== 'none') {
+  if (remote?.ok && remote.status !== 'unknown' && remote.status !== 'none') {
     status = remote.status;
     templateId = remote.templateId ?? templateId;
     if (status !== 'rejected') lastError = null;
@@ -434,6 +443,56 @@ export async function submitCustomText(
   };
 }
 
+/** القالب أوقفه زحام ميتا لا رفضها. */
+export function customTextBlockedByRateLimit(
+  status: string | null | undefined,
+  lastError: string | null | undefined,
+): boolean {
+  if (status !== 'pending' && status !== 'rejected') return false;
+  return lastError === RATE_LIMITED || isMetaRateLimited(lastError);
+}
+
+/** يعيد إرسال نص أوقفه زحام ميتا. true إذا تغيرت حالته. */
+async function resubmitCustomText(
+  db: SupabaseClient,
+  // deno-lint-ignore no-explicit-any
+  provider: any,
+  providerId: string,
+  wabaId: string,
+  row: Row,
+): Promise<boolean> {
+  const spec = customTextSpec(row.kind, row.meta_name, row.body_ar);
+  const ensured = await provider.ensureTemplate({
+    tenantUserId: row.tenant_user_id,
+    wabaId,
+    templateName: spec.name,
+    language: spec.language,
+    category: spec.category,
+    bodyText: spec.bodyText,
+    exampleBodyParams: spec.exampleBodyParams,
+  });
+  if (!ensured.ok && isMetaRateLimited(ensured.detail)) return false;
+  const status = ensured.ok ? (ensured.status ?? 'pending') : 'rejected';
+  const lastError = ensured.ok ? null : (ensured.detail ?? 'meta_rejected');
+  const now = new Date().toISOString();
+  await db
+    .from('tenant_whatsapp_templates')
+    .update({
+      status,
+      last_error: lastError,
+      template_id: ensured.templateId ?? null,
+      updated_at: now,
+    })
+    .eq('tenant_user_id', row.tenant_user_id)
+    .eq('provider', providerId)
+    .eq('template_name', row.meta_name);
+  await db
+    .from('wa_custom_texts')
+    .update({ status, last_error: lastError, updated_at: now })
+    .eq('id', row.id);
+  return true;
+}
+
 /** القوائم والاختيارات، بعد سؤال ميتا عن المنتظر منها (بلا أي انتقال). */
 export async function customTextStatus(
   supabase: SupabaseClient,
@@ -452,6 +511,12 @@ export async function customTextStatus(
   let changed = false;
   if (provider && gate.wabaId) {
     for (const row of rows) {
+      if (customTextBlockedByRateLimit(row.status, row.last_error)) {
+        if (await resubmitCustomText(db, provider, gate.providerId, gate.wabaId, row)) {
+          changed = true;
+        }
+        continue;
+      }
       if (row.status !== 'pending' && row.status !== 'paused') continue;
       const remote = await provider.getTemplateStatus({
         tenantUserId,

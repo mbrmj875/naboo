@@ -244,6 +244,7 @@ abstract final class HomeBarcodeRouteCoordinator {
           builder: (_) => OilChangeFormScreen(
             key: ValueKey('oil-sticker-$sourceId'),
             prefillFromOrder: source,
+            openedFromCarSticker: true,
           ),
         ),
       );

@@ -1,5 +1,6 @@
 import '../../../assistant/exec/assistant_prefill.dart';
 import 'dart:convert';
+import '../../../printing/car_sticker_auto.dart';
 import '../../../printing/public_car.dart';
 import '../../../printing/receipt_printer.dart';
 import 'dart:async';
@@ -131,10 +132,14 @@ class OilChangeOrderFormScreen extends StatefulWidget {
     this.prefillFromOrder,
     this.amendInvoicedOrder = false,
     this.assistantPrefill,
+    this.openedFromCarSticker = false,
   }) : assert(!amendInvoicedOrder || editOrderId != null, 'تصحيح الفاتورة يتطلب بطاقة موجودة');
 
   /// بطاقة جديدة عبّأها المساعد (م4-1). تُراجع وتُحفظ بزر البطاقة نفسه.
   final AssistantPrefill? assistantPrefill;
+
+  /// فُتحت بمسح ملصق السيارة: لا يُسأل عن طباعة ملصق جديد بعد الحفظ.
+  final bool openedFromCarSticker;
 
   final int? editOrderId;
   final String? editOrderGlobalId;

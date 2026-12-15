@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../printing/car_sticker.dart';
+import '../../printing/receipt_model.dart';
+import '../../providers/print_settings_provider.dart';
 import '../../guides/guide_controller.dart';
 import '../../models/customer_debt_models.dart';
 import '../../models/sale_pos_settings_data.dart';
@@ -679,6 +682,12 @@ class DeviceExecPort implements AssistantExecPort {
         c.read<BusinessFeaturesProvider>().data.enableDebts,
       AssistantSettingsCatalog.colorPalette =>
         c.read<SalePosSettingsProvider>().data.salePaletteId,
+      AssistantSettingsCatalog.carRecordQr => ReceiptTemplates(
+        c.read<PrintSettingsProvider>().data.receiptTemplates,
+      ).carRecord.enabled,
+      AssistantSettingsCatalog.carRecordAutoFirst => ReceiptTemplates(
+        c.read<PrintSettingsProvider>().data.receiptTemplates,
+      ).carRecord.autoFirstVisit,
       _ => await _readAddProductField(key),
     };
   }
@@ -715,6 +724,16 @@ class DeviceExecPort implements AssistantExecPort {
           final p = c.read<SalePosSettingsProvider>();
           await p.save(
             p.data.clearCustomPaletteFields().copyWith(salePaletteId: id),
+          );
+        case AssistantSettingsCatalog.carRecordQr ||
+            AssistantSettingsCatalog.carRecordAutoFirst:
+          final p = c.read<PrintSettingsProvider>();
+          final t = ReceiptTemplates(p.data.receiptTemplates);
+          final r = key == AssistantSettingsCatalog.carRecordQr
+              ? t.carRecord.copyWith(enabled: value == true)
+              : t.carRecord.copyWith(autoFirstVisit: value == true);
+          await p.save(
+            p.data.copyWith(receiptTemplates: t.withCarRecord(r)),
           );
         default:
           final id = AssistantSettingsCatalog.addProductFieldId(key);

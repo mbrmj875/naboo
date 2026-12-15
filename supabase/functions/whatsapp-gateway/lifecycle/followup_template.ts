@@ -9,6 +9,7 @@ import {
   parseTransportId,
 } from '../providers/registry.ts';
 import { writeClient } from '../admin_client.ts';
+import { isMetaRateLimited } from './template_lifecycle_service.ts';
 import { maybeNotifyTemplateStatus } from './template_status_email.ts';
 import type { DefaultTemplateSpec } from './default_template_registry.ts';
 import { TemplateKey } from '../notifications/notification_request.ts';
@@ -137,21 +138,26 @@ export async function submitFollowupTemplateForTenant(
   let status: 'pending' | 'approved' | 'rejected' | 'none' = 'pending';
   let templateId: string | undefined = ensured.templateId;
   let lastError: string | null = null;
+  // زحام ميتا (#80008) ليس رفضاً: يبقى «none» فيُعاد إرساله لاحقاً.
+  const busy = !ensured.ok && isMetaRateLimited(ensured.detail);
 
-  if (!ensured.ok) {
+  if (busy) {
+    status = 'none';
+    lastError = 'meta_rate_limited';
+  } else if (!ensured.ok) {
     status = 'rejected';
     lastError = ensured.detail ?? 'meta_rejected';
   } else if (ensured.status) {
     status = ensured.status;
   }
 
-  const remote = await provider.getTemplateStatus({
+  const remote = busy ? null : await provider.getTemplateStatus({
     tenantUserId,
     wabaId,
     templateName: spec.name,
     language: spec.language,
   });
-  if (remote.ok && remote.status !== 'unknown' && remote.status !== 'none') {
+  if (remote?.ok && remote.status !== 'unknown' && remote.status !== 'none') {
     status = remote.status;
     templateId = remote.templateId ?? templateId;
     if (status !== 'rejected') lastError = null;
@@ -215,6 +221,14 @@ export async function submitFollowupTemplateForTenant(
     { onConflict: 'tenant_user_id' },
   );
 
+  if (busy) {
+    return {
+      ok: false,
+      detail: 'meta_rate_limited',
+      message_ar: 'ميتا مزدحمة الآن. حُفظ النص وسنعيد إرسال القالب تلقائياً بعد دقائق.',
+    };
+  }
+
   if (!ensured.ok && status === 'rejected') {
     return {
       ok: false,
@@ -243,6 +257,37 @@ export const DEFAULT_FOLLOWUP_BODY_AR = 'مرحباً {الاسم}،\n' +
 /** قالب معتمد أو قيد المراجعة لا يُرسل مرة أخرى. */
 export function followupNeedsSubmit(status: string | null | undefined): boolean {
   return status !== 'approved' && status !== 'pending';
+}
+
+/**
+ * يعاد إرسال قالب التذكير فقط إذا أوقفه زحام ميتا (لا بعد رفض حقيقي،
+ * حتى لا يُرسل النص المرفوض نفسه مرة بعد مرة).
+ */
+export function followupBlockedByRateLimit(
+  status: string | null | undefined,
+  lastError: string | null | undefined,
+): boolean {
+  if (status === 'none') return lastError === 'meta_rate_limited';
+  return status === 'rejected' && isMetaRateLimited(lastError);
+}
+
+export async function retryRateLimitedFollowup(
+  supabase: SupabaseClient,
+  tenantUserId: string,
+): Promise<void> {
+  try {
+    const { data: row } = await writeClient(supabase)
+      .from('tenant_whatsapp_templates')
+      .select('status, last_error')
+      .eq('tenant_user_id', tenantUserId)
+      .eq('provider', 'cloud_api')
+      .eq('template_key', FOLLOWUP_TEMPLATE_KEY)
+      .maybeSingle();
+    if (!row || !followupBlockedByRateLimit(row.status, row.last_error)) return;
+    await ensureFollowupTemplateOnConnect(supabase, tenantUserId);
+  } catch (e) {
+    console.warn('followup rate-limit retry failed', e);
+  }
 }
 
 /**

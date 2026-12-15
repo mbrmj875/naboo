@@ -18,6 +18,8 @@ import '../../utils/screen_layout.dart';
 import '../../guides/guide_anchor.dart';
 import 'add_product_screen.dart';
 import 'barcode_labels_screen.dart';
+import 'bulk/product_bulk_ui.dart';
+import 'bulk/product_selection.dart';
 import 'product_edit_screen.dart';
 
 final class _AddProductShortcut extends Intent {
@@ -30,6 +32,50 @@ final class _FocusSearchShortcut extends Intent {
 
 final class _DismissShortcut extends Intent {
   const _DismissShortcut();
+}
+
+final class _SelectAllShortcut extends Intent {
+  const _SelectAllShortcut();
+}
+
+final class _BulkDeleteShortcut extends Intent {
+  const _BulkDeleteShortcut();
+}
+
+/// اختصار يعمل في وضع التحديد فقط، ولا يأخذ المفتاح من حقل نص مركَّز
+/// (Ctrl+A في البحث يبقى لتحديد النص).
+class _SelectionKeyAction<T extends Intent> extends Action<T> {
+  _SelectionKeyAction(this.enabled, this.run);
+  final bool Function() enabled;
+  final void Function() run;
+
+  @override
+  bool isEnabled(T intent) {
+    final f = FocusManager.instance.primaryFocus?.context?.widget;
+    return enabled() && f is! EditableText;
+  }
+
+  @override
+  Object? invoke(T intent) {
+    run();
+    return null;
+  }
+}
+
+/// حالة التحديد كما تحتاجها بطاقة المنتج.
+class _CardSelect {
+  const _CardSelect({
+    required this.active,
+    required this.isSelected,
+    required this.onToggle,
+    required this.onStart,
+  });
+  final bool active;
+  final bool Function(int id) isSelected;
+
+  /// [range] = Shift مضغوط.
+  final void Function(int id, {required bool range}) onToggle;
+  final void Function(int id) onStart;
 }
 
 // ── Design tokens ─────────────────────────────────────────────────────────────
@@ -97,6 +143,10 @@ class _InventoryProductsScreenState extends State<InventoryProductsScreen>
 
   final ProductRepository _productRepo = ProductRepository();
 
+  /// وضع التحديد والحذف الجماعي (docs/specs/products_bulk_select_study_ar.md).
+  final ProductSelection _sel = ProductSelection();
+  bool _bulkBusy = false;
+
   late final AnimationController _animCtrl;
   late final Animation<double> _expandAnim;
 
@@ -133,6 +183,8 @@ class _InventoryProductsScreenState extends State<InventoryProductsScreen>
   void _pushFiltersToProvider() {
     if (!mounted) return;
     final prov = context.read<InventoryProductsProvider>();
+    // تغيّرت التصفية: «تحديد الكل» صار يعني منتجات أخرى.
+    if (_sel.active && !_sel.isEmpty) setState(_sel.clear);
     final pMin = _parsePriceIqdOptional(_priceFrom);
     final pMax = _parsePriceIqdOptional(_priceTo);
     unawaited(
@@ -284,6 +336,93 @@ class _InventoryProductsScreenState extends State<InventoryProductsScreen>
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
 
+  void _startSelection([int? id]) => setState(() => _sel.start(id));
+
+  void _exitSelection() => setState(_sel.exit);
+
+  void _toggleSelected(int id, {required bool range}) {
+    final order = [
+      for (final p in context.read<InventoryProductsProvider>().items)
+        if ((p['id'] as num?) != null) (p['id'] as num).toInt(),
+    ];
+    setState(() => range ? _sel.selectRange(id, order) : _sel.toggle(id));
+  }
+
+  void _toggleSelectAll() {
+    final total = context.read<InventoryProductsProvider>().matchedTotal;
+    setState(() {
+      if (!_sel.active) _sel.start();
+      _sel.allChecked(total) ? _sel.clear() : _sel.selectAll();
+    });
+  }
+
+  /// حذف المحدد (أو استرجاعه في تصفية «معطّل») مع التأكيد والتراجع.
+  Future<void> _runBulkAction() async {
+    if (_bulkBusy || _sel.isEmpty) return;
+    final prov = context.read<InventoryProductsProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _bulkBusy = true);
+    try {
+      final ids = await _sel.resolve(prov.matchingIds);
+      if (ids.isEmpty || !mounted) return;
+      final restore = prov.showingHidden;
+      var target = ids;
+      if (!restore) {
+        final impact = await _productRepo.bulkDeleteImpact(ids);
+        if (!mounted) return;
+        final c = await confirmBulkDelete(context, impact);
+        if (!c.ok) return;
+        if (c.keepStocked) {
+          target = [
+            for (final id in ids)
+              if (!impact.withStockIds.contains(id)) id,
+          ];
+        }
+      }
+      final n = await _productRepo.setProductsActiveBulk(
+        target,
+        active: restore,
+      );
+      if (!mounted) return;
+      setState(_sel.exit);
+      await prov.refresh();
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 10),
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.all(16),
+          content: Text(
+            restore
+                ? 'استُرجع ${IraqiCurrencyFormat.formatInt(n)} منتجاً'
+                : 'حُذف ${IraqiCurrencyFormat.formatInt(n)} منتجاً',
+          ),
+          action: SnackBarAction(
+            label: 'تراجع',
+            textColor: AppColors.accentGold,
+            onPressed: () async {
+              await _productRepo.setProductsActiveBulk(
+                target,
+                active: !restore,
+              );
+              await prov.refresh();
+            },
+          ),
+        ),
+      );
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('تعذّر تنفيذ العملية: $e'),
+          backgroundColor: Colors.red.shade700,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _bulkBusy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final layout = context.screenLayout;
@@ -297,7 +436,24 @@ class _InventoryProductsScreenState extends State<InventoryProductsScreen>
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: bg,
-        appBar: AppBar(
+        appBar: _sel.active
+            ? ProductSelectionBar(
+                selected: _sel.count(
+                  context.watch<InventoryProductsProvider>().matchedTotal,
+                ),
+                matchedTotal:
+                    context.watch<InventoryProductsProvider>().matchedTotal,
+                allChecked: _sel.allChecked(
+                  context.watch<InventoryProductsProvider>().matchedTotal,
+                ),
+                showingHidden:
+                    context.watch<InventoryProductsProvider>().showingHidden,
+                busy: _bulkBusy,
+                onClose: _exitSelection,
+                onToggleAll: _toggleSelectAll,
+                onAction: () => unawaited(_runBulkAction()),
+              )
+            : AppBar(
           backgroundColor: bg,
           foregroundColor: text1,
           elevation: 0,
@@ -422,9 +578,24 @@ class _InventoryProductsScreenState extends State<InventoryProductsScreen>
             SingleActivator(LogicalKeyboardKey.keyF, control: true):
                 _FocusSearchShortcut(),
             SingleActivator(LogicalKeyboardKey.escape): _DismissShortcut(),
+            SingleActivator(LogicalKeyboardKey.keyA, control: true):
+                _SelectAllShortcut(),
+            SingleActivator(LogicalKeyboardKey.delete): _BulkDeleteShortcut(),
           },
           child: Actions(
             actions: <Type, Action<Intent>>{
+              _SelectAllShortcut: _SelectionKeyAction<_SelectAllShortcut>(
+                () => _sel.active,
+                () {
+                  final total =
+                      context.read<InventoryProductsProvider>().matchedTotal;
+                  if (!_sel.allChecked(total)) setState(_sel.selectAll);
+                },
+              ),
+              _BulkDeleteShortcut: _SelectionKeyAction<_BulkDeleteShortcut>(
+                () => _sel.active && !_sel.isEmpty && !_bulkBusy,
+                () => unawaited(_runBulkAction()),
+              ),
               _AddProductShortcut: CallbackAction<_AddProductShortcut>(
                 onInvoke: (_) {
                   Navigator.push<void>(
@@ -442,6 +613,10 @@ class _InventoryProductsScreenState extends State<InventoryProductsScreen>
               ),
               _DismissShortcut: CallbackAction<_DismissShortcut>(
                 onInvoke: (_) {
+                  if (_sel.active) {
+                    _exitSelection();
+                    return null;
+                  }
                   if (_keyword.text.isNotEmpty) {
                     _keyword.clear();
                   } else {
@@ -518,6 +693,7 @@ class _InventoryProductsScreenState extends State<InventoryProductsScreen>
                       ),
                       SliverToBoxAdapter(
                         child: _ResultsHeader(
+                          onSelect: _startSelection,
                           shownCount: filtered.length,
                           matchedTotal: matched,
                           catalogTotal: catalogTotal,
@@ -599,6 +775,12 @@ class _InventoryProductsScreenState extends State<InventoryProductsScreen>
                           ),
                           sliver: _ProductGridSliver(
                             products: filtered,
+                            select: _CardSelect(
+                              active: _sel.active,
+                              isSelected: _sel.isSelected,
+                              onToggle: _toggleSelected,
+                              onStart: _startSelection,
+                            ),
                             isLoadingMore: provider.isLoadingMore,
                                     surface: surface,
                                     text1: text1,
@@ -625,6 +807,7 @@ class _InventoryProductsScreenState extends State<InventoryProductsScreen>
 class _ProductGridSliver extends StatelessWidget {
   const _ProductGridSliver({
     required this.products,
+    required this.select,
     required this.isLoadingMore,
     required this.surface,
     required this.text1,
@@ -634,6 +817,7 @@ class _ProductGridSliver extends StatelessWidget {
   });
 
   final List<Map<String, dynamic>> products;
+  final _CardSelect select;
   final bool isLoadingMore;
   final Color surface;
   final Color text1;
@@ -665,6 +849,7 @@ class _ProductGridSliver extends StatelessWidget {
               }
               return _ProductCard(
                 product: products[i],
+                select: select,
                 surface: surface,
                 text1: text1,
                 text2: text2,
@@ -1509,7 +1694,11 @@ class _ResultsHeader extends StatelessWidget {
   final ValueChanged<String> onSortChanged;
   final VoidCallback onSortDirectionToggle;
 
+  /// يبدأ وضع التحديد والحذف الجماعي.
+  final VoidCallback onSelect;
+
   const _ResultsHeader({
+    required this.onSelect,
     required this.shownCount,
     required this.matchedTotal,
     required this.catalogTotal,
@@ -1605,6 +1794,28 @@ class _ResultsHeader extends StatelessWidget {
                   size: 22,
                 ),
                 onPressed: onSortDirectionToggle,
+              ),
+              const SizedBox(width: 6),
+              OutlinedButton.icon(
+                onPressed: matchedTotal == 0 ? null : onSelect,
+                icon: const Icon(Icons.checklist_rtl_rounded, size: 16),
+                label: const Text('تحديد'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.accentGold,
+                  side: BorderSide(
+                    color: AppColors.accentGold.withValues(alpha: .6),
+                  ),
+                  minimumSize: const Size(0, 34),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  visualDensity: VisualDensity.compact,
+                  textStyle: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
               ),
             ],
           );
@@ -1965,6 +2176,7 @@ class _InventoryProductThumb extends StatelessWidget {
 // ══════════════════════════════════════════════════════════════════════════════
 class _ProductCard extends StatefulWidget {
   final Map<String, dynamic> product;
+  final _CardSelect select;
   final Color surface;
   final Color text1;
   final Color text2;
@@ -1973,6 +2185,7 @@ class _ProductCard extends StatefulWidget {
 
   const _ProductCard({
     required this.product,
+    required this.select,
     required this.surface,
     required this.text1,
     required this.text2,
@@ -2178,6 +2391,9 @@ class _ProductCardState extends State<_ProductCard> {
             ? Colors.white.withValues(alpha: 0.55)
             : Colors.white);
 
+    final selected =
+        widget.select.active && id != null && widget.select.isSelected(id);
+
     Future<void> openActionMenu(Offset global) async {
       if (id == null) return;
       final overlay =
@@ -2210,6 +2426,13 @@ class _ProductCardState extends State<_ProductCard> {
             borderRadius: BorderRadius.circular(12),
             onTap: () {
               if (id == null) return;
+              if (widget.select.active) {
+                widget.select.onToggle(
+                  id,
+                  range: HardwareKeyboard.instance.isShiftPressed,
+                );
+                return;
+              }
               openThenRefreshOnChange(
                 context,
                 MaterialPageRoute<bool>(
@@ -2228,13 +2451,13 @@ class _ProductCardState extends State<_ProductCard> {
             onLongPress: id == null
                 ? null
                 : () {
-                    Offset? g = _lastPointer;
-                    final box = context.findRenderObject() as RenderBox?;
-                    g ??= box?.localToGlobal(
-                      Offset(box.size.width / 2, box.size.height / 2),
-                    );
-                    if (g == null) return;
-                    openActionMenu(g);
+                    // الضغط المطوّل يبدأ التحديد بهذا المنتج؛ قائمة الإجراءات
+                    // على الزر الأيمن وزر «⋯».
+                    if (widget.select.active) {
+                      widget.select.onToggle(id, range: false);
+                    } else {
+                      widget.select.onStart(id);
+                    }
                   },
             mouseCursor: SystemMouseCursors.click,
             hoverColor: widget.isDark
@@ -2244,7 +2467,11 @@ class _ProductCardState extends State<_ProductCard> {
               duration: const Duration(milliseconds: 150),
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
-                color: _hover
+                color: selected
+                    ? AppColors.accentGold.withValues(
+                        alpha: widget.isDark ? 0.16 : 0.08,
+                      )
+                    : _hover
                     ? (widget.isDark
                         ? cardFill.withValues(alpha: 0.08)
                         : (outOfStock
@@ -2253,7 +2480,8 @@ class _ProductCardState extends State<_ProductCard> {
                     : cardFill,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: _hover
+                  width: selected ? 2 : 1,
+                  color: selected || _hover
                       ? AppColors.accentGold
                       : widget.isDark ? AppColors.accentGold.withValues(alpha: 0.15) : widget.border,
                 ),
@@ -2404,6 +2632,13 @@ class _ProductCardState extends State<_ProductCard> {
                                     ),
                                   ],
                                 ),
+                  if (widget.select.active && id != null)
+                    PositionedDirectional(
+                      top: 6,
+                      start: 6,
+                      child: ProductSelectCheck(selected: selected),
+                    )
+                  else
                   PositionedDirectional(
                     top: 4,
                     start: 4,

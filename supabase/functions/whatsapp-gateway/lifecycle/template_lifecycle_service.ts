@@ -26,6 +26,35 @@ const OIL_CARD_SHAPE_TEMPLATES: DefaultTemplateSpec[] = [
   oilCardImageTemplate,
 ];
 
+/** ميتا يوقف حساب الواتساب مؤقتاً لكثرة الطلبات (#80008): كل نداء إضافي يمدد الإيقاف. */
+export function isMetaRateLimited(detail: string | null | undefined): boolean {
+  return /80008|too many calls/i.test(String(detail ?? ''));
+}
+
+/**
+ * حالة القالب بعد محاولة رفعه. فشل الرفع أو تعذّر السؤال لا يُنزل قالباً
+ * معتمداً أو قيد المراجعة إلى «بانتظار» (المركز الألماني 2026-12-15: إعادة
+ * رفع بعد تبديل الربط أوقفت الإرسال بقوالب مقبولة).
+ */
+export function nextTemplateStatus(args: {
+  previous: string | null | undefined;
+  ensuredOk: boolean;
+  ensuredStatus?: string | null;
+  remoteOk: boolean;
+  remoteStatus?: string | null;
+}): string {
+  const remote = String(args.remoteStatus ?? '');
+  if (args.remoteOk && remote && remote !== 'unknown' && remote !== 'none') {
+    return remote;
+  }
+  if (args.ensuredOk && args.ensuredStatus && args.ensuredStatus !== 'none') {
+    return args.ensuredStatus;
+  }
+  const prev = String(args.previous ?? '');
+  if (prev === 'approved' || prev === 'pending' || prev === 'rejected') return prev;
+  return 'pending';
+}
+
 /** لا نعيد رفع قالب أسطر فشل/رُفض قبل هذه المدة — حتى لا تكلّف كل فتحة شاشة نداءات لميتا. */
 const LINE_TEMPLATE_RETRY_MS = 6 * 60 * 60 * 1000;
 
@@ -128,6 +157,9 @@ export async function ensureDefaultTemplatesForTenant(
   }
 
   for (const spec of specs) {
+    const prev = previousByName.get(`${spec.name}|${spec.language}`);
+    // معتمد: لا نداء لميتا ولا كتابة (المزامنة والويب هوك يحدّثانه إن تغيّر).
+    if (prev?.status === 'approved') continue;
     const ensured = await provider.ensureTemplate({
       tenantUserId,
       wabaId,
@@ -141,22 +173,26 @@ export async function ensureDefaultTemplatesForTenant(
         : undefined,
     });
 
-    let status: 'pending' | 'approved' | 'rejected' | 'none' = 'pending';
-    if (ensured.ok && ensured.status) status = ensured.status;
-    if (!ensured.ok) status = 'pending';
+    const limited = !ensured.ok && isMetaRateLimited(ensured.detail);
+    // تحت الإيقاف لا نسأل عن الحالة: نداء آخر يمدد الإيقاف.
+    const remote = limited
+      ? { ok: false, status: 'unknown' as const, templateId: undefined }
+      : await provider.getTemplateStatus({
+        tenantUserId,
+        wabaId,
+        templateName: spec.name,
+        language: spec.language,
+      });
+    const status = nextTemplateStatus({
+      previous: prev?.status,
+      ensuredOk: ensured.ok,
+      ensuredStatus: ensured.status,
+      remoteOk: remote.ok,
+      remoteStatus: remote.status,
+    }) as 'pending' | 'approved' | 'rejected';
 
-    const remote = await provider.getTemplateStatus({
-      tenantUserId,
-      wabaId,
-      templateName: spec.name,
-      language: spec.language,
-    });
-    if (remote.ok && remote.status !== 'unknown' && remote.status !== 'none') {
-      status = remote.status;
-    }
-
-    const templateId = ensured.templateId ?? remote.templateId ?? null;
-    const prev = previousByName.get(`${spec.name}|${spec.language}`);
+    const templateId = ensured.templateId ?? remote.templateId ??
+      prev?.templateId ?? null;
     await upsertTemplateRow(db, {
       tenantUserId,
       provider: providerId,
@@ -180,6 +216,8 @@ export async function ensureDefaultTemplatesForTenant(
       templateId,
       previousHadTemplateId: Boolean(prev?.templateId),
     });
+    // باقي القوالب تنتظر: كل نداء تحت الإيقاف يمدده.
+    if (limited) return { ok: false, detail: 'meta_rate_limited' };
   }
 
   return { ok: true };

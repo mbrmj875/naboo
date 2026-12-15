@@ -2179,6 +2179,10 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
         err = 'أضف لزوجة أو درجة واحدة على الأقل.';
       } else if (e.message == 'viscosity_required') {
         err = 'اسم اللزوجة/الدرجة مطلوب لكل صف.';
+      } else if (e.message.startsWith('viscosity_duplicate:')) {
+        err =
+            'اللزوجة «${e.message.substring(20)}» مكررة في القائمة. '
+            'احذف السطر المكرر ثم احفظ.';
       } else {
         err = e.message;
       }

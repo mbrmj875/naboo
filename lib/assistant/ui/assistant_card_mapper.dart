@@ -499,6 +499,47 @@ abstract final class AssistantCardMapper {
               AssistantDraftField('غير موجود بالمخزون', _num(r.extra['new']), missing: true),
           ],
         );
+      case 'propose_bulk_hide_products':
+        final id = r.extra['action_id']?.toString();
+        if (id == null) return null;
+        final fams = (r.extra['families'] as List?) ?? const [];
+        return AssistantConfirmCard(
+          title: 'حذف ${_num(r.extra['count'])} منتجاً',
+          actionId: id,
+          facts: [
+            if (r.extra['category'] != null) ('التصنيف', _s(r.extra['category'])),
+            if (r.extra['brand'] != null) ('الماركة', _s(r.extra['brand'])),
+            if (r.extra['keyword'] != null) ('البحث', _s(r.extra['keyword'])),
+            if (r.extra['status'] != null) ('الحالة', _s(r.extra['status'])),
+            if ((r.extra['kept_stocked'] as num? ?? 0) > 0)
+              ('يبقى', '${_num(r.extra['kept_stocked'])} فيها مخزون'),
+            ('بعد الحذف', 'تختفي وتُسترجع من تصفية «معطّل»'),
+          ],
+          warnings: [
+            if ((r.extra['with_stock'] as num? ?? 0) > 0)
+              '${_num(r.extra['with_stock'])} منها فيها مخزون بقيمة ${IraqiCurrencyFormat.formatIqd((r.extra['stock_value'] as num).toDouble())}.',
+            if (fams.isNotEmpty) 'تختفي العائلات: ${fams.join('، ')}.',
+          ],
+          confirmLabel: 'احذفها',
+          doneText: 'انحذفت. تقدر ترجعها من تصفية «معطّل» أو بزر التراجع.',
+        );
+      case 'propose_car_sticker':
+        final id = r.extra['action_id']?.toString();
+        if (id == null) return null;
+        return AssistantConfirmCard(
+          title: 'ملصق سيارة ${_s(r.extra['plate'])}',
+          actionId: id,
+          facts: [
+            ('الطباعة على', _s(r.extra['output'])),
+            if (r.extra['same_code_as_before'] == true)
+              ('الرمز', 'نفس رمز ملصقها السابق'),
+          ],
+          warnings: [
+            if (r.extra['feature_off_note'] != null) _s(r.extra['feature_off_note']),
+          ],
+          confirmLabel: 'اطبع',
+          doneText: 'أُرسل الملصق للطباعة.',
+        );
     }
     return AssistantCardMapperB4.fromResult(r);
   }

@@ -177,6 +177,14 @@ class _PrintingCenterScreenState extends State<PrintingCenterScreen> {
     }
   }
 
+  Future<void> _saveCarRecord(CarRecordSettings r) => _provider.save(
+    _provider.data.copyWith(
+      receiptTemplates: ReceiptTemplates(
+        _provider.data.receiptTemplates,
+      ).withCarRecord(r),
+    ),
+  );
+
   Future<void> _setLabel(LabelPrinterConnection c) async {
     setState(() => _label = c);
     await c.save();
@@ -328,6 +336,12 @@ class _PrintingCenterScreenState extends State<PrintingCenterScreen> {
                 ),
                 controls: [
                   ...modeSwitch,
+                  _CarRecordCard(
+                    record: ReceiptTemplates(settings.receiptTemplates).carRecord,
+                    printerReady: label.isConfigured,
+                    onChanged: _saveCarRecord,
+                  ),
+                  const SizedBox(height: 20),
                   _LabelPrinterCard(
                     conn: label,
                     testing: _stickerTesting,

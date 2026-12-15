@@ -1727,6 +1727,121 @@ class ProductRepository {
 
 
   /// حذف منطقي: تعطيل المنتج بدل حذفه لتفادي كسر روابط الفواتير.
+  /// ما يحتاجه تأكيد الحذف الجماعي: كم منها فيه مخزون (المحل + المخزن)
+  /// وقيمته بسعر الشراء، وعائلات الزيت/الهيدروليك التي ستختفي لأن كل
+  /// لزوجاتها النشطة ضمن المحدد.
+  Future<BulkDeleteImpact> bulkDeleteImpact(List<int> productIds) async {
+    final ids = productIds.where((e) => e > 0).toSet().toList();
+    final db = await _db;
+    final tid = _tenant.activeTenantId;
+    final withStock = <int>[];
+    var value = 0.0;
+    final parents = <int, int>{};
+    for (var i = 0; i < ids.length; i += 500) {
+      final chunk = ids.sublist(i, i + 500 > ids.length ? ids.length : i + 500);
+      final marks = List.filled(chunk.length, '?').join(',');
+      final rows = await db.rawQuery('''
+        SELECT p.id, IFNULL(p.trackInventory, 1) AS track,
+          COALESCE(v.sumQty, p.qty, 0) + IFNULL(p.store_qty, 0) AS q,
+          IFNULL(p.buyPrice, 0) AS buy, IFNULL(p.parentProductId, 0) AS parent
+        FROM products p
+        LEFT JOIN (
+          SELECT productId, SUM(quantity) AS sumQty FROM product_variants
+          WHERE deleted_at IS NULL AND productId IN ($marks)
+          GROUP BY productId
+        ) v ON v.productId = p.id
+        WHERE p.tenantId = ? AND p.id IN ($marks)
+      ''', [...chunk, tid, ...chunk]);
+      for (final r in rows) {
+        final q = (r['q'] as num?)?.toDouble() ?? 0;
+        if ((r['track'] as num?)?.toInt() != 0 && q > 0) {
+          withStock.add((r['id'] as num).toInt());
+          value += q * ((r['buy'] as num?)?.toDouble() ?? 0);
+        }
+        final parent = (r['parent'] as num?)?.toInt() ?? 0;
+        if (parent > 0) parents[parent] = (parents[parent] ?? 0) + 1;
+      }
+    }
+    final families = <String>[];
+    final stockSet = withStock.toSet();
+    // كل العائلات باستعلام واحد بدل استعلام لكل عائلة.
+    final pids = parents.keys.toList();
+    for (var i = 0; i < pids.length; i += 500) {
+      final chunk = pids.sublist(i, i + 500 > pids.length ? pids.length : i + 500);
+      final marks = List.filled(chunk.length, '?').join(',');
+      final rows = await db.rawQuery('''
+        SELECT p.id, p.name, COUNT(c.id) AS alive
+        FROM products p
+        LEFT JOIN products c ON c.parentProductId = p.id
+          AND IFNULL(c.isActive, 1) = 1
+        WHERE p.id IN ($marks) AND IFNULL(p.variantKind, 0) IN (2, 3)
+        GROUP BY p.id
+      ''', chunk);
+      for (final r in rows) {
+        final id = (r['id'] as num).toInt();
+        if (((r['alive'] as num?)?.toInt() ?? 0) <= (parents[id] ?? 0)) {
+          families.add('${r['name'] ?? ''}'.trim());
+        }
+      }
+    }
+    return BulkDeleteImpact(
+      count: ids.length,
+      withStockIds: stockSet,
+      stockValue: value,
+      familiesEmptied: families,
+    );
+  }
+
+  /// حذف (إخفاء) أو استرجاع منتجات كثيرة دفعة واحدة
+  /// (docs/specs/products_bulk_select_study_ar.md). على دفعات من 200 كل دفعة
+  /// في معاملة، ثم مزامنة واحدة وسجل عملية واحد. يعيد عدد ما تغيّر.
+  Future<int> setProductsActiveBulk(
+    List<int> productIds, {
+    required bool active,
+  }) async {
+    final ids = productIds.where((e) => e > 0).toSet().toList();
+    if (ids.isEmpty) return 0;
+    final db = await _db;
+    final tid = _tenant.activeTenantId;
+    final want = active ? 1 : 0;
+    var changed = 0;
+    for (var i = 0; i < ids.length; i += 200) {
+      final chunk = ids.sublist(i, i + 200 > ids.length ? ids.length : i + 200);
+      await db.transaction((txn) async {
+        final now = DateTime.now().toIso8601String();
+        for (final id in chunk) {
+          final n = await txn.update(
+            'products',
+            {'isActive': want, 'updatedAt': now},
+            where: 'id = ? AND tenantId = ? AND IFNULL(isActive, 1) != ?',
+            whereArgs: [id, tid, want],
+          );
+          if (n == 0) continue;
+          changed++;
+          await _enqueueProductMutation(txn, id, 'UPDATE');
+          await _syncFluidParentActive(txn, id);
+        }
+      });
+    }
+    if (changed == 0) return 0;
+    CloudSyncService.instance.scheduleSyncSoon();
+    await BusinessAuditLogService.instance.record(
+      eventType: active ? 'product_bulk_restore' : 'product_bulk_soft_delete',
+      entityType: 'product',
+      entityId: '${ids.length}',
+      newValueJson: jsonEncode({
+        'count': changed,
+        'ids': ids.length > 500 ? ids.sublist(0, 500) : ids,
+      }),
+      tenantId: tid,
+    );
+    OwnerCommandCenterRefreshBridge.instance.invalidateSections([
+      OwnerSectionIds.inventoryValue,
+      OwnerSectionIds.inventoryShortages,
+    ]);
+    return changed;
+  }
+
   Future<void> deactivateProduct(int productId) async {
     final db = await _db;
     final oldRows = await db.query(
@@ -2930,5 +3045,16 @@ class ProductRepository {
   }
 }
 
-
-
+/// أثر الحذف الجماعي كما تعرضه رسالة التأكيد.
+class BulkDeleteImpact {
+  const BulkDeleteImpact({
+    required this.count,
+    required this.withStockIds,
+    required this.stockValue,
+    required this.familiesEmptied,
+  });
+  final int count;
+  final Set<int> withStockIds;
+  final double stockValue;
+  final List<String> familiesEmptied;
+}

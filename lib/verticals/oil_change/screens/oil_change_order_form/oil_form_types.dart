@@ -50,6 +50,7 @@ class _OilPostSaveJob {
     this.sendWhatsappForPhoneChange = false,
     this.productsSummary = '',
     this.checkoutError,
+    this.openedFromCarSticker = false,
   });
 
   final Map<String, dynamic> order;
@@ -84,4 +85,7 @@ class _OilPostSaveJob {
   /// أسماء المنتجات المرفقة — سطر واحد لقالب البطاقة الطويلة.
   final String productsSummary;
   final String? checkoutError;
+
+  /// البطاقة فُتحت بمسح ملصق السيارة.
+  final bool openedFromCarSticker;
 }

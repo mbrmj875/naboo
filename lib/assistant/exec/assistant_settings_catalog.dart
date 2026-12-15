@@ -108,6 +108,8 @@ abstract final class AssistantSettingsCatalog {
   static const compactSnack = 'compact_snack';
   static const debtsEnabled = 'debts_enabled';
   static const colorPalette = 'color_palette';
+  static const carRecordQr = 'car_record_qr';
+  static const carRecordAutoFirst = 'car_record_auto_first';
 
   /// «حقول إضافة منتج»: مفتاح لكل حقل اختياري، مثل add_product_description.
   static const addProductFieldPrefix = 'add_product_';
@@ -175,6 +177,20 @@ abstract final class AssistantSettingsCatalog {
         'slate': 'أردوازي',
         'copper': 'نحاسي',
       },
+    ),
+    AssistantSettingSpec(
+      key: carRecordQr,
+      label: 'سجل السيارة برمز QR (ملصق بعد البيع)',
+      kind: AssistantSettingKind.toggle,
+      routeId: AppContentRoutes.printing,
+      ownerOnly: true,
+    ),
+    AssistantSettingSpec(
+      key: carRecordAutoFirst,
+      label: 'طباعة ملصق السيارة تلقائياً في أول زيارة (وإلا يُسأل الموظف)',
+      kind: AssistantSettingKind.toggle,
+      routeId: AppContentRoutes.printing,
+      ownerOnly: true,
     ),
   ];
 

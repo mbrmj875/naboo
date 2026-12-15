@@ -531,6 +531,7 @@ extension _OilFormSave on _OilChangeOrderFormScreenState {
           )
           .join('، '),
       checkoutError: checkoutError,
+      openedFromCarSticker: widget.openedFromCarSticker,
     );
   }
 
@@ -678,7 +679,49 @@ extension _OilFormSave on _OilChangeOrderFormScreenState {
     await Future.wait([
       _runOilPostSavePrint(job),
       _runOilPostSaveWhatsapp(job),
+      _runOilPostSaveCarSticker(job),
     ]);
+  }
+
+  /// ملصق رمز السيارة بعد البيع: يُطبع تلقائياً في أول زيارة، أو يُسأل
+  /// الموظف، حسب مفتاح «سجل السيارة برمز QR» ([CarStickerRule]).
+  Future<void> _runOilPostSaveCarSticker(_OilPostSaveJob job) async {
+    final invoiceId = job.invoiceId;
+    if (invoiceId == null || invoiceId <= 0) return;
+    await CarStickerAfterSave.run(
+      orderId: job.orderId ?? 0,
+      newSale: !job.isEdit || job.completingSuspendedSale,
+      openedFromSticker: job.openedFromCarSticker,
+      plate: job.waReminderPlateDisplay ?? '',
+      settings: job.printSettings,
+      ask: _askPrintCarSticker,
+      notify: _showRootSnackBar,
+    );
+  }
+
+  Future<bool> _askPrintCarSticker() async {
+    final ctx = appRootNavigatorKey.currentContext;
+    if (ctx == null || !ctx.mounted) return false;
+    final yes = await showDialog<bool>(
+      context: ctx,
+      builder: (d) => AlertDialog(
+        title: const Text('هل تحتاج طباعة رمز السيارة؟'),
+        content: const Text(
+          'ملصق QR يُلصق على السيارة؛ يمسحه الزبون ليرى سجل غياراته وموعد الغيار القادم، ويمسحه الموظف ليفتح بطاقة جديدة.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(d).pop(false),
+            child: const Text('لا'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(d).pop(true),
+            child: const Text('اطبع'),
+          ),
+        ],
+      ),
+    );
+    return yes == true;
   }
 
   Future<void> _runOilPostSavePrint(_OilPostSaveJob job) async {

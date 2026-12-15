@@ -82,6 +82,23 @@ export async function loadOilCardMode(
   return data?.mode === "text" ? "text" : "image";
 }
 
+/** المحل ثبّت قالبي البطاقة القديمين أساساً (wa_oil_card_settings.classic_card). */
+export async function loadOilCardClassic(
+  supabase: SupabaseClient,
+  tenantUserId: string,
+): Promise<boolean> {
+  try {
+    const { data } = await supabase
+      .from("wa_oil_card_settings")
+      .select("classic_card")
+      .eq("tenant_user_id", tenantUserId)
+      .maybeSingle();
+    return data?.classic_card === true;
+  } catch {
+    return false;
+  }
+}
+
 export async function isOilCardImageTemplateApproved(
   supabase: SupabaseClient,
   tenantUserId: string,

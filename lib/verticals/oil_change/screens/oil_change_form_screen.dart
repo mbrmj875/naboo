@@ -23,6 +23,7 @@ class OilChangeFormScreen extends StatelessWidget {
     this.prefillFromOrder,
     this.amendInvoicedOrder = false,
     this.assistantPrefill,
+    this.openedFromCarSticker = false,
   }) : assert(
           !amendInvoicedOrder || editOrderId != null,
           'تصحيح الفاتورة يتطلب بطاقة موجودة',
@@ -40,6 +41,9 @@ class OilChangeFormScreen extends StatelessWidget {
   /// بطاقة جديدة عبّأها المساعد (م4-1).
   final AssistantPrefill? assistantPrefill;
 
+  /// فُتحت بمسح ملصق السيارة: لا يُسأل عن طباعة ملصق جديد بعد الحفظ.
+  final bool openedFromCarSticker;
+
   @override
   Widget build(BuildContext context) {
     final stable = oilChangeFormStableKey(
@@ -56,6 +60,7 @@ class OilChangeFormScreen extends StatelessWidget {
       prefillFromOrder: prefillFromOrder,
       amendInvoicedOrder: amendInvoicedOrder,
       assistantPrefill: assistantPrefill,
+      openedFromCarSticker: openedFromCarSticker,
     );
   }
 }

@@ -273,7 +273,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     switch (e.group) {
       case SettingsGroupId.store:
       case SettingsGroupId.printing:
-        return cs.primary;
+        // في الداكن لون primary كحلي داكن فيختفي على البطاقة؛ نستعمل ذهبي الشريط.
+        return cs.brightness == Brightness.dark
+            ? const Color(0xFFD4AF37)
+            : cs.primary;
       case SettingsGroupId.sales:
       case SettingsGroupId.oilShop:
         return _kTeal;

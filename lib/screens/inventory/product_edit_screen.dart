@@ -1078,6 +1078,8 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
               ? 'اسم العائلة مطلوب'
           : (e is StateError && e.message == 'oil_grade_required')
               ? 'أضف لزوجة/درجة واحدة على الأقل'
+          : (e is StateError && e.message.startsWith('viscosity_duplicate:'))
+              ? 'اللزوجة «${e.message.substring(20)}» مكررة. احذف السطر المكرر ثم احفظ.'
           : (e is StateError && e.message == 'unit_factor_locked')
               ? 'حجم الوحدة لا يتغير بعد أن بيع أو اشتُري بها. أضف وحدة جديدة بالحجم الجديد، وأخفِ القديمة.'
           : (e is StateError && e.message == 'bad_unit_factor')

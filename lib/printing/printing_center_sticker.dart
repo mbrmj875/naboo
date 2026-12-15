@@ -1025,3 +1025,69 @@ class _StickerStyleCardState extends State<_StickerStyleCard> {
     );
   }
 }
+
+/// مفتاح «سجل السيارة برمز QR»: طباعة الملصق بعد البيع (مشترك لكل الأجهزة).
+class _CarRecordCard extends StatelessWidget {
+  const _CarRecordCard({
+    required this.record,
+    required this.printerReady,
+    required this.onChanged,
+  });
+
+  final CarRecordSettings record;
+  final bool printerReady;
+  final ValueChanged<CarRecordSettings> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final hint = Theme.of(
+      context,
+    ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant);
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const _SectionHeader(
+              icon: Icons.qr_code_2_rounded,
+              title: 'سجل السيارة برمز QR',
+              subtitle:
+                  'ملصق على السيارة يفتح للزبون سجل غياراته وموعد الغيار القادم.',
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('تشغيل الميزة'),
+              subtitle: const Text(
+                'بعد بيع بطاقة غيار يُطبع الملصق أو يُسأل عنه.',
+              ),
+              value: record.enabled,
+              onChanged: (v) => onChanged(record.copyWith(enabled: v)),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('طباعة الملصق تلقائياً في أول زيارة'),
+              subtitle: const Text(
+                'إن أُطفئ يُسأل الموظف «هل تحتاج طباعة رمز السيارة؟».',
+              ),
+              value: record.autoFirstVisit,
+              onChanged: record.enabled
+                  ? (v) => onChanged(record.copyWith(autoFirstVisit: v))
+                  : null,
+            ),
+            if (record.enabled && !printerReady)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'لا طابعة ملصقات مربوطة بهذا الجهاز، فلن يُطبع شيء منه بعد البيع.',
+                  style: hint?.copyWith(color: cs.error),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

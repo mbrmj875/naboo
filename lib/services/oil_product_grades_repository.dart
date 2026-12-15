@@ -5,6 +5,7 @@ import '../models/fluid_grade_sale_option.dart';
 import '../models/new_product_extra_unit.dart';
 import '../models/oil_grade_pack_input.dart';
 import '../models/product_variant_kind.dart';
+import 'cloud_sync_service.dart';
 import 'database_helper.dart';
 import 'product_repository.dart';
 import 'tenant_context_service.dart';
@@ -279,6 +280,22 @@ class OilProductGradesRepository {
         .toList();
   }
 
+  /// مفتاح مقارنة اللزوجة: 10W-40 و10w40 و« 10W 40 » واحدة.
+  static String viscosityKey(String s) => s
+      .toUpperCase()
+      .replaceAll(RegExp(r'[\s\-_]'), '')
+      .replaceFirst(RegExp(r'^ISOVG'), '');
+
+  /// يرمي `viscosity_duplicate:<اللزوجة>` إن تكررت لزوجة في القائمة.
+  static void assertUniqueViscosities(Iterable<String> list) {
+    final seen = <String>{};
+    for (final v in list) {
+      final k = viscosityKey(v);
+      if (k.isEmpty) continue;
+      if (!seen.add(k)) throw StateError('viscosity_duplicate:${v.trim()}');
+    }
+  }
+
   Future<int> createHydraulicFamily({
     required String familyName,
     required List<OilGradeInput> grades,
@@ -326,37 +343,45 @@ class OilProductGradesRepository {
     if (name.isEmpty) throw StateError('family_name_required');
     if (grades.isEmpty) throw StateError('oil_grade_required');
 
+    assertUniqueViscosities(grades.map((g) => g.viscosity));
+
     final tid = await _tenantId();
     final now = DateTime.now().toUtc().toIso8601String();
+    final db = await _dbHelper.database;
 
-    final parentId = await _products.insertProductComplete(
-      name: name,
-      tenantId: tid,
-      buyPrice: 0,
-      sellPrice: 0,
-      qty: 0,
-      lowStockThreshold: 0,
-      trackInventory: 0,
-      stockBaseKind: 3,
-      variantKind: variantKind,
-      categoryId: categoryId,
-      brandId: brandId,
-      warehouseId: warehouseId,
-    );
-
-    await _insertGrades(
-      parentId: parentId,
-      familyName: name,
-      grades: grades,
-      tid: tid,
-      now: now,
-      categoryId: categoryId,
-      brandId: brandId,
-      warehouseId: warehouseId,
-      lowStockThreshold: lowStockThreshold,
-      sortStart: 0,
-    );
-
+    // دفعة واحدة: إن فشلت لزوجة لا تبقى عائلة ناقصة على الجهاز.
+    final parentId = await db.transaction<int>((txn) async {
+      final id = await _products.insertProductComplete(
+        name: name,
+        tenantId: tid,
+        buyPrice: 0,
+        sellPrice: 0,
+        qty: 0,
+        lowStockThreshold: 0,
+        trackInventory: 0,
+        stockBaseKind: 3,
+        variantKind: variantKind,
+        categoryId: categoryId,
+        brandId: brandId,
+        warehouseId: warehouseId,
+        inTransaction: txn,
+      );
+      await _insertGrades(
+        exec: txn,
+        parentId: id,
+        familyName: name,
+        grades: grades,
+        tid: tid,
+        now: now,
+        categoryId: categoryId,
+        brandId: brandId,
+        warehouseId: warehouseId,
+        lowStockThreshold: lowStockThreshold,
+        sortStart: 0,
+      );
+      return id;
+    });
+    CloudSyncService.instance.scheduleSyncSoon();
     return parentId;
   }
 
@@ -379,6 +404,13 @@ class OilProductGradesRepository {
     );
     if (parent.isEmpty) throw StateError('family_not_found');
     final existing = await listGradesForParent(parentProductId);
+    assertUniqueViscosities(grades.map((g) => g.viscosity));
+    for (final g in grades) {
+      final k = viscosityKey(g.viscosity);
+      if (existing.any((e) => viscosityKey('${e['viscosity']}') == k)) {
+        throw StateError('viscosity_duplicate:${g.viscosity.trim()}');
+      }
+    }
     return _insertGrades(
       parentId: parentProductId,
       familyName: (parent.first['name'] ?? '').toString().trim(),
@@ -717,6 +749,7 @@ class OilProductGradesRepository {
     final name = familyName.trim();
     if (name.isEmpty) throw StateError('family_name_required');
     if (grades.isEmpty) throw StateError('oil_grade_required');
+    assertUniqueViscosities(grades.map((g) => g.viscosity));
 
     final tid = await _tenantId();
     final db = await _dbHelper.database;

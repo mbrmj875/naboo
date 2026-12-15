@@ -25,6 +25,7 @@ import {
 } from '../../lifecycle/oil_card_lines.ts';
 import {
   chooseOilCardImage,
+  loadOilCardClassic,
   type OilCardImage,
   OIL_CARD_IMAGE_PARAM,
   oilCardImageTemplate,
@@ -165,7 +166,12 @@ export async function dispatchWhatsappChannel(
 
     let specs = resolveTemplateSpecs(request.templateKey);
     let variables = request.variables;
+    // محل ثبّت القالبين القديمين (oil_card_lines_ar ثم oil_change_card_ar)
+    // أساساً: لا أسطر ولا صورة ولا نص مخصص قبلهما.
+    const classic = request.templateKey === TemplateKey.oilChangeCard &&
+      await loadOilCardClassic(supabase, request.tenantUserId);
     if (
+      !classic &&
       request.templateKey === TemplateKey.oilChangeCard &&
       hasOilCardLines(request.variables)
     ) {
@@ -184,7 +190,7 @@ export async function dispatchWhatsappChannel(
     // الصورة لأن المالك اختاره صراحة. لا اختيار = الجاهز كما هو (§10 في الخطة).
     let customChosen = false;
     if (
-      request.templateKey === TemplateKey.oilChangeCard ||
+      (request.templateKey === TemplateKey.oilChangeCard && !classic) ||
       request.templateKey === TemplateKey.debtReminder ||
       request.templateKey === TemplateKey.oilChangeFollowup
     ) {
@@ -207,7 +213,7 @@ export async function dispatchWhatsappChannel(
     }
     // وضع الصورة: قبل الأسطر. غير معتمد أو لا صورة → تبقى الأسطر أولاً.
     let headerImage: OilCardImage | null = null;
-    if (request.templateKey === TemplateKey.oilChangeCard && !customChosen) {
+    if (request.templateKey === TemplateKey.oilChangeCard && !customChosen && !classic) {
       headerImage = await chooseOilCardImage(
         supabase,
         request.tenantUserId,

@@ -181,6 +181,43 @@ abstract final class CarPublicSnapshot {
   }
 }
 
+enum CarStickerState { has, none, unknown }
+
+/// ماذا يحدث بعد حفظ بطاقة غيار (خطة سجل السيارة 3.5).
+enum CarStickerAction { none, print, ask }
+
+abstract final class CarStickerRule {
+  /// - الميزة مطفأة، أو لا طابعة ملصقات، أو ليست بيعاً جديداً: لا شيء.
+  /// - للسيارة ملصق: فُتحت بمسحه = لا شيء؛ كُتبت لوحتها باليد = سؤال.
+  /// - بلا ملصق مؤكد: طباعة تلقائية (أو سؤال إن أُطفئت التلقائية).
+  /// - لا يُعرف (بلا إنترنت): أول زيارة = كالسابق؛ لها زيارات = سؤال.
+  static CarStickerAction decide({
+    required CarRecordSettingsView settings,
+    required bool printerReady,
+    required bool newSale,
+    required bool openedFromSticker,
+    required CarStickerState state,
+    required int earlierVisits,
+  }) {
+    if (!settings.enabled || !printerReady || !newSale) {
+      return CarStickerAction.none;
+    }
+    final first = settings.autoFirstVisit
+        ? CarStickerAction.print
+        : CarStickerAction.ask;
+    return switch (state) {
+      CarStickerState.has =>
+        openedFromSticker ? CarStickerAction.none : CarStickerAction.ask,
+      CarStickerState.none => first,
+      CarStickerState.unknown =>
+        earlierVisits > 0 ? CarStickerAction.ask : first,
+    };
+  }
+}
+
+/// ما يحتاجه [CarStickerRule] من إعداد المحل.
+typedef CarRecordSettingsView = ({bool enabled, bool autoFirstVisit});
+
 /// رموز السيارات على هذا الجهاز ورفع سجلها للخادم.
 abstract final class CarPublicLinks {
   static Future<void> ensureSchema(DatabaseExecutor db) async {
@@ -321,21 +358,9 @@ abstract final class CarPublicLinks {
 
   /// بعد حفظ بطاقة أو تعديلها أو إلغائها.
   static Future<void> refreshForOrder(int orderId) async {
-    if (orderId <= 0) return;
     try {
-      final db = await _db();
-      final rows = await db.query(
-        'service_orders',
-        columns: ['vehicle_global_id'],
-        where: 'id = ?',
-        whereArgs: [orderId],
-        limit: 1,
-      );
-      final gid = rows.isEmpty
-          ? ''
-          : (rows.first['vehicle_global_id'] ?? '').toString();
-      if (gid.isEmpty) return;
-      await refresh(gid);
+      final gid = await vehicleOfOrder(orderId);
+      if (gid != null) await refresh(gid);
     } catch (e) {
       AppLogger.warn('CarPublicLinks', 'refreshForOrder: $e');
     }
@@ -432,6 +457,47 @@ abstract final class CarPublicLinks {
       where: 'vehicle_gid = ?',
       whereArgs: [gid],
     );
+  }
+
+  /// هل للسيارة ملصق؟ من الجهاز، ثم من الخادم (ملصق طُبع على جهاز آخر).
+  /// بلا إنترنت = [CarStickerState.unknown].
+  static Future<CarStickerState> stickerState(String gid) async {
+    if (await tokenFor(gid) != null) return CarStickerState.has;
+    try {
+      final r = await rpc('car_token_for_vehicle', {'p_vehicle_gid': gid});
+      if (r is String && PublicCarLink.isToken(r)) {
+        await _remember(await _db(), r, gid);
+        return CarStickerState.has;
+      }
+      return CarStickerState.none;
+    } catch (e) {
+      AppLogger.warn('CarPublicLinks', 'stickerState: $e');
+      return CarStickerState.unknown;
+    }
+  }
+
+  /// معرّف السيارة لبطاقة محفوظة، أو null.
+  static Future<String?> vehicleOfOrder(int orderId) async {
+    if (orderId <= 0) return null;
+    final db = await _db();
+    final rows = await db.query(
+      'service_orders',
+      columns: ['vehicle_global_id'],
+      where: 'id = ?',
+      whereArgs: [orderId],
+      limit: 1,
+    );
+    final gid = rows.isEmpty
+        ? ''
+        : (rows.first['vehicle_global_id'] ?? '').toString();
+    return gid.isEmpty ? null : gid;
+  }
+
+  /// عدد زيارات السيارة قبل هذه البطاقة.
+  static Future<int> earlierVisits(String gid, int orderId) async {
+    final db = await _db();
+    final visits = await VehicleRegistry.visits(db, tenant(), gid);
+    return visits.where((o) => (o['id'] as num?)?.toInt() != orderId).length;
   }
 
   /// مسح ملصق داخل التطبيق: آخر بطاقة غيار للسيارة، لتُفتح بطاقة جديدة منها.

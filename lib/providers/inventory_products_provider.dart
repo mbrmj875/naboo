@@ -177,4 +177,30 @@ class InventoryProductsProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  /// أرقام كل المنتجات المطابقة للبحث والتصفية الحالية (لا الظاهرة فقط)،
+  /// بترتيب القائمة. لـ«تحديد الكل».
+  Future<List<int>> matchingIds() async {
+    final rows = await _repo.queryProductsPage(
+      keyword: _keyword,
+      barcode: _barcode,
+      productCode: _productCode,
+      categoryName: _categoryName,
+      brandName: _brandName,
+      statusArabic: _status,
+      sortByArabic: _sortBy,
+      sortAscending: _sortAscending,
+      priceMinIqd: _priceMinIqd,
+      priceMaxIqd: _priceMaxIqd,
+      limit: 1 << 30,
+      offset: 0,
+    );
+    return [
+      for (final r in rows)
+        if ((r['id'] as num?) != null) (r['id'] as num).toInt(),
+    ];
+  }
+
+  /// التصفية الحالية هي «معطّل»: المحذوفة.
+  bool get showingHidden => _status == 'معطّل';
 }

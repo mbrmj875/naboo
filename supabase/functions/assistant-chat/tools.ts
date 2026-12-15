@@ -313,6 +313,16 @@ export const TOOL_DEFS: Record<string, ToolDef> = {
     description: 'اعرض بطاقة إيقاف صنف (يختفي من البيع والقوائم ويبقى بسجلاته، ويُرجَع من شاشة المخزون) ليؤكدها المستخدم. هذا ليس مسحاً. اطلب product_id من stock_search أولاً.',
     parameters: obj({ product_id: str('المعرّف') }, ['product_id']),
   },
+  propose_bulk_hide_products: {
+    description: 'اعرض بطاقة حذف (إخفاء) منتجات كثيرة دفعة واحدة بتصفية قائمة المنتجات ليؤكدها المستخدم: «احذف كل منتجات تصنيف X»، «احذف كل اللي نفد». تحتاج تصفية واحدة على الأقل، فلا تحذف «كل المحل» من جملة غامضة. الحذف إخفاء يُسترجع من تصفية «معطّل». إن رجع matched=0 فقل ما لقيت منتجات بهذه التصفية. إن رجع all_have_stock فقل كلها فيها مخزون. قل العدد وما فيه مخزون من البطاقة، ولا تقل «حذفت» قبل أن يضغط.',
+    parameters: obj({
+      category: str('اسم التصنيف كما قاله'),
+      brand: str('اسم الماركة كما قاله'),
+      keyword: str('كلمة في اسم المنتج أو باركوده'),
+      status: str('all أو out_of_stock (نفد) أو low (منخفض)'),
+      keep_stocked: bool('true إن قال «اترك اللي بيه مخزون»'),
+    }, []),
+  },
   propose_stock_transfer: {
     description: 'اعرض بطاقة نقل كمية صنف بين مخزنين ليؤكدها المستخدم. إن رجع ask_warehouse فاسأل عن المخزن وحده (which: to إليه، from منه) والأزرار تظهر له. إن رجع single_warehouse فقل إن عنده مخزن واحد.',
     parameters: obj({
@@ -437,14 +447,22 @@ export const TOOL_DEFS: Record<string, ToolDef> = {
       name: str('الاسم أو اللوحة كما قالها'),
     }, ['kind']),
   },
+  car_record_link: {
+    description: 'رابط سجل السيارة للزبون (naboo.fun/c/…) الذي يفتحه ملصق QR على سيارته: سجل غياراته وموعد الغيار القادم. plate لوحة السيارة كما قالها. link: أعطه الرابط ليرسله للزبون بنفسه. no_sticker_yet: السجل يُنشأ أول ما يُطبع ملصقها؛ اعرض propose_car_sticker. car_not_found: لا سيارة بهذه اللوحة.',
+    parameters: obj({ plate: str('لوحة السيارة') }, ['plate']),
+  },
+  propose_car_sticker: {
+    description: 'بطاقة لطباعة ملصق QR لسيارة (سجلها للزبون) يؤكدها المستخدم: على طابعة الملصقات، أو ملف PDF للمشاركة إن لم تُربط طابعة (output). same_code_as_before: لها ملصق سابق وسيُطبع الرمز نفسه. feature_off_note: الطباعة التلقائية بعد البيع مطفأة ويمكن تشغيلها بـ propose_setting_change car_record_qr. car_not_found: لا سيارة بهذه اللوحة.',
+    parameters: obj({ plate: str('لوحة السيارة') }, ['plate']),
+  },
   settings_get: {
-    description: 'إعدادات التطبيق التي تقدر تغيّرها، بقيمها الحالية: الوضع الداكن (dark_mode)، التنبيهات المختصرة (compact_snack)، الديون/البيع الآجل (debts_enabled، للمالك)، ألوان التطبيق (color_palette ومخططاتها)، وحقول شاشة «إضافة منتج» (add_product_*، ظاهر أو مخفي، للمالك). استدعها قبل التغيير إن لم تعرف القيمة الحالية.',
+    description: 'إعدادات التطبيق التي تقدر تغيّرها، بقيمها الحالية: الوضع الداكن (dark_mode)، التنبيهات المختصرة (compact_snack)، الديون/البيع الآجل (debts_enabled، للمالك)، ألوان التطبيق (color_palette ومخططاتها)، سجل السيارة برمز QR (car_record_qr، للمالك) وطباعته تلقائياً في أول زيارة (car_record_auto_first، للمالك)، وحقول شاشة «إضافة منتج» (add_product_*، ظاهر أو مخفي، للمالك). استدعها قبل التغيير إن لم تعرف القيمة الحالية.',
     parameters: obj({}, []),
   },
   propose_setting_change: {
-    description: 'بطاقة تغيير إعداد «قبل ← بعد» ليؤكدها المستخدم، والتراجع متاح بعدها. «خلي الوضع داكن/ليلي» = dark_mode true، و«فاتح/نهاري» = false. color_palette بقيمة اسم المخطط (كحلي ملكي، منتصف الليل، محيط، غابة، نبيذي، فحمي، أردوازي، نحاسي). unchanged: الإعداد أصلاً هكذا. ask_value: اسأل أي مخطط والأزرار تظهر. حقول «إضافة منتج» (للمالك): add_product_<الحقل> بـ true للإظهار وfalse للإخفاء: description الوصف، image الصورة، category التصنيف، brand الماركة، warehouse المخزن، extra_units وحدات البيع الإضافية، supplier معلومات المورد، barcode الباركود، advanced_pricing التسعير المتقدم، low_stock تنبيه النقص، dates_weight الوزن والتواريخ، internal_notes الملاحظات الداخلية، tags الوسوم (السمات). الاسم والسعران والكمية وتتبع المخزون أساسية لا تُخفى: قل ذلك بجملة. «أخفِ الوصف والصورة»: بطاقة لكل حقل في نفس الرد. أي إعداد غير هذه: افتح شاشته بـ ui_navigate وقل إن التغيير بيده.',
+    description: 'بطاقة تغيير إعداد «قبل ← بعد» ليؤكدها المستخدم، والتراجع متاح بعدها. «خلي الوضع داكن/ليلي» = dark_mode true، و«فاتح/نهاري» = false. color_palette بقيمة اسم المخطط (كحلي ملكي، منتصف الليل، محيط، غابة، نبيذي، فحمي، أردوازي، نحاسي). unchanged: الإعداد أصلاً هكذا. ask_value: اسأل أي مخطط والأزرار تظهر. حقول «إضافة منتج» (للمالك): add_product_<الحقل> بـ true للإظهار وfalse للإخفاء: description الوصف، image الصورة، category التصنيف، brand الماركة، warehouse المخزن، extra_units وحدات البيع الإضافية، supplier معلومات المورد، barcode الباركود، advanced_pricing التسعير المتقدم، low_stock تنبيه النقص، dates_weight الوزن والتواريخ، internal_notes الملاحظات الداخلية، tags الوسوم (السمات). الاسم والسعران والكمية وتتبع المخزون أساسية لا تُخفى: قل ذلك بجملة. «أخفِ الوصف والصورة»: بطاقة لكل حقل في نفس الرد. «شغّل ملصق السيارة/سجل السيارة» = car_record_qr true، و«لا تطبعه تلقائياً، اسألني» = car_record_auto_first false. أي إعداد غير هذه: افتح شاشته بـ ui_navigate وقل إن التغيير بيده.',
     parameters: obj({
-      setting: { type: 'string', enum: ['dark_mode', 'compact_snack', 'debts_enabled', 'color_palette', 'add_product_description', 'add_product_image', 'add_product_category', 'add_product_brand', 'add_product_warehouse', 'add_product_extra_units', 'add_product_supplier', 'add_product_barcode', 'add_product_advanced_pricing', 'add_product_low_stock', 'add_product_dates_weight', 'add_product_internal_notes', 'add_product_tags'], description: 'الإعداد' },
+      setting: { type: 'string', enum: ['dark_mode', 'compact_snack', 'debts_enabled', 'color_palette', 'car_record_qr', 'car_record_auto_first', 'add_product_description', 'add_product_image', 'add_product_category', 'add_product_brand', 'add_product_warehouse', 'add_product_extra_units', 'add_product_supplier', 'add_product_barcode', 'add_product_advanced_pricing', 'add_product_low_stock', 'add_product_dates_weight', 'add_product_internal_notes', 'add_product_tags'], description: 'الإعداد' },
       value: str('القيمة: true أو false للمفاتيح، أو اسم المخطط للألوان'),
     }, ['setting', 'value']),
   },
