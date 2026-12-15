@@ -11,6 +11,7 @@ import '../../../services/service_order_kinds.dart';
 import 'oil_change_detail_screen.dart';
 import '../../../utils/arabic_count.dart';
 import '../utils/oil_odometer_unit.dart';
+import '../widgets/car_record_card.dart';
 
 String _day(DateTime? d) => d == null
     ? ''
@@ -324,6 +325,11 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                         ],
                       ),
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  CarRecordCard(
+                    vehicleGlobalId: widget.vehicleGlobalId,
+                    plate: _s(v['plate_display']),
                   ),
                   _section(context, 'المالكون', [
                     if (owners.isEmpty)

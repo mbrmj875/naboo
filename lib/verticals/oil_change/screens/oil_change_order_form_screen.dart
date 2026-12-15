@@ -1,5 +1,6 @@
 import '../../../assistant/exec/assistant_prefill.dart';
 import 'dart:convert';
+import '../../../printing/public_car.dart';
 import '../../../printing/receipt_printer.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';

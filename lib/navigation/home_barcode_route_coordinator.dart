@@ -13,6 +13,7 @@ import '../providers/sale_draft_provider.dart';
 import '../screens/debts/customer_debt_detail_screen.dart';
 import '../screens/inventory/add_product_screen.dart';
 import '../screens/invoices/add_invoice_screen.dart';
+import '../printing/public_car.dart';
 import '../printing/public_receipt.dart';
 import '../screens/invoices/process_return_screen.dart';
 import '../services/database_helper.dart';
@@ -38,8 +39,7 @@ typedef HomeBarcodeRouteOpener = Future<void> Function(Route<void> route);
 /// يفتح البيع المباشر في الدهن عبر صلاحيات الغلاف؛ `false` إن مُنع.
 typedef OilDirectSaleOpener = Future<bool> Function();
 
-/// ملصق سيارة → آخر بطاقة للسيارة. يملؤه «سجل السيارة» حين يُبنى جدول
-/// رموز الملصقات في الجهاز (`docs/specs/car_qr_record_plan_ar.md` 3.6).
+/// ملصق سيارة → آخر بطاقة للسيارة (`CarPublicLinks.latestOrderForToken`).
 typedef CarStickerResolver =
     Future<Map<String, dynamic>?> Function(String token);
 
@@ -204,8 +204,9 @@ abstract final class HomeBarcodeRouteCoordinator {
     );
   }
 
-  /// يملؤه «سجل السيارة»: رمز الملصق → آخر بطاقة للسيارة.
-  static CarStickerResolver? carStickerResolver;
+  /// رمز الملصق → آخر بطاقة للسيارة. الاختبارات تستبدله.
+  static CarStickerResolver? carStickerResolver =
+      CarPublicLinks.latestOrderForToken;
 
   /// ملصق السيارة: بطاقة غيار جديدة من آخر زيارة، أو فارغة إن لم يُعرف الرمز.
   static Future<void> _newOilCardFromSticker(

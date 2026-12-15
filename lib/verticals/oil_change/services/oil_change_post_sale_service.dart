@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -21,6 +22,7 @@ import '../../../utils/iraqi_currency_format.dart';
 import '../utils/oil_change_filter_format.dart';
 import 'card_wash_order_sync.dart';
 import 'oil_change_invoice_builder.dart';
+import '../../../printing/public_car.dart';
 import 'oil_change_orders_repository.dart';
 import 'oil_change_stock_service.dart';
 import 'oil_change_whatsapp_outbox.dart';
@@ -466,6 +468,8 @@ class OilChangePostSaleService {
     // الغسلة المرتبطة بالبطاقة تخرج من سجل الغسيل وتقريره معها.
     await CardWashOrderSync.instance.syncForCardId(orderId);
     CloudSyncService.instance.scheduleSyncSoon();
+    // سجل السيارة على naboo.fun/c (إن كان لها ملصق) يُسقط الزيارة الملغاة.
+    unawaited(CarPublicLinks.refreshForOrder(orderId));
   }
 
   /// بنود المخزون المصروفة على البطاقة المربوطة بالفاتورة [invoiceId]، أو

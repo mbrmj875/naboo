@@ -663,6 +663,10 @@ extension _OilFormSave on _OilChangeOrderFormScreenState {
       );
     }
 
+    // سجل السيارة على naboo.fun/c: يتحدّث بعد كل حفظ أو تصحيح، فقط إن كان
+    // للسيارة ملصق. في الخلفية ولا يؤخر شيئاً.
+    unawaited(CarPublicLinks.refreshForOrder(job.orderId ?? 0));
+
     // تصحيح فاتورة مكتملة: لا طباعة؛ واتساب فقط إن تغيّر رقم الهاتف (قالب البطاقة العادي).
     if (job.isAmendInvoiced) {
       if (job.sendWhatsappForPhoneChange) {

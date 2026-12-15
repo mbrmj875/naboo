@@ -1,0 +1,41 @@
+/* سجل السيارة naboo.fun/c — فاتح وداكن، للهاتف أولاً. */
+@font-face { font-family: 'Tajawal'; font-weight: 400; font-display: swap; src: url('/m/fonts/tajawal/400.ttf') format('truetype'); }
+@font-face { font-family: 'Tajawal'; font-weight: 700; font-display: swap; src: url('/m/fonts/tajawal/700.ttf') format('truetype'); }
+:root { --bg: #f3f4f6; --card: #ffffff; --ink: #111827; --muted: #6b7280; --line: #e5e7eb; --soft: #f9fafb; --late: #b91c1c; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b0f14; --card: #151b23; --ink: #f3f4f6; --muted: #9ca3af; --line: #263040; --soft: #1b2430; --late: #f87171; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); }
+.car-page { min-height: 100vh; padding: 16px 16px 112px; font-family: 'Tajawal', system-ui, sans-serif; color: var(--ink); line-height: 1.6; }
+.car-card { max-width: 480px; margin: 0 auto; background: var(--card); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.06); }
+.car-head { background: var(--accent); color: var(--on-accent); padding: 20px 20px 16px; text-align: center; }
+.car-head h1 { margin: 0; font-size: 22px; font-weight: 700; }
+.car-head p { margin: 2px 0 0; opacity: .85; font-size: 14px; }
+.car-phone { display: inline-block; margin-top: 4px; color: inherit; font-size: 15px; direction: ltr; text-decoration: none; opacity: .95; }
+.car-title { display: flex; flex-direction: column; align-items: center; padding: 14px 20px; border-bottom: 1px dashed var(--line); text-align: center; }
+.car-title strong { font-size: 20px; }
+.car-sub { color: var(--muted); font-size: 15px; }
+.car-plate { margin-top: 4px; padding: 2px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 16px; font-weight: 700; unicode-bidi: isolate; }
+.car-next { margin: 14px 16px 4px; padding: 14px 16px; border: 2px solid var(--accent); border-radius: 14px; text-align: center; }
+.car-next-label { display: block; color: var(--muted); font-size: 14px; }
+.car-next-km { display: block; font-size: 24px; }
+.car-next-when { margin: 6px 0 0; font-weight: 700; }
+.car-next small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.car-bar { height: 10px; margin-top: 10px; border-radius: 99px; background: var(--soft); border: 1px solid var(--line); overflow: hidden; }
+.car-bar span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.car-bar.late span { background: var(--late); }
+.car-h { margin: 14px 20px 4px; font-size: 16px; }
+.car-visits { list-style: none; margin: 0; padding: 0 20px; }
+.car-visits li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.car-visits li:last-child { border-bottom: 0; }
+.car-visit-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.car-visit-top span { color: var(--muted); font-size: 14px; }
+.car-visits p { margin: 2px 0 0; font-size: 14px; }
+.car-visits p b { color: var(--muted); font-weight: 400; }
+.car-thanks { margin: 0; padding: 14px 20px 20px; text-align: center; font-weight: 700; border-top: 1px dashed var(--line); }
+.car-message { padding: 32px 24px; text-align: center; }
+.car-message h1 { margin: 0 0 8px; font-size: 20px; }
+.car-message p { margin: 0; color: var(--muted); }
+.car-wa { position: fixed; inset-inline: 16px; bottom: 16px; max-width: 480px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 12px 16px; border-radius: 14px; background: #1f8f4e; color: #fff; font-weight: 700; font-size: 17px; text-decoration: none; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.car-wa svg { width: 24px; height: 24px; }
