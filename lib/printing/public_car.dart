@@ -12,6 +12,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:image/image.dart' as img;
 import 'package:sqflite/sqflite.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -93,7 +94,11 @@ abstract final class CarPublicSnapshot {
 
   static String? _hydraulic(Map<String, dynamic> o, String prefix) {
     if (_flag(o['${prefix}CustomerProvided'])) return 'من العميل';
-    final t = _join([o['${prefix}Type'], o['${prefix}Grade'], o['${prefix}Size']]);
+    final t = _join([
+      o['${prefix}Type'],
+      o['${prefix}Grade'],
+      o['${prefix}Size'],
+    ]);
     return t.isEmpty ? null : t;
   }
 
@@ -158,15 +163,14 @@ abstract final class CarPublicSnapshot {
       'car': car,
       if (plate.isNotEmpty) 'plate': plate,
       'next': ?next,
-      'visits': [
-        for (final o in visitsNewestFirst.take(maxVisits)) _visit(o),
-      ],
+      'visits': [for (final o in visitsNewestFirst.take(maxVisits)) _visit(o)],
       'store': {
         'name': _s(settings.storeTitleLine),
         if (_s(settings.storeAddress).isNotEmpty)
           'address': _s(settings.storeAddress),
         if (phones.isNotEmpty) 'phone': IraqiPhone.pretty(phones.first),
         'whatsapp': ?PublicReceiptSnapshot.whatsappNumber(phones),
+        'logo': ?logoDataUri(settings),
       },
       'colors': {
         'accent': _hex(pal.accent),
@@ -178,6 +182,63 @@ abstract final class CarPublicSnapshot {
   static String? _nonEmpty(Object? v) {
     final s = _s(v);
     return s.isEmpty ? null : s;
+  }
+
+  /// أكبر حجم للشعار داخل النسخة (الخادم يقبل 32 ك.ب للنسخة كلها).
+  static const maxLogoBytes = 12 * 1024;
+  static String? _logoKey;
+  static String? _logoUri;
+
+  /// شعار المحل مصغّراً كـ `data:image/png;base64,…`، أو null إن لم يوجد
+  /// أو تعذّر تصغيره تحت [maxLogoBytes].
+  static String? logoDataUri(PrintSettingsData settings) {
+    final raw = settings.storeLogoBase64.trim();
+    if (raw.isEmpty) return null;
+    if (raw == _logoKey) return _logoUri;
+    String? uri;
+    try {
+      final bytes = settings.storeLogoBytes;
+      final src = bytes == null ? null : img.decodeImage(bytes);
+      if (src != null && src.width > 0 && src.height > 0) {
+        for (final side in const [192, 144, 112, 96]) {
+          final big = src.width > src.height ? src.width : src.height;
+          final im = big > side
+              ? img.copyResize(
+                  src,
+                  width: src.width >= src.height ? side : null,
+                  height: src.height > src.width ? side : null,
+                  interpolation: img.Interpolation.average,
+                )
+              : src;
+          final png = img.encodePng(im, level: 9);
+          if (png.length <= maxLogoBytes) {
+            uri = 'data:image/png;base64,${base64Encode(png)}';
+            break;
+          }
+        }
+        // شعار مصوَّر لا يصغر بـ PNG: JPEG على خلفية بيضاء (لوحة الصفحة بيضاء).
+        if (uri == null) {
+          final im = img.copyResize(
+            src,
+            width: src.width >= src.height ? 160 : null,
+            height: src.height > src.width ? 160 : null,
+            interpolation: img.Interpolation.average,
+          );
+          final flat = img.Image(width: im.width, height: im.height)
+            ..clear(img.ColorRgb8(255, 255, 255));
+          img.compositeImage(flat, im);
+          final jpg = img.encodeJpg(flat, quality: 82);
+          if (jpg.length <= maxLogoBytes) {
+            uri = 'data:image/jpeg;base64,${base64Encode(jpg)}';
+          }
+        }
+      }
+    } catch (e) {
+      AppLogger.warn('CarPublicSnapshot', 'logo: $e');
+    }
+    _logoKey = raw;
+    _logoUri = uri;
+    return uri;
   }
 }
 
@@ -297,6 +358,21 @@ abstract final class CarPublicLinks {
       limit: 1,
     );
     return rows.isEmpty ? null : rows.first['token'] as String;
+  }
+
+  /// رمز ملصق سيارة فاتورة غيار (لزر «سجل سيارتك» في صفحة الفاتورة).
+  /// لا يصنع رمزاً: سيارة بلا ملصق = null.
+  static Future<String?> tokenForInvoice(int invoiceId) async {
+    if (invoiceId <= 0) return null;
+    final db = await _db();
+    final rows = await db.rawQuery(
+      'SELECT vehicle_global_id FROM service_orders '
+      'WHERE invoiceId = ? AND vehicle_global_id IS NOT NULL '
+      "AND vehicle_global_id != '' ORDER BY id DESC LIMIT 1",
+      [invoiceId],
+    );
+    if (rows.isEmpty) return null;
+    return tokenFor(rows.first['vehicle_global_id'] as String);
   }
 
   static Future<void> _remember(
@@ -513,9 +589,13 @@ abstract final class CarPublicLinks {
     );
   }
 
+  /// آخر [lookup]: الخادم ردّ بأن الرمز ليس لهذا المحل (لا خطأ شبكة).
+  static bool lastLookupForeign = false;
+
   /// مسح ملصق داخل التطبيق: معرّف السيارة من الجهاز أو من الخادم (لحساب
   /// المحل فقط). null = ليس من هذا المحل أو بلا إنترنت.
   static Future<String?> lookup(String token) async {
+    lastLookupForeign = false;
     if (!PublicCarLink.isToken(token)) return null;
     try {
       final db = await _db();
@@ -528,6 +608,7 @@ abstract final class CarPublicLinks {
       );
       if (rows.isNotEmpty) return rows.first['vehicle_gid'] as String;
       final g = await rpc('car_owner_lookup', {'p_token': token});
+      lastLookupForeign = !(g is String && g.isNotEmpty);
       if (g is String && g.isNotEmpty) {
         await _remember(db, token, g);
         return g;

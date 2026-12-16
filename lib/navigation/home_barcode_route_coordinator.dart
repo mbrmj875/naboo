@@ -251,9 +251,11 @@ abstract final class HomeBarcodeRouteCoordinator {
       return;
     }
     messenger?.showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-          'ملصق سيارة غير معروف في هذا الجهاز بعد. فُتحت بطاقة جديدة فارغة.',
+          CarPublicLinks.lastLookupForeign
+              ? 'هذا الملصق ليس من سجلات هذا المحل. فُتحت بطاقة جديدة فارغة.'
+              : 'ملصق سيارة غير معروف في هذا الجهاز بعد. فُتحت بطاقة جديدة فارغة.',
         ),
         behavior: SnackBarBehavior.floating,
       ),

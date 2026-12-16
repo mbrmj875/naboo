@@ -152,6 +152,12 @@
       for (const n of notes) nb.append(el("p", null, n));
       card.append(nb);
     }
+    // فاتورة غيار لسيارة لها ملصق: رابط سجلها (الرمز فقط، بلا معرّف السيارة).
+    if (typeof r.car === "string" && TOKEN.test(r.car)) {
+      const c = el("a", "rcp-car", "سجل سيارتك وموعد الغيار القادم ←");
+      c.href = "/c/" + r.car;
+      card.append(c);
+    }
     card.append(el("p", "rcp-thanks", "شكراً لزيارتكم"));
     app.append(card);
 

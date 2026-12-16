@@ -24,6 +24,7 @@ import '../services/tenant_context_service.dart';
 import '../utils/app_logger.dart';
 import '../utils/invoice_deep_link.dart';
 import '../utils/iraqi_phone.dart';
+import 'public_car.dart';
 import 'receipt_design.dart';
 import 'receipt_model.dart';
 
@@ -188,6 +189,11 @@ abstract final class PublicReceiptLinks {
   @visibleForTesting
   static Future<void> Function(String fn, Map<String, dynamic> params) rpc =
       (fn, params) => Supabase.instance.client.rpc(fn, params: params);
+
+  /// رمز ملصق السيارة لفاتورة غيار (زر «سجل سيارتك» في الصفحة).
+  @visibleForTesting
+  static Future<String?> Function(int invoiceId) carToken =
+      CarPublicLinks.tokenForInvoice;
   @visibleForTesting
   static Future<bool> Function() serverReady = () async =>
       (await SharedPreferences.getInstance()).getBool(_readyKey) ?? false;
@@ -209,14 +215,21 @@ abstract final class PublicReceiptLinks {
       final ref = InvoiceDeepLink.parse(Uri.parse(qr));
       final gid = ref?.globalId;
       if (gid == null) return doc;
-      final snapshot = jsonEncode(
-        PublicReceiptSnapshot.build(
+      String? car;
+      try {
+        car = await carToken(ref!.localId);
+      } catch (_) {
+        car = null;
+      }
+      final snapshot = jsonEncode({
+        ...PublicReceiptSnapshot.build(
           doc,
           settings: settings,
           template: template,
           design: design,
         ),
-      );
+        if (PublicCarLink.isToken(car)) 'car': car,
+      });
       final db = await database();
       await ensureSchema(db);
       final rows = await db.query(

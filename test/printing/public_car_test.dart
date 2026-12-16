@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:naboo/models/print_settings_data.dart';
 import 'package:naboo/printing/public_car.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -58,7 +59,10 @@ void main() {
       expect(PublicCarLink.parse(Uri.parse('https://www.naboo.fun/c/$t')), t);
       expect(PublicCarLink.parse(Uri.parse('https://naboo.fun/r/$t')), isNull);
       expect(PublicCarLink.parse(Uri.parse('https://evil.com/c/$t')), isNull);
-      expect(PublicCarLink.parse(Uri.parse('https://naboo.fun/c/short')), isNull);
+      expect(
+        PublicCarLink.parse(Uri.parse('https://naboo.fun/c/short')),
+        isNull,
+      );
       expect(u.contains('veh-'), isFalse, reason: 'المعرّف فيه اللوحة');
     });
   });
@@ -84,7 +88,15 @@ void main() {
         {'orderKind': 'car_wash', 'createdAt': '2026-11-20T10:00:00Z'},
         _oil(at: '2026-09-01T10:00:00Z', km: 90000, next: 95000),
       ]);
-      const allowed = {'v', 'car', 'plate', 'next', 'visits', 'store', 'colors'};
+      const allowed = {
+        'v',
+        'car',
+        'plate',
+        'next',
+        'visits',
+        'store',
+        'colors',
+      };
       expect(allowed.containsAll(s.keys), isTrue, reason: '${s.keys}');
       final text = jsonEncode(s);
       for (final secret in [
@@ -98,7 +110,11 @@ void main() {
         expect(text.contains(secret), isFalse, reason: secret);
       }
       expect(s['plate'], 'بصرة 12•••6 أ');
-      expect(s['car'], {'name': 'تويوتا كامري', 'model': '2018', 'engine': '2.5'});
+      expect(s['car'], {
+        'name': 'تويوتا كامري',
+        'model': '2018',
+        'engine': '2.5',
+      });
       expect(s['next'], {'km': 100000, 'unit': 'كم'});
       final visits = s['visits'] as List;
       expect(visits, hasLength(3));
@@ -122,7 +138,11 @@ void main() {
       final visits = [
         for (var i = 0; i < 60; i++)
           _oil(
-            at: DateTime.utc(2026, 1, 1).add(Duration(days: i)).toIso8601String(),
+            at: DateTime.utc(
+              2026,
+              1,
+              1,
+            ).add(Duration(days: i)).toIso8601String(),
             km: 50000 + i * 1000,
             extra: {'oilType': 'زيت' * 60},
           ),
@@ -130,6 +150,69 @@ void main() {
       final s = build(visits);
       expect(s['visits'] as List, hasLength(CarPublicSnapshot.maxVisits));
       expect(utf8.encode(jsonEncode(s)).length, lessThan(32768));
+    });
+
+    test('شعار المحل مصغّراً، والنسخة كاملة تبقى تحت حد الخادم', () {
+      // شعار مصوَّر كبير (تدرّج ودوائر) كما يرفعه المحل من الهاتف.
+      final big = img.Image(width: 1200, height: 900);
+      for (var y = 0; y < big.height; y++) {
+        for (var x = 0; x < big.width; x++) {
+          big.setPixelRgb(
+            x,
+            y,
+            x * 255 ~/ big.width,
+            y * 255 ~/ big.height,
+            ((x ^ y) & 0xff),
+          );
+        }
+      }
+      img.fillCircle(
+        big,
+        x: 600,
+        y: 450,
+        radius: 300,
+        color: img.ColorRgb8(240, 200, 20),
+      );
+      final withLogo = _settings.copyWith(
+        storeLogoBase64: base64Encode(img.encodePng(big)),
+      );
+      final visits = [
+        for (var i = 0; i < 60; i++)
+          _oil(
+            at: DateTime.utc(
+              2026,
+              1,
+              1,
+            ).add(Duration(days: i)).toIso8601String(),
+            km: 50000 + i * 1000,
+            extra: {'oilType': 'زيت' * 60},
+          ),
+      ];
+      final s = CarPublicSnapshot.build(
+        vehicle: _vehicle,
+        visitsNewestFirst: visits,
+        settings: withLogo,
+      );
+      final logo = (s['store'] as Map)['logo'] as String;
+      expect(
+        logo,
+        matches(RegExp(r'^data:image/(png|jpeg);base64,[A-Za-z0-9+/=]+$')),
+      );
+      final bytes = base64Decode(logo.split(',').last);
+      expect(bytes.length, lessThanOrEqualTo(CarPublicSnapshot.maxLogoBytes));
+      final back = img.decodeImage(bytes)!;
+      expect(back.width <= 192 && back.height <= 192, isTrue);
+      expect(utf8.encode(jsonEncode(s)).length, lessThan(32768));
+
+      // بلا شعار: لا مفتاح.
+      expect((build([])['store'] as Map).containsKey('logo'), isFalse);
+      // شعار تالف: لا مفتاح ولا خطأ.
+      final bad = CarPublicSnapshot.build(
+        vehicle: _vehicle,
+        visitsNewestFirst: const [],
+        settings: _settings.copyWith(storeLogoBase64: 'AAAA'),
+      );
+      expect((bad['store'] as Map).containsKey('logo'), isFalse);
     });
   });
 
@@ -175,7 +258,10 @@ void main() {
       await CarPublicLinks.refresh(_gid);
       expect(calls.where((c) => c.$1 == 'car_publish'), hasLength(1));
 
-      CarPublicLinks.snapshotOf = (gid) async => {'v': 1, 'visits': [1]};
+      CarPublicLinks.snapshotOf = (gid) async => {
+        'v': 1,
+        'visits': [1],
+      };
       await CarPublicLinks.refresh(_gid);
       expect(calls.where((c) => c.$1 == 'car_publish'), hasLength(2));
       expect(await CarPublicLinks.ensureToken(_gid), t);

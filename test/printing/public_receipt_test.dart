@@ -176,6 +176,7 @@ void main() {
       };
       PublicReceiptLinks.serverReady = () async => ready;
       PublicReceiptLinks.markServerReady = () async => ready = true;
+      PublicReceiptLinks.carToken = (_) async => null;
     });
     tearDown(() => db.close());
 
@@ -214,6 +215,29 @@ void main() {
       expect(calls.length, 1);
       final rows = await db.query('receipt_public_links');
       expect(rows.length, 1);
+    });
+
+    test('فاتورة غيار لسيارة لها ملصق: رمز السجل في النسخة فقط', () async {
+      ready = true;
+      const car = 'AbCdEfGhIjKlMnOpQrStUv';
+      int? asked;
+      PublicReceiptLinks.carToken = (id) async {
+        asked = id;
+        return car;
+      };
+      final doc = _withGid(ReceiptBuilders.sample(ReceiptKind.oilChange));
+      await attach(doc);
+      await PublicReceiptLinks.flush();
+      expect(asked, isNotNull);
+      final snap = calls.single.$2['p_snapshot'] as Map;
+      expect(snap['car'], car);
+      // رمز غير صالح أو خطأ: لا مفتاح، والإيصال يُطبع كالعادة.
+      PublicReceiptLinks.carToken = (_) async => throw StateError('x');
+      final other = _withGid(ReceiptBuilders.sample(ReceiptKind.carWash));
+      final out = await attach(other);
+      expect(out.qrData, startsWith('https://naboo.fun/r/'));
+      final rows = await db.query('receipt_public_links');
+      expect(rows.single['snapshot'] as String, isNot(contains('"car"')));
     });
 
     test('بلا إنترنت: يُطبع الرابط ويُرفع لاحقاً', () async {
