@@ -31,6 +31,22 @@ extension DbOilProductGrades on DatabaseHelper {
       AppLogger.error('DBMigrate', 'فشل تعطيل مخزون آباء الزيت/الهيدروليك', e, st);
     }
 
+    // العائلة (الأم) بلا باركود: كان يُعطى لها باركود داخلي تلقائياً، والباركود
+    // للزوجات فقط (قرار المالك 2026-12-16). updatedAt ليُزامَن المسح.
+    try {
+      await db.rawUpdate(
+        '''
+      UPDATE products
+      SET barcode = NULL, updatedAt = ?
+      WHERE IFNULL(variantKind, 0) IN (2, 3)
+        AND TRIM(IFNULL(barcode, '')) != ''
+      ''',
+        [DateTime.now().toIso8601String()],
+      );
+    } catch (e, st) {
+      AppLogger.error('DBMigrate', 'فشل مسح باركود آباء الزيت/الهيدروليك', e, st);
+    }
+
     await db.execute('''
     CREATE TABLE IF NOT EXISTS product_oil_grades(
       id INTEGER PRIMARY KEY AUTOINCREMENT,

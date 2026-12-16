@@ -22,6 +22,7 @@ import 'services/network_status_service.dart';
 import 'services/web_runtime_bootstrap.dart';
 import 'services/auth/web_url_cleanup.dart';
 import 'services/auth/web_auth_history_guard.dart';
+import 'widgets/windows_update/windows_update_bar.dart';
 import 'widgets/web_idle_lock_binder.dart';
 import 'widgets/web_pwa_install_banner.dart';
 import 'services/sync_queue_service.dart';
@@ -607,7 +608,16 @@ class MyApp extends StatelessWidget {
                             Expanded(child: themedContent),
                           ],
                         )
-                      : themedContent;
+                      : _isWindowsDesktop
+                          // تحديث ويندوز من الداخل: الشريط فارغ ما دام لا تحديث.
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                const WindowsUpdateBar(),
+                                Expanded(child: themedContent),
+                              ],
+                            )
+                          : themedContent;
                   return CloudSessionSurface(
                     child: AppExitBackBinder(
                     child: GuideNavLifecycleBinder(
@@ -956,3 +966,6 @@ class _AppTextScaleOverride extends StatelessWidget {
     );
   }
 }
+
+final bool _isWindowsDesktop =
+    !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;

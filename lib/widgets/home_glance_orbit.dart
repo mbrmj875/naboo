@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/product_variant_kind.dart';
 import '../providers/shift_provider.dart';
 import '../services/cloud_sync_service.dart';
 import '../services/database_helper.dart';
@@ -145,7 +146,8 @@ class _HomeGlanceOrbitState extends State<HomeGlanceOrbit> {
       );
       final db = await _db.database;
       final pc = await db.rawQuery(
-        'SELECT COUNT(*) AS c FROM products WHERE tenantId = ? AND isActive = 1',
+        'SELECT COUNT(*) AS c FROM products WHERE tenantId = ? AND isActive = 1 '
+        'AND ${ProductVariantKind.sqlNotFluidFamilyParent}',
         [tid],
       );
       final shiftOrders = await _db.getShiftCompletedSalesInvoicesStat();

@@ -30,27 +30,10 @@ class OilViscosityEditor extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                labels.gradesTitle,
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  color: cs.onSurface,
-                ),
-                textAlign: TextAlign.start,
-              ),
-            ),
-            FilledButton.tonalIcon(
-              onPressed: () {
-                grades.add(OilGradeDraft());
-                onChanged();
-              },
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: Text(labels.addGradeLabel),
-            ),
-          ],
+        Text(
+          labels.gradesTitle,
+          style: TextStyle(fontWeight: FontWeight.w900, color: cs.onSurface),
+          textAlign: TextAlign.start,
         ),
         const SizedBox(height: 10),
         if (grades.isEmpty)
@@ -74,8 +57,34 @@ class OilViscosityEditor extends StatelessWidget {
             onChanged: onChanged,
             qtyLabel: qtyLabel,
           ),
+        // تحت آخر لزوجة (قرار المالك 2026-12-16): يضيف وينزل إلى الخانة الجديدة.
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FilledButton.tonalIcon(
+            onPressed: () => _addGrade(),
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: Text('إضافة ${labels.addGradeLabel}'),
+          ),
+        ),
       ],
     );
+  }
+
+  void _addGrade() {
+    final g = OilGradeDraft();
+    grades.add(g);
+    onChanged();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = g.cardKey.currentContext;
+      if (ctx != null && ctx.mounted) {
+        Scrollable.ensureVisible(
+          ctx,
+          alignment: 0.1,
+          duration: const Duration(milliseconds: 250),
+        );
+      }
+      g.viscosityFocus.requestFocus();
+    });
   }
 }
 
@@ -103,6 +112,7 @@ class _GradeCard extends StatelessWidget {
     final presets =
         mode.isOil ? kCommonOilViscosities : kCommonHydraulicGrades;
     return Container(
+      key: grade.cardKey,
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: cs.surface,
@@ -159,6 +169,7 @@ class _GradeCard extends StatelessWidget {
             const SizedBox(height: 8),
             TextField(
               controller: grade.viscosityCtrl,
+              focusNode: grade.viscosityFocus,
               decoration: InputDecoration(
                 labelText: labels.gradeFieldLabel,
                 border: const OutlineInputBorder(),

@@ -17,6 +17,7 @@ import '../assistant_tool_registry.dart';
 import '../assistant_tool_result.dart';
 import '../data/assistant_image.dart';
 import '../exec/assistant_actions.dart';
+import '../exec/assistant_app_update.dart';
 import 'assistant_context_scope.dart';
 
 /// رسالة في محادثة المساعد كما تعرضها الصفحة.
@@ -142,6 +143,7 @@ class AssistantController extends ChangeNotifier {
     this.branchName,
     this.screenContext,
     this.router = const AssistantLocalRouter(),
+    this.appUpdateReply = assistantAppUpdateReply,
     this.matcher = const GuideIntentMatcher(),
     this.maxSteps = 5,
     this.store,
@@ -174,6 +176,9 @@ class AssistantController extends ChangeNotifier {
   /// العنصر المفتوح على الشاشة وقت السؤال (ق67).
   final AssistantContextItem? Function()? screenContext;
   final AssistantLocalRouter router;
+
+  /// «حدّث البرنامج» / «شنو نسختي» — يُجاب على الجهاز.
+  final Future<String> Function() appUpdateReply;
   final GuideIntentMatcher matcher;
   final int maxSteps;
 
@@ -468,6 +473,8 @@ class AssistantController extends ChangeNotifier {
         m.routeId = screen.routeId;
         final res = await _runUiOrTool('ui_navigate', {'route_id': screen.routeId}, ctx);
         m.text = res.ok ? 'فتحتلك شاشة ${screen.title}.' : 'ما أگدر أفتح شاشة ${screen.title} بصلاحيتك.';
+      case LocalAppUpdate():
+        m.text = await appUpdateReply();
       case LocalToolAnswer(:final intent, :final args):
         final res = await registry.execute(intent.tool, args, ctx);
         m.results.add(res);

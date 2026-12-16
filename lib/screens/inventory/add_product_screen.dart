@@ -18,6 +18,8 @@ import '../../widgets/product_media_image.dart';
 
 import '../../models/new_product_extra_unit.dart';
 import '../../services/stock/purchase_product_draft.dart';
+import '../../services/oil_product_grades_repository.dart';
+import '../../models/product_variant_kind.dart';
 import '../../widgets/oil_variants/oil_grade_draft.dart';
 import '../../widgets/oil_variants/oil_viscosity_editor.dart' show oilGradesFromDrafts;
 import '../../providers/global_barcode_route_bridge.dart';
@@ -1441,9 +1443,82 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
       ..setBarcodePriorityHandler(this, (raw) async {
         final code = raw.trim();
         if (code.isEmpty || !mounted) return false;
+        final focused = focusedFieldAfterScan(code);
+        if (_isFluidFamilyUi) {
+          _routeScanToGrades(code, focused);
+          return true;
+        }
         setState(() => _barcodeCtrl.text = code);
         return true;
       });
+  }
+
+  Future<bool> _confirmAddToExistingFamily(String name) async {
+    final noun = _stockTypeUi == 5 ? 'لزوجات' : 'درجات';
+    final r = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: Text('العائلة «$name» موجودة'),
+          content: Text(
+            'لا تُنشأ عائلة ثانية بالاسم نفسه. '
+            'تُضاف ال$noun التي كتبتها إلى العائلة الموجودة.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text('أضف ال$noun إليها'),
+            ),
+          ],
+        ),
+      ),
+    );
+    return r ?? false;
+  }
+
+  /// عائلة زيت/هيدروليك: الباركود للزوجة لا للعائلة (قرار المالك 2026-12-16).
+  void _routeScanToGrades(String code, TextEditingController? focused) {
+    final grades = _activeFluidGradeDrafts.whereType<OilGradeDraft>().toList();
+    final r = routeScannedBarcodeToGrades(grades, code, focused: focused);
+    if (r.outcome == GradeScanOutcome.added) {
+      _activeFluidGradeDrafts.add(r.grade);
+    }
+    setState(() {});
+    final label = r.grade.viscosityCtrl.text.trim();
+    final msg = switch (r.outcome) {
+      GradeScanOutcome.duplicate =>
+        'هذا الباركود مكتوب في ${label.isEmpty ? 'لزوجة أخرى' : 'لزوجة $label'}.',
+      GradeScanOutcome.added =>
+        'فُتحت خانة جديدة بهذا الباركود. اكتب اللزوجة والسعر.',
+      GradeScanOutcome.filled =>
+        label.isEmpty ? 'كُتب الباركود.' : 'كُتب الباركود في لزوجة $label.',
+    };
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(msg, textDirection: TextDirection.rtl),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = r.grade.cardKey.currentContext;
+      if (ctx != null && ctx.mounted) {
+        Scrollable.ensureVisible(
+          ctx,
+          alignment: 0.2,
+          duration: const Duration(milliseconds: 250),
+        );
+      }
+      if (r.outcome == GradeScanOutcome.added) {
+        r.grade.viscosityFocus.requestFocus();
+      }
+    });
   }
 
   @override
@@ -1923,15 +1998,41 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
         if (editor == null) {
           throw StateError('fluid_inventory_editor_unavailable');
         }
-        createdProductId = await editor.createFluidFamily(
-          isOilFamily: _stockTypeUi == 5,
-          familyName: _nameCtrl.text.trim(),
-          gradeDrafts: _activeFluidGradeDrafts,
-          categoryId: categoryId,
-          brandId: brandId,
-          warehouseId: _warehouseId,
-          lowStockThreshold: low,
-        );
+        final familyName = _nameCtrl.text.trim();
+        final existingId = await OilProductGradesRepository.instance
+            .findFamilyIdByName(
+              variantKind: _stockTypeUi == 5
+                  ? ProductVariantKind.oilFamily
+                  : ProductVariantKind.hydraulicFamily,
+              familyName: familyName,
+            );
+        if (existingId != null) {
+          // لا عائلة ثانية بالاسم نفسه: تُضاف اللزوجات إلى الموجودة.
+          if (!mounted) return;
+          final add = await _confirmAddToExistingFamily(familyName);
+          if (!add) {
+            if (mounted) setState(() => _saving = false);
+            return;
+          }
+          await OilProductGradesRepository.instance.addGradesToFamily(
+            parentProductId: existingId,
+            grades: oilGradesFromDrafts(
+              _activeFluidGradeDrafts.whereType<OilGradeDraft>().toList(),
+            ),
+            warehouseId: _warehouseId,
+          );
+          createdProductId = existingId;
+        } else {
+          createdProductId = await editor.createFluidFamily(
+            isOilFamily: _stockTypeUi == 5,
+            familyName: familyName,
+            gradeDrafts: _activeFluidGradeDrafts,
+            categoryId: categoryId,
+            brandId: brandId,
+            warehouseId: _warehouseId,
+            lowStockThreshold: low,
+          );
+        }
       } else if (_multiVariantEnabled) {
         for (final c in _colorDrafts) {
           for (final s in c.sizes) {
@@ -3580,7 +3681,9 @@ class _AddProductScreenState extends State<AddProductScreen> with RouteAware {
           ),
           ],
           const SizedBox(height: 18),
-          if (_uiSettings.addShowBarcodeField) _barcodeBlock(context),
+          // العائلة بلا باركود: الباركود في خانة كل لزوجة.
+          if (_uiSettings.addShowBarcodeField && !_isFluidFamilyUi)
+            _barcodeBlock(context),
         ],
       ),
     );

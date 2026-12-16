@@ -45,13 +45,15 @@ class ProductRepository {
   ) async {
     final rows = await e.query(
       'products',
-      columns: ['barcode', 'tenantId'],
+      columns: ['barcode', 'tenantId', 'variantKind'],
       where: 'id = ? AND isActive = 1',
       whereArgs: [productId],
       limit: 1,
     );
     if (rows.isEmpty) return;
     final r = rows.first;
+    // العائلة (الأم) اسم يجمع اللزوجات فقط: الباركود لكل لزوجة لا لها.
+    if (ProductVariantKind.isFluidFamilyParent(r)) return;
     final bc = (r['barcode'] as String?)?.trim() ?? '';
     if (bc.isNotEmpty) return;
     final tenantId = (r['tenantId'] as num?)?.toInt() ?? _tenant.activeTenantId;
@@ -75,6 +77,7 @@ class ProductRepository {
       FROM products
       WHERE tenantId = ? AND isActive = 1
         AND (barcode IS NULL OR TRIM(barcode) = '')
+        AND ${ProductVariantKind.sqlNotFluidFamilyParent}
       ORDER BY name COLLATE NOCASE ASC
       LIMIT ?
       ''',
@@ -91,6 +94,7 @@ class ProductRepository {
       SELECT id FROM products
       WHERE tenantId = ? AND isActive = 1
         AND (barcode IS NULL OR TRIM(barcode) = '')
+        AND ${ProductVariantKind.sqlNotFluidFamilyParent}
       ''',
       [tenantId],
     );
@@ -153,6 +157,7 @@ class ProductRepository {
       FROM products
       WHERE tenantId = ? AND isActive = 1
         AND barcode IS NOT NULL AND TRIM(barcode) != ''
+        AND ${ProductVariantKind.sqlNotFluidFamilyParent}
       ORDER BY name COLLATE NOCASE ASC
       LIMIT ?
       ''',
@@ -172,6 +177,7 @@ class ProductRepository {
     final where = <String>[
       'tenantId = ?',
       'isActive = 1',
+      ProductVariantKind.sqlNotFluidFamilyParent,
     ];
     final args = <Object?>[tenantId];
 

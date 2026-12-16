@@ -63,6 +63,7 @@ async function ensureOilCardLineTemplatesSafe(
 import { notifyOilChangeCard } from './notifications/notifiers/oil_change_card_notifier.ts';
 import { requireAdmin, writeClient } from './admin_client.ts';
 import { readSendBlock } from './send_block.ts';
+import { checkOilCardResend } from './resend_guard.ts';
 import { countHeldReminders } from './recipient_consent.ts';
 import { TemplateKey } from './notifications/notification_request.ts';
 import {
@@ -171,6 +172,8 @@ type RequestBody = {
   employee_name?: string;
   /** إعادة إرسال يدوية من سجل الرسائل — لا يمنعها مفتاح التكرار. */
   resend?: boolean;
+  attempt_id?: string;
+  original_log_id?: string;
   /** قالب رسالة جماعية (wa_campaign_templates.id). */
   template_id?: string;
   /** campaign_template_status: كل القوالب لا المعلّقة فقط. */
@@ -475,6 +478,49 @@ Deno.serve(async (req) => {
       idem = `oil_card:${user.id}:${orderId}:${phone}`;
     } else {
       idem = `oil_card:${user.id}:${phone}:${Date.now()}`;
+    }
+
+    // قبل الخصم: لا تُعاد بطاقة وصلت هذا الرقم، ولا تُرسل مع إعادة جارية من جهاز آخر.
+    if (isResend) {
+      const guard = await checkOilCardResend(writeClient(supabase), {
+        tenantUserId: user.id,
+        orderId,
+        phone,
+      });
+      if (guard === 'already_sent') {
+        const originalLogId = (body.original_log_id ?? '').toString().trim();
+        if (originalLogId) {
+          try {
+            await writeClient(supabase)
+              .from('whatsapp_message_logs')
+              .update({ status: 'sent', error: null })
+              .eq('id', originalLogId)
+              .eq('tenant_user_id', user.id)
+              .eq('status', 'failed');
+          } catch (e) {
+            console.warn('resolve original after already_sent', e);
+          }
+        }
+        return Response.json({
+          ok: true,
+          reason: 'already_sent',
+          detail: 'already_sent',
+          mode: 'oil_change_card',
+          sent_to: phone,
+          resolved_original: !!originalLogId,
+          message_ar: 'البطاقة وصلت الزبون من قبل، فلم تُرسل مرة ثانية.',
+        });
+      }
+      if (guard === 'in_flight') {
+        return Response.json({
+          ok: false,
+          reason: 'previous_attempt_pending',
+          detail: 'previous_attempt_in_flight',
+          mode: 'oil_change_card',
+          sent_to: phone,
+          message_ar: 'إعادة إرسال لهذه البطاقة جارية من جهاز آخر.',
+        });
+      }
     }
 
     const cardProvider = await readProvider(supabase, user.id);

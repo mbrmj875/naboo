@@ -5,6 +5,7 @@ import 'units/product_units.dart';
 import 'tenant_context_service.dart';
 import 'inventory_product_settings.dart';
 import 'app_settings_repository.dart';
+import '../models/product_variant_kind.dart';
 import '../utils/app_logger.dart';
 
 class PriceListRepository {
@@ -155,7 +156,9 @@ class PriceListRepository {
     final db = await dbHelper.database;
     final tenantId = TenantContextService.instance.activeTenantId;
 
-    String whereClause = 'p.tenantId = ? AND p.isActive = 1';
+    String whereClause =
+        'p.tenantId = ? AND p.isActive = 1 AND '
+        '${ProductVariantKind.sqlNotFluidFamilyParentOf('p.variantKind')}';
     List<dynamic> whereArgs = [tenantId];
 
     if (query.isNotEmpty) {
@@ -268,7 +271,10 @@ class PriceListRepository {
     final db = await dbHelper.database;
     final tenantId = TenantContextService.instance.activeTenantId;
 
-    final where = StringBuffer('p.tenantId = ? AND p.isActive = 1');
+    final where = StringBuffer(
+      'p.tenantId = ? AND p.isActive = 1 AND '
+      '${ProductVariantKind.sqlNotFluidFamilyParentOf('p.variantKind')}',
+    );
     final args = <Object?>[tenantId];
     final q = query.trim();
     if (q.isNotEmpty) {

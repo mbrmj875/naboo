@@ -385,6 +385,30 @@ class OilProductGradesRepository {
     return parentId;
   }
 
+  /// عائلة نشطة بهذا الاسم ونوعها (زيت/هيدروليك)، إن وُجدت: لا تُنشأ عائلة
+  /// ثانية بالاسم نفسه بل تُضاف اللزوجات إليها (قرار المالك 2026-12-16).
+  Future<int?> findFamilyIdByName({
+    required int variantKind,
+    required String familyName,
+  }) async {
+    final name = familyName.trim();
+    if (name.isEmpty) return null;
+    final tid = await _tenantId();
+    final db = await _dbHelper.database;
+    final rows = await db.rawQuery(
+      '''
+      SELECT id FROM products
+      WHERE tenantId = ? AND IFNULL(isActive, 1) = 1
+        AND IFNULL(variantKind, 0) = ?
+        AND LOWER(TRIM(name)) = LOWER(?)
+      ORDER BY id ASC
+      LIMIT 1
+      ''',
+      [tid, variantKind, name],
+    );
+    return rows.isEmpty ? null : (rows.first['id'] as num?)?.toInt();
+  }
+
   /// يضيف لزوجات/درجات جديدة إلى عائلة موجودة دون أن يمس ما فيها (قائمة
   /// المشتريات). يعيد رقم صنف المخزون لكل لزوجة بالترتيب.
   Future<List<int>> addGradesToFamily({

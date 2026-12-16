@@ -79,4 +79,20 @@ Root: HKCU; Subkey: "Software\Classes\.csv\OpenWithProgids"; ValueType: none; Va
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent
+; تحديث من داخل التطبيق (/NABOOAUTOUPDATE): التثبيت صامت، فيُعاد فتح نابو تلقائياً.
+Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Flags: nowait; Check: IsNabooAutoUpdate
 
+[Code]
+// يُمرَّر من التطبيق عند «أعد التشغيل الآن» أو «عند إغلاق البرنامج».
+function IsNabooAutoUpdate: Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 1 to ParamCount do
+    if CompareText(ParamStr(I), '/NABOOAUTOUPDATE') = 0 then
+    begin
+      Result := True;
+      Exit;
+    end;
+end;

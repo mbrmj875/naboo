@@ -26,6 +26,11 @@ class LocalToolAnswer extends LocalRoute {
   final Map<String, Object?> args;
 }
 
+/// تحديث البرنامج أو سؤال عن النسخة: يُجاب على الجهاز (خطة تحديث ويندوز).
+class LocalAppUpdate extends LocalRoute {
+  const LocalAppUpdate();
+}
+
 class AssistantLocalRouter {
   const AssistantLocalRouter();
 
@@ -42,6 +47,9 @@ class AssistantLocalRouter {
     // 2) أمر فتح شاشة صريح.
     final open = _openScreen(q);
     if (open != null) return open;
+
+    // 2-ب) تحديث البرنامج أو سؤال «شنو نسختي».
+    if (_appUpdate(q, words.length)) return const LocalAppUpdate();
 
     // 3) سؤال بيانات شائع.
     for (final intent in AssistantLocalIntents.dataIntents) {
@@ -65,6 +73,12 @@ class AssistantLocalRouter {
       return LocalToolAnswer(intent, args);
     }
     return null;
+  }
+
+  bool _appUpdate(String q, int wordCount) {
+    if (wordCount > 7) return false;
+    return AssistantLocalIntents.appUpdateTriggers
+        .any((t) => q.contains(normalizeArabic(t)));
   }
 
   LocalRoute? _smallTalk(String q, int wordCount) {

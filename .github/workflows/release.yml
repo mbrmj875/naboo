@@ -114,6 +114,13 @@ jobs:
           & $iscc "/DMyAppVersion=$version" "/DBuildSrc=$buildSrcAbs" "/OOutput" "windows\installer\naboo-setup.iss"
           Get-ChildItem Output | Format-List
           Copy-Item "Output\naboo-windows-setup.exe" -Destination "naboo-windows-setup.exe" -Force
+          # التحديث من داخل التطبيق: البصمة والحجم يُنسخان إلى app_remote_config
+          # (update_sha256_windows و update_size_windows) مع رابط هذا الإصدار تحديداً.
+          $hash = (Get-FileHash "naboo-windows-setup.exe" -Algorithm SHA256).Hash.ToLower()
+          $size = (Get-Item "naboo-windows-setup.exe").Length
+          "$hash  naboo-windows-setup.exe" | Out-File -Encoding ascii -NoNewline "naboo-windows-setup.sha256"
+          Write-Host "update_sha256_windows=$hash"
+          Write-Host "update_size_windows=$size"
 
       - name: Attach Windows assets to GitHub Release
         shell: bash
@@ -126,7 +133,7 @@ jobs:
           if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
             gh release create "$TAG" --repo "$REPO" --generate-notes --title "$TAG"
           fi
-          gh release upload "$TAG" naboo-windows-setup.exe naboo-windows.zip --clobber --repo "$REPO"
+          gh release upload "$TAG" naboo-windows-setup.exe naboo-windows-setup.sha256 naboo-windows.zip --clobber --repo "$REPO"
           echo "OK: Windows assets on $TAG (existing APK untouched)"
 
   # أندرويد يُرفع يدوياً من الجهاز (توقيع upload-keystore). لا تُبنَ هنا حتى لا يُستبدل APK بتوقيع CI.

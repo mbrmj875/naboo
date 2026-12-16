@@ -83,13 +83,21 @@ function headerImageFailed(detail?: string): boolean {
   return (detail ?? '').startsWith('header_image_upload_failed');
 }
 
-/** القالب غير موجود على WABA المحل أو عدد معاملاته مختلف — جرّب البديل. */
-function templateMismatch(detail?: string): boolean {
+/**
+ * القالب غير موجود على WABA المحل، أو عدد معاملاته مختلف، أو أوقفته ميتا أو
+ * عطّلته بعد الموافقة (132015/132016) — جرّب البديل، فلا يوقف قالبٌ سحبت ميتا
+ * موافقته الإرسالَ.
+ */
+export function templateMismatch(detail?: string): boolean {
   const d = (detail ?? '').toLowerCase();
   if (!d) return false;
   return d.includes('132000') ||
     d.includes('132001') ||
     d.includes('132012') ||
+    d.includes('132015') ||
+    d.includes('132016') ||
+    d.includes('template is paused') ||
+    d.includes('template is disabled') ||
     d.includes('does not exist') ||
     d.includes('not exist') ||
     d.includes('template not found') ||

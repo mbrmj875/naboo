@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/product_variant_kind.dart';
+import '../../providers/global_barcode_route_bridge.dart';
 import '../../providers/notification_provider.dart';
 import '../../services/database_helper.dart';
 import '../../services/oil_product_grades_repository.dart';
@@ -203,14 +204,69 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
   bool _hadBarcode = false;
   bool _enableClothingVariants = false;
 
+  GlobalBarcodeRouteBridge? _scanBridge;
+
   @override
   void initState() {
     super.initState();
     _bootstrap();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      try {
+        final bridge = context.read<GlobalBarcodeRouteBridge>();
+        if (!bridge.skipsHiddenOwners) return;
+        _scanBridge = bridge..setBarcodePriorityHandler(this, _onScan);
+      } catch (_) {}
+    });
+  }
+
+  /// تعديل عائلة زيت/هيدروليك: قراءة القارئ تذهب لخانة اللزوجة
+  /// (قرار المالك 2026-12-16). غير العائلة يبقى على سلوكه القديم.
+  Future<bool> _onScan(String raw) async {
+    final code = raw.trim();
+    if (code.isEmpty || !mounted || !_isFluidFamilyUi) return false;
+    final r = routeScannedBarcodeToGrades(
+      _activeFluidGradeDrafts,
+      code,
+      focused: focusedFieldAfterScan(code),
+    );
+    setState(() {});
+    final label = r.grade.viscosityCtrl.text.trim();
+    final msg = switch (r.outcome) {
+      GradeScanOutcome.duplicate =>
+        'هذا الباركود مكتوب في ${label.isEmpty ? 'لزوجة أخرى' : 'لزوجة $label'}.',
+      GradeScanOutcome.added =>
+        'فُتحت خانة جديدة بهذا الباركود. اكتب اللزوجة والسعر.',
+      GradeScanOutcome.filled =>
+        label.isEmpty ? 'كُتب الباركود.' : 'كُتب الباركود في لزوجة $label.',
+    };
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(msg, textDirection: TextDirection.rtl),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = r.grade.cardKey.currentContext;
+      if (ctx != null && ctx.mounted) {
+        Scrollable.ensureVisible(
+          ctx,
+          alignment: 0.2,
+          duration: const Duration(milliseconds: 250),
+        );
+      }
+      if (r.outcome == GradeScanOutcome.added) {
+        r.grade.viscosityFocus.requestFocus();
+      }
+    });
+    return true;
   }
 
   @override
   void dispose() {
+    _scanBridge?.clearBarcodePriorityHandler(this);
     _name.dispose();
     _barcode.dispose();
     _buy.dispose();
@@ -1534,10 +1590,12 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
                                 ? 'الاسم مطلوب'
                                 : null,
                           ),
-                          if (_fields.show(
-                            AddProductFields.barcode,
-                            hasValue: _hadBarcode,
-                          )) ...[
+                          // العائلة بلا باركود: الباركود في خانة كل لزوجة.
+                          if (!_isFluidFamilyUi &&
+                              _fields.show(
+                                AddProductFields.barcode,
+                                hasValue: _hadBarcode,
+                              )) ...[
                             const SizedBox(height: 10),
                             _field(
                               label: 'الباركود (اختياري)',

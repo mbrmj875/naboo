@@ -17,8 +17,10 @@ import '../services/app_settings_repository.dart';
 import '../services/business_setup_settings.dart';
 import '../services/cloud_sync_service.dart';
 import '../services/license_service.dart';
+import '../services/windows_update/windows_updater_service.dart';
 import '../theme/design_tokens.dart';
 import '../widgets/glass/glass_surface.dart';
+import '../widgets/windows_update/windows_update_bar.dart';
 import '../utils/app_logger.dart';
 import '../utils/screen_layout.dart';
 import '../services/auth/web_auth_history_guard.dart';
@@ -218,7 +220,12 @@ class _SplashScreenState extends State<SplashScreen>
 
     final pkg = await PackageInfo.fromPlatform();
     final installed = AppRemoteConfigService.normalizeVersion(pkg.version);
-    final latest = AppRemoteConfigService.normalizeVersion(cfg.latestVersion);
+    final isWindowsHost =
+        !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
+    // ويندوز له `latest_version_windows` منفصلة عن أندرويد إن وُجدت.
+    final latest = AppRemoteConfigService.normalizeVersion(
+      cfg.latestVersionForPlatform(isWindows: isWindowsHost),
+    );
     final belowMin = AppRemoteConfigService.compareVersions(
           installed,
           cfg.minSupportedVersion,
@@ -280,8 +287,19 @@ class _SplashScreenState extends State<SplashScreen>
       return;
     }
 
+    // ويندوز مع التحديث من الداخل: نافذة تحمّل داخل البرنامج بدل المتصفح.
+    final inAppWindows = isWindowsDesktop && cfg.windowsUpdate.canUpdateInApp;
+    if (inAppWindows) {
+      await WindowsUpdaterService.instance.evaluate(
+        cfg: cfg,
+        installedVersion: installed,
+      );
+      if (!_bootStillActive()) return;
+      await showWindowsUpdateDialog(context);
+    }
+
     // أندرويد أو ويندوز: اطلب التحديث فقط إذا نسخة الجهاز أقل، وبرابط منصته.
-    if (offersNativeUpdate && updateAvailable) {
+    if (offersNativeUpdate && updateAvailable && !inAppWindows) {
       if (!_bootStillActive()) return;
       final body = isAndroidPhone
           ? 'يتوفر تحديث جديد. اضغط «تحديث الآن» لفتح Google Play وتحديث التطبيق من المتجر.\n\nنسختك: $installed\nأحدث نسخة: $latest'

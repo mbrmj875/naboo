@@ -31,6 +31,7 @@ class AppRemoteConfigData {
     this.catalogIdentityEnabled = false,
     this.changeCaptureEnabled = false,
     this.deltaSyncEnabled = false,
+    this.windowsUpdate = WindowsUpdateInfo.none,
   });
 
   final bool maintenanceMode;
@@ -67,6 +68,18 @@ class AppRemoteConfigData {
   final bool catalogIdentityEnabled;
   final bool changeCaptureEnabled;
   final bool deltaSyncEnabled;
+
+  /// تحديث ويندوز من داخل التطبيق (خطة windows_in_app_update_plan_ar).
+  final WindowsUpdateInfo windowsUpdate;
+
+  /// أحدث نسخة لويندوز: `latest_version_windows` إن وُجدت، وإلا المشتركة.
+  /// تبقى أندرويد على `latest_version` وحدها.
+  String latestVersionForPlatform({required bool isWindows}) {
+    if (isWindows && windowsUpdate.latestVersion.isNotEmpty) {
+      return windowsUpdate.latestVersion;
+    }
+    return latestVersion;
+  }
 
   static const AppRemoteConfigData fallback = AppRemoteConfigData(
     maintenanceMode: false,
@@ -127,7 +140,55 @@ class AppRemoteConfigData {
       catalogIdentityEnabled: b('catalog_identity_enabled'),
       changeCaptureEnabled: b('change_capture_enabled'),
       deltaSyncEnabled: b('delta_sync_enabled'),
+      windowsUpdate: WindowsUpdateInfo.fromJson(j),
       assistant: AssistantRemoteFlags.fromJson(j['assistant']),
+    );
+  }
+}
+
+/// مفاتيح تحديث ويندوز في `app_remote_config.config`:
+/// - `latest_version_windows`: أحدث نسخة ويندوز (منفصلة عن أندرويد).
+/// - `update_sha256_windows`: بصمة ملف المثبّت؛ بلا مطابقة لا يُشغَّل أبداً.
+/// - `update_size_windows`: حجم الملف بالبايت.
+/// - `update_notes_windows_ar`: «ما الجديد».
+/// - `update_in_app_windows`: مفتاح التشغيل؛ مطفأ = فتح الرابط في المتصفح كالسابق.
+class WindowsUpdateInfo {
+  const WindowsUpdateInfo({
+    required this.latestVersion,
+    required this.sha256,
+    required this.sizeBytes,
+    required this.notesAr,
+    required this.inAppEnabled,
+  });
+
+  final String latestVersion;
+  final String sha256;
+  final int sizeBytes;
+  final String notesAr;
+  final bool inAppEnabled;
+
+  static const WindowsUpdateInfo none = WindowsUpdateInfo(
+    latestVersion: '',
+    sha256: '',
+    sizeBytes: 0,
+    notesAr: '',
+    inAppEnabled: false,
+  );
+
+  static final RegExp _hex64 = RegExp(r'^[0-9a-f]{64}$');
+
+  /// التحميل من الداخل يحتاج المفتاح مشغَّلاً وبصمة صحيحة معاً.
+  bool get canUpdateInApp => inAppEnabled && _hex64.hasMatch(sha256);
+
+  static WindowsUpdateInfo fromJson(Map<String, dynamic> j) {
+    String s(String k) => (j[k] ?? '').toString().trim();
+    final size = j['update_size_windows'];
+    return WindowsUpdateInfo(
+      latestVersion: s('latest_version_windows'),
+      sha256: s('update_sha256_windows').toLowerCase(),
+      sizeBytes: size is num ? size.toInt() : int.tryParse('$size') ?? 0,
+      notesAr: s('update_notes_windows_ar'),
+      inAppEnabled: j['update_in_app_windows'] == true,
     );
   }
 }

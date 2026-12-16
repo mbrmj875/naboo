@@ -57,6 +57,11 @@ class OilGradeDraft {
   final int? linkedProductId;
 
   final TextEditingController viscosityCtrl;
+
+  /// للنزول إلى بطاقة اللزوجة ووضع المؤشر في خانتها بعد الإضافة.
+  final GlobalKey cardKey = GlobalKey();
+  final FocusNode viscosityFocus = FocusNode();
+
   final TextEditingController qtyCtrl;
   final TextEditingController buyCtrl;
   final TextEditingController sellCtrl;
@@ -109,7 +114,26 @@ class OilGradeDraft {
     if (sell != null) _set(sellCtrl, IraqiCurrencyFormat.formatInt(sell));
   }
 
+  /// كل خانات هذه اللزوجة (لمعرفة اللزوجة التي فيها المؤشر).
+  Iterable<TextEditingController> get allControllers sync* {
+    yield viscosityCtrl;
+    yield qtyCtrl;
+    yield buyCtrl;
+    yield sellCtrl;
+    yield barcodeCtrl;
+    yield lowCtrl;
+    yield markupCtrl;
+    for (final p in packs) {
+      yield p.unitNameCtrl;
+      yield p.unitSymbolCtrl;
+      yield p.factorCtrl;
+      yield p.sellCtrl;
+      yield p.barcodeCtrl;
+    }
+  }
+
   void dispose() {
+    viscosityFocus.dispose();
     markupCtrl.dispose();
     viscosityCtrl.dispose();
     qtyCtrl.dispose();
@@ -121,6 +145,87 @@ class OilGradeDraft {
       p.dispose();
     }
   }
+}
+
+/// أين ذهب باركود قرأه القارئ في شاشة العائلة.
+enum GradeScanOutcome {
+  /// كُتب في خانة باركود لزوجة موجودة.
+  filled,
+
+  /// كل اللزوجات لها باركود: فُتحت لزوجة جديدة بهذا الباركود.
+  added,
+
+  /// الباركود مكتوب في لزوجة أخرى من العائلة: لم يُكتب.
+  duplicate,
+}
+
+/// يوجّه باركود القارئ إلى لزوجات العائلة (قرار المالك 2026-12-16): الباركود
+/// للزوجة لا للعائلة. الترتيب: اللزوجة التي فيها المؤشر ([focused] إحدى
+/// خاناتها؛ تُستبدل قيمتها إن كان المؤشر في خانة الباركود نفسها، وإلا تُعبّأ إن
+/// كانت فارغة) ← أول لزوجة بلا باركود ← لزوجة جديدة في الأسفل.
+({GradeScanOutcome outcome, OilGradeDraft grade}) routeScannedBarcodeToGrades(
+  List<OilGradeDraft> grades,
+  String code, {
+  TextEditingController? focused,
+}) {
+  final c = code.trim();
+  final key = c.toUpperCase();
+  OilGradeDraft? holder;
+  for (final g in grades) {
+    if (g.barcodeCtrl.text.trim().toUpperCase() == key) {
+      holder = g;
+      break;
+    }
+  }
+  if (holder != null) {
+    return (outcome: GradeScanOutcome.duplicate, grade: holder);
+  }
+  OilGradeDraft? target;
+  if (focused != null) {
+    for (final g in grades) {
+      if (identical(g.barcodeCtrl, focused)) {
+        target = g;
+        break;
+      }
+      if (g.barcodeCtrl.text.trim().isEmpty &&
+          g.allControllers.any((x) => identical(x, focused))) {
+        target = g;
+        break;
+      }
+    }
+  }
+  target ??= grades.cast<OilGradeDraft?>().firstWhere(
+    (g) => g!.barcodeCtrl.text.trim().isEmpty,
+    orElse: () => null,
+  );
+  if (target != null) {
+    target.barcodeCtrl.text = c;
+    return (outcome: GradeScanOutcome.filled, grade: target);
+  }
+  final added = OilGradeDraft()..barcodeCtrl.text = c;
+  grades.add(added);
+  return (outcome: GradeScanOutcome.added, grade: added);
+}
+
+/// الخانة التي فيها المؤشر الآن، بعد حذف أول حرف من المسح تسرّب إليها:
+/// مستمع القارئ يترك الحرف الأول يمر قبل أن يعرف أنه مسح لا كتابة.
+TextEditingController? focusedFieldAfterScan(String code) {
+  final ctx = FocusManager.instance.primaryFocus?.context;
+  if (ctx == null || code.isEmpty) return null;
+  final st = ctx is StatefulElement && ctx.state is EditableTextState
+      ? ctx.state as EditableTextState
+      : ctx.findAncestorStateOfType<EditableTextState>();
+  if (st == null) return null;
+  final ctrl = st.widget.controller;
+  final sel = ctrl.selection;
+  final at = sel.isValid && sel.isCollapsed ? sel.baseOffset : -1;
+  if (at > 0 && at <= ctrl.text.length && ctrl.text[at - 1] == code[0]) {
+    ctrl.value = TextEditingValue(
+      text: ctrl.text.substring(0, at - 1) + ctrl.text.substring(at),
+      selection: TextSelection.collapsed(offset: at - 1),
+    );
+  }
+  return ctrl;
 }
 
 /// قوالب لزوجة زيت شائعة (كتالوج الغيار + عائلات المخزون).
