@@ -100,6 +100,7 @@ import 'verticals/oil_change/services/oil_change_whatsapp_outbox_auto_retry.dart
 import 'verticals/pharmacy/manifest.dart';
 import 'verticals/restaurant/manifest.dart';
 import 'import/incoming/incoming_import_listener.dart';
+import 'services/seasonal/seasonal_icon_service.dart';
 
 void _registerVerticalManifests() {
   VerticalRegistry.instance.register(const GeneralRetailVerticalManifest());
@@ -344,6 +345,8 @@ void main() async {
   NetworkStatusService.instance.ensureStarted();
   // أظهر الواجهة فوراً — لا تُجمَّد نافذة ويندوز ريثما تكتمل القاعدة/الترخيص.
   runApp(const MyApp());
+  // أيقونة المناسبات: يقرر الأيقونة من آخر إعداد محفوظ ثم من الخادم (م3).
+  unawaited(SeasonalIconService.instance.start());
   // مدخل الاختبار (م7-1): لا يفعل شيئاً إلا في حزمة com.basra.storemanager.qa.
   unawaited(AssistantQaEntry.install(appRootNavigatorKey));
   unawaited(_startDeferredStorageInit());

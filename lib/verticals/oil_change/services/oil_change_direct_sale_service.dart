@@ -6,6 +6,7 @@ import '../../../services/sale_debt_caps_validator.dart';
 import '../../../utils/invoice_validation.dart';
 import '../../../utils/iqd_money.dart';
 import '../models/oil_change_product_line.dart';
+import 'direct_sale_discount.dart';
 
 /// نتيجة بيع مباشر (بدون بطاقة غيار).
 class OilChangeDirectSaleResult {
@@ -15,6 +16,8 @@ class OilChangeDirectSaleResult {
     required this.totalFils,
     required this.advanceFils,
     required this.remainderFils,
+    this.subtotalFils = 0,
+    this.discountFils = 0,
   });
 
   final int invoiceId;
@@ -22,12 +25,21 @@ class OilChangeDirectSaleResult {
   final int totalFils;
   final int advanceFils;
   final int remainderFils;
+
+  /// مجموع الأسطر قبل الخصم.
+  final int subtotalFils;
+
+  /// خصم الفاتورة بالفلس (0 بلا خصم).
+  final int discountFils;
 }
 
 /// فشل تحقق أو حفظ — رسالة عربية للمستخدم.
 class OilChangeDirectSaleException implements Exception {
-  OilChangeDirectSaleException(this.message);
+  OilChangeDirectSaleException(this.message, {this.needsOwnerApproval = false});
   final String message;
+
+  /// الخصم تحت سعر الشراء ولم يوافق المالك.
+  final bool needsOwnerApproval;
 
   @override
   String toString() => message;
@@ -58,6 +70,10 @@ class OilChangeDirectSaleService {
     String customerName = '',
     int? customerId,
     String? createdByUserName,
+    /// خصم على الفاتورة كلها. الأسطر تبقى بأسعار المنتجات.
+    DirectSaleDiscountInput discount = DirectSaleDiscountInput.none,
+    /// وافق المالك على خصم يجعل البيع تحت سعر الشراء.
+    bool belowCostApproved = false,
   }) async {
     if (lines.isEmpty) {
       throw OilChangeDirectSaleException(
@@ -112,6 +128,27 @@ class OilChangeDirectSaleService {
       );
     }
 
+    final subtotalFils = totalFils;
+    var discountFils = 0;
+    var discountPercent = 0.0;
+    if (!discount.isEmpty) {
+      final q = await quote(lines: lines, input: discount);
+      if (q.discountFils >= subtotalFils) {
+        throw OilChangeDirectSaleException(
+          'الخصم يساوي الفاتورة كلها — لا يمكن البيع مجاناً.',
+        );
+      }
+      if (q.belowCost && !belowCostApproved) {
+        throw OilChangeDirectSaleException(
+          'الخصم يجعل البيع تحت سعر الشراء — يحتاج موافقة المالك.',
+          needsOwnerApproval: true,
+        );
+      }
+      discountFils = q.discountFils;
+      discountPercent = q.percent;
+      totalFils = subtotalFils - discountFils;
+    }
+
     var paidFils = isCredit ? advanceFils : totalFils;
     if (paidFils < 0) {
       throw OilChangeDirectSaleException('المبلغ المدفوع لا يمكن أن يكون سالباً.');
@@ -161,7 +198,8 @@ class OilChangeDirectSaleService {
       date: DateTime.now(),
       type: asCredit ? InvoiceType.credit : InvoiceType.cash,
       items: items,
-      discount: 0,
+      discount: IqdMoney.fromFils(discountFils),
+      discountPercent: discountPercent,
       tax: 0,
       advancePayment: IqdMoney.fromFils(asCredit ? paidFils : totalFils),
       total: IqdMoney.fromFils(totalFils),
@@ -199,7 +237,46 @@ class OilChangeDirectSaleService {
       totalFils: totalFils,
       advanceFils: savedAdvance,
       remainderFils: asCredit ? remainderFils : 0,
+      subtotalFils: subtotalFils,
+      discountFils: discountFils,
     );
+  }
+
+  /// حساب الخصم على السلة بتكلفة كل سطر من سعر شراء المنتج (كما يُثبَّت عند
+  /// الحفظ). الخدمة تُعد بلا تكلفة، والمنتج بلا سعر شراء تكلفته غير معروفة.
+  Future<DirectSaleDiscountQuote> quote({
+    required List<OilChangeProductLine> lines,
+    required DirectSaleDiscountInput input,
+  }) async {
+    final db = await _db.database;
+    final costs = <DirectSaleLineCost>[];
+    final cache = <int, Map<String, Object?>?>{};
+    for (final l in lines) {
+      if (!cache.containsKey(l.productId)) {
+        final rows = await db.query(
+          'products',
+          columns: ['buyPrice', 'isService'],
+          where: 'id = ?',
+          whereArgs: [l.productId],
+          limit: 1,
+        );
+        cache[l.productId] = rows.isEmpty ? null : rows.first;
+      }
+      final row = cache[l.productId];
+      final isService = ((row?['isService'] as num?)?.toInt() ?? 0) == 1;
+      final buy = (row?['buyPrice'] as num?)?.toDouble() ?? 0;
+      final int? cost = isService
+          ? 0
+          : (buy > 0 ? IqdMoney.toFils(buy * l.stockBaseQty) : null);
+      costs.add(
+        DirectSaleLineCost(
+          name: l.productName,
+          saleFils: l.totalFils,
+          costFils: cost,
+        ),
+      );
+    }
+    return DirectSaleDiscountQuote.compute(lines: costs, input: input);
   }
 
   Future<void> _validateDebtCaps({

@@ -172,4 +172,75 @@ void main() {
       expect(due.map((e) => e.orderId), isNot(contains(702)));
     });
   });
+
+  group('shouldAutoRetry', () {
+    final now = DateTime(2026, 12, 16, 12);
+    OilChangeOutboxEntry entry(
+      String reason, {
+      int attempts = 0,
+      int ageDays = 0,
+    }) => OilChangeOutboxEntry(
+      id: 1,
+      orderId: 189,
+      customerPhone: '9647801146032',
+      customerName: 'باقر',
+      createdAt: now.subtract(Duration(days: ageDays)),
+      reason: reason,
+      attempts: attempts,
+    );
+
+    test('بطاقة رفضتها المحفظة تُعاد تلقائياً بلا سقف محاولات', () {
+      expect(
+        OilChangeWhatsappOutbox.shouldAutoRetry(
+          entry('insufficientWallet', attempts: 50, ageDays: 19),
+          now: now,
+        ),
+        isTrue,
+      );
+    });
+
+    test('بطاقة محفظة أقدم من 30 يوماً لا تُعاد', () {
+      expect(
+        OilChangeWhatsappOutbox.shouldAutoRetry(
+          entry('insufficientWallet', ageDays: 31),
+          now: now,
+        ),
+        isFalse,
+      );
+    });
+
+    test('أسباب الشبكة تبقى بسقف المحاولات', () {
+      expect(
+        OilChangeWhatsappOutbox.shouldAutoRetry(
+          entry('timeout', attempts: 2),
+          now: now,
+        ),
+        isTrue,
+      );
+      expect(
+        OilChangeWhatsappOutbox.shouldAutoRetry(
+          entry(
+            'timeout',
+            attempts: OilChangeWhatsappOutbox.maxAutoRetryAttempts,
+          ),
+          now: now,
+        ),
+        isFalse,
+      );
+    });
+
+    test('الأسباب الأخرى لا تُعاد تلقائياً', () {
+      expect(
+        OilChangeWhatsappOutbox.shouldAutoRetry(entry('unknown'), now: now),
+        isFalse,
+      );
+      expect(
+        OilChangeWhatsappOutbox.shouldAutoRetry(
+          entry('whatsappDisconnected'),
+          now: now,
+        ),
+        isFalse,
+      );
+    });
+  });
 }

@@ -64,6 +64,7 @@ class AssistantPrefill {
     'note': 'ملاحظة',
     'items': 'الأصناف',
     'payment': 'الدفع',
+    'discount': 'الخصم',
     'supplier': 'المورد',
     'employee': 'الموظف',
     'due_date': 'يستحق',

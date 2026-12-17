@@ -4,6 +4,7 @@ import 'package:naboo/services/stock/negative_stock_policy.dart';
 import 'package:naboo/services/tenant_context_service.dart';
 import 'package:naboo/utils/iqd_money.dart';
 import 'package:naboo/verticals/oil_change/models/oil_change_product_line.dart';
+import 'package:naboo/verticals/oil_change/services/direct_sale_discount.dart';
 import 'package:naboo/verticals/oil_change/services/oil_change_direct_sale_service.dart';
 import 'package:naboo/verticals/oil_change/services/oil_change_invoices_repository.dart';
 
@@ -403,6 +404,149 @@ void main() {
       expect((items.first['baseQty'] as num).toDouble(), 5);
       expect(items.first['unitLabel'], 'علبة 5 لتر');
       expect((items.first['unitFactor'] as num).toDouble(), 5);
+    });
+
+    group('الخصم', () {
+      Future<Map<String, Object?>> product(int id) async {
+        final db = await harness.database;
+        final rows = await db.query(
+          'products',
+          columns: ['buyPrice', 'sellPrice'],
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+        return rows.first;
+      }
+
+      OilChangeProductLine line(int id, {int qty = 2}) => OilChangeProductLine(
+        productId: id,
+        productName: 'زيت توتال',
+        quantity: qty,
+        priceFils: 10000,
+      );
+
+      test('يُحفظ على الفاتورة، والصندوق بالصافي، ولا يمس سعر المنتج', () async {
+        // بيع 10,000 وشراء 6,000.
+        final id = await _seedRetailProduct(sellPrice: 10, qty: 10);
+        final before = await product(id);
+        final r = await OilChangeDirectSaleService.instance.completeSale(
+          lines: [line(id)],
+          isCredit: false,
+          discount: const DirectSaleDiscountInput(value: 2),
+        );
+        expect(r.subtotalFils, 20000);
+        expect(r.discountFils, 2000);
+        expect(r.totalFils, 18000);
+        expect(r.advanceFils, 18000);
+
+        final db = await harness.database;
+        final inv = (await db.query(
+          'invoices',
+          where: 'id = ?',
+          whereArgs: [r.invoiceId],
+        )).first;
+        expect(IqdMoney.toFils((inv['total'] as num).toDouble()), 18000);
+        expect(IqdMoney.toFils((inv['discount'] as num).toDouble()), 2000);
+        expect((inv['discountPercent'] as num).toDouble(), closeTo(10, 1e-9));
+
+        final items = await db.query(
+          'invoice_items',
+          where: 'invoiceId = ?',
+          whereArgs: [r.invoiceId],
+        );
+        expect(
+          IqdMoney.toFils((items.single['price'] as num).toDouble()),
+          10000,
+          reason: 'السطر بسعر المنتج كما هو',
+        );
+        expect(
+          IqdMoney.toFils((items.single['unitCost'] as num).toDouble()),
+          6000,
+          reason: 'التكلفة سعر الشراء، لا يمسها الخصم',
+        );
+
+        final cash = await db.query(
+          'cash_ledger',
+          where: 'invoiceId = ? AND deleted_at IS NULL',
+          whereArgs: [r.invoiceId],
+        );
+        expect(
+          (cash.single['amountFils'] as num?)?.toInt() ??
+              IqdMoney.toFils((cash.single['amount'] as num).toDouble()),
+          18000,
+        );
+
+        final after = await product(id);
+        expect(after['sellPrice'], before['sellPrice']);
+        expect(after['buyPrice'], before['buyPrice']);
+      });
+
+      test('النسبة تعمل، والدين الآجل على الصافي', () async {
+        final id = await _seedRetailProduct(sellPrice: 10, qty: 10);
+        final tid = await harness.tenantId();
+        final db = await harness.database;
+        final cid = await db.insert('customers', {
+          'tenantId': tid,
+          'name': 'زبون خصم',
+          'phone': '07701112233',
+          'balance': 0,
+          'loyaltyPoints': 0,
+          'createdAt': DateTime.now().toUtc().toIso8601String(),
+        });
+        final r = await OilChangeDirectSaleService.instance.completeSale(
+          lines: [line(id)],
+          isCredit: true,
+          advanceFils: 5000,
+          customerName: 'زبون خصم',
+          customerId: cid,
+          discount: const DirectSaleDiscountInput(
+            mode: DirectSaleDiscountMode.percent,
+            value: 15,
+          ),
+        );
+        expect(r.discountFils, 3000);
+        expect(r.totalFils, 17000);
+        expect(r.remainderFils, 12000);
+      });
+
+      test('تحت سعر الشراء يُرفض بلا موافقة المالك، ويُقبل معها', () async {
+        final id = await _seedRetailProduct(sellPrice: 10, qty: 10);
+        // الربح 8,000 (2 × 4,000). خصم 9,000 = خسارة 1,000.
+        await expectLater(
+          OilChangeDirectSaleService.instance.completeSale(
+            lines: [line(id)],
+            isCredit: false,
+            discount: const DirectSaleDiscountInput(value: 9),
+          ),
+          throwsA(
+            isA<OilChangeDirectSaleException>().having(
+              (e) => e.needsOwnerApproval,
+              'needsOwnerApproval',
+              isTrue,
+            ),
+          ),
+        );
+        final ok = await OilChangeDirectSaleService.instance.completeSale(
+          lines: [line(id)],
+          isCredit: false,
+          discount: const DirectSaleDiscountInput(value: 9),
+          belowCostApproved: true,
+        );
+        expect(ok.totalFils, 11000);
+      });
+
+      test('خصم يساوي الفاتورة كلها مرفوض', () async {
+        final id = await _seedRetailProduct(sellPrice: 10, qty: 10);
+        expect(
+          () => OilChangeDirectSaleService.instance.completeSale(
+            lines: [line(id)],
+            isCredit: false,
+            discount: const DirectSaleDiscountInput(value: 20),
+            belowCostApproved: true,
+          ),
+          throwsA(isA<OilChangeDirectSaleException>()),
+        );
+      });
     });
 
     test('empty cart throws', () async {

@@ -22,6 +22,93 @@ class LabelPage {
 
   bool isBlack(int x, int y) =>
       (bits[y * bytesPerRow + (x >> 3)] & (0x80 >> (x & 7))) != 0;
+
+  /// صفحة بيضاء بمقاس معيّن.
+  factory LabelPage.blank(int width, int height) =>
+      LabelPage(width, height, Uint8List(((width + 7) >> 3) * height));
+
+  void _set(int x, int y) =>
+      bits[y * bytesPerRow + (x >> 3)] |= 0x80 >> (x & 7);
+
+  /// تدوير بأرباع دورة مع عقارب الساعة (1 = 90° يميناً، 2 = مقلوب،
+  /// 3 = 90° يساراً). نقطة (x,y) تذهب حيث تذهب في الصورة المدارة.
+  LabelPage rotated(int quarterTurns) {
+    final t = quarterTurns % 4;
+    if (t == 0) return this;
+    final out = t.isOdd
+        ? LabelPage.blank(height, width)
+        : LabelPage.blank(width, height);
+    for (var y = 0; y < height; y++) {
+      for (var x = 0; x < width; x++) {
+        if (!isBlack(x, y)) continue;
+        switch (t) {
+          case 1:
+            out._set(height - 1 - y, x);
+          case 2:
+            out._set(width - 1 - x, height - 1 - y);
+          default:
+            out._set(y, width - 1 - x);
+        }
+      }
+    }
+    return out;
+  }
+
+  /// إزاحة الرسم داخل الصفحة نفسها (موجب = يمين/أسفل). ما يخرج يُقص.
+  LabelPage shifted(int dx, int dy) {
+    if (dx == 0 && dy == 0) return this;
+    final out = LabelPage.blank(width, height);
+    for (var y = 0; y < height; y++) {
+      final ny = y + dy;
+      if (ny < 0 || ny >= height) continue;
+      for (var x = 0; x < width; x++) {
+        final nx = x + dx;
+        if (nx < 0 || nx >= width || !isBlack(x, y)) continue;
+        out._set(nx, ny);
+      }
+    }
+    return out;
+  }
+
+  /// لرأس طابعة الوصل بعرض [headDots]: الأعرض يُصغَّر بنسبته، والأضيق
+  /// يتوسط الرأس (طابعات كثيرة تتجاهل أمر التوسيط مع الصور).
+  LabelPage fittedToHead(int headDots) {
+    if (headDots <= 0 || width == headDots) return this;
+    if (width < headDots) {
+      final out = LabelPage.blank(headDots, height);
+      final left = (headDots - width) ~/ 2;
+      for (var y = 0; y < height; y++) {
+        for (var x = 0; x < width; x++) {
+          if (isBlack(x, y)) out._set(x + left, y);
+        }
+      }
+      return out;
+    }
+    final k = headDots / width;
+    final h = (height * k).round().clamp(1, height);
+    final out = LabelPage.blank(headDots, h);
+    for (var y = 0; y < h; y++) {
+      final sy = (y / k).floor().clamp(0, height - 1);
+      for (var x = 0; x < headDots; x++) {
+        final sx = (x / k).floor().clamp(0, width - 1);
+        if (isBlack(sx, sy)) out._set(x, y);
+      }
+    }
+    return out;
+  }
+}
+
+/// كيف يتقدم الورق بعد كل ملصق في ESC/POS.
+enum EscposFeed {
+  /// لفافة متصلة: تغذية قصيرة ثم قص.
+  roll,
+
+  /// ملصقات بفراغ: تغذية الفراغ بالضبط بعد الملصق، بلا قص ولا حسّاس
+  /// (طابعات الوصل العادية).
+  gap,
+
+  /// حسّاس الطابعة: GS FF (طابعات ملصقات تفهم ESC/POS).
+  sensor,
 }
 
 abstract final class LabelCommands {
@@ -73,8 +160,15 @@ abstract final class LabelCommands {
 
   /// ESC/POS: صورة نقطية (GS v 0). ملصقات منفصلة: بعد كل ملصق GS FF
   /// (التقدم لبداية الملصق التالي). لفافة: تغذية ثم قص.
-  static Uint8List escpos(LabelPage p, {bool roll = false, int copies = 1}) {
+  static Uint8List escpos(
+    LabelPage p, {
+    bool roll = false,
+    EscposFeed? feed,
+    int gapDots = 16,
+    int copies = 1,
+  }) {
     const band = 128;
+    final mode = feed ?? (roll ? EscposFeed.roll : EscposFeed.sensor);
     final b = BytesBuilder(copy: false);
     for (var c = 0; c < copies.clamp(1, 20); c++) {
       b.add(const [0x1B, 0x40]);
@@ -85,11 +179,21 @@ abstract final class LabelCommands {
         b.add([0x1D, 0x76, 0x30, 0x00, x & 0xFF, x >> 8, h & 0xFF, h >> 8]);
         b.add(Uint8List.sublistView(p.bits, top * x, (top + h) * x));
       }
-      if (roll) {
-        b.add(const [0x1B, 0x64, 0x04]);
-        b.add(const [0x1D, 0x56, 0x42, 0x00]);
-      } else {
-        b.add(const [0x1D, 0x0C]);
+      switch (mode) {
+        case EscposFeed.roll:
+          b.add(const [0x1B, 0x64, 0x04]);
+          b.add(const [0x1D, 0x56, 0x42, 0x00]);
+        case EscposFeed.sensor:
+          b.add(const [0x1D, 0x0C]);
+        case EscposFeed.gap:
+          // ESC J n: تغذية n نقطة بالضبط. خطوة الملصق = صورته + الفراغ.
+          var left = gapDots < 0 ? 0 : gapDots;
+          if (left == 0) b.add(const [0x1B, 0x4A, 0x00]);
+          while (left > 0) {
+            final n = left > 255 ? 255 : left;
+            b.add([0x1B, 0x4A, n]);
+            left -= n;
+          }
       }
     }
     return b.toBytes();
@@ -197,6 +301,10 @@ abstract final class LabelCommands {
       } else if (x == 0x1D && i + 1 < d.length && d[i + 1] == 0x0C) {
         flush();
         i += 2;
+      } else if (x == 0x1B && i + 1 < d.length && d[i + 1] == 0x4A) {
+        // تغذية الفراغ بعد ملصق: نهاية الصفحة.
+        flush();
+        i += 3;
       } else if (x == 0x1B && i + 1 < d.length) {
         i += switch (d[i + 1]) {
           0x40 => 2,

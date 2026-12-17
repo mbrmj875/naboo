@@ -1,6 +1,7 @@
 import '../../../utils/stock_qty_format.dart';
 import '../../../printing/receipt_printer.dart';
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,7 +10,11 @@ import 'package:provider/provider.dart';
 import '../../../models/customer_record.dart';
 import '../../../models/invoice.dart';
 import '../../../navigation/content_navigation.dart';
+import '../../../owner/services/business_audit_log_service.dart';
 import '../../../providers/auth_provider.dart';
+import '../../../providers/shift_provider.dart';
+import '../../../services/permission_service.dart';
+import '../../../widgets/returns/return_approval_dialog.dart';
 import '../../../providers/global_barcode_route_bridge.dart';
 import '../../../screens/customers/customer_form_screen.dart';
 import '../../../services/customer_search_index.dart';
@@ -21,6 +26,7 @@ import '../../../utils/screen_layout.dart';
 import '../../../widgets/barcode_input_launcher.dart';
 import '../../../widgets/raw_keyboard_inset.dart';
 import '../models/oil_change_product_line.dart';
+import '../services/direct_sale_discount.dart';
 import '../services/oil_change_direct_sale_service.dart';
 import '../services/oil_change_product_scan.dart';
 import '../services/oil_scan_routing.dart';
@@ -30,6 +36,21 @@ import '../widgets/oil_change_log_stitch.dart';
 import '../widgets/product_picker_dialog.dart';
 import '../../../guides/guide_anchor.dart';
 import '../../../assistant/exec/assistant_prefill.dart';
+
+/// خلفية الصفحة: فاتحة كبطاقة الزيت، وداكنة من ألوان المظهر في الوضع الداكن
+/// (كانت بيضاء دائماً فيختفي النص الأبيض عليها).
+Color _pageColor(BuildContext context) => OilChangeFormTheme.isDark(context)
+    ? Theme.of(context).colorScheme.surface
+    : OilChangeLogStitchMetrics.background;
+
+Color _panelColor(BuildContext context) => OilChangeFormTheme.isDark(context)
+    ? Theme.of(context).colorScheme.surfaceContainerHigh
+    : OilChangeLogStitchMetrics.surfaceWhite;
+
+BoxDecoration _panelDecoration(BuildContext context) =>
+    OilChangeLogStitchMetrics.panelDecoration().copyWith(
+      color: _panelColor(context),
+    );
 
 /// بيع مباشر لمنتجات المخزون — بدون بطاقة غيار.
 class OilChangeDirectSaleScreen extends StatefulWidget {
@@ -71,6 +92,16 @@ class _OilChangeDirectSaleScreenState extends State<OilChangeDirectSaleScreen> {
   GlobalBarcodeRouteBridge? _barcodeBridge;
   bool _drainingScans = false;
 
+  /// خصم على الفاتورة كلها (مبلغ بالدينار أو نسبة). لا يمس أسعار المنتجات.
+  final TextEditingController _discount = TextEditingController();
+  DirectSaleDiscountMode _discountMode = DirectSaleDiscountMode.amount;
+
+  /// حساب التكلفة للسلة الحالية (للتنبيه تحت سعر الشراء).
+  DirectSaleDiscountQuote? _quote;
+  String _quoteSig = '';
+  bool _elevated = false;
+  bool _isOwner = false;
+
   @override
   void initState() {
     super.initState();
@@ -93,6 +124,12 @@ class _OilChangeDirectSaleScreenState extends State<OilChangeDirectSaleScreen> {
     _search.addListener(_onSearchChanged);
     _advancePaid.addListener(() {
       if (mounted) setState(() {});
+    });
+    _discount.addListener(() {
+      if (mounted) setState(() {});
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_loadElevated());
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -135,6 +172,18 @@ class _OilChangeDirectSaleScreenState extends State<OilChangeDirectSaleScreen> {
       }
     });
     if (p.values['credit'] == true) _onCreditModeChanged(true);
+    final dv = p.number('discount_value')?.toDouble();
+    if (dv != null && dv > 0) {
+      final percent = p.str('discount_mode') == 'percent';
+      setState(() {
+        _discountMode = percent
+            ? DirectSaleDiscountMode.percent
+            : DirectSaleDiscountMode.amount;
+        _discount.text = percent
+            ? (dv == dv.roundToDouble() ? '${dv.toInt()}' : '$dv')
+            : IraqiCurrencyFormat.formatInt(dv.round());
+      });
+    }
     _warmSaleUnits();
   }
 
@@ -184,6 +233,7 @@ class _OilChangeDirectSaleScreenState extends State<OilChangeDirectSaleScreen> {
     _search.dispose();
     _customerName.dispose();
     _advancePaid.dispose();
+    _discount.dispose();
     _searchFocus.dispose();
     _customerFocus.dispose();
     _advanceFocus.dispose();
@@ -239,7 +289,112 @@ class _OilChangeDirectSaleScreenState extends State<OilChangeDirectSaleScreen> {
     }
   }
 
-  int get _cartTotalFils => _cart.fold<int>(0, (s, l) => s + l.totalFils);
+  /// مجموع الأسطر قبل الخصم.
+  int get _subtotalFils => _cart.fold<int>(0, (s, l) => s + l.totalFils);
+
+  DirectSaleDiscountInput get _discountInput {
+    final t = _discount.text.trim();
+    final v = _discountMode == DirectSaleDiscountMode.amount
+        ? IraqiCurrencyFormat.parseIqdInt(t).toDouble()
+        : (double.tryParse(t.replaceAll('٫', '.').replaceAll(',', '.')) ?? 0);
+    return DirectSaleDiscountInput(mode: _discountMode, value: v);
+  }
+
+  int get _discountFils => _discountInput.discountFils(_subtotalFils);
+
+  /// الإجمالي بعد الخصم: ما يدفعه الزبون.
+  int get _cartTotalFils => _subtotalFils - _discountFils;
+
+  Future<void> _loadElevated() async {
+    try {
+      final auth = context.read<AuthProvider>();
+      if (mounted) setState(() => _isOwner = auth.isOwner);
+      ShiftProvider? shifts;
+      try {
+        shifts = context.read<ShiftProvider>();
+      } on ProviderNotFoundException {
+        shifts = null;
+      }
+      final elevated = await PermissionService.instance
+          .hasElevatedAccessForSession(
+            sessionUserId: auth.userId,
+            sessionRoleKey: auth.roleKey,
+            activeShift: shifts?.activeShift,
+          );
+      if (mounted) setState(() => _elevated = elevated);
+    } catch (_) {
+      // يبقى محدوداً: الخصم يطلب موافقة.
+    }
+  }
+
+  /// يعيد حساب التكلفة حين تتغير السلة أو الخصم (للتنبيه فقط؛ الحفظ يتحقق ثانية).
+  void _syncQuote() {
+    final input = _discountInput;
+    final sig = [
+      for (final l in _cart)
+        '${l.productId}:${l.quantity}:${l.unitFactor}:${l.priceFils}',
+      input.mode.name,
+      input.value,
+    ].join('|');
+    if (sig == _quoteSig) return;
+    _quoteSig = sig;
+    if (_cart.isEmpty || input.isEmpty) {
+      _quote = null;
+      return;
+    }
+    final lines = List<OilChangeProductLine>.from(_cart);
+    unawaited(
+      OilChangeDirectSaleService.instance
+          .quote(lines: lines, input: input)
+          .then((q) {
+            if (!mounted || sig != _quoteSig) return;
+            setState(() => _quote = q);
+          })
+          .catchError((_) {}),
+    );
+  }
+
+  void _setDiscountMode(DirectSaleDiscountMode mode) {
+    if (mode == _discountMode) return;
+    setState(() {
+      _discountMode = mode;
+      _discount.clear();
+    });
+  }
+
+  /// يطلب الموافقة اللازمة للخصم. يعيد null عند الإلغاء، وإلا اسم الموافِق
+  /// (فارغ إن لم تلزم موافقة) ومعه هل وافق المالك على البيع تحت التكلفة.
+  Future<({String approver, bool belowCostApproved})?> _approveDiscount(
+    DirectSaleDiscountQuote q,
+  ) async {
+    final need = directSaleDiscountApproval(
+      quote: q,
+      isOwner: _isOwner,
+      elevated: _elevated,
+    );
+    if (need == DirectSaleDiscountApproval.none) {
+      return (approver: '', belowCostApproved: _isOwner);
+    }
+    final discount = IraqiCurrencyFormat.formatIqd(
+      IqdMoney.fromFils(q.discountFils),
+    );
+    final below = need == DirectSaleDiscountApproval.owner;
+    final approval = await requestReturnApproval(
+      context,
+      title: below ? 'موافقة المالك على بيع بخسارة' : 'موافقة على خصم البيع',
+      auditEntity: 'direct_sale_discount',
+      invoiceKey: 'direct_sale',
+      amount: IqdMoney.fromFils(q.discountFils),
+      reasonsAr: below
+          ? 'خصم $discount يجعل البيع تحت سعر الشراء بـ '
+                '${IraqiCurrencyFormat.formatIqd(IqdMoney.fromFils(q.lossFils))}'
+          : 'خصم $discount على فاتورة البيع المباشر',
+      blockSelfApproval: true,
+      ownerOnly: below,
+    );
+    if (approval == null) return null;
+    return (approver: approval.approverName, belowCostApproved: below);
+  }
 
   int _cartQtyFor(int productId) {
     var n = 0;
@@ -454,22 +609,73 @@ class _OilChangeDirectSaleScreenState extends State<OilChangeDirectSaleScreen> {
     }
     setState(() => _saving = true);
     try {
-      final staff = context.read<AuthProvider>().username.trim();
+      final auth = context.read<AuthProvider>();
+      final staff = auth.username.trim();
+      final lines = List<OilChangeProductLine>.from(_cart);
+      final discount = _discountInput;
+      DirectSaleDiscountQuote? q;
+      var approver = '';
+      var belowCostApproved = false;
+      if (!discount.isEmpty) {
+        q = await OilChangeDirectSaleService.instance.quote(
+          lines: lines,
+          input: discount,
+        );
+        if (!mounted) return null;
+        final ok = await _approveDiscount(q);
+        if (!mounted) return null;
+        if (ok == null) {
+          const msg = 'لم تتم الموافقة على الخصم — عدّله أو احذفه';
+          if (closeRoute) _flash(msg);
+          return msg;
+        }
+        approver = ok.approver;
+        belowCostApproved = ok.belowCostApproved;
+      }
       final result = await OilChangeDirectSaleService.instance.completeSale(
-        lines: List<OilChangeProductLine>.from(_cart),
+        lines: lines,
         isCredit: _isCredit,
         advanceFils: _isCredit ? _parseAdvanceFils() : 0,
         customerName: cashWithoutCustomer ? '' : _customerName.text,
         customerId: cashWithoutCustomer ? null : _customerId,
         createdByUserName: staff.isEmpty ? null : staff,
+        discount: discount,
+        belowCostApproved: belowCostApproved,
       );
+      if (result.discountFils > 0) {
+        unawaited(
+          BusinessAuditLogService.instance.record(
+            eventType: 'direct_sale_discount',
+            entityType: 'invoice',
+            entityId: '${result.invoiceId}',
+            newValueJson: jsonEncode({
+              'subtotal': IqdMoney.fromFils(result.subtotalFils),
+              'discount': IqdMoney.fromFils(result.discountFils),
+              'percent': q == null
+                  ? null
+                  : double.parse(q.percent.toStringAsFixed(2)),
+              'mode': discount.mode.name,
+              'belowCost': q?.belowCost ?? false,
+              if (q != null && q.belowCost)
+                'loss': IqdMoney.fromFils(q.lossFils),
+              if (approver.isNotEmpty) 'approver': approver,
+            }),
+            userId: auth.userId,
+            username: auth.displayName,
+          ),
+        );
+      }
       if (!mounted) return null;
       final totalLabel = IraqiCurrencyFormat.formatIqd(
         IqdMoney.fromFils(result.totalFils),
       );
       final String snack;
+      final discountNote = result.discountFils > 0
+          ? ' (بعد خصم ${IraqiCurrencyFormat.formatIqd(IqdMoney.fromFils(result.discountFils))})'
+          : '';
       if (result.invoiceType == InvoiceType.cash) {
-        snack = 'تم البيع نقداً #${result.invoiceId} — $totalLabel';
+        snack =
+            'تم البيع نقداً #${result.invoiceId} — $totalLabel$discountNote';
       } else if (result.advanceFils > 0) {
         final paid = IraqiCurrencyFormat.formatIqd(
           IqdMoney.fromFils(result.advanceFils),
@@ -517,10 +723,12 @@ class _OilChangeDirectSaleScreenState extends State<OilChangeDirectSaleScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: OilChangeLogStitchMetrics.surfaceWhite,
+      backgroundColor: _panelColor(context),
       builder: (ctx) {
         return _PhoneCheckoutSheet(
           totalFils: _cartTotalFils,
+          subtotalFils: _subtotalFils,
+          discountFils: _discountFils,
           customerName: _customerName,
           customerFocus: _customerFocus,
           customerLinked: _customerLinked,
@@ -547,8 +755,20 @@ class _OilChangeDirectSaleScreenState extends State<OilChangeDirectSaleScreen> {
     }
   }
 
+  _DiscountView get _discountView => _DiscountView(
+    controller: _discount,
+    mode: _discountMode,
+    onMode: _setDiscountMode,
+    subtotalFils: _subtotalFils,
+    discountFils: _discountFils,
+    quote: _discountInput.isEmpty ? null : _quote,
+    isOwner: _isOwner,
+    needsApproval: !_isOwner && !_elevated,
+  );
+
   @override
   Widget build(BuildContext context) {
+    _syncQuote();
     final layout = context.screenLayout;
     final twoColumn = !layout.isPhoneVariant && layout.size.width >= 700;
     final maxW = layout.isDesktopLG
@@ -558,7 +778,7 @@ class _OilChangeDirectSaleScreenState extends State<OilChangeDirectSaleScreen> {
     return Theme(
       data: OilChangeFormTheme.wrap(context, Theme.of(context)),
       child: Scaffold(
-        backgroundColor: OilChangeLogStitchMetrics.background,
+        backgroundColor: _pageColor(context),
         appBar: OilChangeFormTheme.appBar(
           context: context,
           title: 'بيع مباشر',
@@ -596,7 +816,7 @@ class _OilChangeDirectSaleScreenState extends State<OilChangeDirectSaleScreen> {
                     if (widget.assistantPrefill case final ap?) ...[
                       AssistantPrefillBanner(
                         prefill: ap,
-                        only: const {'items', 'customer', 'payment'},
+                        only: const {'items', 'customer', 'payment', 'discount'},
                         what: 'هذا البيع',
                       ),
                       const SizedBox(height: OilChangeLogStitchMetrics.gapSm),
@@ -637,6 +857,7 @@ class _OilChangeDirectSaleScreenState extends State<OilChangeDirectSaleScreen> {
                                   child: _CartPanel(
                                     cart: _cart,
                                     totalFils: _cartTotalFils,
+                                    discount: _discountView,
                                     isCredit: _isCredit,
                                     onCreditChanged: _onCreditModeChanged,
                                     customerName: _customerName,
@@ -667,6 +888,7 @@ class _OilChangeDirectSaleScreenState extends State<OilChangeDirectSaleScreen> {
                           : _CartPanel(
                               cart: _cart,
                               totalFils: _cartTotalFils,
+                              discount: _discountView,
                               isCredit: _isCredit,
                               onCreditChanged: _onCreditModeChanged,
                               customerName: _customerName,
@@ -760,7 +982,7 @@ class _CatalogPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: OilChangeLogStitchMetrics.panelDecoration(),
+      decoration: _panelDecoration(context),
       child: Padding(
         padding: const EdgeInsets.all(OilChangeLogStitchMetrics.gapMd),
         child: Column(
@@ -874,6 +1096,7 @@ class _CartPanel extends StatelessWidget {
   const _CartPanel({
     required this.cart,
     required this.totalFils,
+    required this.discount,
     required this.isCredit,
     required this.onCreditChanged,
     required this.customerName,
@@ -898,6 +1121,7 @@ class _CartPanel extends StatelessWidget {
 
   final List<OilChangeProductLine> cart;
   final int totalFils;
+  final _DiscountView discount;
   final bool isCredit;
   final ValueChanged<bool> onCreditChanged;
   final TextEditingController customerName;
@@ -1215,6 +1439,26 @@ class _CartPanel extends StatelessWidget {
                 ),
         ),
         const SizedBox(height: OilChangeLogStitchMetrics.gapSm),
+        if (cart.isNotEmpty) ...[
+          _DiscountField(view: discount, enabled: !saving),
+          const SizedBox(height: OilChangeLogStitchMetrics.gapSm),
+        ],
+        if (discount.discountFils > 0) ...[
+          _MoneyRow(
+            label: 'المجموع',
+            value: IraqiCurrencyFormat.formatIqd(
+              IqdMoney.fromFils(discount.subtotalFils),
+            ),
+          ),
+          const SizedBox(height: 4),
+          _MoneyRow(
+            label: 'الخصم',
+            value:
+                '- ${IraqiCurrencyFormat.formatIqd(IqdMoney.fromFils(discount.discountFils))}',
+            valueColor: OilChangeLogStitchMetrics.error,
+          ),
+          const SizedBox(height: 4),
+        ],
         _MoneyRow(label: 'الإجمالي', value: totalLabel, emphasis: true),
         if (!deferCheckout && isCredit) ...[
           const SizedBox(height: 4),
@@ -1263,7 +1507,7 @@ class _CartPanel extends StatelessWidget {
 
     if (!stickyFooter) {
       return DecoratedBox(
-        decoration: OilChangeLogStitchMetrics.panelDecoration(),
+        decoration: _panelDecoration(context),
         child: Padding(
           padding: const EdgeInsets.all(OilChangeLogStitchMetrics.gapMd),
           child: body,
@@ -1278,7 +1522,7 @@ class _CartPanel extends StatelessWidget {
     final maxH = wanted < available ? wanted : available;
 
     return Material(
-      color: OilChangeLogStitchMetrics.surfaceWhite,
+      color: _panelColor(context),
       elevation: 6,
       shadowColor: Colors.black26,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
@@ -1331,6 +1575,159 @@ class _MoneyRow extends StatelessWidget {
   }
 }
 
+/// ما تحتاجه السلة لعرض خانة الخصم وتنبيهاته.
+class _DiscountView {
+  const _DiscountView({
+    required this.controller,
+    required this.mode,
+    required this.onMode,
+    required this.subtotalFils,
+    required this.discountFils,
+    required this.quote,
+    required this.isOwner,
+    required this.needsApproval,
+  });
+
+  final TextEditingController controller;
+  final DirectSaleDiscountMode mode;
+  final ValueChanged<DirectSaleDiscountMode> onMode;
+  final int subtotalFils;
+  final int discountFils;
+  final DirectSaleDiscountQuote? quote;
+  final bool isOwner;
+
+  /// موظف محدود: كل خصم يطلب موافقة.
+  final bool needsApproval;
+}
+
+/// خانة «خصم» على الفاتورة كلها مع زر مبلغ / ٪ وتنبيه البيع تحت سعر الشراء.
+class _DiscountField extends StatelessWidget {
+  const _DiscountField({required this.view, required this.enabled});
+
+  final _DiscountView view;
+  final bool enabled;
+
+  String _money(int fils) =>
+      IraqiCurrencyFormat.formatIqd(IqdMoney.fromFils(fils));
+
+  @override
+  Widget build(BuildContext context) {
+    final percent = view.mode == DirectSaleDiscountMode.percent;
+    final q = view.quote;
+    final notes = <(String, Color)>[];
+    if (view.discountFils > 0) {
+      if (percent) {
+        notes.add((
+          'الخصم ${_money(view.discountFils)}',
+          OilChangeFormTheme.secondaryText(context),
+        ));
+      } else if (view.subtotalFils > 0) {
+        final pct = view.discountFils * 100 / view.subtotalFils;
+        notes.add((
+          'يساوي ${pct.toStringAsFixed(pct < 10 ? 1 : 0)}٪ من المجموع',
+          OilChangeFormTheme.secondaryText(context),
+        ));
+      }
+      if (q != null && q.belowCost) {
+        notes.add((
+          view.isOwner
+              ? 'تحت سعر الشراء بـ ${_money(q.lossFils)} — بيع بخسارة'
+              : 'تحت سعر الشراء بـ ${_money(q.lossFils)} — يحتاج موافقة المالك',
+          OilChangeLogStitchMetrics.error,
+        ));
+      } else if (view.needsApproval) {
+        notes.add((
+          'الخصم يحتاج موافقة المالك عند الإتمام',
+          OilChangeFormTheme.secondaryText(context),
+        ));
+      }
+      if (q != null && q.hasUnknownCost) {
+        notes.add((
+          'تكلفة غير معروفة (بلا سعر شراء): ${q.unknownCostNames.take(3).join('، ')}',
+          OilChangeFormTheme.gold,
+        ));
+      }
+      if (view.isOwner && q != null && !q.belowCost) {
+        notes.add((
+          'ربحك بعد الخصم: ${_money(q.profitAfterFils)}',
+          OilChangeLogStitchMetrics.success,
+        ));
+      }
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                key: const ValueKey('direct_sale_discount'),
+                controller: view.controller,
+                enabled: enabled,
+                keyboardType: TextInputType.numberWithOptions(
+                  decimal: percent,
+                ),
+                inputFormatters: [
+                  percent
+                      ? FilteringTextInputFormatter.allow(RegExp(r'[0-9.,٫]'))
+                      : FilteringTextInputFormatter.allow(RegExp(r'[0-9,]')),
+                ],
+                textDirection: TextDirection.ltr,
+                textAlign: TextAlign.start,
+                decoration: OilChangeFormTheme.field(
+                  context: context,
+                  labelText: 'خصم',
+                  hintText: percent ? 'نسبة مئوية' : 'مبلغ بالدينار',
+                  prefixIcon: const Icon(Icons.sell_outlined, size: 20),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            SegmentedButton<DirectSaleDiscountMode>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(
+                  value: DirectSaleDiscountMode.amount,
+                  label: Text('د.ع'),
+                ),
+                ButtonSegment(
+                  value: DirectSaleDiscountMode.percent,
+                  label: Text('٪'),
+                ),
+              ],
+              selected: {view.mode},
+              onSelectionChanged: enabled
+                  ? (s) => view.onMode(s.first)
+                  : null,
+              style: ButtonStyle(
+                visualDensity: VisualDensity.compact,
+                foregroundColor: WidgetStateProperty.resolveWith((states) {
+                  if (states.contains(WidgetState.selected)) {
+                    return OilChangeFormTheme.navy;
+                  }
+                  return OilChangeFormTheme.secondaryText(context);
+                }),
+              ),
+            ),
+          ],
+        ),
+        for (final (text, color) in notes)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 3, start: 4),
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: color,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 /// وحدة بيع ظاهرة تحت سطر السلة (لتر أو عبوة الزيت/الهيدروليك).
 class _SaleUnit {
   const _SaleUnit({
@@ -1354,6 +1751,8 @@ class _SaleUnit {
 class _PhoneCheckoutSheet extends StatefulWidget {
   const _PhoneCheckoutSheet({
     required this.totalFils,
+    this.subtotalFils = 0,
+    this.discountFils = 0,
     required this.customerName,
     required this.customerFocus,
     required this.customerLinked,
@@ -1366,6 +1765,8 @@ class _PhoneCheckoutSheet extends StatefulWidget {
   });
 
   final int totalFils;
+  final int subtotalFils;
+  final int discountFils;
   final TextEditingController customerName;
   final FocusNode customerFocus;
   final bool customerLinked;
@@ -1491,6 +1892,22 @@ class _PhoneCheckoutSheetState extends State<_PhoneCheckoutSheet> {
                   ),
                 ),
                 const SizedBox(height: 8),
+                if (widget.discountFils > 0) ...[
+                  _MoneyRow(
+                    label: 'المجموع',
+                    value: IraqiCurrencyFormat.formatIqd(
+                      IqdMoney.fromFils(widget.subtotalFils),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  _MoneyRow(
+                    label: 'الخصم',
+                    value:
+                        '- ${IraqiCurrencyFormat.formatIqd(IqdMoney.fromFils(widget.discountFils))}',
+                    valueColor: OilChangeLogStitchMetrics.error,
+                  ),
+                  const SizedBox(height: 4),
+                ],
                 _MoneyRow(label: 'المبلغ', value: totalLabel, emphasis: true),
                 const SizedBox(height: 12),
                 SegmentedButton<bool>(

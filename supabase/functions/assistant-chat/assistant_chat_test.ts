@@ -95,11 +95,12 @@ Deno.test('every eval-case tool is defined', () => {
     'prepare_oil_card', 'prepare_car_wash', 'prepare_customer', 'prepare_product', 'prepare_expense', 'prepare_direct_sale',
     'propose_price_change', 'propose_stock_adjust', 'reorder_suggest', 'ui_describe', 'ui_navigate', 'ui_highlight',
     'ui_guide', 'ui_start_tour', 'my_performance', 'setup_status',
-    'propose_product_deactivate', 'propose_bulk_hide_products', 'propose_stock_transfer', 'propose_debt_payment', 'propose_purchase_cost',
+    'propose_product_deactivate', 'propose_bulk_hide_products', 'propose_products_export', 'propose_stock_transfer', 'propose_debt_payment', 'propose_purchase_cost',
     'propose_product_edit', 'propose_product_reactivate', 'undo_last_action', 'settings_get', 'propose_setting_change', 'open_entity',
     'campaign_status', 'campaign_audience', 'propose_campaign', 'propose_campaign_control', 'propose_campaign_template',
     'whatsapp_texts_status', 'propose_card_layout', 'propose_custom_text', 'propose_template_choice',
-    'car_record_link', 'propose_car_sticker']) {
+    'car_record_link', 'propose_car_sticker', 'propose_sticker_calibration',
+    'propose_barcode_labels', 'propose_barcode_label_setup']) {
     assert(n in TOOL_DEFS, n);
   }
 });

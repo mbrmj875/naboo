@@ -80,6 +80,7 @@ import '../../verticals/oil_change/screens/oil_change_form_screen.dart';
 import '../../verticals/oil_change/screens/oil_change_hub_screen.dart';
 import '../../verticals/oil_change/screens/oil_change_services_screen.dart';
 import '../../verticals/oil_change/screens/oil_change_whatsapp_connect_screen.dart';
+import '../../widgets/seasonal/seasonal_greeting_gate.dart';
 
 class OwnerDashboardScreen extends StatefulWidget {
   const OwnerDashboardScreen({super.key});
@@ -1177,6 +1178,11 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
 
   @override
   Widget build(BuildContext context) {
+    // تهنئة المناسبة على لوحة المالك فقط (أيقونة المناسبات، م4).
+    return SeasonalGreetingGate(child: _buildDashboard(context));
+  }
+
+  Widget _buildDashboard(BuildContext context) {
     return DoubleBackToExitScope(
       child: Consumer<OwnerCommandCenterProvider>(
       builder: (context, center, _) {

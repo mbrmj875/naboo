@@ -19,6 +19,7 @@ import '../../guides/guide_anchor.dart';
 import 'add_product_screen.dart';
 import 'barcode_labels_screen.dart';
 import 'bulk/product_bulk_ui.dart';
+import 'export/products_export_sheet.dart';
 import 'bulk/product_selection.dart';
 import 'product_edit_screen.dart';
 
@@ -271,7 +272,10 @@ class _InventoryProductsScreenState extends State<InventoryProductsScreen>
       vsync: this,
       duration: const Duration(milliseconds: 220),
     );
-    _expandAnim = CurvedAnimation(parent: _animCtrl, curve: Curves.easeOutCubic);
+    _expandAnim = CurvedAnimation(
+      parent: _animCtrl,
+      curve: Curves.easeOutCubic,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final bridge = context.read<GlobalBarcodeRouteBridge>();
       _barcodeBridge = bridge;
@@ -356,6 +360,41 @@ class _InventoryProductsScreenState extends State<InventoryProductsScreen>
     });
   }
 
+  /// طباعة/تصدير المحدد بترتيب القائمة (docs/specs/products_export_plan_ar.md).
+  Future<void> _exportSelected() async {
+    if (_sel.isEmpty) return;
+    final prov = context.read<InventoryProductsProvider>();
+    final all = _sel.allMatching;
+    final order = [
+      for (final p in prov.items)
+        if ((p['id'] as num?) != null) (p['id'] as num).toInt(),
+    ];
+    await showProductsExportSheet(
+      context,
+      count: _sel.count(prov.matchedTotal),
+      scopeLabel: 'المحدد',
+      resolveIds: () async {
+        final ids = await _sel.resolve(prov.matchingIds);
+        if (all) return ids;
+        // المحدد يدوياً بترتيب القائمة لا بترتيب النقر.
+        final rank = {for (var i = 0; i < order.length; i++) order[i]: i};
+        ids.sort((a, b) => (rank[a] ?? 1 << 30).compareTo(rank[b] ?? 1 << 30));
+        return ids;
+      },
+    );
+  }
+
+  /// بلا تحديد: كل ما يطابق البحث والتصفية الحالية.
+  Future<void> _exportAllMatching() async {
+    final prov = context.read<InventoryProductsProvider>();
+    await showProductsExportSheet(
+      context,
+      count: prov.matchedTotal,
+      scopeLabel: 'القائمة الحالية',
+      resolveIds: prov.matchingIds,
+    );
+  }
+
   /// حذف المحدد (أو استرجاعه في تصفية «معطّل») مع التأكيد والتراجع.
   Future<void> _runBulkAction() async {
     if (_bulkBusy || _sel.isEmpty) return;
@@ -432,370 +471,408 @@ class _InventoryProductsScreenState extends State<InventoryProductsScreen>
     final text2 = _isDark ? Colors.white70 : _kText2;
     final border = _isDark ? AppGlass.stroke : _kBorder;
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: bg,
-        appBar: _sel.active
-            ? ProductSelectionBar(
-                selected: _sel.count(
-                  context.watch<InventoryProductsProvider>().matchedTotal,
-                ),
-                matchedTotal:
-                    context.watch<InventoryProductsProvider>().matchedTotal,
-                allChecked: _sel.allChecked(
-                  context.watch<InventoryProductsProvider>().matchedTotal,
-                ),
-                showingHidden:
-                    context.watch<InventoryProductsProvider>().showingHidden,
-                busy: _bulkBusy,
-                onClose: _exitSelection,
-                onToggleAll: _toggleSelectAll,
-                onAction: () => unawaited(_runBulkAction()),
-              )
-            : AppBar(
+    return PopScope(
+      // زر الرجوع في الهاتف يلغي التحديد أولاً بدل أن يغلق الشاشة.
+      canPop: !_sel.active,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _sel.active) _exitSelection();
+      },
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
           backgroundColor: bg,
-          foregroundColor: text1,
-          elevation: 0,
-          iconTheme: IconThemeData(color: text1),
-          actionsIconTheme: const IconThemeData(color: AppColors.accentGold),
-          title: GuideAnchor(
-            id: OilGuideAnchors.productListTitle,
-            child: Text(
-              'إدارة المنتجات',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: text1,
-              ),
-            ),
-          ),
-          actions: [
-            PopupMenuButton<String>(
-              tooltip: 'المزيد',
-              icon: const Icon(Icons.more_horiz_rounded, color: AppColors.accentGold),
-              onSelected: (v) async {
-                if (v == 'print_barcodes') {
-                  await Navigator.push<void>(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const BarcodeLabelsScreen(),
-                    ),
-                  );
-                }
-              },
-              itemBuilder: (_) => const [
-                PopupMenuItem(
-                  value: 'print_barcodes',
-                  child: Row(
-                    children: [
-                      Icon(Icons.qr_code_rounded, size: 18),
-                      SizedBox(width: 10),
-                      Text('طباعة ملصقات باركود'),
-                    ],
+          appBar: _sel.active
+              ? ProductSelectionBar(
+                  selected: _sel.count(
+                    context.watch<InventoryProductsProvider>().matchedTotal,
                   ),
-                ),
-              ],
-            ),
-            if (!layout.isNarrowWidth) const SizedBox(width: 4),
-            if (!layout.isNarrowWidth)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: 12),
-                child: GuideAnchor(
-                  id: OilGuideAnchors.productListAddCta,
-                  child: ElevatedButton.icon(
-                  onPressed: () async {
-                    final products = context.read<InventoryProductsProvider>();
-                    final messenger = ScaffoldMessenger.of(context);
-                    final saved = await Navigator.push<bool>(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const AddProductScreen(),
-                      ),
-                    );
-                    if (!mounted) return;
-                    if (saved == true) {
-                      await products.refresh();
-                      if (!mounted) return;
-                      messenger.showSnackBar(
-                        const SnackBar(
-                          content: Text('تم حفظ المنتج وتحديث القائمة'),
-                          backgroundColor: _kGreen,
-                          behavior: SnackBarBehavior.floating,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.zero,
-                          ),
-                          margin: EdgeInsets.all(16),
-                        ),
-                      );
-                    }
-                  },
-                  icon: const Icon(Icons.add_rounded, size: 16),
-                  label: const Text(
-                    '+ منتج جديد',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                  matchedTotal: context
+                      .watch<InventoryProductsProvider>()
+                      .matchedTotal,
+                  allChecked: _sel.allChecked(
+                    context.watch<InventoryProductsProvider>().matchedTotal,
                   ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.accentGold,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    elevation: 0,
-                  ),
-                ),
-                ),
-              )
-            else
-              GuideAnchor(
-                id: OilGuideAnchors.productListAddCta,
-                child: IconButton(
-                  tooltip: 'منتج جديد',
-                  icon: const Icon(
-                    Icons.add_circle_rounded,
+                  showingHidden: context
+                      .watch<InventoryProductsProvider>()
+                      .showingHidden,
+                  busy: _bulkBusy,
+                  onClose: _exitSelection,
+                  onToggleAll: _toggleSelectAll,
+                  onAction: () => unawaited(_runBulkAction()),
+                  onExport: () => unawaited(_exportSelected()),
+                )
+              : AppBar(
+                  backgroundColor: bg,
+                  foregroundColor: text1,
+                  elevation: 0,
+                  iconTheme: IconThemeData(color: text1),
+                  actionsIconTheme: const IconThemeData(
                     color: AppColors.accentGold,
                   ),
-                  onPressed: () {
+                  title: GuideAnchor(
+                    id: OilGuideAnchors.productListTitle,
+                    child: Text(
+                      'إدارة المنتجات',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 17,
+                        color: text1,
+                      ),
+                    ),
+                  ),
+                  actions: [
+                    PopupMenuButton<String>(
+                      tooltip: 'المزيد',
+                      icon: const Icon(
+                        Icons.more_horiz_rounded,
+                        color: AppColors.accentGold,
+                      ),
+                      onSelected: (v) async {
+                        if (v == 'export_list') {
+                          await _exportAllMatching();
+                          return;
+                        }
+                        if (v == 'print_barcodes') {
+                          await Navigator.push<void>(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const BarcodeLabelsScreen(),
+                            ),
+                          );
+                        }
+                      },
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(
+                          value: 'export_list',
+                          child: Row(
+                            children: [
+                              Icon(Icons.print_rounded, size: 18),
+                              SizedBox(width: 10),
+                              Text('طباعة / تصدير القائمة'),
+                            ],
+                          ),
+                        ),
+                        PopupMenuItem(
+                          value: 'print_barcodes',
+                          child: Row(
+                            children: [
+                              Icon(Icons.qr_code_rounded, size: 18),
+                              SizedBox(width: 10),
+                              Text('طباعة ملصقات باركود'),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (!layout.isNarrowWidth) const SizedBox(width: 4),
+                    if (!layout.isNarrowWidth)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 12),
+                        child: GuideAnchor(
+                          id: OilGuideAnchors.productListAddCta,
+                          child: ElevatedButton.icon(
+                            onPressed: () async {
+                              final products = context
+                                  .read<InventoryProductsProvider>();
+                              final messenger = ScaffoldMessenger.of(context);
+                              final saved = await Navigator.push<bool>(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const AddProductScreen(),
+                                ),
+                              );
+                              if (!mounted) return;
+                              if (saved == true) {
+                                await products.refresh();
+                                if (!mounted) return;
+                                messenger.showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'تم حفظ المنتج وتحديث القائمة',
+                                    ),
+                                    backgroundColor: _kGreen,
+                                    behavior: SnackBarBehavior.floating,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.zero,
+                                    ),
+                                    margin: EdgeInsets.all(16),
+                                  ),
+                                );
+                              }
+                            },
+                            icon: const Icon(Icons.add_rounded, size: 16),
+                            label: const Text(
+                              '+ منتج جديد',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.accentGold,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 8,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              elevation: 0,
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      GuideAnchor(
+                        id: OilGuideAnchors.productListAddCta,
+                        child: IconButton(
+                          tooltip: 'منتج جديد',
+                          icon: const Icon(
+                            Icons.add_circle_rounded,
+                            color: AppColors.accentGold,
+                          ),
+                          onPressed: () {
+                            Navigator.push<void>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const AddProductScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+          body: Shortcuts(
+            shortcuts: const {
+              SingleActivator(LogicalKeyboardKey.keyN, control: true):
+                  _AddProductShortcut(),
+              SingleActivator(LogicalKeyboardKey.keyF, control: true):
+                  _FocusSearchShortcut(),
+              SingleActivator(LogicalKeyboardKey.escape): _DismissShortcut(),
+              SingleActivator(LogicalKeyboardKey.keyA, control: true):
+                  _SelectAllShortcut(),
+              SingleActivator(LogicalKeyboardKey.delete): _BulkDeleteShortcut(),
+            },
+            child: Actions(
+              actions: <Type, Action<Intent>>{
+                _SelectAllShortcut: _SelectionKeyAction<_SelectAllShortcut>(
+                  () => _sel.active,
+                  () {
+                    final total = context
+                        .read<InventoryProductsProvider>()
+                        .matchedTotal;
+                    if (!_sel.allChecked(total)) setState(_sel.selectAll);
+                  },
+                ),
+                _BulkDeleteShortcut: _SelectionKeyAction<_BulkDeleteShortcut>(
+                  () => _sel.active && !_sel.isEmpty && !_bulkBusy,
+                  () => unawaited(_runBulkAction()),
+                ),
+                _AddProductShortcut: CallbackAction<_AddProductShortcut>(
+                  onInvoke: (_) {
                     Navigator.push<void>(
                       context,
                       MaterialPageRoute(
                         builder: (_) => const AddProductScreen(),
                       ),
                     );
+                    return null;
                   },
                 ),
-              ),
-          ],
-        ),
-        body: Shortcuts(
-          shortcuts: const {
-            SingleActivator(LogicalKeyboardKey.keyN, control: true):
-                _AddProductShortcut(),
-            SingleActivator(LogicalKeyboardKey.keyF, control: true):
-                _FocusSearchShortcut(),
-            SingleActivator(LogicalKeyboardKey.escape): _DismissShortcut(),
-            SingleActivator(LogicalKeyboardKey.keyA, control: true):
-                _SelectAllShortcut(),
-            SingleActivator(LogicalKeyboardKey.delete): _BulkDeleteShortcut(),
-          },
-          child: Actions(
-            actions: <Type, Action<Intent>>{
-              _SelectAllShortcut: _SelectionKeyAction<_SelectAllShortcut>(
-                () => _sel.active,
-                () {
-                  final total =
-                      context.read<InventoryProductsProvider>().matchedTotal;
-                  if (!_sel.allChecked(total)) setState(_sel.selectAll);
-                },
-              ),
-              _BulkDeleteShortcut: _SelectionKeyAction<_BulkDeleteShortcut>(
-                () => _sel.active && !_sel.isEmpty && !_bulkBusy,
-                () => unawaited(_runBulkAction()),
-              ),
-              _AddProductShortcut: CallbackAction<_AddProductShortcut>(
-                onInvoke: (_) {
-                  Navigator.push<void>(
-                    context,
-                    MaterialPageRoute(builder: (_) => const AddProductScreen()),
-                  );
-                  return null;
-                },
-              ),
-              _FocusSearchShortcut: CallbackAction<_FocusSearchShortcut>(
-                onInvoke: (_) {
-                  _keywordFn.requestFocus();
-                  return null;
-                },
-              ),
-              _DismissShortcut: CallbackAction<_DismissShortcut>(
-                onInvoke: (_) {
-                  if (_sel.active) {
-                    _exitSelection();
+                _FocusSearchShortcut: CallbackAction<_FocusSearchShortcut>(
+                  onInvoke: (_) {
+                    _keywordFn.requestFocus();
                     return null;
-                  }
-                  if (_keyword.text.isNotEmpty) {
-                    _keyword.clear();
-                  } else {
-                    _barcode.clear();
-                  }
-                  _keywordDebounce?.cancel();
-                  _barcodeDebounce?.cancel();
-                  _pushFiltersToProvider();
-                  FocusManager.instance.primaryFocus?.unfocus();
-                  return null;
-                },
-              ),
-            },
-            child: Consumer<InventoryProductsProvider>(
-              builder: (context, provider, _) {
-                final filtered = provider.items;
-                final matched = provider.matchedTotal;
-                final catalogTotal = provider.catalogTotal;
-                return NotificationListener<ScrollNotification>(
-                  onNotification: (n) {
-                    if (!provider.hasMore) return false;
-                    if (provider.isLoadingMore) return false;
-                    if (n.metrics.pixels >= n.metrics.maxScrollExtent - 420) {
-                      unawaited(provider.loadMore());
-                    }
-                    return false;
                   },
-                  child: CustomScrollView(
-                    slivers: [
-                      SliverToBoxAdapter(
-                        child: _SearchCard(
-                          keyword: _keyword,
-                          keywordFn: _keywordFn,
-                          barcode: _barcode,
-                          prodCode: _prodCode,
-                          priceFrom: _priceFrom,
-                          priceTo: _priceTo,
-                          category: _category,
-                          brand: _brand,
-                          categoryItems: _categoryItems,
-                          brandItems: _brandItems,
-                          status: _status,
-                          advanced: _advanced,
-                          expandAnim: _expandAnim,
-                          surface: surface,
-                          text1: text1,
-                          text2: text2,
-                          border: border,
-                          isDark: _isDark,
-                          keywordSearching: provider.isLoading,
-                          showClearFiltersChip: _hasAnyFilter,
-                          activeFiltersCount: _activeFilterCount(),
-                          onKeywordChanged: () {
-                            if (mounted) setState(() {});
-                            _scheduleKeywordDebounced();
-                          },
-                          onKeywordSubmitImmediate:
-                              _applyKeywordImmediateFromEnter,
-                          onCategoryChanged: (v) {
-                            setState(() => _category = v);
-                            _pushFiltersToProvider();
-                          },
-                          onBrandChanged: (v) {
-                            setState(() => _brand = v);
-                            _pushFiltersToProvider();
-                          },
-                          onStatusChanged: (v) {
-                            setState(() => _status = v);
-                            _pushFiltersToProvider();
-                          },
-                          onClear: _clearFilters,
-                          onToggleAdvanced: _toggleAdvanced,
-                        ),
-                      ),
-                      SliverToBoxAdapter(
-                        child: _ResultsHeader(
-                          onSelect: _startSelection,
-                          shownCount: filtered.length,
-                          matchedTotal: matched,
-                          catalogTotal: catalogTotal,
-                          sortBy: _sortBy,
-                          sortAscending: _sortAscending,
-                          surface: surface,
-                          text1: text1,
-                          text2: text2,
-                          border: border,
-                          isDark: _isDark,
-                          onSortChanged: (v) {
-                            setState(() => _sortBy = v);
-                            _pushFiltersToProvider();
-                          },
-                          onSortDirectionToggle: () {
-                            setState(() => _sortAscending = !_sortAscending);
-                            _pushFiltersToProvider();
-                          },
-                        ),
-                      ),
-                      if (filtered.isEmpty && provider.isLoading)
-                        SliverPadding(
-                          padding: EdgeInsetsDirectional.fromSTEB(
-                            layout.pageHorizontalGap,
-                            10,
-                            layout.pageHorizontalGap,
-                            24,
-                          ),
-                          sliver: SliverLayoutBuilder(
-                            builder: (context, c) {
-                              final n = _gridCrossAxisCountForWidth(
-                                c.crossAxisExtent,
-                              );
-                              return SliverGrid(
-                                gridDelegate:
-                                    SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: n,
-                                  mainAxisSpacing: 10,
-                                  crossAxisSpacing: 10,
-                                  childAspectRatio: 1.0,
-                                ),
-                            delegate: SliverChildBuilderDelegate(
-                                  (context, i) => _ProductCardSkeleton(
-                                  surface: surface,
-                                  border: border,
-                                  text2: text2,
-                                ),
-                                  childCount: n * 2,
-                              ),
-                              );
-                            },
-                          ),
-                        )
-                      else if (filtered.isEmpty)
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: _ProductsEmptyBlock(
+                ),
+                _DismissShortcut: CallbackAction<_DismissShortcut>(
+                  onInvoke: (_) {
+                    if (_sel.active) {
+                      _exitSelection();
+                      return null;
+                    }
+                    if (_keyword.text.isNotEmpty) {
+                      _keyword.clear();
+                    } else {
+                      _barcode.clear();
+                    }
+                    _keywordDebounce?.cancel();
+                    _barcodeDebounce?.cancel();
+                    _pushFiltersToProvider();
+                    FocusManager.instance.primaryFocus?.unfocus();
+                    return null;
+                  },
+                ),
+              },
+              child: Consumer<InventoryProductsProvider>(
+                builder: (context, provider, _) {
+                  final filtered = provider.items;
+                  final matched = provider.matchedTotal;
+                  final catalogTotal = provider.catalogTotal;
+                  return NotificationListener<ScrollNotification>(
+                    onNotification: (n) {
+                      if (!provider.hasMore) return false;
+                      if (provider.isLoadingMore) return false;
+                      if (n.metrics.pixels >= n.metrics.maxScrollExtent - 420) {
+                        unawaited(provider.loadMore());
+                      }
+                      return false;
+                    },
+                    child: CustomScrollView(
+                      slivers: [
+                        SliverToBoxAdapter(
+                          child: _SearchCard(
+                            keyword: _keyword,
+                            keywordFn: _keywordFn,
+                            barcode: _barcode,
+                            prodCode: _prodCode,
+                            priceFrom: _priceFrom,
+                            priceTo: _priceTo,
+                            category: _category,
+                            brand: _brand,
+                            categoryItems: _categoryItems,
+                            brandItems: _brandItems,
+                            status: _status,
+                            advanced: _advanced,
+                            expandAnim: _expandAnim,
+                            surface: surface,
+                            text1: text1,
+                            text2: text2,
+                            border: border,
                             isDark: _isDark,
-                            catalogTotal: catalogTotal,
-                            matchedTotal: matched,
-                            onClearFilters: _clearFilters,
-                            onAddFirst: () {
-                              Navigator.push<void>(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const AddProductScreen(),
-                                ),
-                              );
+                            keywordSearching: provider.isLoading,
+                            showClearFiltersChip: _hasAnyFilter,
+                            activeFiltersCount: _activeFilterCount(),
+                            onKeywordChanged: () {
+                              if (mounted) setState(() {});
+                              _scheduleKeywordDebounced();
                             },
-                          ),
-                        )
-                      else
-                        SliverPadding(
-                          padding: EdgeInsetsDirectional.fromSTEB(
-                            layout.pageHorizontalGap,
-                            10,
-                            layout.pageHorizontalGap,
-                            80,
-                          ),
-                          sliver: _ProductGridSliver(
-                            products: filtered,
-                            select: _CardSelect(
-                              active: _sel.active,
-                              isSelected: _sel.isSelected,
-                              onToggle: _toggleSelected,
-                              onStart: _startSelection,
-                            ),
-                            isLoadingMore: provider.isLoadingMore,
-                                    surface: surface,
-                                    text1: text1,
-                                    text2: text2,
-                                    border: border,
-                                    isDark: _isDark,
+                            onKeywordSubmitImmediate:
+                                _applyKeywordImmediateFromEnter,
+                            onCategoryChanged: (v) {
+                              setState(() => _category = v);
+                              _pushFiltersToProvider();
+                            },
+                            onBrandChanged: (v) {
+                              setState(() => _brand = v);
+                              _pushFiltersToProvider();
+                            },
+                            onStatusChanged: (v) {
+                              setState(() => _status = v);
+                              _pushFiltersToProvider();
+                            },
+                            onClear: _clearFilters,
+                            onToggleAdvanced: _toggleAdvanced,
                           ),
                         ),
-                    ],
+                        SliverToBoxAdapter(
+                          child: _ResultsHeader(
+                            onSelect: _startSelection,
+                            shownCount: filtered.length,
+                            matchedTotal: matched,
+                            catalogTotal: catalogTotal,
+                            sortBy: _sortBy,
+                            sortAscending: _sortAscending,
+                            surface: surface,
+                            text1: text1,
+                            text2: text2,
+                            border: border,
+                            isDark: _isDark,
+                            onSortChanged: (v) {
+                              setState(() => _sortBy = v);
+                              _pushFiltersToProvider();
+                            },
+                            onSortDirectionToggle: () {
+                              setState(() => _sortAscending = !_sortAscending);
+                              _pushFiltersToProvider();
+                            },
+                          ),
+                        ),
+                        if (filtered.isEmpty && provider.isLoading)
+                          SliverPadding(
+                            padding: EdgeInsetsDirectional.fromSTEB(
+                              layout.pageHorizontalGap,
+                              10,
+                              layout.pageHorizontalGap,
+                              24,
+                            ),
+                            sliver: SliverLayoutBuilder(
+                              builder: (context, c) {
+                                final n = _gridCrossAxisCountForWidth(
+                                  c.crossAxisExtent,
+                                );
+                                return SliverGrid(
+                                  gridDelegate:
+                                      SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: n,
+                                        mainAxisSpacing: 10,
+                                        crossAxisSpacing: 10,
+                                        childAspectRatio: 1.0,
+                                      ),
+                                  delegate: SliverChildBuilderDelegate(
+                                    (context, i) => _ProductCardSkeleton(
+                                      surface: surface,
+                                      border: border,
+                                      text2: text2,
+                                    ),
+                                    childCount: n * 2,
                                   ),
                                 );
                               },
                             ),
+                          )
+                        else if (filtered.isEmpty)
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: _ProductsEmptyBlock(
+                              isDark: _isDark,
+                              catalogTotal: catalogTotal,
+                              matchedTotal: matched,
+                              onClearFilters: _clearFilters,
+                              onAddFirst: () {
+                                Navigator.push<void>(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const AddProductScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+                          )
+                        else
+                          SliverPadding(
+                            padding: EdgeInsetsDirectional.fromSTEB(
+                              layout.pageHorizontalGap,
+                              10,
+                              layout.pageHorizontalGap,
+                              80,
+                            ),
+                            sliver: _ProductGridSliver(
+                              products: filtered,
+                              select: _CardSelect(
+                                active: _sel.active,
+                                isSelected: _sel.isSelected,
+                                onToggle: _toggleSelected,
+                                onStart: _startSelection,
+                              ),
+                              isLoadingMore: provider.isLoadingMore,
+                              surface: surface,
+                              text1: text1,
+                              text2: text2,
+                              border: border,
+                              isDark: _isDark,
+                            ),
                           ),
-                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -837,28 +914,25 @@ class _ProductGridSliver extends StatelessWidget {
             crossAxisSpacing: 10,
             childAspectRatio: 1.0,
           ),
-          delegate: SliverChildBuilderDelegate(
-            (context, i) {
-              if (i >= products.length) {
-                return const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(20),
-                    child: CircularProgressIndicator(),
-                  ),
-                );
-              }
-              return _ProductCard(
-                product: products[i],
-                select: select,
-                surface: surface,
-                text1: text1,
-                text2: text2,
-                border: border,
-                isDark: isDark,
+          delegate: SliverChildBuilderDelegate((context, i) {
+            if (i >= products.length) {
+              return const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(20),
+                  child: CircularProgressIndicator(),
+                ),
               );
-            },
-            childCount: products.length + (isLoadingMore ? 1 : 0),
-          ),
+            }
+            return _ProductCard(
+              product: products[i],
+              select: select,
+              surface: surface,
+              text1: text1,
+              text2: text2,
+              border: border,
+              isDark: isDark,
+            );
+          }, childCount: products.length + (isLoadingMore ? 1 : 0)),
         );
       },
     );
@@ -951,7 +1025,9 @@ class _SearchCard extends StatelessWidget {
         color: surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isDark ? AppColors.accentGold.withValues(alpha: 0.3) : AppColors.accentGold.withValues(alpha: 0.5),
+          color: isDark
+              ? AppColors.accentGold.withValues(alpha: 0.3)
+              : AppColors.accentGold.withValues(alpha: 0.5),
           width: 1.5,
         ),
         boxShadow: isDark
@@ -960,7 +1036,7 @@ class _SearchCard extends StatelessWidget {
                   color: AppGlass.goldGlow,
                   blurRadius: 12,
                   spreadRadius: -2,
-                )
+                ),
               ]
             : [
                 BoxShadow(
@@ -1103,60 +1179,67 @@ class _SearchCard extends StatelessWidget {
         return SizedBox(
           height: 40,
           child: TextField(
-                controller: keyword,
-                focusNode: keywordFn,
-                keyboardType: TextInputType.text,
-                textAlign: TextAlign.right,
-                textDirection: TextDirection.rtl,
-                textInputAction: TextInputAction.search,
-                style: TextStyle(fontSize: 13, color: text1),
-                onChanged: (_) => onKeywordChanged(),
-                onSubmitted: (_) => onKeywordSubmitImmediate(),
-                decoration: InputDecoration(
-                  hintText: 'ادخل الاسم أو الكود أو الباركود',
-                  hintStyle: TextStyle(fontSize: 12, color: text2),
-                  filled: true,
-                  fillColor: fill,
-                  isDense: true,
-                  prefixIcon: keywordSearching
-                      ? Padding(
-                          padding: const EdgeInsets.all(11),
-                          child: SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: text2.withValues(alpha: 0.7),
-                            ),
-                          ),
-                        )
-                      : Icon(Icons.search_rounded, size: 16, color: text2),
-                  suffixIcon: val.text.isNotEmpty
-                      ? IconButton(
-                          tooltip: 'مسح',
-                          padding: EdgeInsets.zero,
-                          onPressed: () {
-                            keyword.clear();
-                            onKeywordChanged();
-                          },
-                          icon: const Icon(Icons.clear_rounded, size: 18),
-                        )
-                      : null,
-                  contentPadding: const EdgeInsetsDirectional.only(
-                    start: 8,
-                    end: 8,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: isDark ? AppColors.accentGold.withValues(alpha: 0.1) : border),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.accentGold, width: 1.5),
-                  ),
+            controller: keyword,
+            focusNode: keywordFn,
+            keyboardType: TextInputType.text,
+            textAlign: TextAlign.right,
+            textDirection: TextDirection.rtl,
+            textInputAction: TextInputAction.search,
+            style: TextStyle(fontSize: 13, color: text1),
+            onChanged: (_) => onKeywordChanged(),
+            onSubmitted: (_) => onKeywordSubmitImmediate(),
+            decoration: InputDecoration(
+              hintText: 'ادخل الاسم أو الكود أو الباركود',
+              hintStyle: TextStyle(fontSize: 12, color: text2),
+              filled: true,
+              fillColor: fill,
+              isDense: true,
+              prefixIcon: keywordSearching
+                  ? Padding(
+                      padding: const EdgeInsets.all(11),
+                      child: SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: text2.withValues(alpha: 0.7),
+                        ),
+                      ),
+                    )
+                  : Icon(Icons.search_rounded, size: 16, color: text2),
+              suffixIcon: val.text.isNotEmpty
+                  ? IconButton(
+                      tooltip: 'مسح',
+                      padding: EdgeInsets.zero,
+                      onPressed: () {
+                        keyword.clear();
+                        onKeywordChanged();
+                      },
+                      icon: const Icon(Icons.clear_rounded, size: 18),
+                    )
+                  : null,
+              contentPadding: const EdgeInsetsDirectional.only(
+                start: 8,
+                end: 8,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color: isDark
+                      ? AppColors.accentGold.withValues(alpha: 0.1)
+                      : border,
                 ),
               ),
-            );
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(
+                  color: AppColors.accentGold,
+                  width: 1.5,
+                ),
+              ),
+            ),
+          ),
+        );
       },
     );
   }
@@ -1220,7 +1303,11 @@ class _SearchCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
             color: fill,
-            border: Border.all(color: isDark ? AppColors.accentGold.withValues(alpha: 0.2) : border),
+            border: Border.all(
+              color: isDark
+                  ? AppColors.accentGold.withValues(alpha: 0.2)
+                  : border,
+            ),
             borderRadius: BorderRadius.circular(12),
           ),
           child: DropdownButtonHideUnderline(
@@ -1333,11 +1420,18 @@ class _SearchCard extends StatelessWidget {
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: isDark ? AppColors.accentGold.withValues(alpha: 0.2) : border),
+                borderSide: BorderSide(
+                  color: isDark
+                      ? AppColors.accentGold.withValues(alpha: 0.2)
+                      : border,
+                ),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: AppColors.accentGold, width: 1.5),
+                borderSide: const BorderSide(
+                  color: AppColors.accentGold,
+                  width: 1.5,
+                ),
               ),
             ),
           ),
@@ -1475,15 +1569,26 @@ class _SearchFieldCore extends StatelessWidget {
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: isDark ? AppColors.accentGold.withValues(alpha: 0.2) : border),
+                borderSide: BorderSide(
+                  color: isDark
+                      ? AppColors.accentGold.withValues(alpha: 0.2)
+                      : border,
+                ),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: isDark ? AppColors.accentGold.withValues(alpha: 0.2) : border),
+                borderSide: BorderSide(
+                  color: isDark
+                      ? AppColors.accentGold.withValues(alpha: 0.2)
+                      : border,
+                ),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: AppColors.accentGold, width: 1.5),
+                borderSide: const BorderSide(
+                  color: AppColors.accentGold,
+                  width: 1.5,
+                ),
               ),
             ),
           ),
@@ -1538,7 +1643,11 @@ class _SearchDropdownCore extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
             color: fill,
-            border: Border.all(color: isDark ? AppColors.accentGold.withValues(alpha: 0.2) : border),
+            border: Border.all(
+              color: isDark
+                  ? AppColors.accentGold.withValues(alpha: 0.2)
+                  : border,
+            ),
             borderRadius: BorderRadius.circular(12),
           ),
           child: DropdownButtonHideUnderline(
@@ -1631,7 +1740,11 @@ class _AutocompletePick extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
             color: fill,
-            border: Border.all(color: isDark ? AppColors.accentGold.withValues(alpha: 0.2) : border),
+            border: Border.all(
+              color: isDark
+                  ? AppColors.accentGold.withValues(alpha: 0.2)
+                  : border,
+            ),
             borderRadius: BorderRadius.circular(12),
           ),
           alignment: AlignmentDirectional.centerEnd,
@@ -1733,7 +1846,9 @@ class _ResultsHeader extends StatelessWidget {
       decoration: BoxDecoration(
         color: surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isDark ? AppColors.accentGold.withValues(alpha: 0.3) : border),
+        border: Border.all(
+          color: isDark ? AppColors.accentGold.withValues(alpha: 0.3) : border,
+        ),
       ),
       child: LayoutBuilder(
         builder: (context, c) {
@@ -1747,7 +1862,11 @@ class _ResultsHeader extends StatelessWidget {
                 height: 32,
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 decoration: BoxDecoration(
-                  border: Border.all(color: isDark ? AppColors.accentGold.withValues(alpha: 0.2) : border),
+                  border: Border.all(
+                    color: isDark
+                        ? AppColors.accentGold.withValues(alpha: 0.2)
+                        : border,
+                  ),
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.06)
                       : const Color(0xFFF8FAFC),
@@ -1900,14 +2019,14 @@ class _ProductCardSkeleton extends StatelessWidget {
                 child: ColoredBox(
                   color: text2.withValues(alpha: 0.08),
                   child: Center(
-                child: Container(
+                    child: Container(
                       width: 40,
                       height: 40,
-                  decoration: BoxDecoration(
+                      decoration: BoxDecoration(
                         color: text2.withValues(alpha: 0.12),
+                      ),
+                    ),
                   ),
-                ),
-              ),
                 ),
               ),
               Expanded(
@@ -1920,16 +2039,16 @@ class _ProductCardSkeleton extends StatelessWidget {
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                height: 10,
+                    children: [
+                      Container(
+                        height: 10,
                         margin: const EdgeInsets.symmetric(horizontal: 8),
                         decoration: BoxDecoration(
                           color: text2.withValues(alpha: 0.2),
-              ),
+                        ),
                       ),
                       const SizedBox(height: 6),
-              Container(
+                      Container(
                         height: 9,
                         margin: const EdgeInsets.symmetric(horizontal: 20),
                         decoration: BoxDecoration(
@@ -2137,11 +2256,7 @@ class _InventoryProductThumb extends StatelessWidget {
         border: Border.all(color: border),
       ),
       child: Center(
-        child: Icon(
-          Icons.inventory_2_outlined,
-          size: 34,
-          color: iconMuted,
-        ),
+        child: Icon(Icons.inventory_2_outlined, size: 34, color: iconMuted),
       ),
     );
   }
@@ -2219,7 +2334,9 @@ class _ProductCardState extends State<_ProductCard> {
     final pid = (p['id'] as num?)?.toInt();
     if (pid == null) return;
     try {
-      final all = await ProductUnits.allBigUnits(await DatabaseHelper().database);
+      final all = await ProductUnits.allBigUnits(
+        await DatabaseHelper().database,
+      );
       final units = all[pid];
       if (!mounted || units == null || units.isEmpty) {
         if (mounted && _unitsText != null) setState(() => _unitsText = null);
@@ -2231,7 +2348,8 @@ class _ProductCardState extends State<_ProductCard> {
         qty,
         units: units,
         base: ProductUnits.baseName(
-            ((p['stockBaseKind'] as num?) ?? 0).toInt()),
+          ((p['stockBaseKind'] as num?) ?? 0).toInt(),
+        ),
       );
       if (mounted) setState(() => _unitsText = t);
     } catch (_) {}
@@ -2262,8 +2380,8 @@ class _ProductCardState extends State<_ProductCard> {
     _variantSumLoading = true;
     Future(() async {
       try {
-        final vars =
-            await ProductVariantsRepository.instance.getVariantsForProduct(pid);
+        final vars = await ProductVariantsRepository.instance
+            .getVariantsForProduct(pid);
         final sum = vars.fold<int>(
           0,
           (s, r) => s + ((r['quantity'] as num?)?.toInt() ?? 0),
@@ -2374,22 +2492,17 @@ class _ProductCardState extends State<_ProductCard> {
     final border2 = widget.isDark
         ? Colors.white.withValues(alpha: 0.12)
         : Colors.black.withValues(alpha: 0.10);
-    final textMuted =
-        widget.isDark ? Colors.white60 : const Color(0xFF64748B);
+    final textMuted = widget.isDark ? Colors.white60 : const Color(0xFF64748B);
     final stockColor = !track
         ? textMuted
         : effectiveQty <= 0
-            ? const Color(0xFFEF4444)
-            : (effectiveQty < 5
-                ? const Color(0xFFF59E0B)
-                : textMuted);
+        ? const Color(0xFFEF4444)
+        : (effectiveQty < 5 ? const Color(0xFFF59E0B) : textMuted);
     const priceTeal = Color(0xFF0D9488);
 
     final cardFill = widget.isDark
         ? Colors.white.withValues(alpha: outOfStock ? 0.02 : 0.04)
-        : (outOfStock
-            ? Colors.white.withValues(alpha: 0.55)
-            : Colors.white);
+        : (outOfStock ? Colors.white.withValues(alpha: 0.55) : Colors.white);
 
     final selected =
         widget.select.active && id != null && widget.select.isSelected(id);
@@ -2473,27 +2586,29 @@ class _ProductCardState extends State<_ProductCard> {
                       )
                     : _hover
                     ? (widget.isDark
-                        ? cardFill.withValues(alpha: 0.08)
-                        : (outOfStock
-                            ? const Color(0xFFF8FAFC)
-                            : const Color(0xFFF8FAFF)))
+                          ? cardFill.withValues(alpha: 0.08)
+                          : (outOfStock
+                                ? const Color(0xFFF8FAFC)
+                                : const Color(0xFFF8FAFF)))
                     : cardFill,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   width: selected ? 2 : 1,
                   color: selected || _hover
                       ? AppColors.accentGold
-                      : widget.isDark ? AppColors.accentGold.withValues(alpha: 0.15) : widget.border,
+                      : widget.isDark
+                      ? AppColors.accentGold.withValues(alpha: 0.15)
+                      : widget.border,
                 ),
                 boxShadow: widget.isDark
                     ? (_hover
-                        ? [
-                            BoxShadow(
-                              color: AppGlass.goldGlow,
-                              blurRadius: 16,
-                            )
-                          ]
-                        : null)
+                          ? [
+                              BoxShadow(
+                                color: AppGlass.goldGlow,
+                                blurRadius: 16,
+                              ),
+                            ]
+                          : null)
                     : [
                         BoxShadow(
                           color: Colors.black.withValues(
@@ -2514,7 +2629,7 @@ class _ProductCardState extends State<_ProductCard> {
                         child: _InventoryProductThumb(
                           product: p,
                           border: border2,
-                    isDark: widget.isDark,
+                          isDark: widget.isDark,
                           iconMuted: widget.text2.withValues(alpha: 0.55),
                         ),
                       ),
@@ -2547,42 +2662,42 @@ class _ProductCardState extends State<_ProductCard> {
                                 fontWeight: FontWeight.w700,
                                 color: stockColor,
                               );
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
                                   Text(
-                                          name,
+                                    name,
                                     maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
+                                    overflow: TextOverflow.ellipsis,
                                     textAlign: TextAlign.center,
                                     style: nameStyle,
                                   ),
                                   SizedBox(height: tight ? 2 : 3),
-                                      Text(
+                                  Text(
                                     priceLabel,
                                     maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
+                                    overflow: TextOverflow.ellipsis,
                                     textAlign: TextAlign.center,
                                     style: priceStyle,
                                   ),
-                            Expanded(
+                                  Expanded(
                                     child: Align(
                                       alignment: Alignment.bottomCenter,
                                       child: isService
                                           ? Container(
                                               padding:
                                                   const EdgeInsets.symmetric(
-                                                horizontal: 8,
-                                                vertical: 3,
-                                              ),
+                                                    horizontal: 8,
+                                                    vertical: 3,
+                                                  ),
                                               decoration: BoxDecoration(
                                                 color: widget.isDark
-                                                    ? const Color(0xFF0F172A)
-                                                        .withValues(
-                                                            alpha: 0.55)
-                                                    : const Color(0xFF2563EB)
-                                                        .withValues(
-                                                            alpha: 0.10),
+                                                    ? const Color(
+                                                        0xFF0F172A,
+                                                      ).withValues(alpha: 0.55)
+                                                    : const Color(
+                                                        0xFF2563EB,
+                                                      ).withValues(alpha: 0.10),
                                                 borderRadius:
                                                     BorderRadius.circular(999),
                                                 border: Border.all(
@@ -2591,10 +2706,10 @@ class _ProductCardState extends State<_ProductCard> {
                                                           alpha: 0.12,
                                                         )
                                                       : const Color(
-                                                              0xFF2563EB)
-                                                          .withValues(
-                                                              alpha: 0.22,
-                                                          ),
+                                                          0xFF2563EB,
+                                                        ).withValues(
+                                                          alpha: 0.22,
+                                                        ),
                                                 ),
                                               ),
                                               child: Text(
@@ -2607,9 +2722,7 @@ class _ProductCardState extends State<_ProductCard> {
                                                   fontWeight: FontWeight.w800,
                                                   color: widget.isDark
                                                       ? Colors.white70
-                                                      : const Color(
-                                                          0xFF1D4ED8,
-                                                        ),
+                                                      : const Color(0xFF1D4ED8),
                                                 ),
                                               ),
                                             )
@@ -2623,15 +2736,15 @@ class _ProductCardState extends State<_ProductCard> {
                                               style: stockStyle,
                                             ),
                                     ),
-                        ),
-                      ],
-                    );
+                                  ),
+                                ],
+                              );
                             },
                           ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                        ),
+                      ),
+                    ],
+                  ),
                   if (widget.select.active && id != null)
                     PositionedDirectional(
                       top: 6,
@@ -2639,43 +2752,44 @@ class _ProductCardState extends State<_ProductCard> {
                       child: ProductSelectCheck(selected: selected),
                     )
                   else
-                  PositionedDirectional(
-                    top: 4,
-                    start: 4,
-                    child: _OptionsBtn(
-                      isDark: widget.isDark,
-                      border: widget.border,
-                      isPinned: pinned,
-                      isActive: active,
-                      hasTogglePin: id != null,
-                      onMenuChoice: (v) => unawaited(_applyProductMenuChoice(v)),
+                    PositionedDirectional(
+                      top: 4,
+                      start: 4,
+                      child: _OptionsBtn(
+                        isDark: widget.isDark,
+                        border: widget.border,
+                        isPinned: pinned,
+                        isActive: active,
+                        hasTogglePin: id != null,
+                        onMenuChoice: (v) =>
+                            unawaited(_applyProductMenuChoice(v)),
+                      ),
                     ),
-                  ),
                   if (outOfStock)
                     PositionedDirectional(
                       top: 6,
-                                    end: 6,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
+                      end: 6,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
                           vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
+                        ),
+                        decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.72),
                           borderRadius: BorderRadius.circular(6),
-                                      ),
+                        ),
                         child: const Text(
-                                      'نفذ',
-                                      style: TextStyle(
+                          'نفذ',
+                          style: TextStyle(
                             color: Colors.white,
                             fontSize: 9.5,
-                                        fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
-                                ),
-                              ),
-                            ],
-                          ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -2707,7 +2821,9 @@ class _OptionsBtn extends StatelessWidget {
       width: 34,
       height: 34,
       decoration: BoxDecoration(
-        border: Border.all(color: isDark ? AppColors.accentGold.withValues(alpha: 0.2) : border),
+        border: Border.all(
+          color: isDark ? AppColors.accentGold.withValues(alpha: 0.2) : border,
+        ),
         borderRadius: BorderRadius.circular(8),
         color: isDark
             ? Colors.white.withValues(alpha: 0.05)

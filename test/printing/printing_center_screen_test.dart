@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:naboo/models/print_settings_data.dart';
+import 'package:naboo/printing/barcode_label.dart';
 import 'package:naboo/printing/car_sticker.dart';
 import 'package:naboo/printing/car_sticker_templates.dart';
 import 'package:naboo/printing/printing_center_screen.dart';
@@ -367,6 +368,45 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // ------------------------------------------------------- ملصق الباركود
+
+  for (final dark in [false, true]) {
+    for (final (label, size) in const [
+      ('360', Size(360, 3600)),
+      ('1280', Size(1280, 2400)),
+    ]) {
+      testWidgets(
+        'ملصق الباركود: بلا فيضان على $label ${dark ? 'داكن' : 'فاتح'}',
+        (tester) async {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+          SharedPreferences.setMockInitialValues({
+            'naboo.barcode_label_paper.v1': '{"w":40,"h":30,"row":2,"gap":2}',
+          });
+          final s = _FakeSettings();
+          await tester.pumpWidget(_host(s, dark: dark));
+          await settle(tester);
+          await tester.tap(find.text('ملصق الباركود'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(const ValueKey('label-printer-type')));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('شبكة: Wi-Fi أو كابل شبكة').last);
+          await tester.pumpAndSettle();
+          final custom = find.byKey(const ValueKey('barcode-size-custom'));
+          await tester.ensureVisible(custom);
+          await tester.tap(custom);
+          await tester.pumpAndSettle();
+          await settle(tester, 1500);
+          expect(tester.takeException(), isNull);
+          expect(find.byKey(const ValueKey('barcode-width')), findsOneWidget);
+          await shot(tester, 'barcode_${dark ? 'dark' : 'light'}_$label');
+        },
+      );
+    }
+  }
+
   // ------------------------------------------------------- ملصق السيارة
 
   for (final dark in [false, true]) {
@@ -493,5 +533,51 @@ void main() {
     expect(d.caption, 'غيار كل 5000 كم');
     // خيارات الترتيب الحر تختفي مع القالب.
     expect(find.byKey(const ValueKey('sticker-fold-colors')), findsNothing);
+  });
+
+  testWidgets('ملصق الباركود: التصميم للمحل، والمقاس والصف لهذا الجهاز', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 4200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final s = _FakeSettings();
+    await tester.pumpWidget(_host(s));
+    await settle(tester);
+    await tester.tap(find.text('ملصق الباركود'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('barcode-preview-0')), findsOneWidget);
+    // التصميم الافتراضي: السعر بارز.
+    expect(
+      ReceiptTemplates(s.data.receiptTemplates).barcodeLabelDesign.style,
+      BarcodeLabelStyle.priceTag,
+    );
+    final tile = find.byKey(const ValueKey('barcode-style-band'));
+    await tester.ensureVisible(tile);
+    await tester.tap(tile);
+    await tester.pump(const Duration(milliseconds: 500));
+    await settle(tester);
+    final price = find.byKey(const ValueKey('barcode-show-price'));
+    await tester.ensureVisible(price);
+    await tester.tap(price);
+    await tester.pump(const Duration(milliseconds: 500));
+    await settle(tester);
+    final d = ReceiptTemplates(s.data.receiptTemplates).barcodeLabelDesign;
+    expect(d.style, BarcodeLabelStyle.band);
+    expect(d.showPrice, isFalse);
+    // المقاس وعدد الصف يُحفظان على الجهاز لا في قوالب المحل.
+    final size = find.byKey(const ValueKey('barcode-size-40x30'));
+    await tester.ensureVisible(size);
+    await tester.tap(size);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('barcode-per-row')));
+    await tester.tap(find.text('2').last);
+    await tester.pumpAndSettle();
+    await settle(tester);
+    final paper = await BarcodeLabelPaper.load();
+    expect((paper.widthMm, paper.heightMm, paper.perRow), (40.0, 30.0, 2));
+    expect(find.byKey(const ValueKey('barcode-preview-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('barcode-column-gap')), findsOneWidget);
   });
 }

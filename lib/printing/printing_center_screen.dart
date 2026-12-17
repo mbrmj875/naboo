@@ -10,6 +10,8 @@ import '../models/print_settings_data.dart';
 import '../providers/print_settings_provider.dart';
 import '../services/effective_store_branding.dart';
 import '../widgets/app_color_picker_dialog.dart';
+import 'barcode_label.dart';
+import 'barcode_label_printer.dart';
 import 'car_sticker.dart';
 import 'car_sticker_printer.dart';
 import 'car_sticker_templates.dart';
@@ -23,14 +25,22 @@ import 'receipt_printer.dart';
 import 'receipt_renderer.dart';
 import 'transports/bluetooth_transport.dart';
 
+part 'printing_center_barcode.dart';
 part 'printing_center_sticker.dart';
 
 /// قسم «الطباعة»: ربط طابعة هذا الجهاز، وقالب إيصال لكل عمل مع معاينة حية.
 class PrintingCenterScreen extends StatefulWidget {
-  const PrintingCenterScreen({super.key, this.kinds = ReceiptKind.oilShop});
+  const PrintingCenterScreen({
+    super.key,
+    this.kinds = ReceiptKind.oilShop,
+    this.barcodeOnly = false,
+  });
 
   /// الأعمال الظاهرة في هذا التخصص.
   final List<ReceiptKind> kinds;
+
+  /// ضبط ملصق الباركود وحده (يُفتح من شاشة ملصقات المخزون لكل الأنشطة).
+  final bool barcodeOnly;
 
   @override
   State<PrintingCenterScreen> createState() => _PrintingCenterScreenState();
@@ -39,7 +49,9 @@ class PrintingCenterScreen extends StatefulWidget {
 class _PrintingCenterScreenState extends State<PrintingCenterScreen> {
   PrinterConnection? _conn;
   LabelPrinterConnection? _label;
-  _PrintingMode _mode = _PrintingMode.receipt;
+  late _PrintingMode _mode = widget.barcodeOnly
+      ? _PrintingMode.barcode
+      : _PrintingMode.receipt;
   late ReceiptKind _kind = widget.kinds.first;
 
   /// ملصق السيارة لبطاقة غيار الزيت فقط.
@@ -66,10 +78,12 @@ class _PrintingCenterScreenState extends State<PrintingCenterScreen> {
     if (!prov.isReady) await prov.load();
     final c = await PrinterConnection.load(legacy: prov.data);
     final l = await LabelPrinterConnection.load();
+    final paper = await BarcodeLabelPaper.load();
     if (mounted) {
       setState(() {
         _conn = c;
         _label = l;
+        _barcodePaper = paper;
       });
     }
   }
@@ -138,6 +152,9 @@ class _PrintingCenterScreenState extends State<PrintingCenterScreen> {
     final sticker = _pendingSticker;
     _stickerTimer?.cancel();
     if (sticker != null) unawaited(_saveStickerWith(_provider, sticker));
+    final barcode = _pendingBarcode;
+    _barcodeTimer?.cancel();
+    if (barcode != null) unawaited(_saveBarcodeWith(_provider, barcode));
     super.dispose();
   }
 
@@ -221,6 +238,175 @@ class _PrintingCenterScreenState extends State<PrintingCenterScreen> {
     );
   }
 
+  /// ملصق القياس ثم «كيف خرج؟»: الجواب يضبط الاتجاه أو نوع الورق.
+  /// [size] مقاس ملصق القياس (ملصق السيارة أو صف ملصقات الباركود).
+  Future<void> _calibrateSticker(
+    PrintSettingsData settings, {
+    CarStickerDesign? size,
+  }) async {
+    final conn = _label;
+    if (conn == null) return;
+    setState(() => _stickerTesting = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final r = await CarStickerPrinter.print(
+      _stickerSample(settings),
+      size ?? _sticker(settings),
+      conn,
+      calibration: true,
+    );
+    if (!mounted) return;
+    setState(() => _stickerTesting = false);
+    if (!r.ok) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(r.message ?? 'تعذرت طباعة ملصق القياس.')),
+      );
+      return;
+    }
+    final answer = await showModalBottomSheet<CalibrationAnswer>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              const ListTile(
+                title: Text(
+                  'كيف خرج ملصق القياس؟',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: Text('أمسك الملصق كما ستلصقه على السيارة.'),
+              ),
+              for (final a in CalibrationAnswer.values)
+                ListTile(
+                  key: ValueKey('calibration-${a.name}'),
+                  title: Text(a.label),
+                  onTap: () => Navigator.of(ctx).pop(a),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (answer == null || !mounted) return;
+    final next = CalibrationAnswer.apply(answer, conn);
+    if (next != null && next != conn) await _setLabel(next);
+    if (!mounted) return;
+    messenger.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        content: Text(switch (answer) {
+          CalibrationAnswer.ok => 'ممتاز، الطابعة مضبوطة.',
+          CalibrationAnswer.cut =>
+            'اختر عرض رأس الطابعة، أو دوّر الملصق 90° إن كان في اللفّة بالطول، ثم اطبع ملصق قياس آخر.',
+          CalibrationAnswer.spans when next == null =>
+            'عدّل «الفراغ بين ملصقين» و«تحريك الرسم للأسفل» بخطوة 0.5 مم، ثم اطبع ملصق قياس آخر.',
+          _ => 'ضبطتُ الطابعة. اطبع ملصق قياس آخر للتأكد.',
+        }),
+      ),
+    );
+  }
+
+  // ------------------------------------------------------- ملصق الباركود
+
+  BarcodeLabelPaper _barcodePaper = const BarcodeLabelPaper();
+  BarcodeLabelDesign? _pendingBarcode;
+  Timer? _barcodeTimer;
+
+  BarcodeLabelDesign _barcode(PrintSettingsData s) =>
+      _pendingBarcode ??
+      ReceiptTemplates(s.receiptTemplates).barcodeLabelDesign;
+
+  void _changeBarcode(BarcodeLabelDesign d) {
+    setState(() => _pendingBarcode = d);
+    _barcodeTimer?.cancel();
+    _barcodeTimer = Timer(
+      const Duration(milliseconds: 450),
+      () => _saveBarcode(d),
+    );
+  }
+
+  static Future<void> _saveBarcodeWith(
+    PrintSettingsProvider prov,
+    BarcodeLabelDesign d,
+  ) => prov.save(
+    prov.data.copyWith(
+      receiptTemplates: ReceiptTemplates(
+        prov.data.receiptTemplates,
+      ).withBarcodeLabelDesign(d),
+    ),
+  );
+
+  Future<void> _saveBarcode(BarcodeLabelDesign d) async {
+    await _saveBarcodeWith(_provider, d);
+    if (mounted && identical(_pendingBarcode, d)) {
+      setState(() => _pendingBarcode = null);
+    }
+  }
+
+  Future<void> _setBarcodePaper(BarcodeLabelPaper p) async {
+    setState(() => _barcodePaper = p);
+    await p.save();
+  }
+
+  BarcodeLabelData _barcodeSample(PrintSettingsData s) => BarcodeLabelData(
+    name: 'زيت محرك كاسترول EDGE فل سنثتك',
+    spec: '5W-30 · 4 لتر',
+    price: 32000,
+    barcode: '2000100002310',
+    storeName: s.storeTitleLine.trim(),
+    logoBytes: s.storeLogoBytes,
+  );
+
+  /// ملصق القياس بمقاس صف الباركود كله.
+  CarStickerDesign get _barcodeCalibrationSize => const CarStickerDesign(
+    size: StickerSize.custom,
+  ).copyWith(
+    customWidthMm: _barcodePaper.rowWidthMm,
+    customHeightMm: _barcodePaper.heightMm,
+  );
+
+  Future<void> _testBarcode(PrintSettingsData settings) async {
+    final conn = _label;
+    if (conn == null) return;
+    setState(() => _stickerTesting = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final r = await BarcodeLabelPrinter.print(
+      [BarcodeLabelJob(_barcodeSample(settings), _barcodePaper.perRow)],
+      _barcode(settings),
+      _barcodePaper,
+      conn,
+    );
+    if (!mounted) return;
+    setState(() => _stickerTesting = false);
+    messenger.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        content: Text(
+          r.ok
+              ? 'أُرسل ملصق باركود تجريبي. إن خرج بالعرض أو على ملصقين اطبع ملصق قياس.'
+              : r.message ?? 'تعذرت طباعة الملصق.',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _shareBarcode(PrintSettingsData settings) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await BarcodeLabelPrinter.sharePdf(
+        [BarcodeLabelJob(_barcodeSample(settings), _barcodePaper.perRow)],
+        _barcode(settings),
+        _barcodePaper,
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('تعذّرت مشاركة الملصق.')),
+      );
+    }
+  }
+
   Future<void> _shareSticker(PrintSettingsData settings) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
@@ -299,7 +485,9 @@ class _PrintingCenterScreenState extends State<PrintingCenterScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(title: const Text('الطباعة')),
+        appBar: AppBar(
+          title: Text(widget.barcodeOnly ? 'ضبط ملصق الباركود' : 'الطباعة'),
+        ),
         body: Consumer<PrintSettingsProvider>(
           builder: (context, prov, _) {
             final conn = _conn;
@@ -314,15 +502,58 @@ class _PrintingCenterScreenState extends State<PrintingCenterScreen> {
             }
             final settings = _effective(prov.data);
             final label = _label ?? const LabelPrinterConnection();
-            final modeSwitch = _hasSticker
-                ? [
-                    _ModeSwitch(
-                      mode: _mode,
-                      onChanged: (m) => setState(() => _mode = m),
-                    ),
-                    const SizedBox(height: 16),
-                  ]
-                : const <Widget>[];
+            final modeSwitch = widget.barcodeOnly ? <Widget>[] : [
+              _ModeSwitch(
+                mode: _mode,
+                hasSticker: _hasSticker,
+                onChanged: (m) => setState(() => _mode = m),
+              ),
+              const SizedBox(height: 16),
+            ];
+            if (_mode == _PrintingMode.barcode) {
+              final data = _barcodeSample(settings);
+              final design = _barcode(settings);
+              final paper = _barcodePaper;
+              return _layout(
+                lead: modeSwitch.length + 1,
+                preview: _BarcodePreview(
+                  data: data,
+                  design: design,
+                  paper: paper,
+                  onShare: () => _shareBarcode(settings),
+                ),
+                controls: [
+                  ...modeSwitch,
+                  _LabelPrinterCard(
+                    conn: label,
+                    testing: _stickerTesting,
+                    onChanged: _setLabel,
+                    dims: paper.rowDims,
+                    onTest: label.isConfigured
+                        ? () => _testBarcode(settings)
+                        : null,
+                    onCalibrate: label.isConfigured
+                        ? () => _calibrateSticker(
+                            settings,
+                            size: _barcodeCalibrationSize,
+                          )
+                        : null,
+                  ),
+                  const SizedBox(height: 20),
+                  _BarcodePaperCard(
+                    paper: paper,
+                    onChanged: _setBarcodePaper,
+                  ),
+                  const SizedBox(height: 20),
+                  _BarcodeDesignCard(
+                    data: data,
+                    design: design,
+                    paper: paper,
+                    onChanged: _changeBarcode,
+                  ),
+                ],
+              );
+            }
             if (_hasSticker && _mode == _PrintingMode.sticker) {
               final data = _stickerSample(settings);
               final sticker = _sticker(settings);
@@ -346,8 +577,12 @@ class _PrintingCenterScreenState extends State<PrintingCenterScreen> {
                     conn: label,
                     testing: _stickerTesting,
                     onChanged: _setLabel,
+                    dims: sticker.dims,
                     onTest: label.isConfigured
                         ? () => _testSticker(settings)
+                        : null,
+                    onCalibrate: label.isConfigured
+                        ? () => _calibrateSticker(settings)
                         : null,
                   ),
                   const SizedBox(height: 20),

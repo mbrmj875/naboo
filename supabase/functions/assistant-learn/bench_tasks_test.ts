@@ -6,7 +6,7 @@ import { BENCH, BENCH_CATS, BENCH_PARTS, benchPart } from './bench_tasks.ts';
 Deno.test('ح8: نحو 150 مهمة بلا تكرار، وكل فئة معروفة، والأجزاء تغطي الكل', () => {
   const keys = BENCH.map((b) => b.key);
   assertEquals(new Set(keys).size, keys.length);
-  assert(BENCH.length >= 140 && BENCH.length <= 180, `${BENCH.length}`);
+  assert(BENCH.length >= 140 && BENCH.length <= 200, `${BENCH.length}`);
   for (const b of BENCH) assert(b.cat in BENCH_CATS, b.key);
   let n = 0;
   for (let p = 0; p < BENCH_PARTS; p++) n += benchPart(p).length;

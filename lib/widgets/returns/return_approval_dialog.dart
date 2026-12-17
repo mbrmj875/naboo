@@ -27,6 +27,8 @@ Future<ReturnApproval?> requestReturnApproval(
   required bool blockSelfApproval,
   String title = 'موافقة على الاسترجاع',
   String auditEntity = 'invoice_return',
+  /// المالك وحده يوافق (مثل البيع تحت سعر الشراء).
+  bool ownerOnly = false,
 }) async {
   final auth = context.read<AuthProvider>();
   final db = DatabaseHelper();
@@ -48,13 +50,15 @@ Future<ReturnApproval?> requestReturnApproval(
     elevatedStaffIds: elevated,
     currentUserId: auth.userId,
     blockSelfApproval: blockSelfApproval,
-  );
+  ).where((c) => !ownerOnly || c.isOwner).toList();
   if (!context.mounted) return null;
   if (candidates.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-          'لا يوجد على هذا الجهاز من يحق له الموافقة (المالك أو موظف كامل الصلاحية).',
+          ownerOnly
+              ? 'لا يوجد حساب المالك على هذا الجهاز للموافقة.'
+              : 'لا يوجد على هذا الجهاز من يحق له الموافقة (المالك أو موظف كامل الصلاحية).',
         ),
       ),
     );

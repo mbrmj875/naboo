@@ -301,8 +301,7 @@ class DirectSaleReportRepository {
       '''
       SELECT ii.invoiceId, ii.productId, ii.productName, ii.quantity,
              IFNULL(inv.isReturned, 0) AS isReturned,
-             CAST(ROUND(CASE WHEN IFNULL(ii.totalFils, 0) > 0 THEN ii.totalFils
-               ELSE IFNULL(ii.total, 0) * 1000 END) AS INTEGER) AS lineFils,
+             ${OilShopReportSql.lineNetFils('ii', 'inv')} AS lineFils,
              ${OilShopReportSql.lineCostIqd('ii', 'p')} AS costIqd,
              ${OilShopReportSql.lineCostSource('ii', 'p')} AS costSource
       FROM invoice_items ii

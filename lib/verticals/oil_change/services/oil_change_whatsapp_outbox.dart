@@ -471,16 +471,31 @@ class OilChangeWhatsappOutbox {
     }
   }
 
-  /// أسباب يُعاد إرسالها تلقائياً عند عودة الشبكة فقط.
+  /// أسباب يُعاد إرسالها تلقائياً: الشبكة، ونفاد المحفظة بعد شحنها.
   static bool isAutoRetryableReason(String reason) {
     switch (reason.trim()) {
       case 'noInternet':
       case 'timeout':
       case 'rateLimited':
+      case 'insufficientWallet':
         return true;
       default:
         return false;
     }
+  }
+
+  /// بطاقة رفضتها المحفظة تُعاد حتى تُشحن، ما دامت حديثة، بلا سقف محاولات.
+  /// رفض المحفظة لا يخصم شيئاً، والبوابة ترفض تكرار بطاقة وصلت.
+  /// (مركز الأندلس 2026-11-27 → 12-02: نحو 29 بطاقة بقيت في الجهاز بعد الشحن.)
+  static const walletRetryMaxAge = Duration(days: 30);
+
+  static bool shouldAutoRetry(OilChangeOutboxEntry entry, {DateTime? now}) {
+    if (!isAutoRetryableReason(entry.reason)) return false;
+    if (entry.reason.trim() == 'insufficientWallet') {
+      final at = now ?? DateTime.now();
+      return at.difference(entry.createdAt) <= walletRetryMaxAge;
+    }
+    return entry.attempts < maxAutoRetryAttempts;
   }
 
   Future<void> updatePhoneForOrder({
@@ -543,6 +558,9 @@ class OilChangeWhatsappOutbox {
       case OilChangeWhatsappNotifyReason.unknown:
         // غالباً previous_attempt_pending — امنع Auto Retry السريع.
         return now.add(const Duration(hours: 6));
+      case OilChangeWhatsappNotifyReason.insufficientWallet:
+        // المحفظة لا تُشحن في دقائق — تجربة كل ساعة تكفي.
+        return now.add(const Duration(hours: 1));
       default:
         return now.add(const Duration(minutes: 5));
     }
@@ -583,6 +601,10 @@ class OilChangeWhatsappOutbox {
     final r = '${result.reason} ${result.detail}'.toLowerCase();
     if (r.contains('invalid_phone')) {
       return OilChangeWhatsappNotifyReason.invalidPhone;
+    }
+    // المحفظة ما زالت فارغة — يبقى السبب نفسه فتُعاد بعد ساعة حتى تُشحن.
+    if (r.contains('insufficient_balance')) {
+      return OilChangeWhatsappNotifyReason.insufficientWallet;
     }
     // خصم سابق بنفس المفتاح دون نتيجة واضحة — لا تُعد تلقائياً (ليست شبكة).
     if (r.contains('previous_attempt') || r.contains('wallet_duplicate')) {

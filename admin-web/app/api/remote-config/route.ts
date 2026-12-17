@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { broadcastAppConfigChanged } from "@/lib/app-config-broadcast";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import {
   defaultAppRemoteConfig,
@@ -73,6 +74,8 @@ export async function POST(req: Request) {
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
+    // الأجهزة المتصلة تعيد قراءة الإعداد فوراً بدل انتظار الإقلاع التالي.
+    await broadcastAppConfigChanged();
     return NextResponse.json({ ok: true });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "خطأ";

@@ -9,6 +9,7 @@
     "start": "next start -p 3010",
     "lint": "next lint",
     "test:field": "tsx --test lib/field-geo.test.ts lib/field-hash.test.ts",
+    "test:seasonal": "tsx --test lib/seasonal-icon.test.ts",
     "whatsapp:diagnose": "node ./scripts/whatsapp-diagnose.mjs",
     "whatsapp:webhook-backfill": "node ./scripts/whatsapp-webhook-backfill.mjs"
   },

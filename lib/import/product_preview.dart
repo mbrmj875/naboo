@@ -243,10 +243,16 @@ class ShopProduct {
   String get realBarcode {
     final b = barcode;
     final t = (row['tenantId'] as num?)?.toInt() ?? 1;
-    return b ==
-            ProductRepository.internalBarcodeValue(tenantId: t, productId: id)
-        ? ''
-        : b;
+    final legacy = ProductRepository.internalBarcodeValue(
+      tenantId: t,
+      productId: id,
+    );
+    final fresh = ProductRepository.internalCodeFor(
+      tenantId: t,
+      productId: id,
+      globalId: row['global_id'] as String?,
+    );
+    return b == legacy || b == fresh ? '' : b;
   }
 
   bool get active => ((row['isActive'] as num?)?.toInt() ?? 1) == 1;

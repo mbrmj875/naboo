@@ -19,6 +19,7 @@ class ProductSelectionBar extends StatelessWidget
     required this.onClose,
     required this.onToggleAll,
     required this.onAction,
+    this.onExport,
   });
 
   final int selected;
@@ -31,6 +32,9 @@ class ProductSelectionBar extends StatelessWidget
   final VoidCallback onClose;
   final VoidCallback onToggleAll;
   final VoidCallback onAction;
+
+  /// «طباعة وتصدير» المحدد (docs/specs/products_export_plan_ar.md).
+  final VoidCallback? onExport;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -45,6 +49,7 @@ class ProductSelectionBar extends StatelessWidget
         ? AppSemanticColors.success
         : AppSemanticColors.danger;
     final tristate = selected > 0 && !allChecked;
+    final narrow = MediaQuery.sizeOf(context).width < 560;
     return AppBar(
       backgroundColor: bg,
       foregroundColor: fg,
@@ -54,10 +59,19 @@ class ProductSelectionBar extends StatelessWidget
           color: AppColors.accentGold.withValues(alpha: dark ? .35 : .5),
         ),
       ),
-      leading: IconButton(
-        tooltip: 'إلغاء التحديد (Esc)',
-        icon: const Icon(Icons.close_rounded),
-        onPressed: onClose,
+      // زر مكتوب لا علامة × وحدها: كانت تبدو «إغلاق الشاشة» فلم يجد المالك
+      // طريق إلغاء التحديد.
+      leadingWidth: narrow ? 62 : 132,
+      leading: Tooltip(
+        message: 'إلغاء التحديد (Esc)',
+        child: _BarButton(
+          key: const ValueKey('selection-cancel'),
+          narrow: narrow,
+          icon: Icons.close_rounded,
+          label: narrow ? 'إلغاء' : 'إلغاء التحديد',
+          color: fg,
+          onPressed: onClose,
+        ),
       ),
       titleSpacing: 0,
       title: Row(
@@ -103,38 +117,131 @@ class ProductSelectionBar extends StatelessWidget
         ],
       ),
       actions: [
+        if (onExport != null)
+          _BarButton(
+            key: const ValueKey('selection-export'),
+            narrow: narrow,
+            icon: Icons.print_rounded,
+            label: 'طباعة وتصدير',
+            color: AppColors.accentGold,
+            filled: !narrow,
+            onPressed: selected == 0 || busy ? null : onExport,
+          ),
+        SizedBox(width: narrow ? 2 : 8),
         Padding(
-          padding: const EdgeInsetsDirectional.only(end: 12),
-          child: FilledButton.icon(
+          padding: EdgeInsetsDirectional.only(end: narrow ? 6 : 12),
+          child: _BarButton(
+            key: const ValueKey('selection-action'),
+            narrow: narrow,
+            icon: showingHidden
+                ? Icons.restore_from_trash_rounded
+                : Icons.delete_outline_rounded,
+            label: showingHidden ? 'استرجاع' : 'حذف',
+            color: actColor,
+            filled: !narrow,
+            busy: busy,
             onPressed: selected == 0 || busy ? null : onAction,
-            icon: busy
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// زر في شريط التحديد: على الهاتف أيقونة فوق كلمة، وعلى الشاشة العريضة
+/// زر أفقي.
+class _BarButton extends StatelessWidget {
+  const _BarButton({
+    super.key,
+    required this.narrow,
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onPressed,
+    this.filled = false,
+    this.busy = false,
+  });
+
+  final bool narrow;
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback? onPressed;
+  final bool filled;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final off = onPressed == null;
+    final iconW = busy
+        ? SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: filled ? Colors.white : color,
+            ),
+          )
+        : Icon(icon, size: narrow ? 22 : 18);
+    if (narrow) {
+      final c = off ? color.withValues(alpha: .35) : color;
+      return Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(10),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 52, minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: IconTheme(
+                data: IconThemeData(color: c),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    iconW,
+                    const SizedBox(height: 2),
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: c,
+                      ),
                     ),
-                  )
-                : Icon(
-                    showingHidden
-                        ? Icons.restore_from_trash_rounded
-                        : Icons.delete_outline_rounded,
-                    size: 18,
-                  ),
-            label: Text(showingHidden ? 'استرجاع' : 'حذف'),
-            style: FilledButton.styleFrom(
-              backgroundColor: actColor,
-              foregroundColor: Colors.white,
-              disabledBackgroundColor: actColor.withValues(alpha: .3),
-              disabledForegroundColor: Colors.white70,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                  ],
+                ),
               ),
             ),
           ),
         ),
-      ],
+      );
+    }
+    if (!filled) {
+      return TextButton.icon(
+        onPressed: onPressed,
+        icon: iconW,
+        label: Text(label),
+        style: TextButton.styleFrom(
+          foregroundColor: color,
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+      );
+    }
+    return FilledButton.icon(
+      onPressed: onPressed,
+      icon: iconW,
+      label: Text(label),
+      style: FilledButton.styleFrom(
+        backgroundColor: color,
+        foregroundColor: Colors.white,
+        disabledBackgroundColor: color.withValues(alpha: .3),
+        disabledForegroundColor: Colors.white70,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
     );
   }
 }

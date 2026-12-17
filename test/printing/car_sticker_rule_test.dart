@@ -7,6 +7,7 @@ import 'package:naboo/assistant/exec/assistant_actions.dart';
 import 'package:naboo/assistant/exec/assistant_settings_catalog.dart';
 import 'package:naboo/assistant/tools/car_record_tools.dart';
 import 'package:naboo/printing/car_sticker.dart';
+import 'package:naboo/printing/printer_connection.dart';
 import 'package:naboo/printing/public_car.dart';
 import 'package:naboo/printing/receipt_model.dart';
 
@@ -31,6 +32,18 @@ class _Fake extends CarRecordBackend {
   @override
   Future<String?> printSticker(CarRef car) async {
     printed.add(car.gid);
+    return null;
+  }
+
+  LabelPrinterConnection setup = const LabelPrinterConnection();
+  int calibrations = 0;
+  @override
+  Future<LabelPrinterConnection> labelSetup() async => setup;
+  @override
+  Future<void> saveLabelSetup(LabelPrinterConnection c) async => setup = c;
+  @override
+  Future<String?> printCalibration() async {
+    calibrations++;
     return null;
   }
 }
@@ -145,6 +158,35 @@ void main() {
       expect(fake.printed, isEmpty);
       await AssistantActions.run(r.extra['action_id'] as String);
       expect(fake.printed, ['veh-1-12345']);
+    });
+
+    test('ملصق القياس: بطاقة طباعة، ثم الجواب يضبط الاتجاه مع تراجع', () async {
+      fake.setup = const LabelPrinterConnection(
+        type: PrinterType.lan,
+        lanHost: '192.168.1.9',
+      );
+      final p = await reg.execute('propose_sticker_calibration', {}, owner);
+      await AssistantActions.run(p.extra['action_id'] as String);
+      expect(fake.calibrations, 1);
+      final r = await reg.execute('propose_sticker_calibration', {
+        'result': 'points_right',
+      }, owner);
+      expect(fake.setup.turns, 0);
+      await AssistantActions.run(r.extra['action_id'] as String);
+      expect(fake.setup.turns, 3);
+      await AssistantActions.undo(r.extra['action_id'] as String);
+      expect(fake.setup.turns, 0);
+      final spans = await reg.execute('propose_sticker_calibration', {
+        'result': 'spans',
+      }, owner);
+      await AssistantActions.run(spans.extra['action_id'] as String);
+      expect(fake.setup.media, LabelMedia.gap);
+    });
+
+    test('ملصق القياس بلا طابعة ملصقات: يقول ذلك', () async {
+      fake.setup = const LabelPrinterConnection();
+      final r = await reg.execute('propose_sticker_calibration', {}, owner);
+      expect(r.rows.single['no_label_printer'], isTrue);
     });
 
     test('بلا لوحة: خطأ', () async {

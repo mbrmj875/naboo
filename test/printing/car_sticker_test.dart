@@ -34,6 +34,17 @@ const _data = CarStickerData(
   plate: CarStickerData.samplePlate,
 );
 
+bool _has(List<int> d, List<int> key) {
+  outer:
+  for (var i = 0; i <= d.length - key.length; i++) {
+    for (var k = 0; k < key.length; k++) {
+      if (d[i + k] != key[k]) continue outer;
+    }
+    return true;
+  }
+  return false;
+}
+
 void main() {
   setUpAll(_loadFonts);
 
@@ -206,7 +217,7 @@ void main() {
       });
     });
 
-    testWidgets('ESC/POS: ملصقان وبعد كل واحد تقدّم للملصق التالي', (
+    testWidgets('ESC/POS: ملصقان وبعد كل واحد تغذية الفراغ بالضبط', (
       tester,
     ) async {
       await tester.runAsync(() async {
@@ -217,6 +228,23 @@ void main() {
         final pages = LabelCommands.decodeAny(bytes);
         expect(pages, hasLength(2));
         same(pages.first, bmp);
+        // طابعة الوصل لا تعرف GS FF: خطوة الملصق = صورته + فراغ 2 مم.
+        expect(bytes.sublist(bytes.length - 3), [0x1B, 0x4A, 16]);
+        expect(_has(bytes, const [0x1D, 0x0C]), isFalse);
+      });
+    });
+
+    testWidgets('ESC/POS بحسّاس الطابعة: GS FF كما كان', (tester) async {
+      await tester.runAsync(() async {
+        const d = CarStickerDesign(size: StickerSize.s40x30);
+        final r = await CarStickerRenderer.render(_data, d);
+        final bytes = await CarStickerPrinter.commands(
+          r,
+          d,
+          PrinterLanguage.escpos,
+          setup: const LabelPrinterConnection(media: LabelMedia.sensor),
+        );
+        r.dispose();
         expect(bytes.sublist(bytes.length - 2), [0x1D, 0x0C]);
       });
     });
@@ -232,6 +260,109 @@ void main() {
         expect(bmp.width, ReceiptPaper.mm58.dots);
         expect(bytes.sublist(bytes.length - 4), [0x1D, 0x56, 0x42, 0x00]);
       });
+    });
+  });
+
+  group('اتجاه الملصق في الطابعة', () {
+    LabelPage page() {
+      // 16×8 بنقطة سوداء واحدة في (2,1).
+      final p = LabelPage.blank(16, 8);
+      p.bits[1 * p.bytesPerRow] = 0x80 >> 2;
+      return p;
+    }
+
+    test('التدوير بأرباع دورة يحفظ النقطة ويقلب المقاس', () {
+      final p = page();
+      final r1 = p.rotated(1);
+      expect((r1.width, r1.height), (8, 16));
+      expect(r1.isBlack(8 - 1 - 1, 2), isTrue);
+      final r2 = p.rotated(2);
+      expect(r2.isBlack(16 - 1 - 2, 8 - 1 - 1), isTrue);
+      final r3 = p.rotated(3);
+      expect(r3.isBlack(1, 16 - 1 - 2), isTrue);
+      final back = p.rotated(1).rotated(3);
+      expect(back.bits, p.bits);
+    });
+
+    test('الإزاحة داخل الملصق نفسه، وما يخرج يُقص', () {
+      final p = page();
+      expect(p.shifted(3, 2).isBlack(5, 3), isTrue);
+      expect(p.shifted(-5, 0).bits.every((b) => b == 0), isTrue);
+    });
+
+    test('رأس طابعة الوصل: الأضيق يتوسط، والأعرض يُصغَّر', () {
+      final p = page();
+      final wide = p.fittedToHead(32);
+      expect(wide.width, 32);
+      expect(wide.isBlack(2 + 8, 1), isTrue);
+      final narrow = LabelPage.blank(64, 40).fittedToHead(32);
+      expect((narrow.width, narrow.height), (32, 20));
+    });
+
+    testWidgets('TSPL مدوَّر 90°: مقاس اللفّة معكوس والصورة مدارة', (
+      tester,
+    ) async {
+      await tester.runAsync(() async {
+        const d = CarStickerDesign(size: StickerSize.s50x30);
+        final r = await CarStickerRenderer.render(_data, d);
+        final bmp = await MonoBitmap.fromRendered(r);
+        final bytes = await CarStickerPrinter.commands(
+          r,
+          d,
+          PrinterLanguage.tspl,
+          setup: const LabelPrinterConnection(turns: 1, gapMm: 3),
+        );
+        r.dispose();
+        expect(
+          String.fromCharCodes(bytes.take(40)),
+          startsWith('SIZE 30 mm,50 mm\r\nGAP 3 mm,0 mm'),
+        );
+        final got = LabelCommands.decodeAny(bytes).single;
+        final want = LabelPage(bmp.width, bmp.height, bmp.bits).rotated(1);
+        expect((got.width, got.height), (want.width, want.height));
+        expect(got.bits, want.bits);
+      });
+    });
+
+    testWidgets('ملصق القياس بمقاس الملصق وفيه رسم', (tester) async {
+      await tester.runAsync(() async {
+        const d = CarStickerDesign(size: StickerSize.s40x30);
+        final r = await CarStickerRenderer.calibration(d);
+        expect((r.width, r.height), (320, 240));
+        final bmp = await MonoBitmap.fromRendered(r);
+        r.dispose();
+        expect(bmp.bits.any((b) => b != 0), isTrue);
+      });
+    });
+
+    test('الضبط يُحفظ ويُقرأ بحدوده', () {
+      final c = LabelPrinterConnection.fromJson({
+        'type': 'bluetooth',
+        'turns': 7,
+        'media': 'gap',
+        'gapMm': 50,
+        'shiftXMm': -20,
+        'shiftYMm': 1.5,
+        'headMm': 48,
+      });
+      expect(c.turns, 3);
+      expect(c.media, LabelMedia.gap);
+      expect(c.gapMm, LabelPrinterConnection.maxGapMm);
+      expect(c.shiftXMm, -LabelPrinterConnection.maxShiftMm);
+      expect(c.shiftYMm, 1.5);
+      expect(c.headMm, 48);
+      final back = LabelPrinterConnection.fromJson(c.toJson());
+      expect(back.toJson(), c.toJson());
+      expect(LabelPrinterConnection.fromJson({'headMm': 50}).headMm, 0);
+      final dims = const CarStickerDesign(size: StickerSize.s50x30).dims;
+      expect(c.physicalFor(dims), (30.0, 50.0));
+      expect(const LabelPrinterConnection().continuousFor(dims), isFalse);
+      expect(
+        const LabelPrinterConnection().continuousFor(
+          const CarStickerDesign(size: StickerSize.roll58).dims,
+        ),
+        isTrue,
+      );
     });
   });
 

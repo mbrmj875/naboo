@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AdminToastBanner } from "@/components/admin-toast";
+import { SeasonalIconCard } from "@/components/seasonal-icon-card";
 import {
   defaultAppRemoteConfig,
   type AppRemoteConfigPayload,
@@ -59,6 +60,8 @@ export default function SettingsPage() {
           </button>
         </div>
       ) : null}
+
+      {!loading && !loadErr ? <SeasonalIconCard /> : null}
 
       {!loading && !loadErr && rc ? (
         <form

@@ -266,6 +266,41 @@ void main() {
     expect(no.error, 'forbidden');
   });
 
+  test('البيع المباشر: المساعد يعبّئ الخصم مبلغاً أو نسبة، والنسبة فوق 100 مرفوضة', () async {
+    final r = await reg.execute('prepare_direct_sale', {
+      'items': [
+        {'product': 'زيت شل 10W-40', 'qty': 2},
+      ],
+      'discount': 2000,
+    }, staff(const {}));
+    expect(r.ok, isTrue);
+    await AssistantActions.run(actionOf(r));
+    final p = port.lastPrefill!;
+    expect(p.values['discount_value'], 2000);
+    expect(p.values['discount_mode'], 'amount');
+    expect(p.str('discount'), '2000 د.ع');
+
+    final pct = await reg.execute('prepare_direct_sale', {
+      'items': [
+        {'product': 'زيت شل 10W-40', 'qty': 1},
+      ],
+      'discount': 5,
+      'discount_type': 'percent',
+    }, staff(const {}));
+    await AssistantActions.run(actionOf(pct));
+    expect(port.lastPrefill!.values['discount_mode'], 'percent');
+    expect(port.lastPrefill!.str('discount'), '5٪');
+
+    final bad = await reg.execute('prepare_direct_sale', {
+      'items': [
+        {'product': 'زيت شل 10W-40', 'qty': 1},
+      ],
+      'discount': 150,
+      'discount_type': 'percent',
+    }, staff(const {}));
+    expect(bad.ok, isFalse);
+  });
+
   test('م4-4: الإلغاء لا يترك أثراً، والإغلاق بلا حفظ يبقي البطاقة جاهزة', () async {
     final r = await reg.execute('prepare_customer', {'name': 'أبو علي'}, owner);
     AssistantActions.cancel(actionOf(r));

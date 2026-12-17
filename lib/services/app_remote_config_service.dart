@@ -32,6 +32,7 @@ class AppRemoteConfigData {
     this.changeCaptureEnabled = false,
     this.deltaSyncEnabled = false,
     this.windowsUpdate = WindowsUpdateInfo.none,
+    this.seasonalRaw,
   });
 
   final bool maintenanceMode;
@@ -71,6 +72,11 @@ class AppRemoteConfigData {
 
   /// تحديث ويندوز من داخل التطبيق (خطة windows_in_app_update_plan_ar).
   final WindowsUpdateInfo windowsUpdate;
+
+  /// إعداد أيقونة المناسبات (`seasonal`) كما جاء من الخادم، يقرؤه
+  /// [SeasonalIconService]. `null` في [fallback] = لم نقرأ الخادم (فشل الجلب)،
+  /// فيبقى آخر قرار محفوظ على الجهاز. خريطة فارغة = الخادم بلا إعداد.
+  final Map<String, dynamic>? seasonalRaw;
 
   /// أحدث نسخة لويندوز: `latest_version_windows` إن وُجدت، وإلا المشتركة.
   /// تبقى أندرويد على `latest_version` وحدها.
@@ -142,6 +148,9 @@ class AppRemoteConfigData {
       deltaSyncEnabled: b('delta_sync_enabled'),
       windowsUpdate: WindowsUpdateInfo.fromJson(j),
       assistant: AssistantRemoteFlags.fromJson(j['assistant']),
+      seasonalRaw: j['seasonal'] is Map
+          ? Map<String, dynamic>.from(j['seasonal'] as Map)
+          : const <String, dynamic>{},
     );
   }
 }
@@ -280,6 +289,12 @@ class AppRemoteConfigService {
   AppRemoteConfigData _cached = AppRemoteConfigData.fallback;
   DateTime? _lastFetch;
 
+  final StreamController<AppRemoteConfigData> _fetched =
+      StreamController<AppRemoteConfigData>.broadcast();
+
+  /// كل قراءة ناجحة من الخادم (لا يمر منها الفشل ولا الـ fallback).
+  Stream<AppRemoteConfigData> get fetched => _fetched.stream;
+
   AppRemoteConfigData get current => _cached;
 
   /// تطبيع رقم الإصدار: يتجاهل لاحقة البناء (`2.2.27+250` → `2.2.27`)
@@ -350,6 +365,7 @@ class AppRemoteConfigService {
           _cached = AppRemoteConfigData.fromJson(raw);
           await applySyncSafetySwitch(disabled: _cached.syncSafetyDisabled);
           await applySyncPlanSwitches(_cached);
+          _fetched.add(_cached);
         } else {
           _cached = AppRemoteConfigData.fallback;
         }

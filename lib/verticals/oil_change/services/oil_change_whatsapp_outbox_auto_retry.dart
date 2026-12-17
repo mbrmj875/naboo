@@ -77,15 +77,9 @@ class OilChangeWhatsappOutboxAutoRetry with WidgetsBindingObserver {
       var totalSent = 0;
       for (var batch = 0; batch < 3; batch++) {
         final pending = await outbox.loadPending(limit: 40, onlyDue: true);
-        final queue = pending.where((e) {
-          if (!OilChangeWhatsappOutbox.isAutoRetryableReason(e.reason)) {
-            return false;
-          }
-          if (e.attempts >= OilChangeWhatsappOutbox.maxAutoRetryAttempts) {
-            return false;
-          }
-          return true;
-        }).toList();
+        final queue = pending
+            .where(OilChangeWhatsappOutbox.shouldAutoRetry)
+            .toList();
         if (queue.isEmpty) break;
 
         final proofs =

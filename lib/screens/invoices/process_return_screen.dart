@@ -18,6 +18,7 @@ import '../../printing/receipt_builders.dart';
 import '../../printing/public_receipt.dart';
 import '../../printing/receipt_printer.dart';
 import '../../services/returns/return_history.dart';
+import '../../services/returns/return_discount_share.dart';
 import '../../services/database_helper.dart';
 import '../../services/permission_service.dart';
 import '../../services/returns/return_approval.dart';
@@ -328,7 +329,12 @@ class _ProcessReturnScreenState extends State<ProcessReturnScreen> {
   double get _discountReturn {
     final o = _original!;
     if (_returnLinesGross <= 0) return 0;
-    return _returnLinesGross * (o.discountPercent / 100.0);
+    return _returnLinesGross *
+        returnDiscountRatio(
+          discountPercent: o.discountPercent,
+          discount: o.discount,
+          originalLinesSubtotal: _origLineSubtotal,
+        );
   }
 
   double get _taxReturn {

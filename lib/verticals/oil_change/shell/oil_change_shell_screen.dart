@@ -73,6 +73,7 @@ import '../screens/oil_change_hub_screen.dart';
 import '../widgets/oil_change_form_theme.dart';
 import 'oil_shell_guide_routes.dart';
 import 'oil_shell_nav.dart';
+import '../../../widgets/seasonal/seasonal_greeting_gate.dart';
 
 /// غلاف قطاع الزيت: إطار ثابت للموظف، والصفحات تتبدل داخله.
 ///
@@ -747,7 +748,10 @@ class _OilChangeShellScreenState extends State<OilChangeShellScreen>
                     name: AppContentRoutes.home,
                     arguments: BreadcrumbMeta('الرئيسية'),
                   ),
-                  builder: (_) => _shell.wrapRouteScope(_buildHomePage()),
+                  // تهنئة المناسبة على الرئيسية فقط (أيقونة المناسبات، م4).
+                  builder: (_) => _shell.wrapRouteScope(
+                    SeasonalGreetingGate(child: _buildHomePage()),
+                  ),
                 ),
               ],
             ),

@@ -28,6 +28,7 @@ Future<int> _invoice(
   int type = 0,
   int? returnOf,
   DateTime? date,
+  int discountFils = 0,
 }) async {
   final db = await h.database;
   final tid = await h.tenantId();
@@ -43,6 +44,8 @@ Future<int> _invoice(
     'isReturned': returnOf == null ? 0 : 1,
     'originalInvoiceId': ?returnOf,
     'deliveryAddress': ?tag,
+    if (discountFils > 0) 'discount': discountFils / 1000,
+    if (discountFils > 0) 'discountFils': discountFils,
   });
   for (final (pid, name, qty, fils, unitCost) in lines) {
     await db.insert('invoice_items', {
@@ -264,6 +267,36 @@ void main() {
       expect(r.current.profitFils, 15000 - 9000);
       expect(r.returnCount, 1);
       expect(r.products.single.quantity, 3);
+    });
+
+    test('خصم الفاتورة يُوزَّع على المنتجات، فلا يظهر ربحها أعلى مما قُبض', () async {
+      final oil = await _product(h, name: 'زيت', buy: 4000);
+      final filter = await _product(h, name: 'فلتر', buy: 3000);
+      // مجموع 40,000 وخصم 4,000 (10٪): الزيت 30,000 → 27,000، الفلتر 10,000 → 9,000.
+      await _invoice(
+        h,
+        totalFils: 36000,
+        discountFils: 4000,
+        tag: OilChangeDirectSaleService.sourceTag,
+        lines: [
+          (oil, 'زيت', 5, 30000, 4),
+          (filter, 'فلتر', 2, 10000, 3),
+        ],
+      );
+      final r = await DirectSaleReportRepository.instance.loadSnapshot(
+        _today(),
+      );
+      expect(r.current.netFils, 36000);
+      final byName = {for (final p in r.products) p.label: p};
+      expect(byName['زيت']!.amountFils, 27000);
+      expect(byName['فلتر']!.amountFils, 9000);
+      expect(
+        r.products.fold<int>(0, (a, p) => a + p.amountFils),
+        r.current.netFils,
+      );
+
+      final pr = await ProductsReportRepository.instance.loadSnapshot(_today());
+      expect(pr.revenueByChannelFils[OilShopChannel.directSale], 36000);
     });
 
     test('الآجل يُحسب منفصلاً مع المتبقي على العملاء', () async {

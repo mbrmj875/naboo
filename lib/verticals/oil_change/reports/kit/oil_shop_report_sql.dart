@@ -21,6 +21,27 @@ abstract final class OilShopReportSql {
       'CAST(ROUND(CASE WHEN IFNULL($i.totalFils, 0) > 0 THEN $i.totalFils '
       'ELSE IFNULL($i.total, 0) * 1000 END) AS INTEGER)';
 
+  /// مبلغ سطر بالفلس قبل خصم الفاتورة.
+  static String lineGrossFils(String ii) =>
+      'CAST(ROUND(CASE WHEN IFNULL($ii.totalFils, 0) > 0 THEN $ii.totalFils '
+      'ELSE IFNULL($ii.total, 0) * 1000 END) AS INTEGER)';
+
+  /// مبلغ سطر بالفلس بعد حصته من خصم الفاتورة (يدوي + ولاء) موزّعاً على
+  /// الأسطر بنسبة مبالغها، فلا يظهر ربح المنتج أعلى مما قُبض فعلاً.
+  static String lineNetFils(String ii, String inv) {
+    final gross = lineGrossFils(ii);
+    final itemsGross =
+        '(SELECT SUM(${lineGrossFils('x')}) FROM invoice_items x '
+        'WHERE x.invoiceId = $inv.id AND x.deleted_at IS NULL)';
+    final discount =
+        '(CASE WHEN IFNULL($inv.discountFils, 0) > 0 THEN $inv.discountFils '
+        'ELSE IFNULL($inv.discount, 0) * 1000 END '
+        '+ IFNULL($inv.loyaltyDiscount, 0) * 1000)';
+    return 'CAST(ROUND(CASE WHEN $discount > 0 AND IFNULL($itemsGross, 0) > 0 '
+        'THEN $gross - $gross * MIN($discount, $itemsGross) * 1.0 / $itemsGross '
+        'ELSE $gross END) AS INTEGER)';
+  }
+
   /// تكلفة سطر بالدينار: المثبّتة لحظة البيع، وإلا سعر الشراء الحالي.
   static String lineCostIqd(String ii, String p) =>
       'CASE WHEN IFNULL($ii.unitCost, 0) > 0 THEN $ii.unitCost * $ii.quantity '

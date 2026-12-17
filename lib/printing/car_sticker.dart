@@ -106,6 +106,63 @@ enum PrinterLanguage {
   final String hint;
 }
 
+/// نوع ورق الملصقات في الطابعة.
+enum LabelMedia {
+  auto('تلقائي', 'لفافة إن اخترت مقاس لفافة، وإلا ملصقات بفراغ'),
+  gap(
+    'ملصقات بينها فراغ',
+    'يتقدم الورق بطول الملصق والفراغ بالضبط (طابعة الوصل)',
+  ),
+  roll('لفافة متصلة', 'بلا فراغ، تغذية قصيرة ثم قص'),
+  sensor('حسّاس الطابعة', 'الطابعة تجد بداية الملصق التالي بنفسها');
+
+  const LabelMedia(this.label, this.hint);
+  final String label;
+  final String hint;
+}
+
+/// اتجاه الملصق في الطابعة بأرباع دورة مع عقارب الساعة.
+abstract final class StickerTurns {
+  static const labels = <int, String>{
+    0: 'كما هو',
+    1: 'مدوَّر 90° يميناً',
+    2: 'مقلوب 180°',
+    3: 'مدوَّر 90° يساراً',
+  };
+
+  static int clamp(Object? v) => v is num ? v.toInt() % 4 : 0;
+}
+
+/// جواب «كيف خرج ملصق القياس؟».
+enum CalibrationAnswer {
+  ok('صحيح: السهم للأعلى والإطار كامل'),
+  pointsRight('السهم يشير لليمين'),
+  pointsLeft('السهم يشير لليسار'),
+  pointsDown('السهم يشير للأسفل (مقلوب)'),
+  spans('يمتد على ملصقين أو منزاح للأعلى/للأسفل'),
+  cut('مقصوص من الجانب');
+
+  const CalibrationAnswer(this.label);
+  final String label;
+
+  /// الضبط الجديد بعد الجواب، أو null إن احتاج ضبطاً يدوياً.
+  static LabelPrinterConnection? apply(
+    CalibrationAnswer a,
+    LabelPrinterConnection c,
+  ) => switch (a) {
+    ok => c,
+    // السهم لليمين = الرسم دار مع عقارب الساعة؛ نديره ربعاً عكسها.
+    pointsRight => c.copyWith(turns: (c.turns + 3) % 4),
+    pointsLeft => c.copyWith(turns: (c.turns + 1) % 4),
+    pointsDown => c.copyWith(turns: (c.turns + 2) % 4),
+    spans =>
+      c.media == LabelMedia.auto || c.media == LabelMedia.sensor
+          ? c.copyWith(media: LabelMedia.gap)
+          : null,
+    cut => null,
+  };
+}
+
 /// تصميم ملصق السيارة.
 class CarStickerDesign {
   const CarStickerDesign({
@@ -354,9 +411,57 @@ class LabelPrinterConnection {
     this.btName = '',
     this.lanHost = '',
     this.lanPort = 9100,
+    this.turns = 0,
+    this.media = LabelMedia.auto,
+    this.gapMm = 2,
+    this.shiftXMm = 0,
+    this.shiftYMm = 0,
+    this.headMm = 0,
   });
 
   static const _key = 'naboo.label_printer.v1';
+
+  /// عروض رؤوس طابعات الوصل المعروفة (0 = بلا حد).
+  static const headOptions = <int, String>{
+    0: 'تلقائي',
+    48: '48 مم (لفافة 58)',
+    72: '72 مم (لفافة 80)',
+    104: '104 مم (4 إنش)',
+  };
+  static const maxGapMm = 10.0;
+  static const maxShiftMm = 8.0;
+
+  /// اتجاه الملصق في هذه الطابعة ([StickerTurns]).
+  final int turns;
+  final LabelMedia media;
+
+  /// الفراغ بين ملصقين على اللفّة.
+  final double gapMm;
+
+  /// إزاحة الرسم داخل الملصق (موجب = يمين / أسفل كما يخرج من الطابعة).
+  final double shiftXMm;
+  final double shiftYMm;
+
+  /// عرض رأس طابعة الوصل بالمم لـ ESC/POS؛ 0 = بلا حد.
+  final int headMm;
+
+  /// اللفافة المتصلة فعلاً بعد «تلقائي».
+  bool continuousFor(StickerDims dims) => switch (media) {
+    LabelMedia.auto => dims.isRoll,
+    LabelMedia.roll => true,
+    _ => false,
+  };
+
+  /// مقاس الملصق كما هو على اللفّة: (عبر الطابعة، باتجاه الخروج).
+  (double across, double along) physicalFor(StickerDims dims) => turns.isOdd
+      ? (dims.heightMm, dims.widthMm)
+      : (dims.paperWidth, dims.heightMm);
+
+  static double _clampD(Object? v, double d, double lo, double hi) {
+    final n = v is num ? v.toDouble() : d;
+    if (n.isNaN) return d;
+    return n.clamp(lo, hi).toDouble();
+  }
 
   final PrinterType type;
   final PrinterLanguage language;
@@ -395,6 +500,12 @@ class LabelPrinterConnection {
     'btName': btName,
     'lanHost': lanHost,
     'lanPort': lanPort,
+    'turns': turns,
+    'media': media.name,
+    'gapMm': gapMm,
+    'shiftXMm': shiftXMm,
+    'shiftYMm': shiftYMm,
+    'headMm': headMm,
   };
 
   factory LabelPrinterConnection.fromJson(Map<String, dynamic> m) =>
@@ -411,6 +522,15 @@ class LabelPrinterConnection {
         btName: (m['btName'] ?? '').toString(),
         lanHost: (m['lanHost'] ?? '').toString().trim(),
         lanPort: (m['lanPort'] as num?)?.toInt() ?? 9100,
+        turns: StickerTurns.clamp(m['turns']),
+        media: LabelMedia.values.firstWhere(
+          (e) => e.name == m['media'],
+          orElse: () => LabelMedia.auto,
+        ),
+        gapMm: _clampD(m['gapMm'], 2, 0, maxGapMm),
+        shiftXMm: _clampD(m['shiftXMm'], 0, -maxShiftMm, maxShiftMm),
+        shiftYMm: _clampD(m['shiftYMm'], 0, -maxShiftMm, maxShiftMm),
+        headMm: headOptions.containsKey(m['headMm']) ? m['headMm'] as int : 0,
       );
 
   LabelPrinterConnection copyWith({
@@ -420,6 +540,12 @@ class LabelPrinterConnection {
     String? btName,
     String? lanHost,
     int? lanPort,
+    int? turns,
+    LabelMedia? media,
+    double? gapMm,
+    double? shiftXMm,
+    double? shiftYMm,
+    int? headMm,
   }) => LabelPrinterConnection(
     type: type ?? this.type,
     language: language ?? this.language,
@@ -427,6 +553,18 @@ class LabelPrinterConnection {
     btName: btName ?? this.btName,
     lanHost: lanHost ?? this.lanHost,
     lanPort: lanPort ?? this.lanPort,
+    turns: turns == null ? this.turns : StickerTurns.clamp(turns),
+    media: media ?? this.media,
+    gapMm: gapMm == null ? this.gapMm : _clampD(gapMm, 2, 0, maxGapMm),
+    shiftXMm: shiftXMm == null
+        ? this.shiftXMm
+        : _clampD(shiftXMm, 0, -maxShiftMm, maxShiftMm),
+    shiftYMm: shiftYMm == null
+        ? this.shiftYMm
+        : _clampD(shiftYMm, 0, -maxShiftMm, maxShiftMm),
+    headMm: headMm == null
+        ? this.headMm
+        : (headOptions.containsKey(headMm) ? headMm : 0),
   );
 
   static Future<LabelPrinterConnection> load() async {

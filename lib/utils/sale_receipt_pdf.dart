@@ -926,7 +926,9 @@ class SaleReceiptPdf {
                   textDirection: pw.TextDirection.rtl,
                 ),
                 pw.Text(
-                  'خصم ${invoice.discountPercent.toStringAsFixed(2)}٪: ${_iqd(invoice.discount)} د.ع',
+                  invoice.discountPercent > 0
+                      ? 'خصم ${invoice.discountPercent.toStringAsFixed(2)}٪: ${_iqd(invoice.discount)} د.ع'
+                      : 'خصم: ${_iqd(invoice.discount)} د.ع',
                   style: pw.TextStyle(font: font, fontSize: 11),
                   textAlign: pw.TextAlign.right,
                   textDirection: pw.TextDirection.rtl,

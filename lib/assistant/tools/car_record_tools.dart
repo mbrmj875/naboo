@@ -16,9 +16,17 @@ import '../exec/assistant_actions.dart';
 /// «شنو رابط سجل سيارة …» يقرأ الرابط، و«اطبع ملصق سيارة …» ببطاقة تأكيد.
 List<AssistantTool> buildCarRecordTools({
   CarRecordBackend backend = const ServiceCarRecordBackend(),
-}) => [CarRecordLinkTool(backend), ProposeCarStickerTool(backend)];
+}) => [
+  CarRecordLinkTool(backend),
+  ProposeCarStickerTool(backend),
+  ProposeStickerCalibrationTool(backend),
+];
 
-const carRecordToolNames = {'car_record_link', 'propose_car_sticker'};
+const carRecordToolNames = {
+  'car_record_link',
+  'propose_car_sticker',
+  'propose_sticker_calibration',
+};
 
 const _perm = [PermissionKeys.printingAccess];
 
@@ -36,6 +44,28 @@ abstract class CarRecordBackend {
   /// يطبع على طابعة الملصقات، أو يفتح ملف PDF للمشاركة إن لم تُربط طابعة.
   /// يعيد رسالة الخطأ أو null.
   Future<String?> printSticker(CarRef car);
+
+  /// ضبط طابعة الملصقات في هذا الجهاز (الاتجاه والفراغ…).
+  Future<LabelPrinterConnection> labelSetup() => LabelPrinterConnection.load();
+  Future<void> saveLabelSetup(LabelPrinterConnection c) => c.save();
+
+  /// يطبع «ملصق القياس» بضبط الطابعة الحالي. يعيد رسالة الخطأ أو null.
+  Future<String?> printCalibration() async {
+    final conn = await LabelPrinterConnection.load();
+    if (!conn.isConfigured) return 'لا توجد طابعة ملصقات مربوطة.';
+    final settings = await PrintSettingsRepository.instance.load();
+    final r = await CarStickerPrinter.print(
+      CarStickerData(
+        url: CarStickerData.sampleUrl,
+        storeName: settings.storeTitleLine.trim(),
+        plate: CarStickerData.samplePlate,
+      ),
+      ReceiptTemplates(settings.receiptTemplates).stickerDesign,
+      conn,
+      calibration: true,
+    );
+    return r.ok ? null : (r.message ?? 'تعذّرت طباعة ملصق القياس.');
+  }
 }
 
 class ServiceCarRecordBackend extends CarRecordBackend {
@@ -200,6 +230,121 @@ class ProposeCarStickerTool extends AssistantTool {
         if (!await b.featureOn())
           'feature_off_note':
               'الطباعة التلقائية بعد البيع مطفأة؛ هذا الملصق وحده',
+        'awaiting_confirm': true,
+      };
+      return AssistantToolResult.success(
+        name,
+        [row],
+        extra: {'action_id': actionId, ...row},
+      );
+    } catch (_) {
+      return AssistantToolResult.failure(name, 'offline');
+    }
+  }
+}
+
+/// «الملصق يطلع بالعرض/مدوَّر/يمتد على ملصقين»: بلا [result] بطاقة لطباعة
+/// ملصق القياس؛ ومع [result] (كيف خرج) بطاقة تضبط الطابعة بالجواب نفسه
+/// الذي في شاشة الطباعة (docs/specs/sticker_orientation_plan_ar.md).
+class ProposeStickerCalibrationTool extends AssistantTool {
+  const ProposeStickerCalibrationTool(this.b);
+  final CarRecordBackend b;
+
+  static const results = <String, CalibrationAnswer>{
+    'ok': CalibrationAnswer.ok,
+    'points_right': CalibrationAnswer.pointsRight,
+    'points_left': CalibrationAnswer.pointsLeft,
+    'points_down': CalibrationAnswer.pointsDown,
+    'spans': CalibrationAnswer.spans,
+    'cut': CalibrationAnswer.cut,
+  };
+
+  @override
+  String get name => 'propose_sticker_calibration';
+  @override
+  List<String> get requiredPermissions => _perm;
+  @override
+  Map<String, AssistantArgSpec> get args => const {
+    'result': AssistantArgSpec(AssistantArgType.string),
+  };
+
+  static Map<String, Object?> _setup(LabelPrinterConnection c) => {
+    'rotation': StickerTurns.labels[c.turns],
+    'media': c.media.label,
+    'gap_mm': c.gapMm,
+    'shift_down_mm': c.shiftYMm,
+    'shift_right_mm': c.shiftXMm,
+  };
+
+  @override
+  Future<AssistantToolResult> run(
+    Map<String, Object?> args,
+    AssistantToolContext ctx,
+  ) async {
+    try {
+      final conn = await b.labelSetup();
+      if (!conn.isConfigured) {
+        return AssistantToolResult.success(name, [
+          {
+            'no_label_printer': true,
+            'hint': 'اربط طابعة الملصقات من شاشة الطباعة ← ملصق السيارة',
+          },
+        ]);
+      }
+      final raw = args['result']?.toString().trim() ?? '';
+      if (raw.isEmpty) {
+        final actionId = AssistantActions.register(
+          (_) => b.printCalibration(),
+          repeatable: true,
+          label: 'ملصق قياس',
+        );
+        final row = {
+          'action': 'طباعة ملصق قياس (إطار وسهم «أعلى» بمقاس الملصق)',
+          'current': _setup(conn),
+          'next_step': 'بعد الطباعة اسأل: وين يشير السهم؟ وهل الإطار كامل؟',
+          'awaiting_confirm': true,
+        };
+        return AssistantToolResult.success(
+          name,
+          [row],
+          extra: {'action_id': actionId, ...row},
+        );
+      }
+      final answer = results[raw];
+      if (answer == null) {
+        return AssistantToolResult.failure(name, 'bad_args:result');
+      }
+      final next = CalibrationAnswer.apply(answer, conn);
+      if (next == null) {
+        return AssistantToolResult.success(name, [
+          {
+            'manual': true,
+            'current': _setup(conn),
+            'hint': answer == CalibrationAnswer.cut
+                ? 'اختر عرض رأس الطابعة أو دوّر الملصق 90° من شاشة الطباعة'
+                : 'عدّل «الفراغ بين ملصقين» و«تحريك الرسم للأسفل» بخطوة 0.5 مم من شاشة الطباعة',
+          },
+        ]);
+      }
+      if (next.toJson().toString() == conn.toJson().toString()) {
+        return AssistantToolResult.success(name, [
+          {'unchanged': true, 'current': _setup(conn)},
+        ]);
+      }
+      final actionId = AssistantActions.register(
+        (_) async {
+          await b.saveLabelSetup(next);
+          return null;
+        },
+        undo: () async {
+          await b.saveLabelSetup(conn);
+          return null;
+        },
+        label: 'ضبط طابعة الملصقات',
+      );
+      final row = {
+        'before': _setup(conn),
+        'after': _setup(next),
         'awaiting_confirm': true,
       };
       return AssistantToolResult.success(

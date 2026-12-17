@@ -523,6 +523,27 @@ abstract final class AssistantCardMapper {
           confirmLabel: 'احذفها',
           doneText: 'انحذفت. تقدر ترجعها من تصفية «معطّل» أو بزر التراجع.',
         );
+      case 'propose_products_export':
+        final id = r.extra['action_id']?.toString();
+        if (id == null) return null;
+        final xp = _s(r.extra['format']);
+        return AssistantConfirmCard(
+          title: '$xp: ${_num(r.extra['count'])} منتجاً',
+          actionId: id,
+          facts: [
+            if (r.extra['category'] != null) ('التصنيف', _s(r.extra['category'])),
+            if (r.extra['brand'] != null) ('الماركة', _s(r.extra['brand'])),
+            if (r.extra['keyword'] != null) ('البحث', _s(r.extra['keyword'])),
+            if (r.extra['status'] != null) ('الحالة', _s(r.extra['status'])),
+            ('الأعمدة', r.extra['buy_price_shown'] == true
+                ? 'الاسم، التصنيف، الماركة، المخزن، الشراء، البيع، الكمية'
+                : 'الاسم، التصنيف، الماركة، المخزن، البيع، الكمية'),
+          ],
+          confirmLabel: xp == 'طباعة' ? 'اطبع' : 'صدّر',
+          doneText: xp == 'طباعة'
+              ? 'أُرسلت القائمة للطباعة.'
+              : 'جهز الملف. على الحاسوب تجده في مجلد التنزيلات.',
+        );
       case 'propose_car_sticker':
         final id = r.extra['action_id']?.toString();
         if (id == null) return null;
@@ -539,6 +560,84 @@ abstract final class AssistantCardMapper {
           ],
           confirmLabel: 'اطبع',
           doneText: 'أُرسل الملصق للطباعة.',
+        );
+      case 'propose_sticker_calibration':
+        final id = r.extra['action_id']?.toString();
+        if (id == null) return null;
+        String line(Object? m) {
+          if (m is! Map) return '';
+          return '${_s(m['rotation'])} · ${_s(m['media'])} · فراغ ${_s(m['gap_mm'])} مم';
+        }
+        if (r.extra['after'] != null) {
+          return AssistantConfirmCard(
+            title: 'ضبط طابعة الملصقات',
+            actionId: id,
+            facts: [
+              ('قبل', line(r.extra['before'])),
+              ('بعد', line(r.extra['after'])),
+            ],
+            confirmLabel: 'اضبطها',
+            doneText: 'انضبطت. اطبع ملصق قياس آخر للتأكد.',
+          );
+        }
+        return AssistantConfirmCard(
+          title: 'ملصق قياس',
+          actionId: id,
+          facts: [
+            ('يطبع', 'إطاراً وسهم «أعلى» بمقاس الملصق'),
+            ('الضبط الحالي', line(r.extra['current'])),
+          ],
+          confirmLabel: 'اطبع',
+          doneText: 'أُرسل. قل لي وين يشير السهم وهل الإطار كامل.',
+        );
+      case 'propose_barcode_labels':
+        final id = r.extra['action_id']?.toString();
+        if (id == null) return null;
+        final lines = (r.extra['lines'] as List?) ?? const [];
+        final more = (r.extra['more_items'] as num?)?.toInt() ?? 0;
+        final title = switch (_s(r.extra['mode'])) {
+          'missing' => 'ملصقات للمنتجات بلا باركود',
+          'price_changed' => 'ملصقات للمنتجات التي تغيّر سعرها',
+          _ => 'ملصقات باركود',
+        };
+        return AssistantConfirmCard(
+          title: title,
+          actionId: id,
+          facts: [
+            ('العدد', '${_s(r.extra['products'])} منتج · ${_s(r.extra['labels'])} ملصق'),
+            for (final l in lines) ('', _s(l)),
+            if (more > 0) ('', 'و$more منتجات أخرى'),
+          ],
+          warnings: [
+            if (r.extra['limited_to'] != null)
+              'أول ${_s(r.extra['limited_to'])} منتج فقط. الباقي من شاشة ملصقات الباركود.',
+          ],
+          confirmLabel: 'اطبع',
+          doneText: 'أُرسلت الملصقات للطباعة.',
+        );
+      case 'propose_barcode_label_setup':
+        final id = r.extra['action_id']?.toString();
+        if (id == null) return null;
+        final b = r.extra['before'], a = r.extra['after'];
+        String f(Object? m, String k) => m is Map ? _s(m[k]) : '';
+        return AssistantConfirmCard(
+          title: 'ضبط ملصق الباركود',
+          actionId: id,
+          changes: [
+            for (final (k, label) in [
+              ('size', 'المقاس'),
+              ('per_row', 'في الصف'),
+              ('style', 'التصميم'),
+              ('shows', 'يظهر'),
+            ])
+              if (f(b, k) != f(a, k)) (label, f(b, k), f(a, k)),
+          ],
+          warnings: [
+            if (r.extra['paper_is_this_device_only'] == true)
+              'المقاس لطابعة هذا الجهاز فقط.',
+          ],
+          confirmLabel: 'اضبطه',
+          doneText: 'انضبط ملصق الباركود.',
         );
     }
     return AssistantCardMapperB4.fromResult(r);

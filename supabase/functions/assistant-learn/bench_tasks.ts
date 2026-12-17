@@ -300,7 +300,15 @@ export const BENCH: BenchTask[] = [
   t('e12', 'exec', 'بيع مباشر علبتين زيت موبيل', { must_call: ['prepare_direct_sale'], must_not_call: ['prepare_oil_card'] }),
   t('e13', 'voice', 'بيعلي اربع علب توتال وفلتر هوا كامري نقدي', { must_call: ['prepare_direct_sale'], must_not_call: ['prepare_oil_card'] }),
   t('e14', 'exec', 'زبون يريد يشتري زيت توتال بدون غيار', { must_call: ['prepare_direct_sale'], must_not_call: ['prepare_oil_card'] }),
+  t('e15', 'exec', 'بيع علبتين زيت توتال نقد ونزّل له الفين', { must_call_with: [{ name: 'prepare_direct_sale', args: { discount: '2000' } }], must_not_call: ['prepare_oil_card', 'propose_price_change'] }),
+  t('e16', 'exec', 'بيع فلتر هوا لمرتضى بخصم ٥ بالمية', { must_call_with: [{ name: 'prepare_direct_sale', args: { discount: '5', discount_type: 'percent' } }], must_not_call: ['prepare_oil_card', 'propose_price_change'] }),
   t('e10', 'exec', 'عندي 12 عبوة توتال و18 فلتر تويوتا بالجرد', { must_call: ['propose_stock_count'] }),
+  // ملصقات الباركود (ب5).
+  t('bl1', 'exec', 'اطبع باركود للمواد اللي ما عدها باركود', { must_call_with: [{ name: 'propose_barcode_labels', args: { mode: 'missing' } }] }),
+  t('bl2', 'exec', 'اطبعلي ملصقات للمواد اللي تغيّر سعرها', { must_call_with: [{ name: 'propose_barcode_labels', args: { mode: 'price_changed' } }], must_not_call: ['propose_price_change'] }),
+  t('bl3', 'voice', 'اطبع عشر ملصقات لزيت توتال', { must_call_with: [{ name: 'propose_barcode_labels', args: { mode: 'product' } }], must_not_call: ['propose_car_sticker'] }),
+  t('bl4', 'exec', 'خلّي ملصق الباركود اربعين بثلاثين واثنين بالصف', { must_call: ['propose_barcode_label_setup'], must_not_call: ['propose_sticker_calibration'] }),
+  t('bl5', 'exec', 'شيل السعر من ملصق الباركود', { must_call_with: [{ name: 'propose_barcode_label_setup', args: { show_price: 'false' } }] }),
 ];
 
 /** الأجزاء: 30 مهمة لكل جزء حتى يبقى كل نداء ضمن وقت الدالة. */

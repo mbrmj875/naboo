@@ -59,6 +59,88 @@ abstract final class CarStickerRenderer {
     }
   }
 
+  /// «ملصق القياس»: إطار على حافة الملصق، وسهم «أعلى»، والمقاس، وعلامات
+  /// كل 5 مم. يُطبع بضبط الطابعة نفسه ليُعرف كيف يخرج الملصق.
+  static Future<RenderedReceipt> calibration(
+    CarStickerDesign design, {
+    double scale = 1,
+  }) async {
+    final dims = design.dims;
+    final mm = StickerSize.dotsPerMm * scale;
+    final w = dims.widthDots * scale;
+    final h = dims.heightDots * scale;
+    final rec = ui.PictureRecorder();
+    final c = ui.Canvas(rec);
+    c.drawRect(
+      ui.Rect.fromLTWH(0, 0, w, h),
+      ui.Paint()..color = const ui.Color(0xFFFFFFFF),
+    );
+    final ink = ui.Paint()
+      ..color = const ui.Color(0xFF000000)
+      ..style = ui.PaintingStyle.stroke
+      ..strokeWidth = 0.5 * mm;
+    c.drawRect(ui.Rect.fromLTWH(0, 0, w, h).deflate(0.6 * mm), ink);
+    // علامات كل 5 مم على الحافتين العليا واليسرى (10 مم أطول).
+    final tick = ui.Paint()
+      ..color = const ui.Color(0xFF000000)
+      ..strokeWidth = 0.3 * mm;
+    for (var x = 5.0; x * mm < w - mm; x += 5) {
+      final len = (x % 10 == 0 ? 2.5 : 1.5) * mm;
+      c.drawLine(ui.Offset(x * mm, 0), ui.Offset(x * mm, len), tick);
+    }
+    for (var y = 5.0; y * mm < h - mm; y += 5) {
+      final len = (y % 10 == 0 ? 2.5 : 1.5) * mm;
+      c.drawLine(ui.Offset(0, y * mm), ui.Offset(len, y * mm), tick);
+    }
+    // السهم «أعلى» في الثلث الأيمن.
+    final ax = w * 0.78;
+    final top = 4 * mm;
+    final bottom = h - 4 * mm;
+    final head = math.min(w * 0.12, (bottom - top) * 0.35);
+    final arrow = ui.Paint()
+      ..color = const ui.Color(0xFF000000)
+      ..strokeWidth = 0.9 * mm
+      ..strokeCap = ui.StrokeCap.round;
+    c.drawLine(ui.Offset(ax, top + head * 0.4), ui.Offset(ax, bottom), arrow);
+    c.drawPath(
+      ui.Path()
+        ..moveTo(ax, top)
+        ..lineTo(ax - head * 0.55, top + head)
+        ..lineTo(ax + head * 0.55, top + head)
+        ..close(),
+      ui.Paint()..color = const ui.Color(0xFF000000),
+    );
+    void text(String t, double size, double y, {bool bold = false}) {
+      final pb =
+          ui.ParagraphBuilder(
+              ui.ParagraphStyle(
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.rtl,
+                fontFamily: 'Tajawal',
+                fontSize: size,
+                fontWeight: bold ? ui.FontWeight.w700 : ui.FontWeight.w400,
+                maxLines: 1,
+                ellipsis: '…',
+              ),
+            )
+            ..pushStyle(ui.TextStyle(color: const ui.Color(0xFF000000)))
+            ..addText(t);
+      final para = pb.build()..layout(ui.ParagraphConstraints(width: w * 0.62));
+      c.drawParagraph(para, ui.Offset(w * 0.06, y - para.height / 2));
+    }
+
+    final base = math.min(h / 6, w / 9);
+    text('أعلى', base * 1.1, h * 0.24, bold: true);
+    text(dims.label, base * 0.95, h * 0.5, bold: true);
+    text('ملصق قياس · نابو', base * 0.6, h * 0.76);
+    final pic = rec.endRecording();
+    try {
+      return RenderedReceipt(await pic.toImage(w.ceil(), h.ceil()), null);
+    } finally {
+      pic.dispose();
+    }
+  }
+
   static Future<ui.Image?> _decode(Uint8List? bytes) async {
     if (bytes == null || bytes.isEmpty) return null;
     try {
@@ -450,30 +532,81 @@ abstract final class CarStickerPrinter {
       _sendBytes;
 
   /// أوامر الملصق بلغة الطابعة.
+  ///
+  /// [setup] ضبط الملصق في هذه الطابعة: الاتجاه، والفراغ، والإزاحة، وعرض
+  /// الرأس. الصورة تُدار وتُزاح قبل الأوامر، فتعمل اللغات الثلاث بالطريقة
+  /// نفسها.
   static Future<Uint8List> commands(
     RenderedReceipt rendered,
     CarStickerDesign design,
     PrinterLanguage language, {
     int copies = 1,
+    LabelPrinterConnection setup = const LabelPrinterConnection(),
   }) async {
     final bmp = await MonoBitmap.fromRendered(rendered);
-    final page = LabelPage(bmp.width, bmp.height, bmp.bits);
-    final size = design.dims;
+    return pageCommands(
+      LabelPage(bmp.width, bmp.height, bmp.bits),
+      design.dims,
+      language,
+      copies: copies,
+      setup: setup,
+    );
+  }
+
+  /// أوامر صفحة واحدة بمقاس [size] (ملصق السيارة أو صف ملصقات الباركود).
+  static Uint8List pageCommands(
+    LabelPage raw,
+    StickerDims size,
+    PrinterLanguage language, {
+    int copies = 1,
+    LabelPrinterConnection setup = const LabelPrinterConnection(),
+  }) {
+    final page = placePage(
+      raw,
+      setup,
+      escpos: language == PrinterLanguage.escpos,
+    );
+    final continuous = setup.continuousFor(size);
+    final (across, along) = setup.physicalFor(size);
+    const dpm = StickerSize.dotsPerMm;
     return switch (language) {
       PrinterLanguage.tspl => LabelCommands.tspl(
         page,
-        widthMm: size.paperWidth,
-        heightMm: size.heightMm,
-        gapMm: size.isRoll ? 0 : 2,
+        widthMm: across,
+        heightMm: along,
+        gapMm: continuous ? 0 : setup.gapMm,
         copies: copies,
       ),
       PrinterLanguage.zpl => LabelCommands.zpl(page, copies: copies),
       PrinterLanguage.escpos => LabelCommands.escpos(
         page,
-        roll: size.isRoll,
+        feed: continuous
+            ? EscposFeed.roll
+            : setup.media == LabelMedia.sensor
+            ? EscposFeed.sensor
+            : EscposFeed.gap,
+        gapDots: (setup.gapMm * dpm).round(),
         copies: copies,
       ),
     };
+  }
+
+  /// صورة الملصق كما تخرج من الطابعة: مدارة، ثم مزاحة، ثم (لطابعة الوصل)
+  /// بعرض رأسها.
+  static LabelPage placePage(
+    LabelPage page,
+    LabelPrinterConnection setup, {
+    bool escpos = false,
+  }) {
+    const dpm = StickerSize.dotsPerMm;
+    var p = page
+        .rotated(setup.turns)
+        .shifted(
+          (setup.shiftXMm * dpm).round(),
+          (setup.shiftYMm * dpm).round(),
+        );
+    if (escpos && setup.headMm > 0) p = p.fittedToHead(setup.headMm * dpm);
+    return p;
   }
 
   /// يطبع الملصق على طابعة الملصقات. لا يرمي أبداً.
@@ -482,6 +615,7 @@ abstract final class CarStickerPrinter {
     CarStickerDesign design,
     LabelPrinterConnection conn, {
     int copies = 1,
+    bool calibration = false,
   }) async {
     if (!conn.isConfigured) {
       return const PrintResult(
@@ -491,21 +625,30 @@ abstract final class CarStickerPrinter {
     }
     try {
       if (conn.type == PrinterType.system) {
-        final pdf = await pdfBytes(data, design, monochrome: false);
+        final pdf = await pdfBytes(
+          data,
+          design,
+          monochrome: false,
+          turns: conn.turns,
+          calibration: calibration,
+        );
         await printing.Printing.layoutPdf(
           onLayout: (_) async => pdf,
-          format: _pdfFormat(design),
-          name: 'car-sticker',
+          format: _pdfFormat(design, conn.turns),
+          name: calibration ? 'sticker-calibration' : 'car-sticker',
         );
         return const PrintResult(PrintOutcome.printed);
       }
-      final rendered = await CarStickerRenderer.render(data, design);
+      final rendered = calibration
+          ? await CarStickerRenderer.calibration(design)
+          : await CarStickerRenderer.render(data, design);
       try {
         final bytes = await commands(
           rendered,
           design,
           conn.language,
           copies: copies,
+          setup: conn,
         );
         await sendBytes(conn, bytes);
       } finally {
@@ -517,6 +660,12 @@ abstract final class CarStickerPrinter {
       return PrintResult(PrintOutcome.failed, _friendly(e));
     }
   }
+
+  /// يرسل أوامر جاهزة لطابعة الملصقات (يمر عبر [sendBytes] في الاختبارات).
+  static Future<void> send(LabelPrinterConnection conn, Uint8List bytes) =>
+      sendBytes(conn, bytes);
+
+  static String friendlyError(Object e) => _friendly(e);
 
   static Future<void> _sendBytes(
     LabelPrinterConnection conn,
@@ -538,37 +687,56 @@ abstract final class CarStickerPrinter {
     }
   }
 
-  static PdfPageFormat _pdfFormat(CarStickerDesign d) => PdfPageFormat(
-    d.dims.paperWidth * PdfPageFormat.mm,
-    d.dims.heightMm * PdfPageFormat.mm,
-  );
+  static PdfPageFormat _pdfFormat(CarStickerDesign d, [int turns = 0]) =>
+      turns.isOdd
+      ? PdfPageFormat(
+          d.dims.heightMm * PdfPageFormat.mm,
+          d.dims.widthMm * PdfPageFormat.mm,
+        )
+      : PdfPageFormat(
+          d.dims.paperWidth * PdfPageFormat.mm,
+          d.dims.heightMm * PdfPageFormat.mm,
+        );
 
-  /// PDF بمقاس الملصق الحقيقي (للمشاركة ولطابعة النظام).
+  /// PDF بمقاس الملصق الحقيقي (للمشاركة ولطابعة النظام). [turns] يدير
+  /// الصفحة كما تُركّب اللفّة في طابعة النظام.
   static Future<Uint8List> pdfBytes(
     CarStickerData data,
     CarStickerDesign design, {
     bool monochrome = false,
+    int turns = 0,
+    bool calibration = false,
   }) async {
-    final rendered = await CarStickerRenderer.render(
-      data,
-      design,
-      scale: 4,
-      monochrome: monochrome,
-    );
+    final rendered = calibration
+        ? await CarStickerRenderer.calibration(design, scale: 4)
+        : await CarStickerRenderer.render(
+            data,
+            design,
+            scale: 4,
+            monochrome: monochrome,
+          );
     try {
       final image = pw.MemoryImage(await rendered.pngBytes());
       final doc = pw.Document();
       final size = design.dims;
+      final t = turns % 4;
+      final pic = pw.Image(
+        image,
+        width: size.widthMm * PdfPageFormat.mm,
+        height: size.heightMm * PdfPageFormat.mm,
+      );
       doc.addPage(
         pw.Page(
-          pageFormat: _pdfFormat(design),
+          pageFormat: _pdfFormat(design, t),
           margin: pw.EdgeInsets.zero,
           build: (_) => pw.Center(
-            child: pw.Image(
-              image,
-              width: size.widthMm * PdfPageFormat.mm,
-              height: size.heightMm * PdfPageFormat.mm,
-            ),
+            child: switch (t) {
+              0 => pic,
+              2 => pw.Transform.rotate(angle: math.pi, child: pic),
+              // pdf يدور عكس عقارب الساعة بالزاوية الموجبة.
+              1 => pw.Transform.rotateBox(angle: -math.pi / 2, child: pic),
+              _ => pw.Transform.rotateBox(angle: math.pi / 2, child: pic),
+            },
           ),
         ),
       );

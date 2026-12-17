@@ -273,7 +273,7 @@ export const TOOL_DEFS: Record<string, ToolDef> = {
     parameters: obj({ name: str('الاسم'), kind: KIND, brand: str('الماركة'), sell_price: int('سعر البيع بالدينار كما كتبه المستخدم'), qty: num('الكمية') }, ['name', 'kind']),
   },
   prepare_direct_sale: {
-    description: 'افتح شاشة البيع المباشر وسلتها معبّأة: أصناف من المخزون بكمياتها، والزبون، ونقد أو آجل. السعر سعر الصنف المسجّل. البيع والطباعة بضغطة المستخدم. للبيع بلا سيارة ولا خدمة؛ إن ذُكرت لوحة أو غيار فهي prepare_oil_card. ask_product/ask_customer: اسأل أي واحد.',
+    description: 'افتح شاشة البيع المباشر وسلتها معبّأة: أصناف من المخزون بكمياتها، والزبون، ونقد أو آجل. السعر سعر الصنف المسجّل ولا يتغير. «نزّل له/خصم/سوّيله بـ…» = discount على الفاتورة كلها: مبلغ بالدينار (discount_type amount) أو نسبة (percent). الشاشة تمنع البيع تحت سعر الشراء إلا بموافقة المالك، وتطلب موافقة للموظف المحدود عند الإتمام. «سوّيله المجموع بـ X» = discount هو الفرق، احسبه بـ calc بعد معرفة المجموع. البيع والطباعة بضغطة المستخدم. للبيع بلا سيارة ولا خدمة؛ إن ذُكرت لوحة أو غيار فهي prepare_oil_card. ask_product/ask_customer: اسأل أي واحد.',
     parameters: obj({
       items: {
         type: 'array',
@@ -282,6 +282,8 @@ export const TOOL_DEFS: Record<string, ToolDef> = {
       },
       customer: str('الزبون إن ذكره'),
       payment: str('cash نقد أو credit آجل', { enum: ['cash', 'credit'] }),
+      discount: num('الخصم على الفاتورة كلها: دنانير أو نسبة حسب discount_type'),
+      discount_type: str('amount مبلغ بالدينار، percent نسبة مئوية', { enum: ['amount', 'percent'] }),
     }, ['items']),
   },
   prepare_expense: {
@@ -322,6 +324,16 @@ export const TOOL_DEFS: Record<string, ToolDef> = {
       status: str('all أو out_of_stock (نفد) أو low (منخفض)'),
       keep_stocked: bool('true إن قال «اترك اللي بيه مخزون»'),
     }, []),
+  },
+  propose_products_export: {
+    description: 'اعرض بطاقة طباعة أو تصدير قائمة المنتجات (جدول بشعار المحل: الاسم، التصنيف، الماركة، المخزن، سعر الشراء، سعر البيع، الكمية، وتحته عدد المنتجات وقيمة المخزون) ليؤكدها المستخدم: «اطبع قائمة الزيوت»، «صدّر المنتجات إكسل»، «PDF باللي نفد». بلا تصفية = كل المنتجات. الطباعة على طابعة الجهاز بمقاس ورقها، والملف يُشارك (وعلى الحاسوب يُحفظ في التنزيلات). سعر الشراء يظهر للمالك ومن يدير المنتجات فقط (buy_price_shown). matched=0: لا منتجات بهذه التصفية. لا تقل «طبعت» قبل أن يضغط.',
+    parameters: obj({
+      format: { type: 'string', enum: ['print', 'pdf', 'xlsx'], description: 'print طباعة، pdf ملف PDF، xlsx ملف إكسل' },
+      category: str('اسم التصنيف كما قاله'),
+      brand: str('اسم الماركة كما قاله'),
+      keyword: str('كلمة في اسم المنتج أو باركوده'),
+      status: str('all أو out_of_stock (نفد) أو low (منخفض)'),
+    }, ['format']),
   },
   propose_stock_transfer: {
     description: 'اعرض بطاقة نقل كمية صنف بين مخزنين ليؤكدها المستخدم. إن رجع ask_warehouse فاسأل عن المخزن وحده (which: to إليه، from منه) والأزرار تظهر له. إن رجع single_warehouse فقل إن عنده مخزن واحد.',
@@ -455,6 +467,32 @@ export const TOOL_DEFS: Record<string, ToolDef> = {
     description: 'بطاقة لطباعة ملصق QR لسيارة (سجلها للزبون) يؤكدها المستخدم: على طابعة الملصقات، أو ملف PDF للمشاركة إن لم تُربط طابعة (output). same_code_as_before: لها ملصق سابق وسيُطبع الرمز نفسه. feature_off_note: الطباعة التلقائية بعد البيع مطفأة ويمكن تشغيلها بـ propose_setting_change car_record_qr. car_not_found: لا سيارة بهذه اللوحة.',
     parameters: obj({ plate: str('لوحة السيارة') }, ['plate']),
   },
+  propose_sticker_calibration: {
+    description: 'ضبط اتجاه ملصق السيارة في طابعة الملصقات (ملصق يطلع بالعرض بدل الطول، مدوَّر، مقلوب، يمتد على ملصقين، مقصوص). بلا result: بطاقة لطباعة «ملصق قياس» (إطار وسهم «أعلى»)، ثم اسأل وين يشير السهم وهل الإطار كامل. مع result (كيف خرج ملصق القياس أو الملصق): ok صحيح، points_right السهم يشير لليمين، points_left لليسار، points_down مقلوب، spans يمتد على ملصقين أو منزاح للأعلى/للأسفل، cut مقصوص من الجانب؛ تظهر بطاقة «قبل ← بعد» تضبط الطابعة. manual: الضبط يدوي من شاشة الطباعة (hint). no_label_printer: لا طابعة ملصقات مربوطة.',
+    parameters: obj({ result: { type: 'string', enum: ['ok', 'points_right', 'points_left', 'points_down', 'spans', 'cut'], description: 'كيف خرج الملصق، إن قاله المستخدم' } }, []),
+  },
+  propose_barcode_labels: {
+    description: 'بطاقة لطباعة ملصقات باركود المنتجات على طابعة الملصقات، يؤكدها المستخدم. mode: missing كل المنتجات التي بلا باركود (أو برمز داخلي لم يُطبع له ملصق)، price_changed المنتجات التي تغيّر سعرها بعد آخر ملصق، product منتج واحد باسمه (product). copies عدد الملصقات لكل منتج إن قاله؛ بدونه العدد = كمية المخزون (منتج الوزن ملصق واحد). بعد الطباعة يُعطى المنتج بلا باركود رمزاً رقمياً يُقرأ بالماسح. none: لا منتجات لهذا الطلب. ask_product: اسأل أي واحد (candidates). not_found: لا منتج بهذا الاسم. no_label_printer: لا طابعة ملصقات مربوطة (hint). limited_to: كثيرة، البطاقة لأولها والباقي من الشاشة.',
+    parameters: obj({
+      mode: { type: 'string', enum: ['missing', 'price_changed', 'product'], description: 'أي منتجات' },
+      product: str('اسم المنتج كما قاله (مع mode=product)'),
+      copies: num('عدد الملصقات لكل منتج، إن قاله'),
+    }, ['mode']),
+  },
+  propose_barcode_label_setup: {
+    description: 'بطاقة «قبل ← بعد» لضبط ملصق الباركود: المقاس بالمليمتر (width_mm وheight_mm، الشائعة 50×30، 40×30، 40×25، 38×25، 40×20، 30×20، 58×40، 60×40، 30×50) وعدد الملصقات في صف اللفّة per_row (1–3) — وهذان لطابعة هذا الجهاز فقط — والتصميم style (classic كلاسيكي، priceTag السعر بارز، band شريط المحل، minimal بسيط) وما يظهر (show_logo الشعار، show_store اسم المحل، show_name اسم المنتج، show_spec اللزوجة/الحجم، show_price السعر)، وهذه للمحل كله. أرسل فقط ما طلبه. unchanged: هكذا أصلاً، ومعه المقاسات والتصاميم المتاحة.',
+    parameters: obj({
+      width_mm: num('عرض الملصق بالمليمتر'),
+      height_mm: num('ارتفاع الملصق بالمليمتر'),
+      per_row: num('ملصقات في الصف 1–3'),
+      style: { type: 'string', enum: ['classic', 'priceTag', 'band', 'minimal'], description: 'التصميم' },
+      show_logo: { type: 'boolean', description: 'الشعار' },
+      show_store: { type: 'boolean', description: 'اسم المحل' },
+      show_name: { type: 'boolean', description: 'اسم المنتج' },
+      show_spec: { type: 'boolean', description: 'اللزوجة أو الحجم' },
+      show_price: { type: 'boolean', description: 'السعر' },
+    }, []),
+  },
   settings_get: {
     description: 'إعدادات التطبيق التي تقدر تغيّرها، بقيمها الحالية: الوضع الداكن (dark_mode)، التنبيهات المختصرة (compact_snack)، الديون/البيع الآجل (debts_enabled، للمالك)، ألوان التطبيق (color_palette ومخططاتها)، سجل السيارة برمز QR (car_record_qr، للمالك) وطباعته تلقائياً في أول زيارة (car_record_auto_first، للمالك)، وحقول شاشة «إضافة منتج» (add_product_*، ظاهر أو مخفي، للمالك). استدعها قبل التغيير إن لم تعرف القيمة الحالية.',
     parameters: obj({}, []),
@@ -508,8 +546,9 @@ export const TOOL_DEFS: Record<string, ToolDef> = {
   },
 };
 
-/** أقصى عدد أدوات تُعلن في طلب واحد. */
-export const MAX_TOOLS = 64;
+/** أقصى عدد أدوات تُعلن في طلب واحد: حد DeepSeek 128. كان 64 فصارت آخر الأدوات
+ *  (قراءة فاتورة المورد، الجرد، التذكير…) تُقطع عن المالك بصمت حين زادت على 64. */
+export const MAX_TOOLS = 128;
 
 /** يعيد تعريفات الأدوات المطلوبة المعروفة فقط، بترتيب ثابت حتى يبقى الجزء المخزَّن ثابتاً. */
 export function toolDefsFor(names: unknown): unknown[] {

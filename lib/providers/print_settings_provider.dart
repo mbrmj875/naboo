@@ -7,8 +7,13 @@ import '../utils/app_logger.dart';
 /// إعدادات الطباعة المشتركة بين شاشة الطباعة وإيصال البيع.
 class PrintSettingsProvider extends ChangeNotifier {
   PrintSettingsProvider() {
+    current = this;
     Future.microtask(() => load());
   }
+
+  /// آخر مزوّد أُنشئ في التطبيق: يحفظ به المساعد فتبقى الشاشات المفتوحة
+  /// على نفس القيم ولا تكتب فوق ما حفظه.
+  static PrintSettingsProvider? current;
 
   PrintSettingsData _data = PrintSettingsData.defaults();
   bool _ready = false;

@@ -2,29 +2,42 @@ part of 'printing_center_screen.dart';
 
 // ------------------------------------------------------- ملصق السيارة
 
-/// ما تعرضه شاشة الطباعة: الإيصال أو ملصق السيارة.
-enum _PrintingMode { receipt, sticker }
+/// ما تعرضه شاشة الطباعة: الإيصال، أو ملصق السيارة، أو ملصق الباركود.
+enum _PrintingMode { receipt, sticker, barcode }
 
 class _ModeSwitch extends StatelessWidget {
-  const _ModeSwitch({required this.mode, required this.onChanged});
+  const _ModeSwitch({
+    required this.mode,
+    required this.onChanged,
+    required this.hasSticker,
+  });
 
   final _PrintingMode mode;
   final ValueChanged<_PrintingMode> onChanged;
+
+  /// ملصق السيارة لبطاقة غيار الزيت فقط.
+  final bool hasSticker;
 
   @override
   Widget build(BuildContext context) {
     return SegmentedButton<_PrintingMode>(
       key: const ValueKey('printing-mode'),
-      segments: const [
-        ButtonSegment(
+      segments: [
+        const ButtonSegment(
           value: _PrintingMode.receipt,
           icon: Icon(Icons.receipt_long_outlined),
           label: Text('الإيصال'),
         ),
-        ButtonSegment(
-          value: _PrintingMode.sticker,
-          icon: Icon(Icons.qr_code_2),
-          label: Text('ملصق السيارة'),
+        if (hasSticker)
+          const ButtonSegment(
+            value: _PrintingMode.sticker,
+            icon: Icon(Icons.qr_code_2),
+            label: Text('ملصق السيارة'),
+          ),
+        const ButtonSegment(
+          value: _PrintingMode.barcode,
+          icon: Icon(Icons.barcode_reader),
+          label: Text('ملصق الباركود'),
         ),
       ],
       selected: {mode},
@@ -209,12 +222,20 @@ class _LabelPrinterCard extends StatefulWidget {
     required this.testing,
     required this.onChanged,
     required this.onTest,
+    required this.dims,
+    this.onCalibrate,
   });
 
   final LabelPrinterConnection conn;
   final bool testing;
   final ValueChanged<LabelPrinterConnection> onChanged;
   final VoidCallback? onTest;
+
+  /// مقاس الملصق في التصميم (لسطر «على اللفّة»).
+  final StickerDims dims;
+
+  /// «اطبع ملصق قياس».
+  final VoidCallback? onCalibrate;
 
   @override
   State<_LabelPrinterCard> createState() => _LabelPrinterCardState();
@@ -465,6 +486,25 @@ class _LabelPrinterCardState extends State<_LabelPrinterCard> {
               ),
             ],
             if (c.type != PrinterType.none) ...[
+              const SizedBox(height: 16),
+              _StickerSetup(
+                conn: c,
+                dims: widget.dims,
+                onChanged: widget.onChanged,
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                key: const ValueKey('label-printer-calibrate'),
+                onPressed: widget.testing ? null : widget.onCalibrate,
+                icon: const Icon(Icons.straighten_rounded),
+                label: const Text('اطبع ملصق قياس'),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'يطبع إطاراً وسهماً «أعلى» بمقاس الملصق، ثم يسألك كيف خرج '
+                'ويضبط الاتجاه بنفسه.',
+                style: hint,
+              ),
               const SizedBox(height: 12),
               FilledButton.icon(
                 key: const ValueKey('label-printer-test'),
@@ -481,6 +521,183 @@ class _LabelPrinterCardState extends State<_LabelPrinterCard> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// ضبط الملصق داخل الطابعة: الاتجاه، ونوع الورق، والفراغ، والإزاحة، وعرض
+/// رأس طابعة الوصل (docs/specs/sticker_orientation_plan_ar.md).
+class _StickerSetup extends StatelessWidget {
+  const _StickerSetup({
+    required this.conn,
+    required this.dims,
+    required this.onChanged,
+  });
+
+  final LabelPrinterConnection conn;
+  final StickerDims dims;
+  final ValueChanged<LabelPrinterConnection> onChanged;
+
+  static String _n(double v) =>
+      v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final c = conn;
+    final hint = Theme.of(
+      context,
+    ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant);
+    final (across, along) = c.physicalFor(dims);
+    final continuous = c.continuousFor(dims);
+    final escpos = c.isDirect && c.language == PrinterLanguage.escpos;
+    final head = c.headMm;
+    final tooWide = escpos && head > 0 && across > head;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: cs.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'ضبط الملصق في الطابعة',
+            style: Theme.of(
+              context,
+            ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'على اللفّة: ${_n(across)} مم عبر الطابعة × ${_n(along)} مم '
+            'باتجاه خروج الورق.',
+            key: const ValueKey('label-physical'),
+            style: hint,
+          ),
+          if (tooWide) ...[
+            const SizedBox(height: 4),
+            Text(
+              'الملصق أعرض من رأس الطابعة ($head مم): سيُصغَّر ليتسع. '
+              'إن كان الملصق في اللفّة بالطول، دوّره 90°.',
+              style: hint?.copyWith(color: cs.error),
+            ),
+          ],
+          const SizedBox(height: 12),
+          _Pair([
+            _Drop<int>(
+              key: ValueKey('label-turns-${c.turns}'),
+              label: 'اتجاه الملصق',
+              value: c.turns,
+              values: StickerTurns.labels.keys.toList(),
+              text: (t) => StickerTurns.labels[t]!,
+              onChanged: (t) => onChanged(c.copyWith(turns: t)),
+            ),
+            if (c.type != PrinterType.system)
+              _Drop<LabelMedia>(
+                key: ValueKey('label-media-${c.media.name}'),
+                label: 'نوع الورق',
+                value: c.media,
+                values: LabelMedia.values,
+                text: (m) => m.label,
+                onChanged: (m) => onChanged(c.copyWith(media: m)),
+              ),
+          ]),
+          if (c.type != PrinterType.system) ...[
+            const SizedBox(height: 4),
+            Text(c.media.hint, style: hint),
+          ],
+          if (escpos) ...[
+            const SizedBox(height: 12),
+            _Drop<int>(
+              key: ValueKey('label-head-$head'),
+              label: 'عرض رأس طابعة الوصل',
+              value: head,
+              values: LabelPrinterConnection.headOptions.keys.toList(),
+              text: (h) => LabelPrinterConnection.headOptions[h]!,
+              onChanged: (h) => onChanged(c.copyWith(headMm: h)),
+            ),
+          ],
+          if (c.type != PrinterType.system) ...[
+            const SizedBox(height: 8),
+            if (!continuous)
+              _MmStepper(
+                key: const ValueKey('label-gap'),
+                label: 'الفراغ بين ملصقين',
+                value: c.gapMm,
+                min: 0,
+                max: LabelPrinterConnection.maxGapMm,
+                onChanged: (v) => onChanged(c.copyWith(gapMm: v)),
+              ),
+            _MmStepper(
+              key: const ValueKey('label-shift-y'),
+              label: 'تحريك الرسم للأسفل',
+              value: c.shiftYMm,
+              min: -LabelPrinterConnection.maxShiftMm,
+              max: LabelPrinterConnection.maxShiftMm,
+              onChanged: (v) => onChanged(c.copyWith(shiftYMm: v)),
+            ),
+            _MmStepper(
+              key: const ValueKey('label-shift-x'),
+              label: 'تحريك الرسم لليمين',
+              value: c.shiftXMm,
+              min: -LabelPrinterConnection.maxShiftMm,
+              max: LabelPrinterConnection.maxShiftMm,
+              onChanged: (v) => onChanged(c.copyWith(shiftXMm: v)),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// رقم بالمم بزري − و+ (خطوة 0.5).
+class _MmStepper extends StatelessWidget {
+  const _MmStepper({
+    required this.label,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.onChanged,
+    super.key,
+  });
+
+  final String label;
+  final double value;
+  final double min;
+  final double max;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = _StickerSetup._n(value);
+    return Row(
+      children: [
+        Expanded(child: Text(label)),
+        IconButton(
+          tooltip: 'أقل',
+          onPressed: value - 0.5 < min - 1e-9
+              ? null
+              : () => onChanged(value - 0.5),
+          icon: const Icon(Icons.remove_circle_outline),
+        ),
+        SizedBox(
+          width: 64,
+          child: Text(
+            '$v مم',
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
+          ),
+        ),
+        IconButton(
+          tooltip: 'أكثر',
+          onPressed: value + 0.5 > max + 1e-9
+              ? null
+              : () => onChanged(value + 0.5),
+          icon: const Icon(Icons.add_circle_outline),
+        ),
+      ],
     );
   }
 }

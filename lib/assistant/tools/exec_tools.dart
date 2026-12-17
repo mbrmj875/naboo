@@ -526,6 +526,9 @@ class PrepareCarWashTool extends _ExecTool {
 class PrepareDirectSaleTool extends _ExecTool {
   const PrepareDirectSaleTool(super.data, super.port, super.canOpen);
 
+  static String _fmtNum(num v) =>
+      v == v.roundToDouble() ? v.round().toString() : v.toString();
+
   @override
   String get name => 'prepare_direct_sale';
 
@@ -537,6 +540,8 @@ class PrepareDirectSaleTool extends _ExecTool {
     'items': AssistantArgSpec(AssistantArgType.list, required: true),
     'customer': AssistantArgSpec(AssistantArgType.string),
     'payment': AssistantArgSpec(AssistantArgType.string),
+    'discount': AssistantArgSpec(AssistantArgType.number),
+    'discount_type': AssistantArgSpec(AssistantArgType.string),
   };
 
   @override
@@ -544,6 +549,15 @@ class PrepareDirectSaleTool extends _ExecTool {
     Map<String, Object?> args,
     AssistantToolContext ctx,
   ) async {
+    // الخصم على الفاتورة كلها: مبلغ بالدينار أو نسبة. الشاشة تتحقق من الحد
+    // تحت سعر الشراء وتطلب الموافقة عند الإتمام، فالمساعد يعبّئ فقط.
+    final discount = _ExecTool.n(args['discount']);
+    final percent = '${args['discount_type'] ?? ''}'.trim().toLowerCase() ==
+        'percent';
+    if (discount != null &&
+        (discount < 0 || (percent && discount > 100) || discount.isNaN)) {
+      return AssistantToolResult.failure(name, 'bad_args:discount');
+    }
     if (!canOpen(AppContentRoutes.oilDirectSale))
       return routeDenied(AppContentRoutes.oilDirectSale, 'البيع المباشر');
     final raw = (args['items'] as List?) ?? const [];
@@ -601,6 +615,13 @@ class PrepareDirectSaleTool extends _ExecTool {
         'customer_id': cid,
         'credit': credit,
         'payment': credit ? 'آجل' : 'نقد',
+        if (discount != null && discount > 0) ...{
+          'discount_value': discount,
+          'discount_mode': percent ? 'percent' : 'amount',
+          'discount': percent
+              ? '${_fmtNum(discount)}٪'
+              : '${_fmtNum(discount)} د.ع',
+        },
       },
     );
     return prepared(
@@ -610,7 +631,7 @@ class PrepareDirectSaleTool extends _ExecTool {
       ctx: ctx,
       fieldRows: _ExecTool.fields(
         p,
-        const ['items', 'customer', 'payment'],
+        const ['items', 'customer', 'payment', 'discount'],
         required: credit ? const {'customer'} : const {},
       ),
       more: {if (short.isNotEmpty) 'stock_short': short},

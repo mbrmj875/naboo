@@ -115,6 +115,7 @@ import '../services/permission_service.dart';
 import '../providers/global_barcode_route_bridge.dart';
 import '../utils/invoice_barcode.dart';
 import '../import/ui/import_first_run_card.dart';
+import '../widgets/seasonal/seasonal_greeting_gate.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -597,7 +598,8 @@ class _HomeScreenState extends State<HomeScreen>
           ),
           builder: (_) => _wrapHomeInnerRouteScope(
             _homeRouteObserverLarge,
-            _HomeContentPage(parentState: this),
+            // تهنئة المناسبة تظهر على الرئيسية فقط (أيقونة المناسبات، م4).
+            SeasonalGreetingGate(child: _HomeContentPage(parentState: this)),
           ),
         ),
       ],

@@ -18,6 +18,7 @@ import '../models/product_variant_kind.dart';
 import '../utils/app_logger.dart';
 import '../utils/iqd_money.dart';
 import '../utils/sale_grid_search.dart';
+import '../printing/barcode_label.dart' show InternalEan13;
 import 'marketplace_sync_service.dart';
 import 'units/product_units.dart';
 
@@ -39,13 +40,26 @@ class ProductRepository {
     return 'P$t$p';
   }
 
+  /// الرمز الداخلي لمنتج جديد بلا باركود: EAN-13 رقمي من معرّفه العام
+  /// (يُقرأ بكل ماسح، وثابت على كل الأجهزة). بلا معرّف عام: الصيغة القديمة.
+  static String internalCodeFor({
+    required int tenantId,
+    required int productId,
+    String? globalId,
+  }) {
+    final g = globalId?.trim() ?? '';
+    return g.isEmpty
+        ? internalBarcodeValue(tenantId: tenantId, productId: productId)
+        : InternalEan13.forGlobalId(g);
+  }
+
   Future<void> _ensureInternalBarcodeIfMissing(
     DatabaseExecutor e,
     int productId,
   ) async {
     final rows = await e.query(
       'products',
-      columns: ['barcode', 'tenantId', 'variantKind'],
+      columns: ['barcode', 'tenantId', 'variantKind', 'global_id'],
       where: 'id = ? AND isActive = 1',
       whereArgs: [productId],
       limit: 1,
@@ -57,7 +71,11 @@ class ProductRepository {
     final bc = (r['barcode'] as String?)?.trim() ?? '';
     if (bc.isNotEmpty) return;
     final tenantId = (r['tenantId'] as num?)?.toInt() ?? _tenant.activeTenantId;
-    final code = internalBarcodeValue(tenantId: tenantId, productId: productId);
+    final code = internalCodeFor(
+      tenantId: tenantId,
+      productId: productId,
+      globalId: r['global_id'] as String?,
+    );
     await e.update(
       'products',
       {'barcode': code, 'updatedAt': DateTime.now().toIso8601String()},

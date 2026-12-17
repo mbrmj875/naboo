@@ -278,6 +278,9 @@ class OilChangeWhatsappMessagesRepository {
         .from('whatsapp_message_logs')
         .select('id, created_at, status, to_phone, order_ref')
         .inFilter('status', ['sent', 'delivered', 'read'])
+        // «أُرسلت» بلا رقم Meta ليست إثباتاً: البوابة تعلّم الأصل sent عند قبول
+        // الإعادة، فإن فشلت الإعادة بعدها كان الإثبات المزوّر يُسقط الفاشلة.
+        .not('provider_message_id', 'is', null)
         .order('created_at', ascending: false)
         .limit(limit);
     return (rows as List)
